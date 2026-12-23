@@ -1,0 +1,126 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Site Survey #{{ survey.id }} | GDS</title>
+  <style>
+    body { font-family: Arial, sans-serif; font-size: 12px; margin: 0; padding: 20px; }
+    .header { text-align: center; border-bottom: 2px solid #004a99; margin-bottom: 20px; padding-bottom: 10px; }
+    .section-title { background: #004a99; color: white; padding: 6px 12px; margin: 16px 0 8px; font-weight: bold; font-size: 11px; text-transform: uppercase; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+    td, th { border: 1px solid #ccc; padding: 6px 8px; font-size: 11px; }
+    th { background: #f4f8fc; font-weight: bold; width: 35%; color: #004a99; }
+    .status-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 10px; }
+    .photos-grid { display: flex; flex-wrap: wrap; gap: 14px; }
+    .photo-item {
+      width: 48%;
+      box-sizing: border-box;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      margin-bottom: 12px;
+      border: 1px solid #d9e2ec;
+      border-radius: 6px;
+      padding: 8px;
+      background: #fafbfc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .photo-item img {
+      max-width: 100%;
+      height: auto;
+      max-height: 400px;
+      object-fit: contain;
+      border-radius: 3px;
+      display: block;
+      margin: 0 auto;
+      background: #fff;
+    }
+    .photo-caption { font-size: 10px; text-align: center; color: #486581; margin-top: 6px; font-weight: 600; word-break: break-word; }
+    .text-content { background: #f9f9f9; border: 1px solid #e0e0e0; padding: 10px; border-radius: 4px; white-space: pre-wrap; font-size: 11px; line-height: 1.5; }
+    @media print {
+      body { padding: 10px; }
+      .photo-item, tr { page-break-inside: avoid; break-inside: avoid; }
+      .photo-item { border: 1px solid #cbd5e1; background: #ffffff; }
+      .photo-item img { max-height: 380px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h2>SITE SURVEY - LEVANTAMIENTO TÉCNICO</h2>
+    <p>Survey #{{ survey.id|stringformat:"05d" }} &bull; {{ survey.opcion_label }} | {{ survey.fecha|date:"j F Y" }}</p>
+    <p><strong>{{ survey.titulo_proyecto|default:"Sin Título" }} ({{ survey.opcion_label }})</strong></p>
+  </div>
+
+  <div class="section-title">Información del Cliente</div>
+  <table>
+    <tr><th>Cliente</th><td>{{ survey.cliente_nombre }}</td></tr>
+    <tr><th>Dirección</th><td>{{ survey.cliente_direccion }}</td></tr>
+    <tr><th>Teléfono</th><td>{{ survey.cliente_telefono }}</td></tr>
+    <tr><th>Contacto</th><td>{{ survey.cliente_contacto }}</td></tr>
+    <tr><th>Ciudad</th><td>{{ survey.ciudad }}</td></tr>
+  </table>
+
+  <div class="section-title">Personal Asignado</div>
+  <table>
+    <tr><th>Proyectista</th><td>{{ survey.proyectista }}</td></tr>
+    <tr><th>Técnico de Campo</th><td>{{ survey.tecnico_nombre }}</td></tr>
+    <tr><th>Colaboradores del levantamiento</th><td>{{ survey.asistentes_levantamiento|default:"No registrado" }}</td></tr>
+    <tr><th>Personal de ejecución</th><td>{{ survey.personal_ejecucion|default:"No registrado" }}</td></tr>
+    <tr><th>Área</th><td>{{ survey.area }}</td></tr>
+    <tr><th>Elaboró</th><td>{{ survey.elaboro_nombre }}</td></tr>
+  </table>
+
+  <div class="section-title">Descripción del Proyecto</div>
+  <div class="text-content">{{ survey.descripcion }}</div>
+
+  {% if survey.materiales_sugeridos %}
+    <div class="section-title">Materiales Sugeridos</div>
+    <div class="text-content">{{ survey.materiales_sugeridos }}</div>
+  {% endif %}
+
+  {% if survey.servicios_propuestos %}
+    <div class="section-title">Servicios Propuestos</div>
+    <div class="text-content">{{ survey.servicios_propuestos }}</div>
+  {% endif %}
+
+  {% if survey.diagrams.all %}
+    <div class="section-title">Planos y Diagramas</div>
+    <div class="photos-grid">
+      {% for diagram in survey.diagrams.all %}
+        <div class="photo-item">
+          {% if diagram.is_pdf %}
+            <div style="padding:28px 16px;text-align:center;border:1px solid #d8dee8;background:#f8fafc;">
+              <strong style="display:block;color:#c62828;font-size:18px;">DOCUMENTO PDF ADJUNTO</strong>
+              <span>{{ diagram.original_name|default:'Plano o diagrama.pdf' }}</span>
+            </div>
+          {% else %}
+            <img src="/media/{{ diagram.path }}" alt="{{ diagram.original_name|default:'Plano o diagrama' }}">
+          {% endif %}
+          <div class="photo-caption">
+            {{ diagram.get_origen_display }} · {{ diagram.descripcion|default:diagram.original_name|default:"Plano o diagrama" }}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if survey.photos.all %}
+    <div class="section-title">Reporte Fotográfico</div>
+    <div class="photos-grid">
+      {% for photo in survey.photos.all %}
+        {% if photo.incluir_documento and not photo.descartada %}
+          <div class="photo-item">
+            <img src="/media/{{ photo.path }}" alt="Foto {{ forloop.counter }}">
+            <div class="photo-caption">
+              {% if photo.categoria %}[{{ photo.categoria }}] {% endif %}{{ photo.descripcion|default:"Punto de inspección" }}
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% endif %}
+</body>
+</html>

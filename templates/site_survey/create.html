@@ -1,0 +1,2312 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+
+{% block title %}Nuevo Site Survey | GDS{% endblock %}
+{% block header_title %}Captura Survey{% endblock %}
+{% block header_subtitle %}Proyectos › Site Survey{% endblock %}
+
+{% block styles %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════════════════════
+   GDS · SITE SURVEY CREATE · MATERIAL / GOOGLE STYLE
+   Mismo sistema de diseño que reportes/create.html
+══════════════════════════════════════════════════════════════ */
+
+
+*, *::before, *::after { box-sizing: border-box; }
+
+
+/* ── Shell & Layout ─────────────────────────────────────── */
+.g-shell {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 0 0 80px;
+}
+
+.g-layout {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 380px;
+  gap: 20px;
+  align-items: start;
+}
+
+/* ── Top Bar ─────────────────────────────────────────────── */
+.g-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0 20px;
+  border-bottom: 1px solid var(--g-border);
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.g-topbar-left h1 {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--g-text);
+  margin: 0 0 2px;
+  letter-spacing: -0.3px;
+}
+.g-topbar-left p {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--g-text-sub);
+  margin: 0;
+}
+
+/* Progress Pill */
+.g-progress-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--g-surface);
+  border: 1px solid var(--g-border);
+  border-radius: 50px;
+  padding: 7px 16px;
+  box-shadow: var(--g-shadow-1);
+}
+.g-progress-ring { width: 36px; height: 36px; }
+.g-progress-ring circle { fill: none; stroke-width: 3; stroke-linecap: round; }
+.g-progress-ring .track { stroke: #e8eaed; }
+.g-progress-ring .fill {
+  stroke: var(--g-primary);
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transform-origin: center;
+  transform: rotate(-90deg);
+  transition: stroke-dashoffset 0.4s ease;
+}
+.g-progress-label { font-size: 13px; font-weight: 600; color: var(--g-text); }
+
+/* ── Section Card ───────────────────────────────────────── */
+.g-section {
+  background: var(--g-surface);
+  border: 1px solid var(--g-border);
+  border-radius: var(--g-radius-lg);
+  margin-bottom: 16px;
+  overflow: hidden;
+  scroll-margin-top: 110px;
+  transition: box-shadow 0.2s;
+}
+.g-section:hover { box-shadow: var(--g-shadow-1); }
+
+/* ── Section Header ─────────────────────────────────────── */
+.g-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px 16px;
+  border-bottom: 1px solid #f1f3f4;
+  gap: 16px;
+}
+.g-sec-head-left { display: flex; align-items: center; gap: 14px; }
+.g-sec-step {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--g-primary);
+  color: var(--g-on-primary);
+  font-size: 15px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(26,115,232,.35);
+}
+.g-sec-step.optional { background: #f1f3f4; color: var(--g-text-sub); box-shadow: none; }
+.g-sec-step.ai-step { background: linear-gradient(135deg, #1a73e8, #4285f4); }
+.g-sec-title { font-size: 15px; font-weight: 600; color: var(--g-text); margin: 0 0 1px; letter-spacing: -0.1px; }
+.g-sec-sub { font-size: 12.5px; font-weight: 400; color: var(--g-text-sub); margin: 0; }
+
+.g-chip { font-size: 11px; font-weight: 600; letter-spacing: 0.3px; padding: 3px 10px; border-radius: 50px; }
+.g-chip-req { background: #e8f0fe; color: var(--g-primary); }
+.g-chip-opt { background: #f1f3f4; color: var(--g-text-sub); }
+.g-chip-ai  { background: linear-gradient(135deg, #e8f0fe, #d2e3fc); color: var(--g-primary); }
+
+/* ── Section Body ───────────────────────────────────────── */
+.g-sec-body {
+  padding: 24px;
+}
+
+/* ── Fields ─────────────────────────────────────────────── */
+.g-field { position: relative; margin-bottom: 20px; }
+.g-field:last-child { margin-bottom: 0; }
+
+.g-field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  color: var(--g-text-sub);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+.g-field label .req { color: var(--g-error); margin-left: 2px; }
+
+.g-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+/* ── Inputs ─────────────────────────────────────────────── */
+.g-input,
+.g-select,
+.g-textarea,
+.input,
+select.input,
+textarea.input {
+  width: 100%;
+  font-family: 'Inter', inherit !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  color: var(--g-text) !important;
+  background: var(--g-surface) !important;
+  border: 1.5px solid var(--g-border) !important;
+  border-radius: var(--g-radius-sm) !important;
+  padding: 10px 14px !important;
+  outline: none !important;
+  transition: border-color .15s, box-shadow .15s !important;
+  line-height: 1.5 !important;
+  min-height: 42px !important;
+  box-shadow: none !important;
+}
+
+.g-textarea,
+textarea.input {
+  min-height: 110px !important;
+  resize: vertical !important;
+}
+
+.g-input::placeholder,
+.input::placeholder,
+.g-textarea::placeholder,
+textarea.input::placeholder { color: var(--g-text-ph) !important; }
+
+.g-input:hover, .input:hover,
+.g-select:hover, select.input:hover,
+.g-textarea:hover, textarea.input:hover { border-color: #adb3ba !important; }
+
+.g-input:focus, .input:focus,
+.g-select:focus, select.input:focus,
+.g-textarea:focus, textarea.input:focus {
+  border-color: var(--g-border-foc) !important;
+  box-shadow: 0 0 0 2px rgba(26,115,232,.2) !important;
+}
+
+/* ── Grids ──────────────────────────────────────────────── */
+.g-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.g-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.field { min-width: 0; }
+
+/* ── AI Actions (inline) ────────────────────────────────── */
+.g-ai-actions { display: flex; gap: 6px; }
+.g-ai-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px;
+  font-size: 11.5px; font-weight: 600; font-family: inherit;
+  border-radius: 50px;
+  border: 1px solid #c5d6f9;
+  background: var(--g-ai-bg);
+  color: var(--g-primary);
+  cursor: pointer;
+  transition: background .15s;
+}
+.g-ai-btn:hover { background: #d2e3fc; }
+
+/* ── AI Assistant Card ──────────────────────────────────── */
+.g-ai-inner {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 300px;
+  gap: 20px;
+  align-items: start;
+}
+
+.g-ai-guides-panel {
+  background: #f8faff;
+  border: 1px solid #c5d6f9;
+  border-radius: var(--g-radius-md);
+  padding: 14px 16px;
+}
+
+.g-ai-guides-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--g-text-sub);
+  margin: 0 0 10px;
+}
+
+.g-guides-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.g-guides-head .g-ai-guides-label {
+  margin: 0;
+}
+
+.g-guide-add-toggle,
+.g-guide-save-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid #bdd4ff;
+  background: #eef6ff;
+  color: var(--g-primary);
+  border-radius: 999px;
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 11px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.g-guide-create-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.g-guide-create-box[hidden] {
+  display: none !important;
+}
+
+.g-guide-name-input {
+  min-height: 38px;
+  font-size: 12px;
+  border-radius: 999px;
+}
+
+.g-guide-save-btn {
+  background: var(--g-primary);
+  border-color: var(--g-primary);
+  color: #fff;
+}
+
+.g-guide-create-status {
+  grid-column: 1 / -1;
+  min-height: 14px;
+  margin: -2px 0 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--g-text-sub);
+}
+
+.g-guide-create-status[data-mode="success"] {
+  color: #059669;
+}
+
+.g-guide-create-status[data-mode="error"] {
+  color: #dc2626;
+}
+
+.g-guides-loading {
+  color: var(--g-text-sub);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Chip flow — replaces the old 2-col grid */
+.g-ai-guides-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 280px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #c5d6f9 transparent;
+}
+
+.g-guide-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px 5px 9px;
+  background: var(--g-surface);
+  border: 1px solid var(--g-border);
+  border-radius: 50px;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: inherit;
+  color: var(--g-text-sub);
+  cursor: pointer;
+  white-space: nowrap;
+  line-height: 1;
+  transition: all .15s;
+}
+.g-guide-btn:hover {
+  background: var(--g-ai-bg);
+  border-color: #93bef9;
+  color: var(--g-primary);
+  box-shadow: 0 1px 3px rgba(26,115,232,.12);
+}
+
+.g-analyze-btn {
+  width: 100%;
+  height: 42px;
+  background: var(--g-primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--g-radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 2px 8px rgba(26,115,232,.35);
+  transition: background .15s;
+}
+.g-analyze-btn:hover { background: var(--g-primary-dk); }
+
+/* Knowledge panels inherit existing styles — just ensure clean borders */
+.knowledge-choice {
+  background: #f8faff !important;
+  border: 1px solid #c5d6f9 !important;
+  border-radius: var(--g-radius-md) !important;
+  padding: 16px !important;
+  margin-top: 16px !important;
+  box-shadow: none !important;
+}
+
+.knowledge-panel {
+  background: #f8faff !important;
+  border: 1px solid #c5d6f9 !important;
+  border-radius: var(--g-radius-md) !important;
+  padding: 16px !important;
+  margin-top: 16px !important;
+  box-shadow: none !important;
+}
+
+/* GPS button */
+.g-gps-btn {
+  width: 100%; height: 40px;
+  background: transparent;
+  border: 1.5px solid var(--g-border);
+  border-radius: var(--g-radius-sm);
+  font-size: 13px; font-weight: 600; font-family: inherit;
+  color: var(--g-primary);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: background .15s;
+}
+.g-gps-btn:hover { background: var(--g-ai-bg); border-color: var(--g-primary); }
+
+/* Picker button */
+.g-picker-btn {
+  width: 100%; height: 42px;
+  background: var(--g-surface);
+  border: 1.5px solid var(--g-border);
+  border-radius: var(--g-radius-sm);
+  font-size: 14px; font-weight: 400; font-family: inherit;
+  color: var(--g-text-ph);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px;
+  transition: border-color .15s;
+}
+.g-picker-btn:hover { border-color: #adb3ba; }
+
+/* Personnel Block & Title */
+.g-personnel-block {
+  padding: 18px 20px;
+  border: 1px solid var(--g-border, #e2e8f0);
+  border-radius: 18px;
+  background: var(--g-surface-2, #f8fafc);
+  margin-bottom: 18px;
+}
+.g-personnel-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+  color: var(--g-text, #0f172a);
+}
+.g-personnel-title > i,
+.g-personnel-title > svg {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  color: var(--g-primary, #1a73e8);
+  margin-top: 2px;
+}
+.g-personnel-title > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.g-personnel-title strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--g-text, #0f172a);
+  letter-spacing: -0.1px;
+}
+.g-personnel-title span {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--g-text-sub, #64748b);
+  line-height: 1.4;
+}
+
+/* Photo area */
+.g-photo-actions { display: flex; gap: 10px; margin-bottom: 14px; }
+.g-photo-btn {
+  flex: 1; height: 42px;
+  font-size: 13.5px; font-weight: 600; font-family: inherit;
+  border-radius: var(--g-radius-sm);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: all .15s;
+}
+.g-photo-btn-primary { background: var(--g-primary); color: #fff; border: none; }
+.g-photo-btn-primary:hover { background: var(--g-primary-dk); }
+.g-photo-btn-outline { background: transparent; color: var(--g-primary); border: 1.5px solid var(--g-primary); }
+.g-photo-btn-outline:hover { background: var(--g-ai-bg); }
+
+.g-empty-state {
+  text-align: center;
+  padding: 24px;
+  border: 1.5px dashed var(--g-border);
+  border-radius: var(--g-radius-md);
+  color: var(--g-text-sub);
+  font-size: 13px; font-weight: 500;
+}
+
+/* Photo preview grid */
+#ssPreview {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+#ssPreview .g-empty-state { grid-column: 1 / -1; }
+
+.photo-item.card {
+  background: #fff !important;
+  border: 1px solid var(--g-border) !important;
+  border-radius: var(--g-radius-md) !important;
+  box-shadow: none !important;
+  padding: 10px !important;
+}
+
+@media (max-width: 640px) {
+  .g-guides-head {
+    align-items: stretch;
+  }
+
+  .g-guide-create-box {
+    grid-template-columns: 1fr;
+  }
+
+  .g-guide-save-btn,
+  .g-guide-add-toggle {
+    width: 100%;
+  }
+}
+
+.photo-annotate {
+  position: absolute;
+  left: 18px;
+  top: 18px;
+  z-index: 11;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid rgba(142, 197, 255, .45);
+  border-radius: 999px;
+  background: rgba(7, 17, 31, .82);
+  color: #f8fbff;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .24);
+  backdrop-filter: blur(10px);
+}
+
+.photo-annotation-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  place-items: center;
+  padding: 18px;
+  background: rgba(3, 8, 16, .78);
+  backdrop-filter: blur(18px);
+}
+.photo-annotation-modal.show { display: grid; }
+.photo-annotation-dialog {
+  width: min(1180px, 100%);
+  max-height: min(92vh, 980px);
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #07111f;
+  border: 1px solid rgba(142, 197, 255, .28);
+  box-shadow: 0 34px 90px rgba(0, 0, 0, .46);
+}
+.photo-annotation-head,
+.photo-annotation-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 18px;
+  background: linear-gradient(135deg, rgba(47, 140, 255, .14), rgba(255, 255, 255, .025));
+  border-bottom: 1px solid rgba(142, 197, 255, .18);
+}
+.photo-annotation-foot {
+  border-top: 1px solid rgba(142, 197, 255, .18);
+  border-bottom: 0;
+}
+.photo-annotation-head strong {
+  display: block;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 900;
+}
+.photo-annotation-head span {
+  display: block;
+  margin-top: 3px;
+  color: #b8cbe0;
+  font-size: 12px;
+  font-weight: 700;
+}
+.photo-annotation-close,
+.annotation-action,
+.annotation-tool,
+.annotation-cancel,
+.annotation-save {
+  border: 1px solid rgba(142, 197, 255, .22);
+  border-radius: 14px;
+  min-height: 42px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #eaf4ff;
+  background: rgba(255, 255, 255, .055);
+  font-weight: 900;
+  cursor: pointer;
+}
+.photo-annotation-close {
+  width: 46px;
+  padding: 0;
+}
+.photo-annotation-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  overflow-x: auto;
+  background: rgba(4, 12, 24, .96);
+  border-bottom: 1px solid rgba(142, 197, 255, .14);
+}
+.annotation-tool.is-active {
+  color: #fff;
+  background: linear-gradient(135deg, #2878f0, #26a8f4);
+  border-color: rgba(142, 197, 255, .40);
+}
+.annotation-control {
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid rgba(142, 197, 255, .20);
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #b8cbe0;
+  background: rgba(255, 255, 255, .045);
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.annotation-control input[type="color"] {
+  width: 34px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.annotation-control input[type="range"] { width: 110px; }
+.photo-annotation-stage {
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(47, 140, 255, .10), transparent 36%),
+    #020711;
+}
+#photoAnnotationCanvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .38);
+  touch-action: none;
+  cursor: crosshair;
+}
+.annotation-save {
+  color: #fff;
+  background: linear-gradient(135deg, #2878f0, #26a8f4);
+  border-color: rgba(142, 197, 255, .36);
+  min-width: 190px;
+}
+.annotation-cancel { min-width: 120px; }
+
+/* ── Sticky Sidebar ─────────────────────────────────────── */
+.g-sidebar { position: sticky; top: 90px; }
+.g-side-card {
+  background: var(--g-surface);
+  border: 1px solid var(--g-border);
+  border-radius: var(--g-radius-lg);
+  padding: 14px 8px;
+}
+.ss-word-preview {
+  overflow: hidden;
+  margin-bottom: 14px;
+  background: var(--g-surface);
+  border: 1px solid var(--g-border);
+  border-radius: var(--g-radius-lg);
+  box-shadow: var(--g-shadow-1);
+}
+.material-sheet-panel {
+  overflow: hidden;
+  margin-bottom: 14px;
+  background: var(--g-surface);
+  border: 1px solid var(--g-border);
+  border-radius: var(--g-radius-lg);
+  box-shadow: var(--g-shadow-1);
+}
+.material-sheet-body {
+  padding: 14px;
+  background: #f8fafc;
+}
+.material-sheet-empty,
+.material-sheet-image-wrap {
+  min-height: 220px;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+  color: var(--g-text-sub);
+  text-align: center;
+  padding: 18px;
+}
+body.gds-dark-theme .material-sheet-body {
+  background: linear-gradient(180deg, #07101e, #0b1728);
+}
+body.gds-dark-theme .material-sheet-empty,
+body.gds-dark-theme .material-sheet-image-wrap {
+  border-color: rgba(144, 185, 245, .35);
+  background: rgba(255, 255, 255, .03);
+}
+.material-sheet-image-wrap { display: none; padding: 10px; border-style: solid; }
+.material-sheet-image-wrap img {
+  width: 100%;
+  max-height: 520px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #fff;
+}
+.material-sheet-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid rgba(144, 185, 245, .32);
+  border-radius: 16px;
+  background: rgba(47, 140, 255, .08);
+}
+.material-sheet-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.material-sheet-btn {
+  height: 42px;
+  border: 1px solid rgba(144, 185, 245, .36);
+  border-radius: 12px;
+  padding: 0 14px;
+  background: rgba(255,255,255,.04);
+  color: var(--g-text);
+  font-weight: 800;
+  cursor: pointer;
+}
+.material-sheet-btn.primary {
+  color: #fff;
+  background: linear-gradient(135deg, #2878f0, #26a8f4);
+  border-color: rgba(142,197,255,.38);
+}
+.ss-word-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid #eef1f6;
+}
+.ss-word-preview-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.ss-word-preview-title i {
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  color: var(--g-primary);
+  background: var(--g-ai-bg);
+  border: 1px solid #c5d6f9;
+  border-radius: 10px;
+  flex: 0 0 auto;
+}
+.ss-word-preview-title strong {
+  display: block;
+  color: var(--g-text);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.ss-word-preview-title small {
+  display: block;
+  margin-top: 2px;
+  color: var(--g-text-sub);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+.ss-word-preview-badge {
+  flex: 0 0 auto;
+  padding: 4px 9px;
+  color: var(--g-primary);
+  background: var(--g-ai-bg);
+  border: 1px solid #c5d6f9;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.ss-word-sheet-wrap {
+  max-height: calc(100vh - 250px);
+  overflow: auto;
+  padding: 14px;
+  background: linear-gradient(180deg, #f8fbff, #eef3f8);
+}
+.ss-word-sheet {
+  width: 100%;
+  min-height: 520px;
+  padding: 26px 22px 30px;
+  background: #fff;
+  border: 1px solid #dfe5ee;
+  box-shadow: 0 12px 28px rgba(16, 32, 51, .10);
+  color: #1f2937;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.ss-word-logo {
+  color: #8d9299;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+.ss-word-kicker {
+  margin: 14px 0 4px;
+  color: #1a73e8;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.ss-word-title {
+  margin: 0 0 10px;
+  color: #111827;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+.ss-word-meta {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 14px;
+  color: #4b5563;
+  font-size: 10px;
+}
+.ss-word-section {
+  margin-top: 14px;
+}
+.ss-word-section h4 {
+  margin: 0 0 7px;
+  padding-bottom: 4px;
+  color: #0f172a;
+  border-bottom: 1px solid #d8e2ee;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+.ss-word-section p {
+  margin: 0;
+  color: #374151;
+  white-space: pre-wrap;
+}
+.ss-word-empty {
+  color: #9aa7b6 !important;
+  font-style: italic;
+}
+.ss-word-list {
+  margin: 0;
+  padding-left: 16px;
+  color: #374151;
+}
+.ss-word-list li { margin-bottom: 3px; }
+.ss-word-photo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.ss-word-photo {
+  display: grid;
+  gap: 4px;
+}
+.ss-word-photo img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1px solid #d8e2ee;
+}
+.ss-word-photo span {
+  color: #4b5563;
+  font-size: 8.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.g-side-label {
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.5px; text-transform: uppercase;
+  color: var(--g-text-sub);
+  padding: 0 12px 8px; display: block;
+}
+.g-side-list { list-style: none; padding: 0; margin: 0; }
+.g-side-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 12px;
+  border-radius: var(--g-radius-md);
+  cursor: pointer;
+  font-size: 13px; font-weight: 500;
+  color: var(--g-text-sub);
+  transition: all .15s;
+}
+.g-side-item:hover { background: #f1f3f4; color: var(--g-text); }
+.g-side-item.active { background: var(--g-ai-bg); color: var(--g-primary); font-weight: 600; }
+.g-side-dot {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 2px solid currentColor;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700;
+  flex-shrink: 0; transition: background .15s;
+}
+.g-side-item.active .g-side-dot { background: var(--g-primary); border-color: var(--g-primary); color: #fff; }
+.g-side-divider { height: 1px; background: #f1f3f4; margin: 8px 12px; }
+
+/* ── Submit Bar ─────────────────────────────────────────── */
+.g-submit-bar {
+  position: sticky; bottom: 16px; z-index: 500;
+  background: rgba(255,255,255,0.97);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--g-border);
+  border-radius: var(--g-radius-lg);
+  padding: 12px 20px;
+  box-shadow: var(--g-shadow-2);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px;
+  margin-top: 20px;
+}
+.g-submit-info {
+  display: flex; align-items: center; gap: 8px;
+  color: var(--g-text-sub); font-size: 13px; font-weight: 500;
+}
+.g-submit-btn {
+  height: 42px; padding: 0 28px;
+  background: var(--g-primary); color: #fff;
+  border: none; border-radius: 50px;
+  font-size: 14px; font-weight: 600; font-family: inherit;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 8px;
+  box-shadow: 0 1px 4px rgba(26,115,232,.4);
+  transition: background .15s, box-shadow .15s;
+}
+.g-submit-btn:hover { background: var(--g-primary-dk); box-shadow: 0 2px 8px rgba(26,115,232,.5); }
+
+/* ── AI Loading Overlay ─────────────────────────────────── */
+#aiLoadingIndicator {
+  display: none;
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  background: rgba(255,255,255,0.98);
+  backdrop-filter: blur(12px);
+  color: var(--g-text);
+  padding: 16px 28px;
+  border-radius: var(--g-radius-lg);
+  font-size: 13px; font-weight: 600;
+  align-items: center; gap: 12px;
+  box-shadow: var(--g-shadow-2);
+  z-index: 9999;
+  border: 1px solid var(--g-border);
+}
+#aiLoadingIndicator.visible { display: flex; }
+
+  display: block;
+  color: var(--g-text);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.ss-word-preview-title small {
+  display: block;
+  margin-top: 2px;
+  color: var(--g-text-sub);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+.ss-word-preview-badge {
+  flex: 0 0 auto;
+  padding: 4px 9px;
+  color: var(--g-primary);
+  background: var(--g-ai-bg);
+  border: 1px solid #c5d6f9;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.ss-word-sheet-wrap {
+  max-height: calc(100vh - 250px);
+  overflow: auto;
+  padding: 14px;
+  background: linear-gradient(180deg, #f8fbff, #eef3f8);
+}
+.ss-word-sheet {
+  width: 100%;
+  min-height: 520px;
+  padding: 26px 22px 30px;
+  background: #fff;
+  border: 1px solid #dfe5ee;
+  box-shadow: 0 12px 28px rgba(16, 32, 51, .10);
+  color: #1f2937;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.ss-word-logo {
+  color: #8d9299;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+.ss-word-kicker {
+  margin: 14px 0 4px;
+  color: #1a73e8;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.ss-word-title {
+  margin: 0 0 10px;
+  color: #111827;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+.ss-word-meta {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 14px;
+  color: #4b5563;
+  font-size: 10px;
+}
+.ss-word-section {
+  margin-top: 14px;
+}
+.ss-word-section h4 {
+  margin: 0 0 7px;
+  padding-bottom: 4px;
+  color: #0f172a;
+  border-bottom: 1px solid #d8e2ee;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+.ss-word-section p {
+  margin: 0;
+  color: #374151;
+  white-space: pre-wrap;
+}
+.ss-word-empty {
+  color: #9aa7b6 !important;
+  font-style: italic;
+}
+.ss-word-list {
+  margin: 0;
+  padding-left: 16px;
+  color: #374151;
+}
+.ss-word-list li { margin-bottom: 3px; }
+.ss-word-photo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.ss-word-photo {
+  display: grid;
+  gap: 4px;
+}
+.ss-word-photo img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1px solid #d8e2ee;
+}
+.ss-word-photo span {
+  color: #4b5563;
+  font-size: 8.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.g-side-label {
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.5px; text-transform: uppercase;
+  color: var(--g-text-sub);
+  padding: 0 12px 8px; display: block;
+}
+.g-side-list { list-style: none; padding: 0; margin: 0; }
+.g-side-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 12px;
+  border-radius: var(--g-radius-md);
+  cursor: pointer;
+  font-size: 13px; font-weight: 500;
+  color: var(--g-text-sub);
+  transition: all .15s;
+}
+.g-side-item:hover { background: #f1f3f4; color: var(--g-text); }
+.g-side-item.active { background: var(--g-ai-bg); color: var(--g-primary); font-weight: 600; }
+.g-side-dot {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 2px solid currentColor;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700;
+  flex-shrink: 0; transition: background .15s;
+}
+.g-side-item.active .g-side-dot { background: var(--g-primary); border-color: var(--g-primary); color: #fff; }
+.g-side-divider { height: 1px; background: #f1f3f4; margin: 8px 12px; }
+
+/* ── Submit Bar ─────────────────────────────────────────── */
+.g-submit-bar {
+  position: sticky; bottom: 16px; z-index: 500;
+  background: rgba(255,255,255,0.97);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--g-border);
+  border-radius: var(--g-radius-lg);
+  padding: 12px 20px;
+  box-shadow: var(--g-shadow-2);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px;
+  margin-top: 20px;
+}
+.g-submit-info {
+  display: flex; align-items: center; gap: 8px;
+  color: var(--g-text-sub); font-size: 13px; font-weight: 500;
+}
+.g-submit-btn {
+  height: 42px; padding: 0 28px;
+  background: var(--g-primary); color: #fff;
+  border: none; border-radius: 50px;
+  font-size: 14px; font-weight: 600; font-family: inherit;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 8px;
+  box-shadow: 0 1px 4px rgba(26,115,232,.4);
+  transition: background .15s, box-shadow .15s;
+}
+.g-submit-btn:hover { background: var(--g-primary-dk); box-shadow: 0 2px 8px rgba(26,115,232,.5); }
+
+/* ── AI Loading Overlay ─────────────────────────────────── */
+#aiLoadingIndicator {
+  display: none;
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  background: rgba(255,255,255,0.98);
+  backdrop-filter: blur(12px);
+  color: var(--g-text);
+  padding: 16px 28px;
+  border-radius: var(--g-radius-lg);
+  font-size: 13px; font-weight: 600;
+  align-items: center; gap: 12px;
+  box-shadow: var(--g-shadow-2);
+  z-index: 9999;
+  border: 1px solid var(--g-border);
+}
+#aiLoadingIndicator.visible { display: flex; }
+
+/* ── Responsive ─────────────────────────────────────────── */
+@media (max-width: 1180px) {
+  .g-ai-inner { grid-template-columns: 1fr; }
+  .g-ai-guides-grid { grid-template-columns: repeat(3, 1fr); max-height: none; }
+}
+@media (max-width: 1024px) {
+  .g-layout { grid-template-columns: 1fr; }
+  .g-sidebar { display: block; position: static; order: 99 !important; }
+  .g-side-card { display: none; }
+  .ss-word-sheet-wrap { max-height: 420px; }
+  .g-grid-2, .g-grid-3, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  #ssPreview { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+  .ss-word-preview-head { padding: 12px 14px; }
+  .ss-word-sheet-wrap { max-height: 360px; padding: 10px; }
+  .ss-word-sheet { min-height: 430px; padding: 20px 16px; font-size: 10px; }
+  .ss-word-title { font-size: 13px; }
+  .ss-word-photo-grid { grid-template-columns: 1fr; }
+  .g-ai-guides-grid { grid-template-columns: repeat(2, 1fr); }
+  #ssPreview { grid-template-columns: 1fr; }
+  .photo-annotate {
+    top: 14px;
+    left: 14px;
+  }
+  .photo-annotation-modal {
+    padding: 0;
+  }
+  .photo-annotation-dialog {
+    width: 100%;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+  }
+  .photo-annotation-toolbar {
+    padding: 10px;
+  }
+  .annotation-tool span,
+  .annotation-action span {
+    display: none;
+  }
+  .photo-annotation-stage {
+    padding: 10px;
+  }
+  .photo-annotation-foot {
+    padding: 12px;
+  }
+  .annotation-save,
+  .annotation-cancel {
+    flex: 1;
+    min-width: 0;
+  }
+}
+</style>
+<link rel="stylesheet" href="{% static 'css/site-survey-create-dark.css' %}?v=20261209-pdf-diagrams1">
+{% endblock %}
+
+{% block extra_styles %}
+<style>
+  /* ══════════════════════════════════════════════════════════════
+     SITE SURVEY CREATE · RESPONSIVO MÓVIL ULTRA-COMPACTO
+  ══════════════════════════════════════════════════════════════ */
+  @media (max-width: 1024px) {
+    /* En móvil y tablet, la vista previa Word va AL FINAL (order: 99)
+       para que el proyectista vea primero la Sección 1 de campos */
+    .g-layout {
+      grid-template-columns: 1fr !important;
+      gap: 14px !important;
+    }
+
+    .g-sidebar {
+      display: block !important;
+      position: static !important;
+      order: 99 !important;
+      margin-top: 16px !important;
+    }
+
+    .g-side-card {
+      display: none !important;
+    }
+  }
+
+  @media (max-width: 768px) {
+    body.gds-dark-theme .content-area {
+      padding-left: 10px !important;
+      padding-right: 10px !important;
+      background: #060d18 !important;
+    }
+    body.gds-light-theme .content-area,
+    body:not(.gds-dark-theme) .content-area {
+      padding-left: 10px !important;
+      padding-right: 10px !important;
+      background: #f0f4f9 !important;
+    }
+
+    .g-shell {
+      padding-bottom: 152px !important;
+    }
+
+    /* Topbar compacta */
+    .g-topbar {
+      margin-bottom: 14px !important;
+      padding-bottom: 12px !important;
+      gap: 10px !important;
+      flex-wrap: wrap !important;
+    }
+
+    .g-topbar-left h1 {
+      font-size: 20px !important;
+      font-weight: 900 !important;
+    }
+
+    .g-topbar-left p {
+      font-size: 12px !important;
+    }
+
+    .g-progress-pill {
+      padding: 5px 12px !important;
+    }
+
+    /* Secciones compactas */
+    .g-section,
+    body.gds-dark-theme .g-section {
+      border-radius: 18px !important;
+      margin-bottom: 12px !important;
+    }
+
+    .g-sec-head {
+      padding: 12px 14px !important;
+      gap: 10px !important;
+    }
+
+    .g-sec-step {
+      width: 32px !important;
+      height: 32px !important;
+      font-size: 13.5px !important;
+    }
+
+    .g-sec-title {
+      font-size: 14px !important;
+      font-weight: 800 !important;
+    }
+
+    .g-sec-sub {
+      font-size: 11.5px !important;
+    }
+
+    .g-chip {
+      font-size: 9.5px !important;
+      padding: 2px 8px !important;
+    }
+
+    .g-sec-body {
+      padding: 12px 14px !important;
+    }
+
+    /* Campos y Grids */
+    .g-grid-2, .g-grid-3, .grid-2, .grid-3 {
+      grid-template-columns: 1fr !important;
+      gap: 10px !important;
+    }
+
+    .g-field {
+      margin-bottom: 14px !important;
+    }
+
+    .g-field label {
+      font-size: 10.5px !important;
+      margin-bottom: 4px !important;
+    }
+
+    .g-input, .g-select, .g-textarea, .input, select.input, textarea.input {
+      font-size: 16px !important;
+      min-height: 44px !important;
+      padding: 8px 12px !important;
+      border-radius: 12px !important;
+    }
+
+    /* Guías técnicas IA */
+    .g-ai-guides-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 6px !important;
+    }
+
+    .g-ai-guide-chip {
+      font-size: 11px !important;
+      padding: 6px 8px !important;
+      border-radius: 10px !important;
+    }
+
+    /* Vista previa del Word reducida en móvil */
+    .ss-word-preview {
+      border-radius: 18px !important;
+    }
+
+    .ss-word-sheet-wrap {
+      max-height: 320px !important;
+      padding: 8px !important;
+    }
+
+    .ss-word-sheet {
+      min-height: 340px !important;
+      padding: 14px 12px !important;
+      font-size: 10px !important;
+    }
+
+    /* Floating Submit Bar — flotar limpio sobre la barra inferior */
+    .g-submit-bar {
+      position: fixed !important;
+      bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+      left: 10px !important;
+      right: 10px !important;
+      z-index: 9975 !important;
+      margin: 0 !important;
+      padding: 10px 14px !important;
+      border-radius: 18px !important;
+      background: rgba(255, 255, 255, 0.96) !important;
+      border: 1px solid #cbd8e5 !important;
+      box-shadow: 0 -8px 24px rgba(16, 32, 51, 0.14) !important;
+      backdrop-filter: blur(16px) !important;
+    }
+
+    body.gds-dark-theme .g-submit-bar {
+      background: rgba(8, 20, 36, 0.96) !important;
+      border: 1px solid rgba(142, 197, 255, 0.26) !important;
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45) !important;
+    }
+
+    .g-submit-info {
+      display: none !important;
+    }
+
+    .g-submit-btn {
+      width: 100% !important;
+      justify-content: center !important;
+      height: 46px !important;
+      font-size: 14px !important;
+      font-weight: 850 !important;
+      border-radius: 14px !important;
+    }
+
+    /* Modal de Anotación sobre Fotos — 100% Pantalla Completa en Móvil */
+    .photo-annotation-modal {
+      padding: 0 !important;
+      background: rgba(2, 6, 14, 0.95) !important;
+      backdrop-filter: blur(20px) !important;
+    }
+
+    .photo-annotation-dialog {
+      width: 100vw !important;
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      border-radius: 0 !important;
+      border: none !important;
+      grid-template-rows: auto auto minmax(0, 1fr) auto !important;
+    }
+
+    .photo-annotation-head {
+      padding: 10px 14px !important;
+    }
+
+    .photo-annotation-head strong {
+      font-size: 15px !important;
+    }
+
+    .photo-annotation-head span {
+      font-size: 10.5px !important;
+    }
+
+    .photo-annotation-close {
+      width: 38px !important;
+      min-height: 38px !important;
+      border-radius: 12px !important;
+    }
+
+    .photo-annotation-toolbar {
+      padding: 8px 10px !important;
+      gap: 6px !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+      scrollbar-width: none !important;
+      background: #040d1a !important;
+    }
+
+    .photo-annotation-toolbar::-webkit-scrollbar {
+      display: none !important;
+    }
+
+    .annotation-tool,
+    .annotation-action {
+      min-height: 38px !important;
+      min-width: 38px !important;
+      padding: 0 8px !important;
+      border-radius: 12px !important;
+      font-size: 12px !important;
+    }
+
+    .annotation-tool span,
+    .annotation-action span {
+      display: none !important;
+    }
+
+    .annotation-control {
+      min-height: 38px !important;
+      padding: 0 8px !important;
+      border-radius: 12px !important;
+      font-size: 11px !important;
+      gap: 6px !important;
+    }
+
+    .annotation-control input[type="range"] {
+      width: 60px !important;
+    }
+
+    .photo-annotation-stage {
+      padding: 8px !important;
+      background: #01040a !important;
+    }
+
+    .photo-annotation-foot {
+      padding: 10px 14px !important;
+      gap: 10px !important;
+      background: #060e1a !important;
+    }
+
+    .annotation-save,
+    .annotation-cancel {
+      flex: 1 1 0px !important;
+      min-height: 44px !important;
+      border-radius: 14px !important;
+      font-size: 13.5px !important;
+      font-weight: 850 !important;
+      justify-content: center !important;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="shell g-shell">
+
+  {# AI Loading Indicator #}
+  <div id="aiLoadingIndicator">
+    <i data-lucide="loader-2" class="animate-spin" style="width:18px;height:18px;color:var(--g-primary);"></i>
+    <span>Analizando notas... esto puede tardar unos segundos</span>
+  </div>
+
+  <form id="formSiteSurvey" method="POST" action="{% url 'site_survey.store' %}" enctype="multipart/form-data" autocomplete="off">
+    {% csrf_token %}
+    <div class="g-topbar">
+      <div class="g-topbar-left">
+        <h1>Nuevo Site Survey</h1>
+        <p>Levantamiento técnico y requerimientos de infraestructura del cliente</p>
+      </div>
+      <div class="g-progress-pill">
+        <svg class="g-progress-ring" viewBox="0 0 36 36">
+          <circle class="track" cx="18" cy="18" r="15.9"/>
+          <circle class="fill" id="progressRingFill" cx="18" cy="18" r="15.9" stroke-dasharray="100 100"/>
+        </svg>
+        <span id="progressText" class="g-progress-label">0%</span>
+        <span style="color:#5f6368;font-size:13px;">completado</span>
+      </div>
+    </div>
+
+    {# ── MAIN LAYOUT ─────────────────────────────────────── #}
+    <div class="g-layout">
+
+      {# ── FORM COLUMN ─────────────────────────────────── #}
+      <div>
+
+        {# ── SECTION 1: CLIENTE ────────────────────────── #}
+        <section class="g-section" id="sec-ss-cliente">
+          <div class="g-sec-head">
+            <div class="g-sec-head-left">
+              <div class="g-sec-step">1</div>
+              <div>
+                <p class="g-sec-title">Datos del cliente y proyecto</p>
+                <p class="g-sec-sub">Información general del cliente y encabezado del levantamiento</p>
+              </div>
+            </div>
+            <span class="g-chip g-chip-req">Obligatorio</span>
+          </div>
+          <div class="g-sec-body">
+            <div class="g-field">
+              <label>Título del proyecto / encabezado <span class="req">*</span></label>
+              <input name="titulo_proyecto" class="input req" placeholder="Ej. HABILITACIÓN DE ALARMA ALÁMBRICA HONEYWELL" value="{{ old.titulo_proyecto|default:'' }}">
+            </div>
+            <div class="g-grid-2">
+              <div class="g-field">
+                <label>Nombre del cliente <span class="req">*</span></label>
+                <div class="client-history-field">
+                  <input type="hidden" name="cliente_id" id="clienteId" value="{{ old.cliente_id|default:'' }}">
+                  <input name="cliente_nombre" class="input req" data-client-history-input placeholder="Ej. SALÓN DEL REINO DE LOS TESTIGOS DE JEHOVÁ" value="{{ old.cliente_nombre|default:'' }}">
+                  <div class="client-history-panel" data-client-history-panel hidden></div>
+                </div>
+              </div>
+              <div class="g-field">
+                <label>Dirección <span class="req">*</span></label>
+                <div class="g-location-field">
+                  <input name="cliente_direccion" class="input req" data-location-address placeholder="Dirección exacta del sitio..." value="{{ old.cliente_direccion|default:'' }}">
+                  <button type="button" id="btnOpenAddressMap" class="g-location-map-btn">
+                    <i data-lucide="map-pin" style="width:16px;"></i>
+                    <span>Ubicar en mapa</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="g-grid-3">
+              <div class="g-field"><label>Teléfono</label><input name="cliente_telefono" class="input" placeholder="+52 228 123 4567" value="{{ old.cliente_telefono|default:'' }}"></div>
+              <div class="g-field"><label>Contacto</label><input name="cliente_contacto" class="input" placeholder="Lic. Alberto Manzanilla" value="{{ old.cliente_contacto|default:'' }}"></div>
+              <div class="g-field" style="margin-bottom:0"><label>Ciudad</label><input name="ciudad" class="input" placeholder="Xalapa, Ver" value="{{ old.ciudad|default:'Xalapa, Ver' }}"></div>
+            </div>
+          </div>
+        </section>
+
+        {# ── SECTION 2: TIEMPO ─────────────────────────── #}
+        <section class="g-section" id="sec-ss-tiempo">
+          <div class="g-sec-head">
+            <div class="g-sec-head-left">
+              <div class="g-sec-step">2</div>
+              <div>
+                <p class="g-sec-title">Control de tiempo</p>
+                <p class="g-sec-sub">Fecha y horario del levantamiento en sitio</p>
+              </div>
+            </div>
+            <span class="g-chip g-chip-req">Obligatorio</span>
+          </div>
+          <div class="g-sec-body">
+            <div class="g-grid-3">
+              <div class="g-field" style="margin-bottom:0"><label>Fecha <span class="req">*</span></label><input type="date" name="fecha" class="input req" value="{% if old.fecha %}{{ old.fecha }}{% else %}{{ today|date:'Y-m-d' }}{% endif %}"></div>
+              <div class="g-field" style="margin-bottom:0">
+                <label>Hora inicio <span class="req">*</span></label>
+                <input type="hidden" name="hora_inicio" id="horaInicioInput" class="req" value="{{ old.hora_inicio|default:'' }}">
+                <button type="button" class="time-stamp-btn" data-time-marker="hora_inicio" data-empty-label="Marcar inicio">
+                  <span class="time-stamp-icon"><i data-lucide="play" style="width:16px;"></i></span>
+                  <span class="time-stamp-copy">
+                    <strong data-time-label>Marcar inicio</strong>
+                    <small data-time-helper>Tomará la hora actual</small>
+                  </span>
+                </button>
+              </div>
+              <div class="g-field" style="margin-bottom:0">
+                <label>Hora fin <span class="req">*</span></label>
+                <input type="hidden" name="hora_fin" id="horaFinInput" class="req" value="{{ old.hora_fin|default:'' }}">
+                <button type="button" class="time-stamp-btn" data-time-marker="hora_fin" data-empty-label="Marcar fin">
+                  <span class="time-stamp-icon"><i data-lucide="square" style="width:16px;"></i></span>
+                  <span class="time-stamp-copy">
+                    <strong data-time-label>Marcar fin</strong>
+                    <small data-time-helper>Tomará la hora actual</small>
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {# ── SECTION 3: ASISTENTE IA ───────────────────── #}
+        <section class="g-section" id="sec-ai-assistant">
+          <div class="g-sec-head">
+            <div class="g-sec-head-left">
+              <div class="g-sec-step ai-step">3</div>
+              <div>
+                <p class="g-sec-title">Asistente de levantamiento</p>
+                <p class="g-sec-sub">Describe lo que viste en sitio y la IA llenará los campos automáticamente</p>
+              </div>
+            </div>
+            <span class="g-chip g-chip-ai">IA Recomendado</span>
+          </div>
+          <div class="g-sec-body">
+            <div class="g-ai-inner">
+              <div>
+                <div class="g-field" style="margin-bottom:12px;">
+                  <label>Lluvia de ideas / observaciones de campo</label>
+                  <textarea id="aiBrainDump" class="input" placeholder="Escribe todo lo que viste, hablaste con el cliente o requisitos técnicos en lenguaje común..." style="min-height:160px;resize:vertical;border-color:rgba(26,115,232,0.25);"></textarea>
+                </div>
+                <div style="display:flex;gap:10px;">
+                  <button type="button" id="btnAnalyzeAI" class="g-analyze-btn" style="flex:2;">
+                    <i data-lucide="zap" style="width:16px;"></i> Analizar Notas con IA
+                  </button>
+                  <button type="button" class="g-photo-btn g-photo-btn-outline" onclick="document.getElementById('aiBrainDump').value=''" style="flex:1;border-radius:4px;">
+                    <i data-lucide="trash-2" style="width:15px;"></i> Limpiar
+                  </button>
+                </div>
+              </div>
+
+              {# Guías Técnicas #}
+              <div class="g-ai-guides-panel" data-guides-panel>
+                <div class="g-guides-head">
+                  <p class="g-ai-guides-label">Guías Técnicas</p>
+                  <button type="button" class="g-guide-add-toggle" data-guide-add-toggle>
+                    <i data-lucide="plus" style="width:13px;height:13px;"></i> Nueva guía
+                  </button>
+                </div>
+                <div class="g-guide-create-box" data-guide-create-box hidden>
+                  <input type="text" class="input g-guide-name-input" data-guide-name-input placeholder="Ej. Fibra optica, audio ambiental, torniquetes...">
+                  <button type="button" class="g-guide-save-btn" data-guide-save-btn>
+                    <i data-lucide="save" style="width:14px;height:14px;"></i> Agregar
+                  </button>
+                  <p class="g-guide-create-status" data-guide-create-status></p>
+                </div>
+                <div class="g-ai-guides-grid" data-guides-grid>
+                  <span class="g-guides-loading">Cargando guías...</span>
+                </div>
+              </div>
+            </div>
+
+            {# Knowledge Choice #}
+            <div id="knowledgeChoice" class="knowledge-choice" hidden>
+              <div class="knowledge-choice-inner" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+                <div class="knowledge-choice-copy" style="display:flex;align-items:flex-start;gap:10px;">
+                  <i data-lucide="brain-circuit" style="width:18px;height:18px;color:var(--g-primary);margin-top:2px;flex-shrink:0;"></i>
+                  <div>
+                    <h3 class="knowledge-choice-title" style="margin:0;color:var(--g-text);font-size:13px;font-weight:700;">¿Consultar historial aprendido?</h3>
+                    <p id="knowledgeChoiceText" class="knowledge-choice-text" style="margin:3px 0 0;color:var(--g-text-sub);font-size:12px;">Hay levantamientos anteriores que pueden ayudar con materiales y servicios.</p>
+                  </div>
+                </div>
+                <div class="knowledge-choice-actions" style="display:flex;gap:8px;flex-shrink:0;">
+                  <button type="button" id="btnSkipKnowledge" class="g-photo-btn g-photo-btn-outline" style="flex:none;height:36px;padding:0 14px;font-size:12px;border-radius:4px;">No usar</button>
+                  <button type="button" id="btnShowKnowledge" class="g-submit-btn" style="height:36px;padding:0 16px;font-size:12px;border-radius:4px;">
+                    <i data-lucide="database-zap" style="width:14px;"></i> Ver historial
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {# Knowledge Panel #}
+            <div id="knowledgePanel" class="knowledge-panel" hidden>
+              <div class="knowledge-panel-head" style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px;">
+                <div>
+                  <h3 class="knowledge-panel-title" style="display:flex;align-items:center;gap:8px;margin:0;color:var(--g-text);font-size:13px;font-weight:700;">
+                    <i data-lucide="database-zap" style="width:16px;height:16px;color:var(--g-primary);"></i> Historial aprendido
+                  </h3>
+                  <p id="knowledgeSubtitle" class="knowledge-panel-subtitle" style="margin:4px 0 0;color:var(--g-text-sub);font-size:12px;">Selecciona una guía para consultar levantamientos validados similares.</p>
+                </div>
+                <span id="knowledgeCount" class="g-chip g-chip-req">0 refs</span>
+              </div>
+              <div class="knowledge-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div class="knowledge-box" style="padding:12px;border-radius:8px;background:#f8faff;border:1px solid #c5d6f9;">
+                  <strong style="display:block;margin-bottom:8px;color:var(--g-text-sub);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;">Materiales frecuentes</strong>
+                  <ul id="knowledgeMaterials" class="knowledge-list" style="margin:0;padding:0;list-style:none;display:grid;gap:6px;"></ul>
+                </div>
+                <div class="knowledge-box" style="padding:12px;border-radius:8px;background:#f8faff;border:1px solid #c5d6f9;">
+                  <strong style="display:block;margin-bottom:8px;color:var(--g-text-sub);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;">Servicios frecuentes</strong>
+                  <ul id="knowledgeServices" class="knowledge-list" style="margin:0;padding:0;list-style:none;display:grid;gap:6px;"></ul>
+                </div>
+              </div>
+              <div id="knowledgeMatches" class="knowledge-matches" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:7px;"></div>
+              <div class="knowledge-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+                <button type="button" id="btnApplyKnowledgeMaterials" class="g-photo-btn g-photo-btn-outline" style="flex:none;height:36px;padding:0 14px;font-size:12px;border-radius:4px;">
+                  <i data-lucide="package-plus" style="width:14px;"></i> Aplicar materiales
+                </button>
+                <button type="button" id="btnApplyKnowledgeServices" class="g-photo-btn g-photo-btn-outline" style="flex:none;height:36px;padding:0 14px;font-size:12px;border-radius:4px;">
+                  <i data-lucide="wrench" style="width:14px;"></i> Aplicar servicios
+                </button>
+                <button type="button" id="btnApplyKnowledgeAll" class="g-submit-btn" style="height:36px;padding:0 16px;font-size:12px;border-radius:4px;">
+                  <i data-lucide="sparkles" style="width:14px;"></i> Aplicar todo
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {# ── SECTION 4: GPS ─────────────────────────────── #}
+        <section class="g-section" id="sec-ss-gps">
+          <div class="g-sec-head">
+            <div class="g-sec-head-left">
+              <div class="g-sec-step optional">4</div>
+              <div>
+                <p class="g-sec-title">Ubicación GPS</p>
+                <p class="g-sec-sub">Coordenadas precisas del sitio para mapas y seguimiento</p>
+              </div>
+            </div>
+            <span class="g-chip g-chip-opt">Opcional</span>
+          </div>
+          <div class="g-sec-body">
+            <div class="g-field" style="margin-bottom:12px;">
+              <div class="g-field-head">
+                <label style="margin:0;">Coordenadas del sitio</label>
+                <button type="button" id="btnGetPreciseLocation" class="g-ai-btn">
+                  <i data-lucide="locate-fixed" style="width:12px;"></i> Detectar ubicación precisa
+                </button>
+              </div>
+              <div class="g-grid-2" style="margin-top:6px;">
+                <input type="number" step="any" name="lat" id="ssLat" class="input" placeholder="Latitud" value="{{ old.lat|default:'' }}" readonly style="font-family:Consolas,monospace !important;">
+                <input type="number" step="any" name="lng" id="ssLng" class="input" placeholder="Longitud" value="{{ old.lng|default:'' }}" readonly style="font-family:Consolas,monospace !important;">
+              </div>
+              <p id="ssLocationStatus" class="g-helper" style="margin-top:6px;"></p>
+            </div>
+          </div>
+        </section>
+
+        {# ── SECTION 5: ASIGNACIÓN ─────────────────────── #}
+        <section class="g-section" id="sec-ss-proyectista">
+          <div class="g-sec-head">
+            <div class="g-sec-head-left">
+              <div class="g-sec-step">5</div>
+              <div>
+                <p class="g-sec-title">Asignación de personal</p>
+                <p class="g-sec-sub">Distingue quién participa en el levantamiento y quién asistirá a la ejecución del servicio</p>
+              </div>
+            </div>
+            <span class="g-chip g-chip-req">Obligatorio</span>
+          </div>
+          <div class="g-sec-body">
+            <div class="g-personnel-block">
+              <div class="g-personnel-title">
+                <i data-lucide="clipboard-check" style="width:17px;height:17px;"></i>
+                <div>
+                  <strong>Personal del levantamiento</strong>
+                  <span>Responsable y colaboradores que acuden a capturar información en sitio.</span>
+                </div>
+              </div>
+            <div class="g-grid-3">
+              {% if request.user.role == 'admin' or request.user.role == 'proyectistas' or request.user.role == 'proyectista' or request.user.role == 'tecnicos' or request.user.role == 'tecnico' %}
+                <div class="g-field">
+                  <label>Proyectista <span class="req">*</span> <span class="badge" id="countProyectista" style="margin-left:4px;">0</span></label>
+                  <button type="button" class="g-picker-btn btn btn-outline picker" data-role="proyectista">
+                    <span>Seleccionar</span><i data-lucide="user-check" style="width:16px;color:#5f6368;"></i>
+                  </button>
+                  <div class="chips" id="chipsProyectista" style="margin-top:8px;"></div>
+                  <input type="hidden" name="proyectista" id="proyectistaInput" class="req" value="{{ old.proyectista|default:'' }}">
+                </div>
+                <div class="g-field">
+                  <label>Técnico asignado <span class="badge" id="countTecnicos" style="margin-left:4px;">0</span></label>
+                  <button type="button" class="g-picker-btn btn btn-outline picker" data-role="tecnicos">
+                    <span>Seleccionar</span><i data-lucide="users" style="width:16px;color:#5f6368;"></i>
+                  </button>
+                  <div class="chips" id="chipsTecnicos" style="margin-top:8px;"></div>
+                  <input type="hidden" name="tecnico_nombre" id="tecnicosInput" value="{{ old.tecnico_nombre|default:'' }}">
+                </div>
+                {% if request.user.role == 'admin' %}
+                  <div class="g-field">
+                    <label>Cotizador asignado <span class="badge" id="countCotizadores" style="margin-left:4px;">0</span></label>
+                    <button type="button" class="g-picker-btn btn btn-outline picker" data-role="cotizadores">
+                      <span>Seleccionar</span><i data-lucide="file-spreadsheet" style="width:16px;color:#5f6368;"></i>
+                    </button>
+                    <div class="chips" id="chipsCotizadores" style="margin-top:8px;"></div>
+                    <input type="hidden" name="cotizador_nombre" id="cotizadoresInput" value="{{ old.cotizador_nombre|default:'' }}">
+                  </div>
+                {% else %}
+                  <div class="g-field">
+                    <label>Cotizador asignado</label>
+                    <div class="g-picker-btn" style="justify-content:flex-start;gap:10px;background:#f8fbff;color:#5f6368;">
+                      <i data-lucide="lock" style="width:16px;color:#5f6368;"></i>
+                      <span>Lo asigna el administrador</span>
+                    </div>
+                  </div>
+                {% endif %}
+              {% else %}
+                <div class="g-field">
+                  <label>Proyectista asignado</label>
+                  <div class="g-picker-btn" style="justify-content:flex-start;gap:10px;background:#f8fbff;color:#102033;">
+                    <i data-lucide="user-check" style="width:16px;color:#1a73e8;"></i>
+                    <span>{{ request.user.name }}</span>
+                  </div>
+                  <input type="hidden" name="proyectista" id="proyectistaInput" class="req" value="{{ request.user.name }}">
+                </div>
+                <div class="g-field">
+                  <label>Técnico asignado</label>
+                  <div class="g-picker-btn" style="justify-content:flex-start;gap:10px;background:#f8fbff;color:#5f6368;">
+                    <i data-lucide="lock" style="width:16px;color:#5f6368;"></i>
+                    <span>Lo asigna el administrador</span>
+                  </div>
+                </div>
+                <div class="g-field">
+                  <label>Cotizador asignado</label>
+                  <div class="g-picker-btn" style="justify-content:flex-start;gap:10px;background:#f8fbff;color:#5f6368;">
+                    <i data-lucide="lock" style="width:16px;color:#5f6368;"></i>
+                    <span>Lo asigna el administrador</span>
+                  </div>
+                </div>
+              {% endif %}
+            </div>
+            <div class="g-field" style="margin-top:18px;">
+              <label>Colaboradores del levantamiento <span class="badge" id="countAsistentes" style="margin-left:4px;">0</span></label>
+              <button type="button" class="g-picker-btn btn btn-outline picker" data-role="asistentes">
+                <span>Seleccionar colaboradores</span><i data-lucide="user-round-plus" style="width:16px;color:#5f6368;"></i>
+              </button>
+              <div class="chips" id="chipsAsistentes" style="margin-top:8px;"></div>
+              <textarea name="asistentes_levantamiento" id="asistentesInput" class="input" placeholder="También puedes escribir nombres separados por coma..." style="min-height:74px;margin-top:10px;">{{ old.asistentes_levantamiento|default:'' }}</textarea>
+              <p class="g-helper" style="margin-top:8px;">Este dato documenta a quienes colaboraron en campo; no cambia la asignación formal del proyecto.</p>
+            </div>
+            </div>
+
+            <div class="g-personnel-block" style="margin-top:18px;">
+              <div class="g-personnel-title">
+                <i data-lucide="hard-hat" style="width:17px;height:17px;"></i>
+                <div>
+                  <strong>Personal del servicio / ejecución</strong>
+                  <span>Equipo contemplado para la instalación, configuración o atención posterior al levantamiento.</span>
+                </div>
+              </div>
+              <div class="g-field">
+                <label>Personal que asistirá a la ejecución <span class="badge" id="countEjecucion" style="margin-left:4px;">0</span></label>
+                <button type="button" class="g-picker-btn btn btn-outline picker" data-role="ejecucion">
+                  <span>Seleccionar personal de ejecución</span><i data-lucide="users-round" style="width:16px;color:#5f6368;"></i>
+                </button>
+                <div class="chips" id="chipsEjecucion" style="margin-top:8px;"></div>
+                <textarea name="personal_ejecucion" id="ejecucionInput" class="input" placeholder="También puedes escribir nombres separados por coma..." style="min-height:74px;margin-top:10px;">{{ old.personal_ejecucion|default:'' }}</textarea>
+                <p class="g-helper" style="margin-top:8px;">Este grupo se usa para documentar la cuadrilla o personal que participará en la ejecución del servicio.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {# ── SECTION 6: DESCRIPCIÓN ────────────────────── #}
+        <section class="g-section" id="sec-ss-desc">
+          <div class="g-sec-head">
+            <div class="g-sec-head-left">
+              <div class="g-sec-step">6</div>
+              <div>
+                <p class="g-sec-title">Descripción detallada</p>
+                <p class="g-sec-sub">Propósito, alcances y detalles técnicos del levantamiento</p>
+              </div>
+            </div>
+            <span class="g-chip g-chip-req">Obligatorio</span>
+          </div>
+          <div class="g-sec-body">
+            <div class="g-field" style="margin-bottom:0">
+              <div class="g-field-head">
+                <label style="margin:0;">Descripción técnica del levantamiento <span class="req">*</span></label>
+                <div class="g-ai-actions">
+                  <button type="button" class="g-ai-btn" onclick="processAudioField('descripcion')"><i data-lucide="mic" style="width:12px;"></i> Audio</button>
+                  <button type="button" class="g-ai-btn" onclick="refineField('descripcion')"><i data-lucide="sparkles" style="width:12px;"></i> Refinar</button>
+                </div>
+              </div>
+              <textarea name="descripcion" id="descripcion" class="input req" placeholder="Propósito, alcances y detalles del levantamiento..." style="min-height:140px;resize:vertical;">{{ old.descripcion|default:'' }}</textarea>
+            </div>
+          </div>
+        </section>
+
+        {# ── SECTION 7: PLANOS Y DIAGRAMAS ─────────────── #}
+        <section class="g-section" id="sec-ss-diagramas">
+          <div class="g-sec-head">
+            <div class="g-sec-head-left">
+              <div class="g-sec-step optional">7</div>
+              <div>
+                <p class="g-sec-title">Planos y diagramas</p>
+                <p class="g-sec-sub">Archivos visuales de referencia separados por origen</p>
+              </div>
+            </div>
+            <span class="g-chip g-chip-opt">Opcional</span>
+          </div>
+          <div class="g-sec-body">
+            <div class="diagram-upload-grid">
+              <div class="diagram-upload-panel" data-diagram-panel="gds">
+                <div class="diagram-upload-head">
+                  <div class="diagram-upload-icon"><i data-lucide="building-2"></i></div>
+                  <div>
+                    <strong>GDS</strong>
+                    <span>Imágenes o PDF generados por el equipo interno.</span>
+                  </div>
+                </div>
+                <input id="diagramGdsInput" type="file" name="diagramas_gds" accept="image/*,application/pdf,.pdf" multiple hidden>
+                <button type="button" class="diagram-upload-btn" data-diagram-trigger="diagramGdsInput">
+                  <i data-lucide="upload-cloud" style="width:15px;height:15px;"></i>
+                  Subir planos GDS
+                </button>
+                <div class="diagram-preview-grid" id="diagramGdsPreview">
+                  <div class="diagram-empty">Sin planos GDS seleccionados</div>
+                </div>
+              </div>
+
+              <div class="diagram-upload-panel" data-diagram-panel="cliente">
+                <div class="diagram-upload-head">
+                  <div class="diagram-upload-icon"><i data-lucide="landmark"></i></div>
+                  <div>
+                    <strong>Cliente</strong>
+                    <span>Imágenes o PDF proporcionados por el cliente.</span>
+                  </div>
+                </div>
+                <input id="diagramClienteInput" type="file" name="diagramas_cliente" accept="image/*,application/pdf,.pdf" multiple hidden>
+                <button type="button" class="diagram-upload-btn" data-diagram-trigger="diagramClienteInput">
+                  <i data-lucide="upload-cloud" style="width:15px;height:15px;"></i>
+                  Subir planos cliente
+                </button>
+                <div class="diagram-preview-grid" id="diagramClientePreview">
+                  <div class="diagram-empty">Sin planos del cliente seleccionados</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {# ── SECTION 8: FOTOS ──────────────────────────── #}
+        <section class="g-section" id="sec-ss-fotos">
+          <div class="g-sec-head">
+            <div class="g-sec-head-left">
+              <div class="g-sec-step optional">8</div>
+              <div>
+                <p class="g-sec-title">Evidencia fotográfica</p>
+                <p class="g-sec-sub">Capturas del sitio: racks, trayectorias, puntos de instalación</p>
+              </div>
+            </div>
+            <span class="g-chip g-chip-opt">Opcional</span>
+          </div>
+          <div class="g-sec-body">
+            <input id="ssCameraInput" type="file" accept="image/*" capture="environment" hidden>
+            <input id="ssFotoInput" type="file" name="fotos" accept="image/*" multiple hidden>
+            <div class="g-photo-actions">
+              <button type="button" class="g-photo-btn g-photo-btn-primary" onclick="document.getElementById('ssCameraInput').click()">
+                <i data-lucide="camera" style="width:16px;"></i> Tomar Foto
+              </button>
+              <button type="button" class="g-photo-btn g-photo-btn-outline" onclick="document.getElementById('ssFotoInput').click()">
+                <i data-lucide="image" style="width:16px;"></i> Subir desde Galería
+              </button>
+            </div>
+            <div id="ssPreview" class="photos">
+              <div class="g-empty-state">Las fotos aparecerán aquí</div>
+            </div>
+            <template id="photoItemTemplate">
+              <div class="photo-item card" style="padding:12px;margin-bottom:0;">
+                <img src="" style="width:100%;height:120px;object-fit:cover;border-radius:6px;margin-bottom:10px;">
+                <div class="field" style="margin-bottom:8px;">
+                  <input type="text" class="input photo-desc" placeholder="Descripción breve..." style="font-size:12px;min-height:36px !important;padding:6px 10px !important;">
+                </div>
+                <div class="field" style="margin-bottom:0;">
+                  <select class="input photo-cat" hidden style="display:none !important;">
+                    <option value="">— Categoría —</option>
+                    <option value="Rack / Site">Rack / Site</option>
+                    <option value="Trayectoria">Trayectoria</option>
+                    <option value="Punto de Instalación">Punto de Instalación</option>
+                    <option value="Fachada">Fachada</option>
+                    <option value="Obstrucción">Obstrucción</option>
+                  </select>
+                </div>
+              </div>
+            </template>
+            <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;">
+              <span class="g-helper">Fotos añadidas: <strong id="ssCount" style="color:var(--g-text);">0</strong></span>
+              <button type="button" id="ssClear" style="font-size:12px;font-family:inherit;color:var(--g-error);background:none;border:none;cursor:pointer;font-weight:600;">Borrar selección</button>
+            </div>
+          </div>
+        </section>
+
+        {# ── SECTION 9: PROPUESTAS TÉCNICAS ───────────── #}
+        <section class="g-section" id="sec-ss-mats">
+          <div class="g-sec-head">
+            <div class="g-sec-head-left">
+              <div class="g-sec-step">9</div>
+              <div>
+                <p class="g-sec-title">Propuestas técnicas</p>
+                <p class="g-sec-sub">Materiales sugeridos y servicios propuestos para cotización</p>
+              </div>
+            </div>
+            <span class="g-chip g-chip-req">Obligatorio</span>
+          </div>
+          <div class="g-sec-body">
+            <div class="g-field">
+              <div class="g-field-head">
+                <label style="margin:0;">Materiales sugeridos <span class="req">*</span></label>
+                <div class="g-ai-actions">
+                  <button type="button" class="g-ai-btn" onclick="processAudioField('materiales_sugeridos')"><i data-lucide="mic" style="width:12px;"></i> Audio</button>
+                  <button type="button" class="g-ai-btn" onclick="refineField('materiales_sugeridos')"><i data-lucide="sparkles" style="width:12px;"></i> Refinar</button>
+                </div>
+              </div>
+              <textarea name="materiales_sugeridos" id="materiales_sugeridos" class="input req material-source-sync" placeholder="Equipos, cables, conectores, accesorios..." style="min-height:110px;resize:vertical;">{{ old.materiales_sugeridos|default:'' }}</textarea>
+              <div class="material-builder" data-material-builder aria-label="Lista tecnica de materiales sugeridos">
+                <div class="material-builder-head">
+                  <div>
+                    <strong>Lista tecnica de materiales</strong>
+                    <span>Captura cada insumo por separado para que la cotizacion sea mas clara.</span>
+                  </div>
+                  <button type="button" class="material-add-btn" data-material-add>
+                    <i data-lucide="plus" style="width:14px;height:14px;"></i>
+                    Agregar material
+                  </button>
+                </div>
+                <div class="material-builder-list" data-material-list></div>
+                <div class="material-builder-empty" data-material-empty>
+                  <i data-lucide="package-plus" style="width:20px;height:20px;"></i>
+                  <span>Selecciona una guia tecnica o agrega materiales manualmente.</span>
+                </div>
+              </div>
+            </div>
+            <div class="g-field">
+              <label>Hoja de materiales del técnico</label>
+              <div class="material-sheet-cta">
+                <div>
+                  <strong style="display:block;color:var(--g-text);font-size:14px;">Referencia visual para captura</strong>
+                  <span id="materialSheetName" class="g-helper">Sube la foto de la hoja escrita por el técnico para consultarla a un lado del formulario.</span>
+                </div>
+                <div class="material-sheet-actions">
+                  <input id="materialSheetInput" type="file" name="materiales_hoja" accept="image/*" hidden>
+                  <button type="button" class="material-sheet-btn primary" data-material-sheet-upload>
+                    <i data-lucide="upload-cloud" style="width:15px;height:15px;"></i> Subir hoja
+                  </button>
+                  <button type="button" class="material-sheet-btn" data-open-material-sheet>
+                    <i data-lucide="eye" style="width:15px;height:15px;"></i> Ver hoja
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="g-field" style="margin-bottom:0">
+              <div class="g-field-head">
+                <label style="margin:0;">Servicios propuestos <span class="req">*</span></label>
+                <div class="g-ai-actions">
+                  <button type="button" class="g-ai-btn" onclick="processAudioField('servicios_propuestos')"><i data-lucide="mic" style="width:12px;"></i> Audio</button>
+                  <button type="button" class="g-ai-btn" onclick="refineField('servicios_propuestos')"><i data-lucide="sparkles" style="width:12px;"></i> Refinar</button>
+                </div>
+              </div>
+              <textarea name="servicios_propuestos" id="servicios_propuestos" class="input req" placeholder="Instalación, configuración, programación, puesta en marcha..." style="min-height:110px;resize:vertical;">{{ old.servicios_propuestos|default:'' }}</textarea>
+            </div>
+          </div>
+        </section>
+
+        {# ── SECTION 10: FINALIZACIÓN ──────────────────── #}
+        <section class="g-section" id="sec-ss-elab">
+          <div class="g-sec-head">
+            <div class="g-sec-head-left">
+              <div class="g-sec-step">10</div>
+              <div>
+                <p class="g-sec-title">Finalización</p>
+                <p class="g-sec-sub">Proyectista elaborador y nombre del responsable del levantamiento</p>
+              </div>
+            </div>
+            <span class="g-chip g-chip-req">Obligatorio</span>
+          </div>
+          <div class="g-sec-body">
+            <div class="g-grid-2">
+              <div class="g-field" style="margin-bottom:0">
+                <label>Elaboró (Proyectista) <span class="req">*</span></label>
+                <select name="elaboro_proyectista" class="input req">
+                  <option value="">— Selecciona proyectista —</option>
+                  {% for p in proyectistas %}
+                    <option value="{{ p.name }}" {% if old.elaboro_proyectista == p.name %}selected{% endif %}>{{ p.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="g-field" style="margin-bottom:0">
+                <label>Nombre del responsable <span class="req">*</span></label>
+                <input name="elaboro_nombre" class="input req" placeholder="Nombre completo..." value="{{ old.elaboro_nombre|default:'' }}">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {# ── FLOATING SUBMIT BAR ────────────────────────── #}
+        <div class="g-submit-bar">
+          <div class="g-submit-info">
+            <i data-lucide="shield-check" style="width:18px;height:18px;color:#188038;"></i>
+            <span>Complete todos los campos obligatorios antes de finalizar</span>
+          </div>
+          <button type="submit" id="ssSave" class="g-submit-btn">
+            <i data-lucide="save" style="width:16px;"></i> Finalizar Survey
+          </button>
+        </div>
+
+        <input type="file" id="audioInput" accept="audio/*,.mp3,.wav,.m4a,.ogg,.opus,.aac,.webm" style="display:none;">
+      </form>
+
+    </div>{# end form column #}
+
+    {# ── SIDEBAR ─────────────────────────────────────────── #}
+    <aside class="g-sidebar">
+      <section class="material-sheet-panel" id="materialSheetPanel" aria-label="Hoja de materiales del técnico">
+        <div class="ss-word-preview-head">
+          <div class="ss-word-preview-title">
+            <i data-lucide="clipboard-list"></i>
+            <div>
+              <strong>Hoja de materiales</strong>
+              <small>Referencia capturada por técnico</small>
+            </div>
+          </div>
+          <span class="ss-word-preview-badge">Imagen</span>
+        </div>
+        <div class="material-sheet-body">
+          <div class="material-sheet-empty" id="materialSheetEmpty">
+            <div>
+              <i data-lucide="image-plus" style="width:32px;height:32px;margin-bottom:8px;"></i>
+              <strong style="display:block;color:var(--g-text);">Sin hoja cargada</strong>
+              <span>Cuando selecciones la foto se mostrará aquí para consultarla mientras llenas materiales.</span>
+            </div>
+          </div>
+          <div class="material-sheet-image-wrap" id="materialSheetImageWrap">
+            <img id="materialSheetPreview" alt="Hoja de materiales del técnico">
+          </div>
+        </div>
+      </section>
+      <div class="g-side-card">
+        <span class="g-side-label">Navegación Rápida</span>
+        
+        {# progressFill: div oculto que el JS original usa con style.width #}
+        <div id="progressFill" style="display:none;width:0%;"></div>
+
+        {# Progress Bar visual en Sidebar #}
+        <div style="padding:0 12px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+            <span style="font-size:11px;font-weight:600;color:var(--g-text-sub);">Progreso</span>
+            <span id="sideProgressPct" style="font-size:11px;font-weight:700;color:var(--g-primary);">0%</span>
+          </div>
+          <div style="height:4px;background:#e8eaed;border-radius:99px;overflow:hidden;">
+            <div id="progressBar" style="height:100%;width:0%;background:var(--g-primary);border-radius:99px;transition:width .4s;"></div>
+          </div>
+        </div>
+
+        <ul class="g-side-list" id="scrollspyList">
+          <li class="g-side-item active" data-target="sec-ss-cliente"><span class="g-side-dot">1</span> Cliente</li>
+          <li class="g-side-item" data-target="sec-ss-tiempo"><span class="g-side-dot">2</span> Tiempo</li>
+          <li class="g-side-item" data-target="sec-ai-assistant"><span class="g-side-dot">3</span> Asistente IA</li>
+          <li class="g-side-item" data-target="sec-ss-gps"><span class="g-side-dot">4</span> Ubicación GPS</li>
+          <li class="g-side-item" data-target="sec-ss-proyectista"><span class="g-side-dot">5</span> Asignación</li>
+          <div class="g-side-divider"></div>
+          <li class="g-side-item" data-target="sec-ss-desc"><span class="g-side-dot">6</span> Descripción</li>
+          <li class="g-side-item" data-target="sec-ss-diagramas"><span class="g-side-dot">7</span> Planos</li>
+          <li class="g-side-item" data-target="sec-ss-fotos">
+            <span class="g-side-dot">8</span>
+            Fotos (<span id="sidePhotoCount">0</span>)
+          </li>
+          <li class="g-side-item" data-target="sec-ss-mats"><span class="g-side-dot">9</span> Propuestas</li>
+          <li class="g-side-item" data-target="sec-ss-elab"><span class="g-side-dot">10</span> Finalización</li>
+        </ul>
+
+        <div style="padding:12px 12px 0;border-top:1px solid #f1f3f4;margin-top:8px;">
+          <button type="submit" form="formSiteSurvey" class="g-submit-btn" style="width:100%;justify-content:center;border-radius:var(--g-radius-md);">
+            <i data-lucide="save" style="width:15px;"></i> Guardar Survey
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    </div>{# end g-layout #}
+  </form>
+</div>
+
+<div id="addressMapModal" class="address-map-modal" aria-hidden="true" hidden>
+  <div class="address-map-dialog" role="dialog" aria-modal="true" aria-labelledby="addressMapTitle">
+    <div class="address-map-head">
+      <div>
+        <p class="address-map-kicker">Ubicación del sitio</p>
+        <h3 id="addressMapTitle">Seleccionar dirección en mapa</h3>
+      </div>
+      <button type="button" class="address-map-close" id="btnCloseAddressMap" aria-label="Cerrar mapa">
+        <i data-lucide="x" style="width:18px;"></i>
+      </button>
+    </div>
+    <div class="address-map-tools">
+      <div class="address-map-search">
+        <i data-lucide="search" style="width:16px;"></i>
+        <input type="text" id="addressMapSearch" placeholder="Buscar dirección, cliente o punto de referencia...">
+      </div>
+      <button type="button" id="btnAddressMapSearch" class="address-map-action">
+        <i data-lucide="navigation" style="width:15px;"></i>
+        Buscar
+      </button>
+      <button type="button" id="btnAddressUseCurrent" class="address-map-action address-map-gps">
+        <i data-lucide="locate-fixed" style="width:15px;"></i>
+        Usar mi ubicación
+      </button>
+    </div>
+    <div id="addressMapCanvas" class="address-map-canvas"></div>
+    <div class="address-map-summary">
+      <div>
+        <span>Dirección detectada</span>
+        <strong id="addressMapResolved">Selecciona un punto en el mapa.</strong>
+      </div>
+      <div>
+        <span>Coordenadas</span>
+        <strong id="addressMapCoords">Pendiente</strong>
+      </div>
+      <div>
+        <span>Precisión</span>
+        <strong id="addressMapAccuracy">Pendiente</strong>
+      </div>
+    </div>
+    <div class="address-map-footer">
+      <button type="button" id="btnCancelAddressMap" class="address-map-secondary">Cancelar</button>
+      <button type="button" id="btnSaveAddressMap" class="address-map-primary">
+        <i data-lucide="save" style="width:16px;"></i>
+        Guardar ubicación
+      </button>
+    </div>
+  </div>
+</div>
+
+{% include 'reportes/modals.html' %}
+<link rel="stylesheet" href="{% static 'css/site-survey-personnel-mobile.css' %}?v=20260728-personnel-chip1">
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.AI_ANALYZE_URL = '{% url "ai.analyze_survey" %}';
+  window.AI_REFINE_URL  = '{% url "ai.refine" %}';
+  window.AI_AUDIO_URL   = '{% url "ai.process_audio" %}';
+  window.CSRF_TOKEN     = '{{ csrf_token }}';
+</script>
+<script src="{% static 'js/site-survey-create.js' %}?v=20261209-pdf-diagrams1"></script>
+<script>
+  // Photo count sync with sidebar
+  const oldRenderPhotos = window.renderPhotos;
+  window.renderPhotos = function() {
+    if (typeof oldRenderPhotos === 'function') oldRenderPhotos();
+    const sideEl = document.getElementById('sidePhotoCount');
+    const countEl = document.getElementById('ssCount');
+    if (sideEl && countEl) sideEl.textContent = countEl.textContent;
+  };
+
+  // Sync progress bar: the original site-survey-create.js writes style.width to #progressFill
+  // We watch ONLY the style attribute — never modify progressFillEl inside the callback
+  // (modifying it + childList:true caused an infinite loop that froze the browser)
+  const progressFillEl  = document.getElementById('progressFill');
+  const progressBarEl   = document.getElementById('progressBar');
+  const sideProgressPct = document.getElementById('sideProgressPct');
+
+  if (progressFillEl && progressBarEl) {
+    const observer = new MutationObserver(() => {
+      const w = progressFillEl.style.width || '0%';
+      progressBarEl.style.width = w;              // update visual bar only
+      if (sideProgressPct) sideProgressPct.textContent = w; // update sidebar label
+    });
+    // attributes only, NOT childList — avoids mutation loop
+    observer.observe(progressFillEl, { attributes: true, attributeFilter: ['style'] });
+  }
+
+  // Scrollspy
+  document.addEventListener('DOMContentLoaded', () => {
+    const sideItems = document.querySelectorAll('#scrollspyList .g-side-item');
+    const sections  = Array.from(sideItems)
+      .map(el => document.getElementById(el.getAttribute('data-target')))
+      .filter(Boolean);
+
+    sideItems.forEach(item => {
+      item.addEventListener('click', () => {
+        const sec = document.getElementById(item.getAttribute('data-target'));
+        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    window.addEventListener('scroll', () => {
+      const pos = window.scrollY + 130;
+      let cur = '';
+      sections.forEach(s => { if (pos >= s.offsetTop) cur = s.id; });
+      if (cur) sideItems.forEach(el => {
+        el.classList.toggle('active', el.getAttribute('data-target') === cur);
+      });
+    }, { passive: true });
+  });
+</script>
+{% endblock %}

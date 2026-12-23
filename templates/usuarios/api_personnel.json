@@ -1,0 +1,1 @@
+{% autoescape off %}[{% for u in usuarios %}{"id":{{ u.id }},"name":"{{ u.name|escapejs }}","role":"{{ u.role|escapejs }}","photo":"{{ u.photo|escapejs }}"}{% if not forloop.last %},{% endif %}{% endfor %}]{% endautoescape %}

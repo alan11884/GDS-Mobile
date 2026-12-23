@@ -1,0 +1,385 @@
+/* Edicion de usuarios dark finish */
+
+body.gds-dark-theme:has(.user-edit-shell) .content-area {
+  background: transparent !important;
+}
+
+body.gds-dark-theme .user-edit-shell {
+  width: 100% !important;
+  max-width: min(1120px, calc(100vw - 48px)) !important;
+  padding: 36px 0 96px !important;
+  color: #f7faff !important;
+}
+
+body.gds-dark-theme .user-edit-shell::before {
+  display: none !important;
+  content: none !important;
+  background: none !important;
+  opacity: 0 !important;
+}
+
+body.gds-dark-theme .user-edit-card {
+  border-radius: 26px !important;
+  background:
+    linear-gradient(180deg, rgba(18, 30, 49, .98), rgba(8, 16, 30, .98)),
+    #0b1423 !important;
+  border: 1px solid rgba(142, 197, 255, .22) !important;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 255, 255, .05) !important;
+  overflow: hidden !important;
+}
+
+body.gds-dark-theme .user-edit-head {
+  padding: 30px 34px !important;
+  border-bottom: 1px solid rgba(142, 197, 255, .16) !important;
+  background:
+    radial-gradient(circle at 88% 18%, rgba(47, 140, 255, .20), transparent 34%),
+    linear-gradient(135deg, rgba(17, 31, 51, .98), rgba(6, 13, 25, .98)) !important;
+}
+
+body.gds-dark-theme .user-edit-head::before {
+  width: 4px !important;
+  background: linear-gradient(180deg, #2f8cff, #24a8ee) !important;
+}
+
+body.gds-dark-theme .user-edit-icon {
+  width: 62px !important;
+  height: 62px !important;
+  border-radius: 20px !important;
+  background: rgba(47, 140, 255, .16) !important;
+  border: 1px solid rgba(142, 197, 255, .30) !important;
+  color: #8ec5ff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05) !important;
+}
+
+body.gds-dark-theme .user-edit-icon i,
+body.gds-dark-theme .user-edit-icon svg {
+  color: #8ec5ff !important;
+  stroke: currentColor !important;
+}
+
+body.gds-dark-theme .user-edit-head h2 {
+  color: #f8fbff !important;
+  font-size: clamp(32px, 3.2vw, 48px) !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.05em !important;
+  line-height: .96 !important;
+}
+
+body.gds-dark-theme .user-edit-head p {
+  color: #a9bad3 !important;
+  margin-top: 8px !important;
+  font-size: 15px !important;
+  font-weight: 650 !important;
+}
+
+body.gds-dark-theme .user-edit-body {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 22px !important;
+  padding: 30px 34px 34px !important;
+  background:
+    radial-gradient(circle at 92% 4%, rgba(47, 140, 255, .08), transparent 34%),
+    rgba(8, 16, 30, .50) !important;
+}
+
+body.gds-dark-theme .user-edit-field {
+  display: grid !important;
+  gap: 9px !important;
+  min-width: 0 !important;
+}
+
+body.gds-dark-theme .user-edit-field:nth-of-type(1),
+body.gds-dark-theme .user-edit-field:nth-of-type(5),
+body.gds-dark-theme .user-edit-actions {
+  grid-column: 1 / -1 !important;
+}
+
+body.gds-dark-theme .user-edit-field label {
+  color: #a9bad3 !important;
+  font-size: 12px !important;
+  font-weight: 850 !important;
+  letter-spacing: .08em !important;
+  text-transform: uppercase !important;
+}
+
+body.gds-dark-theme .user-edit-field label span {
+  color: #7f94b2 !important;
+  font-size: 12px !important;
+}
+
+body.gds-dark-theme .user-edit-shell .input,
+body.gds-dark-theme .user-edit-shell select,
+body.gds-dark-theme .user-edit-shell input[type="file"] {
+  width: 100% !important;
+  min-height: 54px !important;
+  border-radius: 17px !important;
+  background: rgba(6, 13, 25, .82) !important;
+  border: 1px solid rgba(142, 197, 255, .22) !important;
+  color: #f7faff !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  font-family: inherit !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035) !important;
+}
+
+body.gds-dark-theme .user-edit-shell .input::placeholder {
+  color: #758ba9 !important;
+}
+
+body.gds-dark-theme .user-edit-shell .input:focus,
+body.gds-dark-theme .user-edit-shell select:focus {
+  border-color: rgba(80, 163, 255, .68) !important;
+  box-shadow: 0 0 0 4px rgba(47, 140, 255, .16) !important;
+}
+
+body.gds-dark-theme .user-edit-shell select option {
+  background: #0b1423 !important;
+  color: #f7faff !important;
+}
+
+body.gds-dark-theme .user-edit-shell input[type="file"]::file-selector-button {
+  min-height: 34px;
+  margin-right: 12px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #2f7df1, #24a8ee);
+  color: #ffffff;
+  font-family: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+body.gds-dark-theme .user-photo-preview {
+  margin-bottom: 12px !important;
+  padding: 14px !important;
+  border-radius: 20px !important;
+  background:
+    linear-gradient(135deg, rgba(47, 140, 255, .14), rgba(15, 36, 62, .72)),
+    rgba(6, 13, 25, .70) !important;
+  border: 1px solid rgba(142, 197, 255, .24) !important;
+}
+
+body.gds-dark-theme .user-photo-preview img {
+  width: 66px !important;
+  height: 66px !important;
+  border-radius: 20px !important;
+  border: 1px solid rgba(142, 197, 255, .30) !important;
+  background: #0b1423 !important;
+}
+
+body.gds-dark-theme .user-photo-preview span {
+  color: #d9ebff !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+}
+
+body.gds-dark-theme .user-edit-actions {
+  display: grid !important;
+  grid-template-columns: minmax(180px, .7fr) minmax(260px, 1.3fr) !important;
+  gap: 14px !important;
+  margin-top: 4px !important;
+  padding-top: 24px !important;
+  border-top: 1px solid rgba(142, 197, 255, .14) !important;
+}
+
+body.gds-dark-theme .user-edit-actions .btn {
+  min-height: 54px !important;
+  border-radius: 17px !important;
+  font-size: 15px !important;
+  font-weight: 850 !important;
+  font-family: inherit !important;
+  justify-content: center !important;
+}
+
+body.gds-dark-theme .user-edit-actions .btn-outline {
+  background: rgba(255, 255, 255, .07) !important;
+  color: #cfe4ff !important;
+  border: 1px solid rgba(142, 197, 255, .24) !important;
+}
+
+body.gds-dark-theme .user-edit-actions .btn-outline:hover {
+  background: rgba(255, 255, 255, .11) !important;
+  color: #ffffff !important;
+}
+
+body.gds-dark-theme .user-edit-actions .btn-primary {
+  background: linear-gradient(135deg, #2f7df1, #24a8ee) !important;
+  border: 1px solid rgba(180, 221, 255, .38) !important;
+  color: #ffffff !important;
+  box-shadow: 0 18px 42px rgba(32, 129, 240, .32) !important;
+}
+
+body.gds-dark-theme .user-edit-actions .btn-primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+@media (max-width: 768px) {
+  /* Prevent horizontal overflow on parent container */
+  body:has(.user-edit-shell) .content-area,
+  body.gds-dark-theme:has(.user-edit-shell) .content-area {
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+  }
+
+  .user-edit-shell,
+  body.gds-dark-theme .user-edit-shell {
+    width: 100% !important;
+    max-width: 100vw !important;
+    padding: 12px 12px calc(115px + env(safe-area-inset-bottom, 0px)) !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    overflow-x: hidden !important;
+  }
+
+  /* Card */
+  .user-edit-card,
+  body.gds-dark-theme .user-edit-card {
+    border-radius: 20px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
+  /* Header */
+  .user-edit-head,
+  body.gds-dark-theme .user-edit-head {
+    padding: 18px 16px !important;
+    gap: 12px !important;
+    display: flex !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
+  }
+
+  .user-edit-icon,
+  body.gds-dark-theme .user-edit-icon {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 14px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .user-edit-head h2,
+  body.gds-dark-theme .user-edit-head h2 {
+    font-size: 20px !important;
+    line-height: 1.25 !important;
+    margin: 0 !important;
+    font-weight: 800 !important;
+    word-break: break-word !important;
+    max-width: 100% !important;
+  }
+
+  .user-edit-head p,
+  body.gds-dark-theme .user-edit-head p {
+    font-size: 12.5px !important;
+    line-height: 1.35 !important;
+    margin: 3px 0 0 0 !important;
+  }
+
+  /* Body */
+  .user-edit-body,
+  body.gds-dark-theme .user-edit-body {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    padding: 18px 16px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .user-edit-field,
+  body.gds-dark-theme .user-edit-field {
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .user-edit-field label,
+  body.gds-dark-theme .user-edit-field label {
+    font-size: 11px !important;
+    margin-bottom: 6px !important;
+  }
+
+  .user-edit-shell .input,
+  .user-edit-shell select,
+  body.gds-dark-theme .user-edit-shell .input,
+  body.gds-dark-theme .user-edit-shell select {
+    width: 100% !important;
+    min-height: 48px !important;
+    height: 48px !important;
+    border-radius: 12px !important;
+    font-size: 14px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Photo Preview */
+  .user-photo-preview,
+  body.gds-dark-theme .user-photo-preview {
+    padding: 10px 12px !important;
+    border-radius: 14px !important;
+    gap: 12px !important;
+    display: flex !important;
+    align-items: center !important;
+    margin-bottom: 8px !important;
+    box-sizing: border-box !important;
+  }
+
+  .user-photo-preview img,
+  body.gds-dark-theme .user-photo-preview img {
+    width: 52px !important;
+    height: 52px !important;
+    border-radius: 14px !important;
+    object-fit: cover !important;
+    flex-shrink: 0 !important;
+  }
+
+  .user-photo-preview-info strong,
+  body.gds-dark-theme .user-photo-preview-info strong {
+    font-size: 13px !important;
+  }
+
+  .user-photo-preview-info span,
+  body.gds-dark-theme .user-photo-preview-info span {
+    font-size: 11.5px !important;
+  }
+
+  .user-edit-shell input[type="file"],
+  body.gds-dark-theme .user-edit-shell input[type="file"] {
+    width: 100% !important;
+    min-height: 46px !important;
+    padding: 8px 10px !important;
+    font-size: 12.5px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Actions */
+  .user-edit-actions,
+  body.gds-dark-theme .user-edit-actions {
+    display: flex !important;
+    flex-direction: column-reverse !important;
+    gap: 10px !important;
+    margin-top: 8px !important;
+    padding-top: 18px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .user-edit-actions .btn,
+  body.gds-dark-theme .user-edit-actions .btn {
+    width: 100% !important;
+    min-height: 48px !important;
+    height: 48px !important;
+    border-radius: 14px !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    text-decoration: none !important;
+  }
+}

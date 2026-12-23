@@ -1,0 +1,42 @@
+{% extends "warehouse.html" %}
+{% block work %}
+<a style="display:inline-block;margin-top:14px" href="{% url 'warehouse' %}">← Servicios</a>
+<h1>#{{ id }} · {{ client }}</h1>
+<p>Recepción y devoluciones de materiales · El registro es opcional y no condiciona el cierre del servicio.</p>
+{% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}
+{% for v in versions %}
+<article>
+<div class="line"><h2>{% if forloop.first %}Lista vigente{% else %}Lista anterior{% endif %} · {{ v.date }}</h2>
+<a href="{% url 'warehouse_file' id %}?document={{ v.id }}">Descargar lista</a></div>
+{% if v.receive %}
+<form method="post">{% csrf_token %}
+<input type="hidden" name="document" value="{{ v.id }}">
+<button name="action" value="receive">Confirmar que recibí los materiales</button>
+</form>
+{% endif %}
+{% if v.giveback %}
+<form method="post">{% csrf_token %}
+<input type="hidden" name="document" value="{{ v.id }}"><input type="hidden" name="event" value="{{ v.event }}">
+<label>Material<br><input name="material" placeholder="Cable UTP" maxlength="160" required></label>
+<label>Cantidad<br><input type="number" min="0.001" max="999999999.999" step="0.001" name="quantity" required></label>
+<label>Unidad<br><input name="unit" placeholder="metros, piezas…" maxlength="30" required></label>
+<button name="action" value="return">Registrar devolución</button>
+</form>
+<p>Registra cada material que devolviste a Almacén por separado.</p>
+{% endif %}
+{% for r in v.receipts %}
+<p class="notice"><b>{{ r.name }}</b> · Recibido el {{ r.date }}</p>
+{% for entry in r.entries %}<p style="overflow-wrap:anywhere">↳ {{ entry.material }} · <b>{{ entry.quantity }} {{ entry.unit }}</b> · {{ entry.date }}</p>
+{% if entry.confirmed_at %}
+<p class="notice">Recibido en Almacén por <b>{{ entry.confirmed_by }}</b> · {{ entry.confirmed_at }}</p>
+{% elif entry.can_confirm %}
+<form method="post" onsubmit="return confirm('¿Ya recibiste físicamente la cantidad indicada de este material?')">
+{% csrf_token %}<input type="hidden" name="entry" value="{{ entry.id }}">
+<button name="action" value="confirm_return">Confirmar recepción física</button>
+</form>
+{% else %}<small>Sin confirmación de Almacén</small>{% endif %}
+{% empty %}<small>Sin devoluciones registradas</small>{% endfor %}
+{% empty %}<p>Sin recepción registrada</p>{% endfor %}
+</article>
+{% empty %}<article>Almacén todavía no ha subido la lista.</article>{% endfor %}
+{% endblock %}

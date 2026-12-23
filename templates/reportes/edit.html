@@ -1,0 +1,3092 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+
+{% block title %}Editar Reporte #{{ report.id }} | GDS{% endblock %}
+{% block header_title %}Edición de Reporte{% endblock %}
+{% block header_subtitle %}Folio #{{ report.id }}{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{% static 'css/reportes-create.css' %}?v=20261029-signature-dialog-v2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════════════════════
+   GDS · REPORTE EDIT · MATERIAL / GOOGLE STYLE
+   Tema: Blanco Profesional, tipografía Inter, campos Outlined
+══════════════════════════════════════════════════════════════ */
+
+
+*, *::before, *::after { box-sizing: border-box; }
+
+
+/* ── Shell & Layout ─────────────────────────────────────── */
+.g-shell {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 0 0 80px;
+}
+
+.g-layout {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 256px;
+  gap: 20px;
+  align-items: start;
+}
+
+/* ── Top Bar ─────────────────────────────────────────────── */
+.g-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0 20px;
+  border-bottom: 1px solid var(--g-border);
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.g-topbar-left h1 {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--g-text);
+  margin: 0 0 2px;
+  letter-spacing: -0.3px;
+}
+
+.g-topbar-left p {
+  font-size: 13px;
+  color: var(--g-text-sub);
+  margin: 0;
+}
+
+.g-topbar-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.g-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 50px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  border: 1.5px solid var(--g-border);
+  background: var(--g-surface);
+  color: var(--g-text-sub);
+  text-decoration: none;
+  transition: all .15s;
+}
+.g-action-btn:hover { border-color: #adb3ba; background: #f8f9fa; }
+.g-action-btn.pdf { color: #d93025; border-color: rgba(217,48,37,.25); background: rgba(217,48,37,.04); }
+.g-action-btn.pdf:hover { background: rgba(217,48,37,.08); }
+.g-action-btn.ficha { color: var(--g-primary); border-color: rgba(26,115,232,.25); background: rgba(26,115,232,.04); }
+.g-action-btn.ficha:hover { background: rgba(26,115,232,.08); }
+
+/* Estado del monitoreo en vivo del servicio. */
+#liveSyncBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0 0 18px;
+  padding: 13px 16px;
+  border: 1px solid rgba(239, 68, 68, .30);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(239, 68, 68, .08), rgba(245, 158, 11, .06));
+}
+#liveSyncBanner > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+#liveSyncBanner .live-sync-dot {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 10px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 0 5px rgba(239, 68, 68, .14);
+  animation: reportLivePulse 1.8s infinite;
+}
+#liveSyncBanner strong { display: block; color: var(--g-text); font-size: 13px; }
+#liveSyncBanner small { display: block; color: var(--g-text-sub); font-size: 11px; margin-top: 2px; }
+#btnFinishLiveBanner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 9px 15px;
+  border: 0;
+  border-radius: 10px;
+  background: #dc2626;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 5px 14px rgba(220, 38, 38, .22);
+}
+#btnFinishLiveBanner:disabled { opacity: .65; cursor: wait; }
+@keyframes reportLivePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .55; transform: scale(.82); }
+}
+
+
+/* ── Progress Pill ───────────────────────────────────────── */
+.g-progress-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--g-surface);
+  border: 1px solid var(--g-border);
+  border-radius: 50px;
+  padding: 7px 16px;
+  box-shadow: var(--g-shadow-1);
+}
+.g-progress-ring { width: 36px; height: 36px; }
+.g-progress-ring circle { fill: none; stroke-width: 3; stroke-linecap: round; }
+.g-progress-ring .track { stroke: #e8eaed; }
+.g-progress-ring .fill {
+  stroke: var(--g-primary);
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+  transform-origin: center;
+  transform: rotate(-90deg);
+  transition: stroke-dashoffset 0.4s ease;
+}
+.g-progress-label { font-size: 13px; font-weight: 600; color: var(--g-text); }
+
+/* ── Section Card ───────────────────────────────────────── */
+.g-section {
+  background: var(--g-surface);
+  border: 1px solid var(--g-border);
+  border-radius: var(--g-radius-lg);
+  margin-bottom: 16px;
+  overflow: hidden;
+  transition: box-shadow 0.2s;
+}
+.g-section:hover { box-shadow: var(--g-shadow-1); }
+
+/* ── Section Header ─────────────────────────────────────── */
+.g-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px 16px;
+  border-bottom: 1px solid #f1f3f4;
+  gap: 16px;
+}
+.g-sec-head-left { display: flex; align-items: center; gap: 14px; }
+.g-sec-step {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--g-primary);
+  color: var(--g-on-primary);
+  font-size: 15px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(26,115,232,.35);
+}
+.g-sec-step.optional { background: #f1f3f4; color: var(--g-text-sub); box-shadow: none; }
+.g-sec-title { font-size: 15px; font-weight: 600; color: var(--g-text); margin: 0 0 1px; }
+.g-sec-sub   { font-size: 12.5px; color: var(--g-text-sub); margin: 0; }
+.g-chip { font-size: 11px; font-weight: 600; letter-spacing: 0.3px; padding: 3px 10px; border-radius: 50px; }
+.g-chip-req { background: #e8f0fe; color: var(--g-primary); }
+.g-chip-opt { background: #f1f3f4; color: var(--g-text-sub); }
+
+/* ── Section Body ───────────────────────────────────────── */
+.g-sec-body {
+  padding: 24px;
+}
+
+/* ── Fields ─────────────────────────────────────────────── */
+.g-field { position: relative; margin-bottom: 20px; }
+.g-field:last-child { margin-bottom: 0; }
+.g-field label {
+  display: block;
+  font-size: 12px; font-weight: 600;
+  letter-spacing: 0.3px;
+  color: var(--g-text-sub);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+.g-field label .req { color: var(--g-error); margin-left: 2px; }
+
+.g-input, .g-select, .g-textarea {
+  width: 100%;
+  font-family: inherit; font-size: 14px; font-weight: 400;
+  color: var(--g-text);
+  background: var(--g-surface);
+  border: 1.5px solid var(--g-border);
+  border-radius: var(--g-radius-sm);
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+  line-height: 1.5;
+}
+.g-textarea { min-height: 100px; resize: vertical; }
+.g-input::placeholder, .g-textarea::placeholder { color: var(--g-text-ph); }
+.g-input:hover, .g-select:hover, .g-textarea:hover { border-color: #adb3ba; }
+.g-input:focus, .g-select:focus, .g-textarea:focus {
+  border-color: var(--g-border-foc);
+  box-shadow: 0 0 0 2px rgba(26,115,232,.2);
+}
+
+/* ── Grids ──────────────────────────────────────────────── */
+.g-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 20px; }
+.g-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+.g-grid-2:last-child, .g-grid-3:last-child { margin-bottom: 0; }
+.g-grid-2 > .g-field, .g-grid-3 > .g-field { margin-bottom: 0; }
+
+/* ── AI Actions ─────────────────────────────────────────── */
+.g-field-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.g-ai-actions { display: flex; gap: 6px; }
+.g-ai-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; font-size: 11.5px; font-weight: 600;
+  font-family: inherit; border-radius: 50px;
+  border: 1px solid #c5d6f9; background: #e8f0fe; color: var(--g-primary);
+  cursor: pointer; transition: background .15s;
+}
+.g-ai-btn:hover { background: #d2e3fc; }
+
+/* ── Day Row (visitas) ──────────────────────────────────── */
+.g-day-row {
+  border: 1px solid var(--g-border);
+  border-radius: var(--g-radius-md);
+  padding: 16px 18px; margin-bottom: 10px; background: #fafafa;
+}
+.visit-schedule-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:14px; }
+.g-day-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; margin-bottom: 14px; padding-bottom: 10px;
+  border-bottom: 1px solid #ebebeb;
+}
+.g-day-label { font-size: 12.5px; font-weight: 600; color: var(--g-text-sub); display: flex; align-items: center; gap: 6px; }
+.g-add-day-btn {
+  width: 100%; height: 40px;
+  background: transparent; border: 1.5px dashed #c6cacc;
+  border-radius: var(--g-radius-sm);
+  font-size: 13px; font-weight: 600; font-family: inherit;
+  color: var(--g-primary); cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  transition: background .15s, border-color .15s;
+}
+.g-add-day-btn:hover { background: #e8f0fe; border-color: var(--g-primary); }
+
+/* ── Segmented Control ──────────────────────────────────── */
+.g-seg { display: inline-flex; background: #f1f3f4; border-radius: 50px; padding: 4px; gap: 4px; }
+.g-seg-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 20px; border-radius: 50px; border: none;
+  font-size: 13.5px; font-weight: 600; font-family: inherit;
+  color: var(--g-text-sub); background: transparent;
+  cursor: pointer; transition: all .2s;
+}
+.g-seg-btn.active { background: var(--g-surface); color: var(--g-primary); box-shadow: 0 1px 3px rgba(60,64,67,.25); }
+
+/* ── GPS button ─────────────────────────────────────────── */
+.g-gps-btn {
+  width: 100%; height: 40px;
+  background: transparent; border: 1.5px solid var(--g-border);
+  border-radius: var(--g-radius-sm);
+  font-size: 13px; font-weight: 600; font-family: inherit;
+  color: var(--g-primary); cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin-top: 10px; transition: background .15s;
+}
+.g-gps-btn:hover { background: #e8f0fe; border-color: var(--g-primary); }
+
+/* ── Personnel Picker ───────────────────────────────────── */
+.g-picker-btn {
+  width: 100%; height: 42px;
+  background: var(--g-surface); border: 1.5px solid var(--g-border);
+  border-radius: var(--g-radius-sm);
+  font-size: 14px; font-weight: 400; font-family: inherit;
+  color: var(--g-text-ph); cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px; transition: border-color .15s;
+}
+.g-picker-btn:hover { border-color: #adb3ba; }
+
+/* ── Material Row ───────────────────────────────────────── */
+.g-mat-row { display: flex; gap: 10px; margin-bottom: 12px; }
+.g-mat-list { display: grid; gap: 8px; max-height: 300px; overflow-y: auto; scrollbar-width: thin; }
+.g-empty-state {
+  text-align: center; padding: 24px;
+  border: 1.5px dashed #dadce0; border-radius: var(--g-radius-md);
+  color: var(--g-text-sub); font-size: 13px; font-weight: 500;
+}
+
+/* ── Photo Actions ──────────────────────────────────────── */
+.g-photo-actions { display: flex; gap: 10px; margin-bottom: 14px; }
+.g-photo-btn {
+  flex: 1; height: 42px;
+  font-size: 13.5px; font-weight: 600; font-family: inherit;
+  border-radius: var(--g-radius-sm); cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: all .15s;
+}
+.g-photo-btn-primary { background: var(--g-primary); color: #fff; border: none; }
+.g-photo-btn-primary:hover { background: var(--g-primary-dk); }
+.g-photo-btn-outline { background: transparent; color: var(--g-primary); border: 1.5px solid var(--g-primary); }
+.g-photo-btn-outline:hover { background: #e8f0fe; }
+
+/* ── Existing Photos Grid ───────────────────────────────── */
+.g-existing-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.g-photo-card {
+  position: relative;
+  border-radius: var(--g-radius-md);
+  overflow: hidden;
+  border: 1px solid var(--g-border);
+  background: var(--g-surface);
+  box-shadow: var(--g-shadow-1);
+  transition: all 0.2s;
+}
+.g-photo-card:hover { transform: translateY(-2px); border-color: var(--g-primary); box-shadow: 0 4px 12px rgba(26,115,232,.15); }
+.g-photo-card img { width: 100%; height: 120px; object-fit: cover; display: block; }
+.g-photo-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px 4px;
+  font-size: 11px;
+  color: var(--g-text-sub);
+  background: #fafbfc;
+  border-top: 1px solid #f1f3f4;
+}
+.g-photo-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  color: var(--g-text);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.g-photo-time { font-size: 10px; color: var(--g-text-sub); white-space: nowrap; flex-shrink: 0; }
+.g-photo-card .g-photo-desc { padding: 8px; border-top: 1px solid #f1f3f4; }
+.g-photo-del {
+  position: absolute; top: 6px; right: 6px;
+  width: 28px; height: 28px;
+  background: rgba(253,232,230,.95);
+  color: #d93025;
+  border: 1px solid rgba(217,48,37,.2);
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s; z-index: 10;
+}
+.g-photo-del:hover { background: #d93025; color: #fff; }
+
+/* ── Sidebar ─────────────────────────────────────────────── */
+.g-sidebar { position: sticky; top: 90px; }
+.g-side-card {
+  background: var(--g-surface); border: 1px solid var(--g-border);
+  border-radius: var(--g-radius-lg); padding: 14px 8px;
+}
+.g-side-label {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.5px;
+  text-transform: uppercase; color: var(--g-text-sub);
+  padding: 0 12px 8px; display: block;
+}
+.g-side-list { list-style: none; padding: 0; margin: 0; }
+.g-side-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 12px; border-radius: var(--g-radius-md);
+  cursor: pointer; font-size: 13px; font-weight: 500;
+  color: var(--g-text-sub); transition: all .15s;
+}
+.g-side-item:hover { background: #f1f3f4; color: var(--g-text); }
+.g-side-item.active { background: #e8f0fe; color: var(--g-primary); font-weight: 600; }
+.g-side-dot {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 2px solid currentColor;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; flex-shrink: 0;
+}
+.g-side-item.active .g-side-dot { background: var(--g-primary); border-color: var(--g-primary); color: #fff; }
+.g-side-divider { height: 1px; background: #f1f3f4; margin: 8px 12px; }
+
+/* ── Floating Submit Bar ────────────────────────────────── */
+.g-submit-bar {
+  position: sticky; bottom: 16px; z-index: 500;
+  background: rgba(255,255,255,0.97);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--g-border);
+  border-radius: var(--g-radius-lg);
+  padding: 12px 20px;
+  box-shadow: var(--g-shadow-2);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; margin-top: 20px;
+}
+.g-submit-info { display: flex; align-items: center; gap: 8px; color: var(--g-text-sub); font-size: 13px; font-weight: 500; }
+.g-submit-btn {
+  height: 42px; padding: 0 28px;
+  background: var(--g-primary); color: #fff;
+  border: none; border-radius: 50px;
+  font-size: 14px; font-weight: 600; font-family: inherit;
+  cursor: pointer; display: flex; align-items: center; gap: 8px;
+  box-shadow: 0 1px 4px rgba(26,115,232,.4);
+  transition: background .15s, box-shadow .15s;
+}
+.g-submit-btn:hover { background: var(--g-primary-dk); box-shadow: 0 2px 8px rgba(26,115,232,.5); }
+
+/* ── Responsive ─────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .g-layout { grid-template-columns: 1fr; }
+  .g-sidebar { display: none; }
+  .g-grid-2, .g-grid-3 { grid-template-columns: 1fr; }
+  .g-seg { flex-direction: column; width: 100%; }
+}
+
+/* ==========================================================================
+   TIME STAMP BUTTONS (ESTILO SITE SURVEY PREMIUM)
+   ========================================================================== */
+.time-stamp-btn {
+  width: 100% !important;
+  min-height: 56px !important;
+  height: 56px !important;
+  border: 1px solid rgba(142, 197, 255, .28) !important;
+  border-radius: 16px !important;
+  padding: 8px 14px !important;
+  background: linear-gradient(135deg, rgba(15, 35, 62, .94), rgba(6, 16, 31, .96)) !important;
+  color: #dceaff !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  text-align: left !important;
+  cursor: pointer !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 8px 20px rgba(0, 0, 0, .16) !important;
+  transition: transform .16s ease, border-color .16s ease, background .16s ease, box-shadow .16s ease !important;
+  box-sizing: border-box !important;
+  font-family: inherit !important;
+}
+
+.time-stamp-btn:hover {
+  transform: translateY(-1px) !important;
+  border-color: rgba(105, 172, 255, .72) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 12px 28px rgba(47, 140, 255, .14) !important;
+}
+
+.time-stamp-icon {
+  width: 38px !important;
+  height: 38px !important;
+  flex: 0 0 38px !important;
+  border-radius: 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #8ec5ff !important;
+  background: rgba(47, 140, 255, .14) !important;
+  border: 1px solid rgba(142, 197, 255, .24) !important;
+}
+
+.time-stamp-copy {
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+}
+
+.time-stamp-copy strong {
+  color: #f8fbff !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.time-stamp-copy small {
+  color: #9fb2ce !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1.1 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.time-stamp-btn.is-marked {
+  border-color: rgba(34, 197, 94, .55) !important;
+  background: linear-gradient(135deg, rgba(11, 74, 54, .88), rgba(9, 28, 39, .96)) !important;
+}
+
+.time-stamp-btn.is-marked .time-stamp-icon {
+  color: #bbf7d0 !important;
+  background: rgba(34, 197, 94, .25) !important;
+  border-color: rgba(74, 222, 128, .45) !important;
+}
+
+.time-stamp-btn.is-marked .time-stamp-copy strong {
+  color: #dcfce7 !important;
+}
+
+.time-stamp-btn.is-marked .time-stamp-copy small {
+  color: #86efac !important;
+  font-size: 12px !important;
+}
+
+.time-stamp-btn.needs-review {
+  border-color: rgba(245, 158, 11, .54) !important;
+  background: linear-gradient(135deg, rgba(92, 58, 12, .74), rgba(9, 18, 32, .96)) !important;
+}
+
+.time-stamp-btn.needs-review .time-stamp-icon {
+  color: #fde68a !important;
+  background: rgba(245, 158, 11, .18) !important;
+  border-color: rgba(245, 158, 11, .42) !important;
+}
+
+/* Light theme overrides */
+body.gds-light-theme .time-stamp-btn,
+body:not(.gds-dark-theme) .time-stamp-btn {
+  background: #ffffff !important;
+  border: 1.5px solid #cbd5e1 !important;
+  border-radius: 16px !important;
+  color: #0f172a !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+}
+
+body.gds-light-theme .time-stamp-btn:hover,
+body:not(.gds-dark-theme) .time-stamp-btn:hover {
+  border-color: #1a73e8 !important;
+  background: #f8faff !important;
+}
+
+body.gds-light-theme .time-stamp-btn .time-stamp-icon,
+body:not(.gds-dark-theme) .time-stamp-btn .time-stamp-icon {
+  background: #e8f0fe !important;
+  border: 1px solid #c5d6f9 !important;
+  color: #1a73e8 !important;
+}
+
+body.gds-light-theme .time-stamp-btn .time-stamp-copy strong,
+body:not(.gds-dark-theme) .time-stamp-btn .time-stamp-copy strong {
+  color: #1e293b !important;
+}
+
+body.gds-light-theme .time-stamp-btn .time-stamp-copy small,
+body:not(.gds-dark-theme) .time-stamp-btn .time-stamp-copy small {
+  color: #64748b !important;
+}
+
+body.gds-light-theme .time-stamp-btn.is-marked,
+body:not(.gds-dark-theme) .time-stamp-btn.is-marked {
+  border-color: #22c55e !important;
+  background: #f0fdf4 !important;
+}
+
+body.gds-light-theme .time-stamp-btn.is-marked .time-stamp-icon,
+body:not(.gds-dark-theme) .time-stamp-btn.is-marked .time-stamp-icon {
+  background: #dcfce7 !important;
+  border-color: #86efac !important;
+  color: #16a34a !important;
+}
+
+body.gds-light-theme .time-stamp-btn.is-marked .time-stamp-copy strong,
+body:not(.gds-dark-theme) .time-stamp-btn.is-marked .time-stamp-copy strong {
+  color: #15803d !important;
+}
+
+body.gds-light-theme .time-stamp-btn.is-marked .time-stamp-copy small,
+body:not(.gds-dark-theme) .time-stamp-btn.is-marked .time-stamp-copy small {
+  color: #16a34a !important;
+}
+
+/* Modal for changing or updating time */
+.g-time-modal {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 99999 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 16px !important;
+  background: rgba(4, 9, 18, 0.78) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.2s ease !important;
+}
+
+.g-time-modal.is-open {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+.g-time-modal-dialog {
+  width: 100% !important;
+  max-width: 360px !important;
+  background: linear-gradient(135deg, rgba(16, 32, 54, 0.98), rgba(9, 18, 32, 0.98)) !important;
+  border: 1px solid rgba(142, 197, 255, 0.3) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  padding: 22px !important;
+  transform: translateY(12px) scale(0.97) !important;
+  transition: transform 0.2s ease !important;
+}
+
+.g-time-modal.is-open .g-time-modal-dialog {
+  transform: translateY(0) scale(1) !important;
+}
+
+.g-time-modal-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin-bottom: 16px !important;
+  padding-bottom: 12px !important;
+  border-bottom: 1px solid rgba(142, 197, 255, 0.15) !important;
+}
+
+.g-time-modal-head h3 {
+  margin: 0 !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #f7faff !important;
+}
+
+.g-time-modal-close {
+  background: transparent !important;
+  border: none !important;
+  color: #9fb2ce !important;
+  font-size: 22px !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  padding: 4px !important;
+  border-radius: 8px !important;
+}
+
+.g-time-modal-now-btn {
+  width: 100% !important;
+  min-height: 44px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  border-radius: 12px !important;
+  border: 1px solid rgba(74, 222, 128, 0.35) !important;
+  background: linear-gradient(135deg, rgba(16, 75, 48, 0.9), rgba(10, 36, 26, 0.95)) !important;
+  color: #bbf7d0 !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+  cursor: pointer !important;
+  transition: all 0.16s ease !important;
+}
+
+.g-time-modal-divider {
+  display: flex !important;
+  align-items: center !important;
+  margin: 14px 0 !important;
+  text-align: center !important;
+  color: #88a0bf !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+}
+
+.g-time-modal-divider::before,
+.g-time-modal-divider::after {
+  content: '' !important;
+  flex: 1 !important;
+  border-bottom: 1px solid rgba(142, 197, 255, 0.15) !important;
+}
+
+.g-time-modal-divider span {
+  padding: 0 10px !important;
+}
+
+.g-time-modal-manual-row {
+  display: flex !important;
+  gap: 8px !important;
+  align-items: center !important;
+}
+
+.g-time-modal-manual-input {
+  flex: 1 !important;
+  height: 42px !important;
+  padding: 0 12px !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(142, 197, 255, 0.3) !important;
+  background: rgba(3, 10, 20, 0.85) !important;
+  color: #f7faff !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color-scheme: dark !important;
+  text-align: center !important;
+}
+
+.g-time-modal-save-btn {
+  height: 42px !important;
+  padding: 0 16px !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(142, 197, 255, 0.35) !important;
+  background: linear-gradient(135deg, rgba(47, 140, 255, 0.9), rgba(10, 80, 180, 0.95)) !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+  cursor: pointer !important;
+}
+
+.g-time-modal-clear-btn {
+  display: block !important;
+  width: 100% !important;
+  margin-top: 12px !important;
+  padding: 6px !important;
+  background: transparent !important;
+  border: none !important;
+  color: #f87171 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  text-align: center !important;
+}
+
+
+/* ========================================================
+   RESPONSIVE MOVIL (max-width: 640px)
+   ======================================================== */
+@media (max-width: 640px) {
+  .visit-schedule-summary { grid-template-columns: 1fr; }
+
+  /* -- Shell & layout -- */
+  .g-shell {
+    padding: 0 0 90px;
+  }
+  .g-layout {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 0 10px;
+  }
+  .g-sidebar {
+    display: none !important;
+  }
+
+  /* -- Top bar -- */
+  .g-topbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px 14px;
+  }
+  .g-topbar-left h1 {
+    font-size: 18px;
+    line-height: 1.2;
+  }
+  .g-topbar-left p {
+    font-size: 12px;
+  }
+  .g-topbar-actions {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .g-action-btn {
+    font-size: 12px;
+    padding: 8px 12px;
+    min-height: 40px;
+  }
+
+  /* -- Live sync banner -- */
+  #liveSyncBanner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    margin: 0 10px 10px;
+    border-radius: 12px;
+  }
+  #liveSyncBanner > div {
+    width: 100%;
+  }
+  #btnFinishLiveBanner,
+  #btnAdminFinish {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+  #btnCalibrateGps {
+    width: 100%;
+    justify-content: center;
+    min-height: 40px;
+  }
+  #liveGpsIndicator {
+    width: 100%;
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* -- Sections -- */
+  .g-section {
+    padding: 14px 14px 18px;
+    margin-bottom: 10px;
+    border-radius: 14px;
+  }
+  .g-sec-head {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .g-sec-title {
+    font-size: 15px;
+  }
+  .g-sec-sub {
+    font-size: 11px;
+  }
+  .g-sec-body {
+    padding: 0;
+  }
+
+  /* -- Grids stacking -- */
+  .g-grid-2,
+  .g-grid-3 {
+    grid-template-columns: 1fr !important;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .g-grid-2:last-child,
+  .g-grid-3:last-child {
+    margin-bottom: 0;
+  }
+  .g-visit-time-row {
+    grid-template-columns: 1fr !important;
+    gap: 10px;
+  }
+
+  /* -- Inputs & fields -- */
+  .g-field {
+    margin-bottom: 14px;
+  }
+  .g-input,
+  .g-select,
+  .g-textarea {
+    font-size: 16px;   /* prevents iOS auto-zoom */
+    padding: 12px 14px;
+    border-radius: 10px;
+  }
+  .g-textarea {
+    min-height: 80px;
+  }
+  .g-field > label,
+  .g-field label {
+    font-size: 12px;
+    margin-bottom: 5px;
+  }
+
+  /* -- Timestamp / visit stamp buttons -- */
+  .time-stamp-btn,
+  .visita-stamp-btn {
+    min-height: 48px !important;
+    padding: 10px 16px !important;
+    font-size: 13px !important;
+    width: 100% !important;
+    box-sizing: border-box;
+  }
+
+  /* -- Segmented controls -- */
+  .g-seg {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+  .g-seg-opt {
+    flex: 1 1 calc(50% - 6px) !important;
+    text-align: center !important;
+    min-height: 40px !important;
+    font-size: 12px !important;
+    padding: 6px 8px !important;
+  }
+
+  /* -- Photo section -- */
+  .g-photo-actions {
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+  .g-photo-btn {
+    width: 100% !important;
+    min-height: 50px !important;
+    font-size: 14px !important;
+    justify-content: center !important;
+  }
+  .g-existing-photos {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important;
+  }
+  #livePhotoUploadStatus {
+    font-size: 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
+  }
+  #livePhotoCount {
+    font-size: 11px;
+    padding: 3px 8px;
+  }
+
+  /* -- Submit bar -- */
+  .g-submit-bar {
+    flex-direction: column-reverse !important;
+    gap: 10px !important;
+    padding: 14px 14px !important;
+  }
+  .g-submit-bar > div {
+    width: 100% !important;
+  }
+  .g-submit-btn {
+    width: 100% !important;
+    justify-content: center !important;
+    min-height: 50px !important;
+    font-size: 15px !important;
+  }
+
+  /* -- GPS map container -- */
+  #liveMapContainer,
+  #mapContainer {
+    height: 220px !important;
+    border-radius: 10px;
+  }
+
+  /* -- Visit card -- */
+  .g-visit-card {
+    padding: 12px !important;
+    border-radius: 12px;
+  }
+  .g-visit-header {
+    font-size: 12px;
+  }
+
+  /* -- Material rows -- */
+  .g-mat-row {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+  .g-mat-remove-btn {
+    width: 100% !important;
+    min-height: 40px !important;
+  }
+
+  /* -- Modals (time picker) -- */
+  .g-time-modal-inner {
+    padding: 18px 16px !important;
+    border-radius: 16px !important;
+    margin: 12px !important;
+  }
+
+  /* -- Photo live cards -- */
+  .live-photo-card {
+    font-size: 12px;
+  }
+  .live-photo-card img {
+    max-height: 140px;
+    object-fit: cover;
+  }
+
+}
+
+.mobile-section-nav { display: none; }
+
+@media (max-width: 760px) {
+  #formReporte {
+    display: block;
+    min-width: 0;
+  }
+
+  .g-shell:has(#formReporte) {
+    width: 100%;
+    max-width: 100%;
+    padding: 8px 10px calc(180px + env(safe-area-inset-bottom, 0px));
+    overflow: visible;
+  }
+
+  #formReporte #liveSyncBanner,
+  #formReporte #assignedLiveBanner {
+    position: relative;
+    margin: 0 0 12px;
+    padding: 14px;
+    border-radius: 16px;
+  }
+
+  #formReporte #liveSyncBanner strong,
+  #formReporte #assignedLiveBanner strong {
+    font-size: 14px;
+  }
+
+  #formReporte #liveSyncBanner small,
+  #formReporte #assignedLiveBanner small {
+    display: block;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  #formReporte #btnStartAssignedLive {
+    width: 100%;
+    min-height: 48px;
+    justify-content: center;
+  }
+
+  #formReporte .mobile-section-nav {
+    position: sticky;
+    top: calc(58px + env(safe-area-inset-top, 0px));
+    z-index: 450;
+    display: flex;
+    gap: 8px;
+    margin: 0 -2px 14px;
+    padding: 8px 2px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    background: var(--g-surface, #fff);
+    border-radius: 14px;
+  }
+
+  #formReporte .mobile-section-nav::-webkit-scrollbar { display: none; }
+
+  #formReporte .mobile-section-nav a {
+    display: inline-flex;
+    min-height: 40px;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 7px;
+    padding: 0 12px;
+    border: 1px solid var(--g-border, #dbe3ec);
+    border-radius: 999px;
+    color: var(--g-text-sub, #475569);
+    background: var(--g-surface, #fff);
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none;
+    white-space: nowrap;
+    scroll-snap-align: start;
+  }
+
+  #formReporte .mobile-section-nav a span {
+    display: inline-flex;
+    width: 22px;
+    height: 22px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: #fff;
+    background: #2563eb;
+    font-size: 11px;
+  }
+
+  #formReporte .g-section {
+    margin: 0 0 14px;
+    padding: 0;
+    border-radius: 18px;
+    scroll-margin-top: 120px;
+  }
+
+  #formReporte .g-sec-head {
+    min-height: 64px;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0;
+    padding: 14px;
+  }
+
+  #formReporte .g-sec-head-left {
+    min-width: 0;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  #formReporte .g-sec-step {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    border-radius: 12px;
+    font-size: 14px;
+  }
+
+  #formReporte .g-sec-title {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+
+  #formReporte .g-sec-sub {
+    margin-top: 3px;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  #formReporte .g-chip {
+    min-height: 24px;
+    flex: 0 0 auto;
+    padding: 0 8px;
+    font-size: 10px;
+  }
+
+  #formReporte .g-sec-body {
+    padding: 14px;
+  }
+
+  #formReporte .g-grid-2,
+  #formReporte .g-grid-3,
+  #formReporte .visita-fields,
+  #formReporte .g-visit-time-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  #formReporte .g-grid-2,
+  #formReporte .g-grid-3 {
+    margin-bottom: 14px;
+  }
+
+  #formReporte .g-grid-2:last-child,
+  #formReporte .g-grid-3:last-child {
+    margin-bottom: 0;
+  }
+
+  #formReporte .g-field {
+    min-width: 0;
+    margin-bottom: 14px;
+  }
+
+  #formReporte .g-grid-2 > .g-field,
+  #formReporte .g-grid-3 > .g-field {
+    margin-bottom: 0;
+  }
+
+  #formReporte .g-input,
+  #formReporte .g-select,
+  #formReporte .g-textarea,
+  #formReporte .g-picker-btn,
+  #formReporte input[type="file"] {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 11px 13px;
+    border-radius: 13px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  #formReporte .g-textarea { min-height: 112px; }
+
+  #formReporte .g-field label {
+    margin-bottom: 6px;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  #formReporte .g-ai-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  #formReporte .g-ai-btn,
+  #formReporte .g-gps-btn,
+  #formReporte .g-add-day-btn,
+  #formReporte .g-photo-btn,
+  #formReporte .g-picker-btn,
+  #formReporte .time-stamp-btn,
+  #formReporte .visita-stamp-btn {
+    min-height: 48px;
+  }
+
+  #formReporte .g-seg {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+    padding: 5px;
+    border-radius: 14px;
+  }
+
+  #formReporte .g-seg-btn {
+    min-height: 44px;
+    justify-content: center;
+    padding: 8px;
+    border-radius: 10px;
+    font-size: 13px;
+  }
+
+  #formReporte .g-photo-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  #formReporte .g-existing-photos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  #formReporte .g-photo-card img { height: 104px; }
+
+  #formReporte .g-day-row {
+    padding: 12px;
+    border-radius: 14px;
+  }
+
+  #formReporte .g-day-head {
+    align-items: center;
+    gap: 8px;
+  }
+
+  #formReporte .g-submit-bar {
+    position: fixed;
+    right: 12px;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    left: 12px;
+    z-index: 600;
+    display: flex;
+    flex-direction: row !important;
+    gap: 10px;
+    margin: 0;
+    padding: 10px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, .96);
+    box-shadow: 0 10px 32px rgba(15, 23, 42, .2);
+  }
+
+  #formReporte .g-submit-info { display: none; }
+
+  #formReporte .g-submit-bar > div:last-child {
+    display: flex !important;
+    width: 100% !important;
+    gap: 8px;
+    align-items: center;
+  }
+
+  #formReporte .g-submit-bar > div:last-child > a {
+    display: inline-flex;
+    min-width: 86px;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 12px !important;
+    border-radius: 13px !important;
+    font-size: 13px !important;
+  }
+
+  #formReporte .g-submit-bar .g-submit-btn {
+    width: auto !important;
+    min-width: 0;
+    min-height: 48px;
+    flex: 1 1 auto;
+    flex-direction: row;
+    justify-content: center;
+    padding: 8px 12px;
+    border-radius: 13px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  #formReporte #liveMapContainer,
+  #formReporte #mapContainer {
+    height: 240px;
+    border-radius: 14px;
+  }
+
+  body.gds-dark-theme .g-shell #formReporte .g-input,
+  body.gds-dark-theme .g-shell #formReporte .g-select,
+  body.gds-dark-theme .g-shell #formReporte .g-textarea,
+  body.gds-dark-theme .g-shell #formReporte .g-picker-btn {
+    min-height: 48px !important;
+    font-size: 16px !important;
+  }
+
+  body.gds-dark-theme .g-shell #formReporte .g-sec-body {
+    padding: 14px !important;
+  }
+
+  body.gds-dark-theme .g-shell #formReporte .g-submit-bar {
+    position: fixed !important;
+    right: 12px !important;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+    left: 12px !important;
+    display: flex !important;
+    grid-template-columns: none !important;
+    flex-direction: row !important;
+    padding: 10px !important;
+  }
+
+  body.gds-dark-theme .g-shell #formReporte .g-submit-bar > div:last-child {
+    display: flex !important;
+    grid-template-columns: none !important;
+  }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.spin {
+  animation: spin 1s linear infinite;
+  display: inline-block;
+}
+
+</style>
+<link rel="stylesheet" href="{% static 'css/reportes-create-dark.css' %}?v=20261028-mobile-v1">
+<link rel="stylesheet" href="{% static 'css/reportes-edit-dark.css' %}?v=20261029-mobile-form-v1">
+{% endblock %}
+
+{% block content %}
+<div class="shell g-shell{% if user.role == 'proyectista' or user.role == 'proyectistas' %} is-readonly-report{% endif %}">
+  {% if user.role == 'admin' %}
+    <div style="display:flex;justify-content:flex-end;margin:0 0 14px;">
+      <a href="{% url 'reportes.admin_expenses' report.id %}" style="display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;border:1px solid var(--g-border);background:var(--g-surface);color:var(--g-text);font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 4px 14px rgba(15,23,42,.06);">
+        <i data-lucide="wallet-cards" style="width:17px;height:17px;color:var(--g-primary);"></i>
+        Gastos administrativos
+      </a>
+    </div>
+  {% endif %}
+  {% if request.user.role == 'admin' or request.user.role == 'tecnicos' or request.user.role == 'tecnico' %}
+  {% if report.material_lists.exists %}
+  <a href="{% url 'warehouse_file' report.pk %}" style="display:inline-block;margin:8px 0;padding:10px 16px;border-radius:10px;background:#155bbb;color:white;text-decoration:none">Descargar lista de Almacén</a>
+  <a href="{% url 'material_history' report.pk %}" style="display:inline-block;padding:10px 14px;background:#145db0;color:white;border-radius:10px">Recepción y devoluciones</a>
+  {% endif %}
+  {% endif %}
+  <form id="formReporte" method="POST" action="{% url 'reportes.update' report.id %}" enctype="multipart/form-data" autocomplete="off">
+    {% csrf_token %}
+
+    {% if report.is_en_progreso %}
+    <div id="liveSyncBanner" role="status" aria-live="polite">
+      <div>
+        <span class="live-sync-dot" aria-hidden="true"></span>
+        <div>
+          <strong>Servicio en curso · salida de oficina {{ report.hora_inicio|time:'H:i'|default:'registrada' }}</strong>
+          <small id="syncStatusBadge">Registra por separado la llegada y salida de cada visita en sitio.</small>
+        </div>
+      </div>
+      <button type="button" id="btnFinishLiveBanner">
+        <i data-lucide="check-circle-2" style="width:16px;height:16px;"></i>
+        Registrar regreso a oficina
+      </button>
+    </div>
+    {% elif user.role == 'tecnico' or user.role == 'tecnicos' %}
+    <div id="assignedLiveBanner" role="status" aria-live="polite" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 18px;margin:0 0 18px;border:1px solid rgba(47,125,241,.28);border-radius:14px;background:linear-gradient(135deg,rgba(47,125,241,.10),rgba(33,162,232,.06));">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <i data-lucide="radio" style="width:22px;height:22px;color:#2f7df1;"></i>
+        <div><strong style="display:block;">Servicio asignado</strong><small>Registra la salida cuando el equipo parta de la oficina.</small></div>
+      </div>
+      <button type="button" id="btnStartAssignedLive" style="display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;padding:10px 16px;background:linear-gradient(135deg,#2f7df1,#21a2e8);color:#fff;font-weight:800;cursor:pointer;">
+        <i data-lucide="navigation" style="width:16px;height:16px;"></i> Registrar salida de oficina
+      </button>
+    </div>
+    {% endif %}
+
+    {% if is_locked %}
+    <div id="deadlineLockedBanner" role="alert" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px 20px;margin:0 0 18px;border:1px solid rgba(239,68,68,.4);border-radius:14px;background:linear-gradient(135deg,rgba(239,68,68,.16),rgba(185,28,28,.10));">
+      <div style="display:flex;align-items:flex-start;gap:14px;">
+        <i data-lucide="lock" style="width:24px;height:24px;color:#ef4444;flex-shrink:0;margin-top:2px;"></i>
+        <div>
+          <strong style="display:block;color:#ef4444;font-size:15px;margin-bottom:3px;">
+            Edición bloqueada · Plazo de entrega vencido
+          </strong>
+          <span style="color:var(--g-text,#e2e8f0);font-size:13px;line-height:1.4;display:block;">
+            El tiempo límite establecido para este reporte venció el <strong>{{ report.fecha_limite_entrega|date:"d/m/Y H:i" }}</strong> ({{ report.tiempo_restante_info.texto }}). 
+            La entrega quedó marcada como retrasada. Contacta a un administrador para solicitar el desbloqueo o prórroga.
+          </span>
+        </div>
+      </div>
+    </div>
+    {% elif report.fecha_limite_entrega and report.status != 'completado' %}
+      {% if report.tiempo_restante_info.estado == 'por_vencer' %}
+      <div role="status" style="display:flex;align-items:center;gap:12px;padding:12px 18px;margin:0 0 16px;border-radius:12px;border:1px solid rgba(234,179,8,.35);background:rgba(234,179,8,.10);color:#eab308;font-size:13px;font-weight:700;">
+        <i data-lucide="alert-triangle" style="width:20px;height:20px;flex-shrink:0;"></i>
+        <span>Atención: El plazo de entrega vence en {{ report.tiempo_restante_info.texto }} ({{ report.fecha_limite_entrega|date:"d/m/Y H:i" }}). Concluye y guarda el reporte a tiempo para evitar su bloqueo.</span>
+      </div>
+      {% else %}
+      <div role="status" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;margin:0 0 16px;border-radius:12px;border:1px solid rgba(59,130,246,.25);background:rgba(59,130,246,.08);color:var(--g-text);font-size:12px;">
+        <span style="display:flex;align-items:center;gap:8px;">
+          <i data-lucide="clock" style="width:16px;height:16px;color:#3b82f6;"></i>
+          Tiempo límite de entrega: <strong>{{ report.fecha_limite_entrega|date:"d/m/Y H:i" }}</strong>
+        </span>
+        <span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;background:rgba(59,130,246,.2);color:#3b82f6;font-weight:800;font-size:11px;">
+          {{ report.tiempo_restante_info.texto }}
+        </span>
+      </div>
+      {% endif %}
+    {% endif %}
+
+    <nav class="mobile-section-nav" aria-label="Ir a sección del servicio">
+      <a href="#sec-cliente"><span>1</span> Cliente</a>
+      <a href="#sec-tiempo"><span>2</span> Visitas</a>
+      <a href="#sec-gps"><span>3</span> GPS</a>
+      {% if user.role == 'admin' or user.role == 'admin_ventas' %}<a href="#sec-personal"><span>4</span> Personal</a>{% endif %}
+      <a href="#sec-tipo"><span>5</span> Servicio</a>
+      <a href="#sec-materiales"><span>6</span> Materiales</a>
+      <a href="#sec-fotos"><span>7</span> Fotos</a>
+      <a href="#sec-cierre"><span>8</span> Cierre</a>
+    </nav>
+
+    {# — SECCIÓN 7: EVIDENCIA FOTOGRÁFICA — #}
+        
+{# ── SECCIÓN 1: CLIENTE ── #}
+<div class="g-section animate-in" id="sec-cliente">
+  <div class="g-sec-head">
+    <div class="g-sec-head-left">
+      <div class="g-sec-step">1</div>
+      <div>
+        <p class="g-sec-title">Información del cliente</p>
+        <p class="g-sec-sub">Datos de contacto y ubicación del sitio de servicio</p>
+      </div>
+    </div>
+    <span class="g-chip g-chip-opt">Opcional</span>
+  </div>
+  <div class="g-sec-body">
+    <div class="g-field">
+      <label>Nombre o razón social <span class="req">*</span></label>
+      <input name="cliente" class="g-input req" placeholder="Empresa u organización" value="{{ report.cliente|default:'' }}">
+    </div>
+    <div class="g-grid-2">
+      <div class="g-field">
+        <label>Dirección del sitio <span class="req">*</span></label>
+        <input name="direccion" class="g-input req" placeholder="Calle, número, colonia" value="{{ report.direccion|default:'' }}">
+      </div>
+      <div class="g-field">
+        <label>Municipio / Ciudad <span class="req">*</span></label>
+        <input name="ciudad" class="g-input req" placeholder="Xalapa, Ver" value="{{ report.ciudad|default:'' }}">
+      </div>
+    </div>
+    <div class="g-grid-2">
+      <div class="g-field" style="margin-bottom:0">
+        <label>Teléfono de contacto</label>
+        <input name="cliente_telefono" class="g-input" placeholder="+52 228 000-0000" value="{{ report.cliente_telefono|default:'' }}">
+      </div>
+      <div class="g-field" style="margin-bottom:0">
+        <label>Contacto</label>
+        <input name="cliente_contacto" class="g-input" placeholder="Nombre de contacto" value="{{ report.cliente_contacto|default:'' }}">
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ── SECCIÓN 2: VISITAS ── #}
+<div class="g-section animate-in" id="sec-tiempo">
+  <div class="g-sec-head">
+    <div class="g-sec-head-left">
+      <div class="g-sec-step">2</div>
+      <div>
+        <p class="g-sec-title">Registro de visitas</p>
+        <p class="g-sec-sub">Días de servicio y horarios de trabajo en sitio</p>
+      </div>
+    </div>
+    <span class="g-chip g-chip-req">Obligatorio</span>
+  </div>
+  <div class="g-sec-body">
+    <div id="visitasContainer">
+      {% for visita in report.visitas.all %}
+      <div class="g-day-row" data-index="{{ forloop.counter }}">
+        <input type="hidden" name="visita_id" value="{{ visita.id }}">
+        <div class="g-day-head">
+          <i data-lucide="calendar" style="width:15px;height:15px;color:#5f6368;"></i>
+          <span class="g-day-label"><span class="visita-num">Día {{ forloop.counter }} de visita</span></span>
+          {% if visita.resumen_diario %}
+            <span class="g-chip" style="margin-left:auto;background:rgba(16,185,129,.12);color:#059669;border:1px solid rgba(16,185,129,.28);">Finalizada</span>
+            <a href="{% url 'reportes.visit.export_pdf' report.id visita.id %}" target="_blank" class="g-chip" style="text-decoration:none;color:#dc2626;border:1px solid rgba(220,38,38,.22);">PDF del día</a>
+            <a href="{% url 'reportes.visit.export_word' report.id visita.id %}" class="g-chip" style="text-decoration:none;color:#2563eb;border:1px solid rgba(37,99,235,.22);">Word del día</a>
+          {% elif visita.estado_documentacion == 'en_progreso' %}
+            <span class="g-chip" style="margin-left:auto;background:rgba(37,99,235,.12);color:#2563eb;border:1px solid rgba(37,99,235,.25);">Jornada en curso</span>
+          {% else %}
+            <span class="g-chip g-chip-opt" style="margin-left:auto;">Pendiente</span>
+          {% endif %}
+          {% if user.role == 'admin' and not forloop.first and visita.estado_documentacion == 'pendiente' %}
+          <button type="button" class="g-remove-day-btn" onclick="const row = this.closest('.g-day-row'); const removed = document.createElement('input'); removed.type = 'hidden'; removed.name = 'visita_eliminar'; removed.value = '{{ visita.id }}'; row.replaceWith(removed)">
+            <i data-lucide="x" style="width:14px;"></i>
+          </button>
+          {% endif %}
+        </div>
+        {% if user.role == 'admin' %}
+        <div class="g-grid-3">
+          <div class="g-field" style="margin-bottom:0">
+            <label>Fecha programada <span class="req">*</span></label>
+            <input type="date" name="visita_fecha" class="g-input req visita-fecha-input" value="{{ visita.fecha|date:'Y-m-d' }}">
+          </div>
+          <div class="g-field" style="margin-bottom:0">
+            <label>Inicio programado <span class="req">*</span></label>
+            <input type="time" name="visita_inicio" class="g-input req visita-inicio-input" value="{{ visita.hora_inicio|time:'H:i' }}">
+          </div>
+          <div class="g-field" style="margin-bottom:0">
+            <label>Fin programado <span class="req">*</span></label>
+            <input type="time" name="visita_fin" class="g-input req visita-fin-input" value="{{ visita.hora_fin|time:'H:i' }}">
+          </div>
+        </div>
+        <div class="g-field visit-personnel-field" style="margin:14px 0 0;">
+          <label>Personal de esta visita <span class="g-chip g-chip-opt" style="margin-left:6px;">Técnicos, proyectistas y soporte</span></label>
+          <button type="button" class="g-picker-btn btn picker visit-personnel-picker" data-role="visita">
+            <span>Seleccionar personal de la visita</span>
+            <i data-lucide="users" style="width:16px;color:#5f6368;"></i>
+          </button>
+          <div class="chips visit-personnel-chips" style="margin-top:8px;"></div>
+          <input type="hidden" name="visita_personal" class="visit-personnel-input" value="{{ visita.personal|default:'' }}">
+        </div>
+        <div class="g-field" style="margin:14px 0 0;">
+          <label>Conductor de esta visita <span class="g-chip g-chip-opt" style="margin-left:6px;">Opcional</span></label>
+          <select name="visita_conductor_id" class="g-input visit-driver-select" data-selected="{{ visita.conductor_id|default:'' }}">
+            <option value="">Sin conductor asignado</option>
+            {% for conductor in conductores %}
+              <option value="{{ conductor.id }}" {% if visita.conductor_id == conductor.id %}selected{% endif %}>{{ conductor.name }} · {{ conductor.get_role_display }}</option>
+            {% endfor %}
+          </select>
+          <p class="g-helper">Se agrega también al personal de la visita y se identifica ante Parque Vehicular.</p>
+        </div>
+        <div class="g-field" style="margin:14px 0 0;">
+          <label>Colaboradores externos de esta visita</label>
+          <textarea name="visita_colaboradores_externos" class="g-textarea" style="min-height:80px;" placeholder="Nombre, empresa, contacto o función de apoyo">{{ visita.colaboradores_externos|default:'' }}</textarea>
+          <p class="g-helper">Registro informativo. No crea usuarios ni concede acceso al sistema.</p>
+        </div>
+        <div style="margin-top:14px;padding:11px 12px;border:1px solid var(--g-border);border-radius:10px;background:rgba(16,185,129,.05);font-size:12px;color:var(--g-text-sub);">
+          <strong style="color:var(--g-text);">Ejecución real:</strong>
+          {% if visita.hora_inicio_real or visita.hora_fin_real %}
+            {{ visita.fecha_real|date:'d/m/Y'|default:'Sin fecha' }} ·
+            {{ visita.hora_inicio_real|time:'H:i'|default:'--:--' }} a {{ visita.hora_fin_real|time:'H:i'|default:'En curso' }}
+          {% else %}
+            pendiente de registro por el técnico.
+          {% endif %}
+        </div>
+        {% else %}
+        <div class="visit-schedule-summary">
+          <div style="padding:11px;border:1px solid var(--g-border);border-radius:10px;background:var(--g-surface);">
+            <small style="display:block;color:var(--g-text-sub);font-weight:700;">Fecha programada</small>
+            <strong style="color:var(--g-text);">{{ visita.fecha|date:'d/m/Y'|default:'Sin programar' }}</strong>
+          </div>
+          <div style="padding:11px;border:1px solid var(--g-border);border-radius:10px;background:var(--g-surface);">
+            <small style="display:block;color:var(--g-text-sub);font-weight:700;">Horario programado</small>
+            <strong style="color:var(--g-text);">{% if visita.hora_inicio or visita.hora_fin %}{{ visita.hora_inicio|time:'H:i'|default:'--:--' }} - {{ visita.hora_fin|time:'H:i'|default:'--:--' }}{% else %}Sin programar{% endif %}</strong>
+          </div>
+          <div style="padding:11px;border:1px solid var(--g-border);border-radius:10px;background:var(--g-surface);">
+            <small style="display:block;color:var(--g-text-sub);font-weight:700;">Personal</small>
+            <strong style="color:var(--g-text);">{{ visita.personal|default:'Sin especificar' }}</strong>
+          </div>
+          {% if visita.conductor %}
+          <div style="padding:11px;border:1px solid var(--g-border);border-radius:10px;background:var(--g-surface);">
+            <small style="display:block;color:var(--g-text-sub);font-weight:700;">Conductor</small>
+            <strong style="color:var(--g-text);">{{ visita.conductor.name }}</strong>
+          </div>
+          {% endif %}
+          {% if visita.colaboradores_externos %}
+          <div style="padding:11px;border:1px solid var(--g-border);border-radius:10px;background:var(--g-surface);">
+            <small style="display:block;color:var(--g-text-sub);font-weight:700;">Colaboradores externos</small>
+            <strong style="color:var(--g-text);white-space:pre-line;">{{ visita.colaboradores_externos }}</strong>
+          </div>
+          {% endif %}
+        </div>
+        {% if not visita.resumen_diario and user.role == 'tecnico' or not visita.resumen_diario and user.role == 'tecnicos' %}
+        <input type="hidden" name="visita_fecha_real" value="{% if visita.fecha_real %}{{ visita.fecha_real|date:'Y-m-d' }}{% endif %}">
+        <div class="g-grid-2">
+          <div class="g-field" style="margin-bottom:0">
+            <label>Llegada al sitio</label>
+            <input type="hidden" name="visita_inicio_real" class="visita-inicio-real-input" value="{{ visita.hora_inicio_real|time:'H:i' }}">
+            <button type="button" class="time-stamp-btn visita-stamp-btn" data-time-marker="visita_inicio_real" data-empty-label="Marcar llegada al sitio">
+              <span class="time-stamp-icon"><i data-lucide="play" style="width:16px;"></i></span>
+              <span class="time-stamp-copy">
+                <strong data-time-label>{% if visita.hora_inicio_real %}Llegada: {{ visita.hora_inicio_real|time:'H:i' }}{% else %}Marcar llegada al sitio{% endif %}</strong>
+                <small data-time-helper>{% if visita.hora_inicio_real %}Hora real registrada{% else %}Tomará la hora actual{% endif %}</small>
+              </span>
+            </button>
+          </div>
+          <div class="g-field" style="margin-bottom:0">
+            <label>Salida del sitio</label>
+            <input type="hidden" name="visita_fin_real" class="visita-fin-real-input" value="{{ visita.hora_fin_real|time:'H:i' }}">
+            <button type="button" class="time-stamp-btn visita-stamp-btn" data-time-marker="visita_fin_real" data-empty-label="Marcar salida del sitio">
+              <span class="time-stamp-icon"><i data-lucide="square" style="width:16px;"></i></span>
+              <span class="time-stamp-copy">
+                <strong data-time-label>{% if visita.hora_fin_real %}Salida: {{ visita.hora_fin_real|time:'H:i' }}{% else %}Marcar salida del sitio{% endif %}</strong>
+                <small data-time-helper>{% if visita.hora_fin_real %}Hora real registrada{% else %}Tomará la hora actual{% endif %}</small>
+              </span>
+            </button>
+          </div>
+        </div>
+        {% elif visita.hora_inicio_real or visita.hora_fin_real %}
+        <div style="padding:11px 12px;border:1px solid var(--g-border);border-radius:10px;background:rgba(16,185,129,.05);font-size:12px;color:var(--g-text-sub);">
+          <strong style="color:var(--g-text);">Ejecución real:</strong>
+          {{ visita.fecha_real|date:'d/m/Y'|default:'Sin fecha' }} ·
+          {{ visita.hora_inicio_real|time:'H:i'|default:'--:--' }} a {{ visita.hora_fin_real|time:'H:i'|default:'En curso' }}
+        </div>
+        {% endif %}
+        {% endif %}
+        {% if visita.hora_salida_oficina or visita.hora_regreso_oficina %}
+        <div class="visit-schedule-summary" style="margin-top:14px;">
+          <div style="padding:11px;border:1px solid var(--g-border);border-radius:10px;background:var(--g-surface);">
+            <small style="display:block;color:var(--g-text-sub);font-weight:700;">Salida de oficina</small>
+            <strong style="color:var(--g-text);">{{ visita.fecha_salida_oficina|date:'d/m/Y'|default:'' }} {{ visita.hora_salida_oficina|time:'H:i'|default:'Pendiente' }}</strong>
+          </div>
+          <div style="padding:11px;border:1px solid var(--g-border);border-radius:10px;background:var(--g-surface);">
+            <small style="display:block;color:var(--g-text-sub);font-weight:700;">Regreso a oficina</small>
+            <strong style="color:var(--g-text);">{{ visita.fecha_regreso_oficina|date:'d/m/Y'|default:'' }} {{ visita.hora_regreso_oficina|time:'H:i'|default:'Pendiente' }}</strong>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+      {% empty %}
+      {% if user.role == 'admin' %}
+      <div class="g-day-row" data-index="1">
+        <input type="hidden" name="visita_id" value="">
+        <div class="g-day-head">
+          <i data-lucide="calendar" style="width:15px;height:15px;color:#5f6368;"></i>
+          <span class="g-day-label"><span class="visita-num">Día 1 de visita</span></span>
+        </div>
+        <div class="g-grid-3">
+          <div class="g-field" style="margin-bottom:0">
+            <label>Fecha programada <span class="req">*</span></label>
+            <input type="date" name="visita_fecha" class="g-input req visita-fecha-input">
+          </div>
+          <div class="g-field" style="margin-bottom:0">
+            <label>Inicio programado <span class="req">*</span></label>
+            <input type="time" name="visita_inicio" class="g-input req visita-inicio-input">
+          </div>
+          <div class="g-field" style="margin-bottom:0">
+            <label>Fin programado <span class="req">*</span></label>
+            <input type="time" name="visita_fin" class="g-input req visita-fin-input">
+          </div>
+        </div>
+        <div class="g-field visit-personnel-field" style="margin:14px 0 0;">
+          <label>Personal de esta visita <span class="g-chip g-chip-opt" style="margin-left:6px;">Técnicos, proyectistas y soporte</span></label>
+          <button type="button" class="g-picker-btn btn picker visit-personnel-picker" data-role="visita">
+            <span>Seleccionar personal de la visita</span>
+            <i data-lucide="users" style="width:16px;color:#5f6368;"></i>
+          </button>
+          <div class="chips visit-personnel-chips" style="margin-top:8px;"></div>
+          <input type="hidden" name="visita_personal" class="visit-personnel-input">
+        </div>
+        <div class="g-field" style="margin:14px 0 0;">
+          <label>Conductor de esta visita <span class="g-chip g-chip-opt" style="margin-left:6px;">Opcional</span></label>
+          <select name="visita_conductor_id" class="g-input visit-driver-select">
+            <option value="">Sin conductor asignado</option>
+            {% for conductor in conductores %}
+              <option value="{{ conductor.id }}">{{ conductor.name }} · {{ conductor.get_role_display }}</option>
+            {% endfor %}
+          </select>
+          <p class="g-helper">Se agrega también al personal de la visita y se identifica ante Parque Vehicular.</p>
+        </div>
+        <div class="g-field" style="margin:14px 0 0;">
+          <label>Colaboradores externos de esta visita</label>
+          <textarea name="visita_colaboradores_externos" class="g-textarea" style="min-height:80px;" placeholder="Nombre, empresa, contacto o función de apoyo"></textarea>
+          <p class="g-helper">Registro informativo. No crea usuarios ni concede acceso al sistema.</p>
+        </div>
+      </div>
+      {% elif user.role == 'tecnico' or user.role == 'tecnicos' %}
+      <div class="g-day-row" data-index="1" data-unscheduled-visit="true">
+        <input type="hidden" name="visita_id" value="unscheduled">
+        <input type="hidden" name="visita_fecha_real" value="">
+        <div class="g-day-head">
+          <i data-lucide="map-pin" style="width:15px;height:15px;color:#5f6368;"></i>
+          <span class="g-day-label"><span class="visita-num">Registro de estancia en sitio</span></span>
+        </div>
+        <div class="g-empty-state" style="margin-bottom:14px;">La visita aún no tiene horario programado. Puedes registrar normalmente tu llegada y salida del sitio.</div>
+        <div class="g-grid-2">
+          <div class="g-field" style="margin-bottom:0">
+            <label>Llegada al sitio</label>
+            <input type="hidden" name="visita_inicio_real" class="visita-inicio-real-input" value="">
+            <button type="button" class="time-stamp-btn visita-stamp-btn" data-time-marker="visita_inicio_real" data-empty-label="Marcar llegada al sitio">
+              <span class="time-stamp-icon"><i data-lucide="play" style="width:16px;"></i></span>
+              <span class="time-stamp-copy">
+                <strong data-time-label>Marcar llegada al sitio</strong>
+                <small data-time-helper>Tomará la hora actual</small>
+              </span>
+            </button>
+          </div>
+          <div class="g-field" style="margin-bottom:0">
+            <label>Salida del sitio</label>
+            <input type="hidden" name="visita_fin_real" class="visita-fin-real-input" value="">
+            <button type="button" class="time-stamp-btn visita-stamp-btn" data-time-marker="visita_fin_real" data-empty-label="Marcar salida del sitio">
+              <span class="time-stamp-icon"><i data-lucide="square" style="width:16px;"></i></span>
+              <span class="time-stamp-copy">
+                <strong data-time-label>Marcar salida del sitio</strong>
+                <small data-time-helper>Tomará la hora actual</small>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="g-empty-state">Administración aún no ha programado visitas para este reporte.</div>
+      {% endif %}
+      {% endfor %}
+    </div>
+    {% if user.role == 'admin' %}
+    <button type="button" id="btnAddVisita" class="g-add-day-btn" style="margin-top:4px;">
+      <i data-lucide="plus" style="width:15px;height:15px;"></i> Agregar otro día de visita
+    </button>
+    {% endif %}
+  </div>
+</div>
+
+{# ── SECCIÓN 3: GPS ── #}
+<div class="g-section animate-in" id="sec-gps">
+  <div class="g-sec-head">
+    <div class="g-sec-head-left">
+      <div class="g-sec-step optional">3</div>
+      <div>
+        <p class="g-sec-title">Ubicación GPS</p>
+        <p class="g-sec-sub">Coordenadas técnicas del sitio para mapas y seguimiento</p>
+      </div>
+    </div>
+    <span class="g-chip g-chip-opt">Opcional</span>
+  </div>
+  <div class="g-sec-body">
+    <div class="g-grid-2">
+      <div class="g-field"><label>Latitud</label><input type="text" name="lat" id="lat" class="g-input" placeholder="19.540000" value="{{ report.lat|default:'' }}"></div>
+      <div class="g-field"><label>Longitud</label><input type="text" name="lng" id="lng" class="g-input" placeholder="-96.920000" value="{{ report.lng|default:'' }}"></div>
+    </div>
+    <button type="button" id="btnGPS" class="g-gps-btn">
+      <i data-lucide="navigation" style="width:15px;height:15px;"></i> Capturar coordenadas GPS actuales
+    </button>
+    <p id="gpsStatus" class="g-helper"></p>
+  </div>
+</div>
+
+{# ── SECCIÓN 4: PERSONAL ── #}
+{% if user.role == 'admin' %}
+<div class="g-section animate-in" id="sec-personal">
+  <div class="g-sec-head">
+    <div class="g-sec-head-left">
+      <div class="g-sec-step">4</div>
+      <div>
+        <p class="g-sec-title">Personal asignado</p>
+        <p class="g-sec-sub">Personal interno responsable del reporte técnico</p>
+      </div>
+    </div>
+    <span class="g-chip g-chip-req">Obligatorio</span>
+  </div>
+  <div class="g-sec-body">
+    <div class="g-grid-2">
+      <div class="g-field">
+        <label>Técnicos en sitio <span class="req">*</span> <span class="badge" id="countTecnicos" style="margin-left:4px;">0</span></label>
+        <button type="button" class="g-picker-btn btn picker" data-role="tecnicos"{% if user.role != 'admin' %} disabled aria-disabled="true"{% endif %}>
+          <span>Seleccionar personas</span><i data-lucide="users" style="width:16px;color:#5f6368;"></i>
+        </button>
+        <div class="chips" id="chipsTecnicos" style="margin-top:8px;"></div>
+        <input type="hidden" name="tecnicos" id="tecnicosInput" class="req" value="{{ report.tecnicos|default:'' }}">
+      </div>
+      <div class="g-field">
+        <label>Proyectista <span class="req">*</span> <span class="badge" id="countProyectista" style="margin-left:4px;">0</span></label>
+        <button type="button" class="g-picker-btn btn picker" data-role="proyectista"{% if user.role != 'admin' %} disabled aria-disabled="true"{% endif %}>
+          <span>Seleccionar</span><i data-lucide="user-check" style="width:16px;color:#5f6368;"></i>
+        </button>
+        <div class="chips" id="chipsProyectista" style="margin-top:8px;"></div>
+        <input type="hidden" name="proyectista" id="proyectistaInput" class="req" value="{{ report.proyectista|default:'' }}">
+      </div>
+      <div class="g-field" style="margin-top:16px;grid-column:1/-1;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+          <label style="display:flex;align-items:center;gap:6px;margin:0;">
+            <i data-lucide="clock" style="width:15px;height:15px;color:var(--g-primary);"></i>
+            Fecha y hora límite de entrega (SLA)
+          </label>
+          {% if report.fue_retrasado %}
+            <span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;background:rgba(239,68,68,0.15);color:#ef4444;font-size:11px;font-weight:800;border:1px solid rgba(239,68,68,0.3);">
+              <i data-lucide="alert-circle" style="width:12px;height:12px;"></i> Registrado con retraso
+            </span>
+          {% endif %}
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input type="datetime-local" name="fecha_limite_entrega" id="fechaLimiteEntrega" class="g-input" value="{{ report.fecha_limite_entrega|date:'Y-m-d\TH:i' }}" style="max-width:280px;"{% if user.role != 'admin' %} disabled{% endif %}>
+          {% if user.role == 'admin' %}
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button type="button" class="btn-preset-deadline" data-hours="12" style="padding:6px 10px;border-radius:8px;border:1px solid var(--g-border);background:var(--g-surface);font-size:11px;font-weight:700;cursor:pointer;color:var(--g-text);">+12h</button>
+              <button type="button" class="btn-preset-deadline" data-hours="24" style="padding:6px 10px;border-radius:8px;border:1px solid var(--g-border);background:var(--g-surface);font-size:11px;font-weight:700;cursor:pointer;color:var(--g-text);">+24h</button>
+              <button type="button" class="btn-preset-deadline" data-hours="48" style="padding:6px 10px;border-radius:8px;border:1px solid var(--g-border);background:var(--g-surface);font-size:11px;font-weight:700;cursor:pointer;color:var(--g-text);">+48h</button>
+              <button type="button" class="btn-preset-deadline" data-hours="72" style="padding:6px 10px;border-radius:8px;border:1px solid var(--g-border);background:var(--g-surface);font-size:11px;font-weight:700;cursor:pointer;color:var(--g-text);">+72h</button>
+            </div>
+          {% endif %}
+        </div>
+        <small style="color:var(--g-text-sub);font-size:11px;display:block;margin-top:4px;">
+          Estado actual: <strong>{{ report.tiempo_restante_info.texto }}</strong>. Al vencer este plazo sin haber concluido el reporte, la captura se bloquea para el técnico.
+        </small>
+        {% if report.desbloqueado_por %}
+          <small style="color:#38bdf8;font-size:11px;display:block;margin-top:4px;">
+            Desbloqueado por <strong>{{ report.desbloqueado_por.name }}</strong> el {{ report.desbloqueado_at|date:'d/m/Y H:i' }}{% if report.motivo_desbloqueo %} &bull; Motivo: {{ report.motivo_desbloqueo }}{% endif %}
+          </small>
+        {% endif %}
+
+        {% if user.role == 'admin' %}
+          {% if report.esta_vencido or report.bloqueado_por_retraso %}
+            <div style="margin-top:14px;padding:12px 14px;border-radius:10px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.3);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+              <div>
+                <strong style="color:#ef4444;font-size:13px;display:block;">
+                  <i data-lucide="lock" style="width:14px;height:14px;vertical-align:-2px;"></i> Reporte bloqueado para técnicos
+                </strong>
+                <span style="font-size:12px;color:var(--g-text-sub);">El plazo expiró. Puedes otorgar una prórroga para que continúen.</span>
+              </div>
+              <button type="button" class="g-submit-btn" onclick="document.getElementById('modalDesbloquear').showModal()" style="background:#ef4444;border-color:#dc2626;padding:7px 14px;font-size:12px;">
+                <i data-lucide="unlock" style="width:14px;height:14px;"></i> Desbloquear y dar prórroga
+              </button>
+            </div>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{# ── SECCIÓN 5: TIPO DE SERVICIO ── #}
+<div class="g-section animate-in" id="sec-tipo">
+  <div class="g-sec-head">
+    <div class="g-sec-head-left">
+      <div class="g-sec-step">5</div>
+      <div>
+        <p class="g-sec-title">Tipo de servicio y descripción</p>
+        <p class="g-sec-sub">Modalidad de trabajo y actividades ejecutadas</p>
+      </div>
+    </div>
+    <span class="g-chip g-chip-req">Obligatorio</span>
+  </div>
+  <div class="g-sec-body">
+    <div class="g-field">
+      <label>Tipo de servicio <span class="req">*</span></label>
+      <div class="g-seg" id="tipoSegment" style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="g-seg-btn{% if report.tipo_servicio == 'Programado' %} active{% endif %}" data-value="Programado" onclick="window.setTipo('Programado')">
+          <i data-lucide="calendar-check" style="width:14px;"></i> Programado
+        </button>
+        <button type="button" class="g-seg-btn{% if report.tipo_servicio == 'Falla' %} active{% endif %}" data-value="Falla" onclick="window.setTipo('Falla')">
+          <i data-lucide="alert-triangle" style="width:14px;"></i> Falla
+        </button>
+      </div>
+      <input type="hidden" name="tipo_servicio" id="tipoHidden" value="{{ report.tipo_servicio|default:'' }}">
+    </div>
+
+    {# Box Programado #}
+    <div id="boxProgramado" class="conditional" style="{% if report.tipo_servicio == 'Programado' %}display:block{% else %}display:none{% endif %};margin-top:4px;">
+      <div class="g-field" style="margin-bottom:0">
+        <div class="g-field-head">
+          <label style="margin:0;">Descripción del servicio programado <span class="req">*</span></label>
+          <div class="g-ai-actions">
+            <button type="button" class="g-ai-btn" onclick="processAudioField('inst_descripcion')"><i data-lucide="mic" style="width:12px;"></i> Audio</button>
+            <button type="button" class="g-ai-btn" onclick="refineField('inst_descripcion')"><i data-lucide="sparkles" style="width:12px;"></i> IA</button>
+          </div>
+        </div>
+        <textarea name="inst_descripcion" id="inst_descripcion" class="g-textarea req" placeholder="Describa a detalle las tareas ejecutadas en sitio...">{{ report.inst_descripcion|default:'' }}</textarea>
+      </div>
+    </div>
+
+    {# Box Falla #}
+    <div id="boxFalla" class="conditional" style="{% if report.tipo_servicio == 'Falla' %}display:block{% else %}display:none{% endif %};margin-top:4px;">
+      <div class="g-field">
+        <label>Falla reportada <span class="req">*</span></label>
+        <button type="button" class="g-picker-btn btn" id="btnFalla" style="width:100%;">
+          <span id="fallaLabel">{{ report.falla_comun|default:'Seleccionar del catalogo de fallas...' }}</span>
+          <i data-lucide="chevron-down" style="width:16px;color:#5f6368;"></i>
+        </button>
+        <input type="hidden" name="falla_comun" id="fallaHidden" value="{{ report.falla_comun|default:'' }}">
+      </div>
+      <div class="g-field" id="boxOtraFalla" style="{% if report.falla_otro %}display:block{% else %}display:none{% endif %}">
+        <label>Especificar falla personalizada</label>
+        <input name="falla_otro" class="g-input" placeholder="Describa la falla si no aparece en el catalogo" value="{{ report.falla_otro|default:'' }}">
+      </div>
+      <div class="g-field" style="margin-bottom:0">
+        <div class="g-field-head">
+          <label style="margin:0;">Solucion aplicada <span class="req">*</span></label>
+          <div class="g-ai-actions">
+            <button type="button" class="g-ai-btn" onclick="processAudioField('solucion')"><i data-lucide="mic" style="width:12px;"></i> Audio</button>
+            <button type="button" class="g-ai-btn" onclick="refineField('solucion')"><i data-lucide="sparkles" style="width:12px;"></i> IA</button>
+          </div>
+        </div>
+        <textarea name="solucion" id="solucion" class="g-textarea req" placeholder="Como se soluciono el problema?">{{ report.solucion|default:'' }}</textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ── SECCIÓN 6: MATERIALES ── #}
+<div class="g-section animate-in" id="sec-materiales">
+  <div class="g-sec-head">
+    <div class="g-sec-head-left">
+      <div class="g-sec-step optional">6</div>
+      <div>
+        <p class="g-sec-title">Materiales e insumos</p>
+        <p class="g-sec-sub">Refacciones, herramientas consumidas y observaciones</p>
+      </div>
+    </div>
+    <span class="g-chip g-chip-opt">Opcional</span>
+  </div>
+  <div class="g-sec-body">
+    <div class="g-mat-row" style="display:flex;gap:10px;align-items:center;margin-bottom:12px;">
+      <input class="g-input" id="matSearch" placeholder="Escriba el nombre del material o refaccion..." style="flex:1;">
+      <button type="button" class="g-submit-btn" id="matAdd" style="border-radius:4px;height:42px;padding:0 20px;font-size:13px;">
+        <i data-lucide="plus" style="width:14px;"></i> Agregar
+      </button>
+    </div>
+    <div id="matList" class="g-mat-list">
+      <div class="g-empty-state">No se han agregado materiales aun</div>
+    </div>
+    <div class="g-field" style="margin-top:18px;margin-bottom:0">
+      <label>Notas adicionales sobre insumos</label>
+      <textarea name="materiales_extras" class="g-textarea" style="min-height:70px;" placeholder="Herramientas especiales o consumibles no catalogados...">{{ report.materiales_extras|default:'' }}</textarea>
+    </div>
+  </div>
+</div>
+
+<div class="g-section animate-in" id="sec-fotos">
+          <div class="g-sec-head">
+            <div class="g-sec-head-left">
+              <div class="g-sec-step optional">7</div>
+              <div>
+                <p class="g-sec-title">Evidencia Fotográfica</p>
+                <p class="g-sec-sub">Fotografías del servicio transmitidas en vivo</p>
+              </div>
+            </div>
+            <span class="g-chip g-chip-opt" style="background:rgba(16,185,129,0.12);color:#10b981;border-color:rgba(16,185,129,0.3);">
+              <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#10b981;margin-right:4px;"></span>En vivo
+            </span>
+          </div>
+          <div class="g-sec-body">
+            {# Inputs para captura directa de cámara y galería #}
+            <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
+            <input id="fotoInput" type="file" name="fotos" accept="image/*" multiple hidden>
+
+            <div class="g-photo-actions" style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+              <button type="button" class="g-photo-btn g-photo-btn-primary" onclick="abrirCamara()" style="flex:1;min-width:140px;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:10px;font-weight:700;">
+                <i data-lucide="camera" style="width:17px;height:17px;"></i> Tomar Foto
+              </button>
+              <button type="button" class="g-photo-btn g-photo-btn-outline" onclick="abrirGaleria()" style="flex:1;min-width:140px;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:10px;font-weight:600;">
+                <i data-lucide="image" style="width:17px;height:17px;"></i> Desde Galería
+              </button>
+            </div>
+
+            {# Barra de estado de transmisión en tiempo real #}
+            <div id="livePhotoUploadStatus" style="display:none;align-items:center;gap:10px;padding:10px 14px;border-radius:8px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.3);color:#38bdf8;font-size:12px;margin-bottom:14px;">
+              <i data-lucide="loader-2" class="spin" style="width:16px;height:16px;"></i>
+              <span id="livePhotoUploadText">Comprimiendo y transmitiendo foto en tiempo real...</span>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <span style="font-size:11px;font-weight:700;color:var(--g-text-sub);text-transform:uppercase;letter-spacing:0.5px;">
+                Evidencias Registradas (<strong id="totalPhotosCount" style="color:var(--g-text);">{{ report.photos.count }}</strong>)
+              </span>
+              <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#10b981;font-weight:600;">
+                <span style="width:6px;height:6px;border-radius:50%;background:#10b981;"></span> Transmisión activa
+              </span>
+            </div>
+
+            <div class="g-existing-photos" id="existingPhotosContainer">
+              {% for photo in report.photos.all %}
+                <div class="g-photo-card" id="existing-photo-{{ photo.id }}" data-photo-id="{{ photo.id }}">
+                  <div style="position:relative;">
+                    <img src="/media/{{ photo.path }}" alt="Foto evidencia">
+                    {% if user.role == 'admin' or photo.user_id == user.id %}
+                    <button type="button" class="g-photo-del" onclick="eliminarFotoEnVivo({{ photo.id }})" title="Eliminar foto">
+                      <i data-lucide="trash-2" style="width:12px;height:12px;"></i>
+                    </button>
+                    {% endif %}
+                  </div>
+                  <div class="g-photo-meta">
+                    <span class="g-photo-author" title="Subida por {% if photo.user %}{{ photo.user.name|default:photo.user.username }}{% else %}Sin autor{% endif %}">
+                      <i data-lucide="user" style="width:11px;height:11px;flex-shrink:0;"></i>
+                      {% if photo.user %}{{ photo.user.name|default:photo.user.username }}{% else %}Sin autor{% endif %}
+                    </span>
+                    <span class="g-photo-time">{{ photo.created_at|date:"d/m H:i" }}</span>
+                  </div>
+                  <div class="g-photo-desc">
+                    <input type="text" name="existing_foto_descripcion[{{ photo.id }}]" class="g-input live-photo-caption-input" data-photo-id="{{ photo.id }}" style="font-size:11px;padding:5px 8px;" value="{{ photo.descripcion|default:'' }}" placeholder="Descripción...">
+                  </div>
+                </div>
+              {% empty %}
+                <div id="emptyPhotosHelp" style="grid-column: 1 / -1; text-align: center; padding: 24px 12px; color: var(--g-text-sub); border: 1px dashed var(--g-border); border-radius: 10px;">
+                  <i data-lucide="camera" style="width:28px;height:28px;opacity:0.4;margin-bottom:6px;"></i>
+                  <p style="margin:0;font-size:13px;font-weight:600;color:var(--g-text);">Sin fotografías registradas</p>
+                  <small style="font-size:11px;">Toma una foto o sube de galería; se transmitirá al instante a supervisión.</small>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        {# ── SECCIÓN 8: CIERRE Y LOGÍSTICA ── #}
+        <div class="g-section animate-in" id="sec-cierre">
+          <div class="g-sec-head">
+            <div class="g-sec-head-left">
+              <div class="g-sec-step">8</div>
+              <div>
+                <p class="g-sec-title">Cierre y Logística</p>
+                <p class="g-sec-sub">Recepción por el cliente, firma y validación final</p>
+              </div>
+            </div>
+            <span class="g-chip g-chip-opt">Opcional</span>
+          </div>
+          <div class="g-sec-body">
+            {% if user.role == 'admin' or user.role == 'admin_ventas' or user.role == 'cotizadores' %}
+              <div class="g-grid-2">
+                <div class="g-field">
+                  <label>Forma de Pago</label>
+                  <select name="forma_pago" class="g-select">
+                    <option value="Credito" {% if report.forma_pago == 'Credito' %}selected{% endif %}>Crédito</option>
+                    <option value="Contado" {% if report.forma_pago == 'Contado' %}selected{% endif %}>Contado</option>
+                    <option value="Cheque" {% if report.forma_pago == 'Cheque' %}selected{% endif %}>Cheque</option>
+                    <option value="Transferencia" {% if report.forma_pago == 'Transferencia' %}selected{% endif %}>Transferencia</option>
+                  </select>
+                </div>
+              </div>
+            {% endif %}
+            <div class="g-grid-2">
+              <div class="g-field">
+                <label>Validado por</label>
+                <input name="validado_por" class="g-input" value="{{ report.validado_por|default:'' }}" placeholder="Nombre del cliente que autoriza">
+              </div>
+              <div class="g-field">
+                <label>Referencia / Puesto</label>
+                <input name="validado_ref" class="g-input" value="{{ report.validado_ref|default:'' }}" placeholder="Ej. Gerente de sucursal">
+              </div>
+            </div>
+            <div class="g-field signature-field">
+              <label>Firma del cliente</label>
+              <div class="client-signature-preview" id="firmaClientePreviewBox" hidden>
+                <img id="firmaClientePreview" alt="Firma del cliente guardada">
+              </div>
+              <p class="client-signature-hint">Toque el botón para abrir el espacio de firma.</p>
+              <input type="hidden" name="firma_cliente" id="firmaClienteInput" value="{{ report.firma_cliente|default:'' }}">
+              <div class="client-signature-actions">
+                <button type="button" id="btnAbrirFirma" class="g-photo-btn g-photo-btn-outline">Firmar cliente</button>
+                <span id="firmaClienteEstado" class="client-signature-state">{% if report.firma_cliente %}Firma registrada{% else %}Sin firma registrada{% endif %}</span>
+              </div>
+            </div>
+            <div class="g-field">
+              <label>Notas Internas</label>
+              <textarea name="notas" class="g-textarea" placeholder="Notas adicionales para uso interno">{{ report.notas|default:'' }}</textarea>
+            </div>
+          </div>
+        </div>
+
+        <dialog id="firmaClienteDialog" class="client-signature-dialog" aria-labelledby="firmaClienteDialogTitle">
+          <div class="client-signature-dialog-inner">
+            <header class="client-signature-dialog-header">
+              <div>
+                <h2 id="firmaClienteDialogTitle">Firma del cliente</h2>
+                <p>Firme dentro del recuadro usando el dedo o un lápiz digital.</p>
+              </div>
+              <button type="button" id="btnCancelarFirma" class="client-signature-close" aria-label="Cancelar firma">×</button>
+            </header>
+            <div class="client-signature-dialog-pad">
+              <canvas id="firmaClienteCanvas" aria-label="Área para dibujar la firma del cliente"></canvas>
+            </div>
+            <div class="client-signature-dialog-toolbar">
+              <button type="button" id="btnDeshacerFirma" class="g-photo-btn g-photo-btn-outline" disabled>Deshacer trazo</button>
+              <button type="button" id="btnLimpiarFirma" class="g-photo-btn g-photo-btn-outline">Limpiar</button>
+              <span class="client-signature-dialog-spacer"></span>
+              <button type="button" id="btnCancelarFirmaSecundario" class="g-photo-btn g-photo-btn-outline">Cancelar</button>
+              <button type="button" id="btnGuardarFirma" class="g-submit-btn">Usar esta firma</button>
+            </div>
+          </div>
+        </dialog>
+
+        {# ── BARRA DE SUBMIT ── #}
+        <div class="g-submit-bar">
+          <div class="g-submit-info">
+            <i data-lucide="{% if user.role == 'proyectista' or user.role == 'proyectistas' %}eye{% else %}save{% endif %}" style="width:16px;height:16px;"></i>
+            <span>Reporte #{{ report.id }} &bull; {{ report.cliente|default:"Sin cliente" }}</span>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <a href="{% url 'reportes.index' %}" style="font-size:13px;font-weight:600;color:var(--g-text-sub);text-decoration:none;padding:8px 14px;border-radius:50px;border:1px solid var(--g-border);background:var(--g-surface);">{% if user.role == 'proyectista' or user.role == 'proyectistas' or is_locked %}Volver{% else %}Cancelar{% endif %}</a>
+            {% if user.role != 'proyectista' and user.role != 'proyectistas' %}
+              {% if is_locked and user.role != 'admin_ventas' and user.role != 'cotizadores' %}
+                <span style="display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:50px;background:rgba(239,68,68,0.15);color:#ef4444;font-size:13px;font-weight:800;border:1px solid rgba(239,68,68,0.3);">
+                  <i data-lucide="lock" style="width:16px;height:16px;"></i> Bloqueado por retraso
+                </span>
+              {% else %}
+                <button type="submit" class="g-submit-btn">
+                  <i data-lucide="save" style="width:16px;height:16px;"></i> {% if user.role == 'admin_ventas' or user.role == 'cotizadores' %}Guardar datos del cliente{% else %}Actualizar Reporte{% endif %}
+                </button>
+              {% endif %}
+            {% endif %}
+          </div>
+        </div>
+
+        <input type="file" id="audioInput" accept="audio/*,.mp3,.wav,.m4a,.ogg,.opus,.aac,.webm" style="display:none;">
+        <div id="deletedPhotosContainer"></div>
+      </div>
+
+      {# ── SIDEBAR ÍNDICE ── #}
+      <aside class="g-sidebar">
+        <div class="g-side-card">
+          <span class="g-side-label">Índice de Secciones</span>
+          <ul class="g-side-list">
+            <li class="g-side-item" onclick="goTo('sec-cliente')">
+              <span class="g-side-dot">1</span> Cliente
+            </li>
+            <li class="g-side-item" onclick="goTo('sec-tiempo')">
+              <span class="g-side-dot">2</span> Visitas
+            </li>
+            <li class="g-side-item" onclick="goTo('sec-gps')">
+              <span class="g-side-dot">3</span> GPS
+            </li>
+            <li class="g-side-item" onclick="goTo('sec-personal')">
+              <span class="g-side-dot">4</span> Personal
+            </li>
+            <li class="g-side-item" onclick="goTo('sec-tipo')">
+              <span class="g-side-dot">5</span> Servicio
+            </li>
+            <div class="g-side-divider"></div>
+            <li class="g-side-item" onclick="goTo('sec-materiales')">
+              <span class="g-side-dot">6</span> Materiales
+            </li>
+            <li class="g-side-item" onclick="goTo('sec-fotos')">
+              <span class="g-side-dot">7</span> Evidencia
+            </li>
+            <li class="g-side-item" onclick="goTo('sec-cierre')">
+              <span class="g-side-dot">8</span> Cierre
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </form>
+</div>
+
+{% include 'reportes/modals.html' %}
+
+{% if user.role == 'admin' %}
+<dialog id="modalDesbloquear" style="border:1px solid var(--g-border);border-radius:16px;background:var(--g-surface,#1e293b);color:var(--g-text,#fff);padding:24px;max-width:460px;width:90%;box-shadow:0 20px 40px rgba(0,0,0,0.4);">
+  <form method="POST" action="{% url 'reportes.desbloquear' report.id %}">
+    {% csrf_token %}
+    <h3 style="margin:0 0 10px;display:flex;align-items:center;gap:10px;font-size:17px;color:#ef4444;font-weight:800;">
+      <i data-lucide="unlock" style="width:20px;height:20px;"></i> Desbloquear Reporte #{{ report.id }}
+    </h3>
+    <p style="font-size:13px;color:var(--g-text-sub);margin:0 0 16px;line-height:1.45;">
+      Al desbloquear, el reporte conservará su marca de <strong>entrega con retraso</strong> para auditoría, pero se rehabilitará la edición para el técnico.
+    </p>
+    <div class="g-field" style="margin-bottom:14px;">
+      <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">Prórroga rápida de entrega</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:8px 12px;border-radius:8px;border:1px solid var(--g-border);background:var(--g-surface);cursor:pointer;">
+          <input type="radio" name="horas_adicionales" value="12"> +12 horas
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:8px 12px;border-radius:8px;border:1px solid var(--g-border);background:var(--g-surface);cursor:pointer;">
+          <input type="radio" name="horas_adicionales" value="24" checked> +24 horas
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:8px 12px;border-radius:8px;border:1px solid var(--g-border);background:var(--g-surface);cursor:pointer;">
+          <input type="radio" name="horas_adicionales" value="48"> +48 horas
+        </label>
+      </div>
+    </div>
+    <div class="g-field" style="margin-bottom:14px;">
+      <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">O fijar fecha y hora exacta</label>
+      <input type="datetime-local" name="nueva_fecha_limite" class="g-input" style="width:100%;">
+    </div>
+    <div class="g-field" style="margin-bottom:20px;">
+      <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">Motivo / Justificación (opcional)</label>
+      <textarea name="motivo_desbloqueo" class="g-textarea" rows="2" placeholder="Ej. Retraso por causas ajenas al técnico, acceso demorado..." style="width:100%;"></textarea>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;">
+      <button type="button" onclick="document.getElementById('modalDesbloquear').close()" style="padding:9px 16px;border-radius:8px;border:1px solid var(--g-border);background:transparent;color:var(--g-text);font-size:13px;font-weight:600;cursor:pointer;">Cancelar</button>
+      <button type="submit" class="g-submit-btn" style="background:#22c55e;border-color:#16a34a;padding:9px 18px;font-size:13px;">Confirmar Desbloqueo</button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
+
+<script>
+const CSRF_TOKEN   = '{{ csrf_token }}';
+const AI_REFINE_URL   = '{% url "ai.refine" %}';
+const AI_AUDIO_URL    = '{% url "ai.process_audio" %}';
+const PERSONNEL_URL   = '{% url "api.personnel" %}';
+const REPORT_READ_ONLY = {% if user.role == 'proyectista' or user.role == 'proyectistas' or is_locked %}true{% else %}false{% endif %};
+window.CSRF_TOKEN = CSRF_TOKEN;
+window.AI_REFINE_URL = AI_REFINE_URL;
+window.AI_AUDIO_URL = AI_AUDIO_URL;
+window.PERSONNEL_URL = PERSONNEL_URL;
+window.GDS_OFFLINE_CONFIG = {
+  reportId: {{ report.id }},
+  csrfToken: CSRF_TOKEN,
+  serviceWorkerUrl: "{% url 'notifications.serviceWorker' %}?v=20261104-offline1",
+  autosaveUrl: "{% url 'reportes.live_autosave' report.id %}",
+  photoUrl: "{% url 'reportes.live_upload_photo' report.id %}",
+  gpsUrl: "{% url 'reportes.live_gps_ping' report.id %}",
+  completeUrl: "{% url 'reportes.live_complete' report.id %}"
+};
+</script>
+<script src="{% static 'js/reportes-offline.js' %}?v=20261104-offline1"></script>
+<script src="{% static 'js/reportes-create.js' %}?v=visit-driver-v1"></script>
+<script>window.CAN_ASSIGN_VISIT_PERSONNEL = {% if user.role == 'admin' %}true{% else %}false{% endif %};</script>
+<script src="{% static 'js/firma-cliente.js' %}?v=20261029-popup3"></script>
+<script>
+window.IS_LIVE_EDIT_MODE = true;
+window.IS_REPORT_LOCKED = {% if is_locked %}true{% else %}false{% endif %};
+window.CURRENT_USER_NAME = "{{ user.name|default:user.username|escapejs }}";
+
+function escapePhotoHtml(value) {
+    return String(value || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+document.querySelectorAll('.btn-preset-deadline').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const hours = parseInt(btn.dataset.hours, 10);
+    const target = new Date(Date.now() + hours * 60 * 60 * 1000);
+    const pad = n => String(n).padStart(2, '0');
+    const val = `${target.getFullYear()}-${pad(target.getMonth()+1)}-${pad(target.getDate())}T${pad(target.getHours())}:${pad(target.getMinutes())}`;
+    const inp = document.getElementById('fechaLimiteEntrega');
+    if (inp) inp.value = val;
+  });
+});
+
+window.eliminarFotoEnVivo = async function(photoId) {
+    if (!confirm('¿Eliminar esta fotografía de la evidencia en vivo?')) return;
+    const card = document.getElementById('existing-photo-' + photoId);
+    if (card) {
+        card.style.opacity = '0.3';
+        card.style.pointerEvents = 'none';
+    }
+    try {
+        const url = "{% url 'reportes.live_delete_photo' report.id 0 %}".replace('/0/', '/' + photoId + '/');
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': window.CSRF_TOKEN,
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        });
+        const data = await res.json();
+        if (data.success) {
+            if (card) card.remove();
+            const countEl = document.getElementById('totalPhotosCount');
+            if (countEl) countEl.textContent = data.photos_count;
+            const container = document.getElementById('existingPhotosContainer');
+            if (container && container.querySelectorAll('.g-photo-card').length === 0) {
+                container.innerHTML = `
+                  <div id="emptyPhotosHelp" style="grid-column: 1 / -1; text-align: center; padding: 24px 12px; color: var(--g-text-sub); border: 1px dashed var(--g-border); border-radius: 10px;">
+                    <i data-lucide="camera" style="width:28px;height:28px;opacity:0.4;margin-bottom:6px;"></i>
+                    <p style="margin:0;font-size:13px;font-weight:600;color:var(--g-text);">Sin fotografías registradas</p>
+                    <small style="font-size:11px;">Toma una foto o sube de galería; se transmitirá al instante a supervisión.</small>
+                  </div>`;
+                if (window.lucide) lucide.createIcons();
+            }
+        } else {
+            alert(data.error || 'No se pudo eliminar la foto');
+            if (card) { card.style.opacity = '1'; card.style.pointerEvents = 'auto'; }
+        }
+    } catch(err) {
+        console.error('Error al eliminar foto:', err);
+        alert('Error de conexión al eliminar la foto');
+        if (card) { card.style.opacity = '1'; card.style.pointerEvents = 'auto'; }
+    }
+};
+window.marcarFotoParaEliminar = window.eliminarFotoEnVivo;
+
+async function processAndUploadLivePhotos(inputEl) {
+    const files = Array.from(inputEl.files || []);
+    if (!files.length) return;
+
+    const statusBox = document.getElementById('livePhotoUploadStatus');
+    const statusText = document.getElementById('livePhotoUploadText');
+    const emptyHelp = document.getElementById('emptyPhotosHelp');
+    const container = document.getElementById('existingPhotosContainer');
+    const countEl = document.getElementById('totalPhotosCount');
+    const BATCH_SIZE = 5;
+    const totalFiles = files.length;
+    const totalBatches = Math.ceil(totalFiles / BATCH_SIZE);
+    let processedCount = 0;
+    let uploadedCount = 0;
+    let queuedCount = 0;
+
+    if (statusBox) statusBox.style.display = 'flex';
+
+    try {
+        for (let batchIndex = 0; batchIndex < totalBatches; batchIndex++) {
+            const batchFiles = files.slice(batchIndex * BATCH_SIZE, (batchIndex + 1) * BATCH_SIZE);
+            const batchLabel = totalBatches > 1 ? `Lote ${batchIndex + 1}/${totalBatches}: ` : '';
+            if (statusText) {
+                statusText.textContent = `${batchLabel}comprimiendo ${batchFiles.length > 1 ? batchFiles.length + ' fotos' : 'foto'} (${processedCount + 1}-${processedCount + batchFiles.length} de ${totalFiles})...`;
+            }
+
+            const compressedList = [];
+            for (const f of batchFiles) {
+                const comp = typeof window.compressImage === 'function' ? await window.compressImage(f) : f;
+                compressedList.push(comp);
+            }
+            processedCount += batchFiles.length;
+
+            if (statusText) {
+                statusText.textContent = `${batchLabel}transmitiendo evidencia en vivo (${processedCount}/${totalFiles})...`;
+            }
+
+            let data;
+            if (window.GDSOffline) {
+                const upload = await window.GDSOffline.uploadPhotos(
+                    "{% url 'reportes.live_upload_photo' report.id %}",
+                    compressedList
+                );
+                if (upload.queued) {
+                    queuedCount += compressedList.length;
+                    if (emptyHelp) emptyHelp.remove();
+                    compressedList.forEach(file => {
+                        const card = document.createElement('div');
+                        card.className = 'g-photo-card animate-in';
+                        card.dataset.offlineEventId = upload.event_id;
+                        card.innerHTML = `
+                          <div style="position:relative;">
+                            <img src="${URL.createObjectURL(file)}" alt="Evidencia pendiente">
+                            <span style="position:absolute;top:4px;left:4px;background:#f59e0b;color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;">PENDIENTE</span>
+                          </div>
+                          <div class="g-photo-meta">
+                            <span class="g-photo-author" title="Subida por ${escapePhotoHtml(window.CURRENT_USER_NAME)}">
+                              <i data-lucide="user" style="width:11px;height:11px;flex-shrink:0;"></i>
+                              ${escapePhotoHtml(window.CURRENT_USER_NAME)}
+                            </span>
+                            <span class="g-photo-time">Pendiente</span>
+                          </div>
+                          <div class="g-photo-desc"><small>Se enviará al recuperar conexión.</small></div>`;
+                        container.appendChild(card);
+                    });
+                    if (window.lucide) lucide.createIcons();
+                    continue;
+                }
+                data = upload.data;
+            } else {
+                const fd = new FormData();
+                compressedList.forEach(file => fd.append('fotos', file, file.name || 'evidencia.jpg'));
+                const res = await fetch("{% url 'reportes.live_upload_photo' report.id %}", {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': window.CSRF_TOKEN,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: fd
+                });
+                data = await res.json();
+            }
+
+            if (data && data.success && data.photos && data.photos.length > 0) {
+                if (emptyHelp) emptyHelp.remove();
+                uploadedCount += data.photos.length;
+
+                data.photos.forEach(photo => {
+                    const card = document.createElement('div');
+                    card.className = 'g-photo-card animate-in';
+                    card.id = `existing-photo-${photo.id}`;
+                    card.dataset.photoId = photo.id;
+                    const authorName = escapePhotoHtml(photo.uploaded_by || window.CURRENT_USER_NAME || 'Usuario');
+                    const deleteBtnHtml = photo.can_delete === false
+                        ? ''
+                        : `<button type="button" class="g-photo-del" onclick="eliminarFotoEnVivo(${photo.id})" title="Eliminar foto">
+                             <i data-lucide="trash-2" style="width:12px;height:12px;"></i>
+                           </button>`;
+                    card.innerHTML = `
+                        <div style="position:relative;">
+                            <img src="${escapePhotoHtml(photo.url)}" alt="Foto evidencia">
+                            <span style="position:absolute;top:4px;left:4px;background:#10b981;color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,0.3);">EN VIVO ✓</span>
+                            ${deleteBtnHtml}
+                        </div>
+                        <div class="g-photo-meta">
+                            <span class="g-photo-author" title="Subida por ${authorName}">
+                                <i data-lucide="user" style="width:11px;height:11px;flex-shrink:0;"></i>
+                                ${authorName}
+                            </span>
+                            <span class="g-photo-time">${escapePhotoHtml((photo.created_at || '').slice(0, 5))}</span>
+                        </div>
+                        <div class="g-photo-desc">
+                            <input type="text" name="existing_foto_descripcion[${photo.id}]" class="g-input live-photo-caption-input" data-photo-id="${photo.id}" style="font-size:11px;padding:5px 8px;" value="${escapePhotoHtml(photo.descripcion || '')}" placeholder="Descripción...">
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+
+                if (countEl) countEl.textContent = data.photos_count;
+                if (window.lucide) lucide.createIcons();
+            } else {
+                alert((data && data.error) || 'Error al transmitir la fotografía en vivo');
+                break;
+            }
+        }
+
+        if (statusBox) {
+            if (queuedCount > 0 && uploadedCount === 0) {
+                statusText.textContent = `${queuedCount} foto(s) guardada(s) en el dispositivo · pendiente de sincronizar`;
+                setTimeout(() => { if (statusBox) statusBox.style.display = 'none'; }, 4500);
+            } else if (uploadedCount > 0) {
+                statusText.textContent = `✓ ${uploadedCount} ${uploadedCount === 1 ? 'foto subida y transmitida' : 'fotos subidas y transmitidas'} en vivo al supervisor`;
+                setTimeout(() => { if (statusBox) statusBox.style.display = 'none'; }, 3500);
+            } else {
+                statusBox.style.display = 'none';
+            }
+        }
+
+        if (uploadedCount > 0) {
+            const badge = document.getElementById('syncStatusBadge');
+            if (badge) {
+                badge.style.color = '#10b981';
+                badge.textContent = 'Foto transmitida en vivo a supervisión ✓';
+            }
+        }
+    } catch(err) {
+        console.error('Error subiendo foto en vivo:', err);
+        alert(err && err.message ? err.message : 'Error de conexión al transmitir la foto');
+        if (statusBox) statusBox.style.display = 'none';
+    } finally {
+        inputEl.value = '';
+    }
+}
+
+window.addEventListener('gds-offline-synced', (event) => {
+    const detail = event.detail || {};
+    if (!detail.item || detail.item.type !== 'photo') return;
+    document.querySelectorAll(`[data-offline-event-id="${detail.item.id}"]`).forEach(card => {
+        const badge = card.querySelector('span');
+        if (badge) {
+            badge.textContent = 'SINCRONIZADA';
+            badge.style.background = '#10b981';
+        }
+    });
+    const countEl = document.getElementById('totalPhotosCount');
+    if (countEl && detail.data && detail.data.photos_count !== undefined) {
+        countEl.textContent = detail.data.photos_count;
+    }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    const cam = document.getElementById('cameraInput');
+    const gal = document.getElementById('fotoInput');
+    if (cam) cam.addEventListener('change', function() { processAndUploadLivePhotos(this); });
+    if (gal) gal.addEventListener('change', function() { processAndUploadLivePhotos(this); });
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    if (REPORT_READ_ONLY) {
+        document.querySelectorAll('#formReporte input, #formReporte textarea, #formReporte select, #formReporte button').forEach((el) => {
+            if (el.type !== 'hidden') el.disabled = true;
+        });
+    }
+
+    const tipoEnDB = "{{ report.tipo_servicio }}";
+    let attempts = 0;
+    const hydrateReportEditForm = () => {
+        attempts++;
+        if (
+            typeof window.setTipo !== 'function'
+            || typeof window.addMaterial !== 'function'
+            || (typeof window.preloadFallas !== 'function' && attempts < 20)
+        ) {
+            if (attempts < 20) {
+                setTimeout(hydrateReportEditForm, 100);
+            }
+            return;
+        }
+
+        if (tipoEnDB && typeof window.setTipo === 'function') {
+            window.setTipo(tipoEnDB);
+        }
+
+        {% for mat in report.materials.all %}
+            if (typeof window.addMaterial === 'function') {
+                window.addMaterial("{{ mat.nombre }}", {{ mat.cantidad }});
+            }
+        {% endfor %}
+
+        const existingFalla = "{{ report.falla_comun|default:'' }}";
+        if (existingFalla && existingFalla !== 'Seleccionar fallas...' && typeof window.preloadFallas === 'function') {
+            window.preloadFallas(existingFalla);
+        }
+    };
+
+    hydrateReportEditForm();
+
+    // Sidebar active state
+    const sections = document.querySelectorAll('.g-section[id]');
+    const sideItems = document.querySelectorAll('.g-side-item');
+    const obs = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                sideItems.forEach(item => item.classList.remove('active'));
+                const active = document.querySelector(`.g-side-item[onclick="goTo('${entry.target.id}')"]`);
+                if (active) active.classList.add('active');
+            }
+        });
+    }, { threshold: 0.35 });
+    sections.forEach(s => obs.observe(s));
+});
+</script>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// GDS · SINCRONIZACIÓN EN TIEMPO REAL (AUTO-SAVE & LIVE SYNC)
+// ══════════════════════════════════════════════════════════════
+(function() {
+    const REPORT_ID = {{ report.id }};
+    const AUTOSAVE_URL = "{% url 'reportes.live_autosave' report.id %}";
+    let autosaveTimer = null;
+
+    function updateSyncIndicator(status, text) {
+        const badge = document.getElementById('syncStatusBadge');
+        if (!badge) return;
+        if (status === 'saving') {
+            badge.style.color = '#f59e0b';
+            badge.textContent = 'Guardando cambios... ⏳';
+        } else if (status === 'saved') {
+            badge.style.color = '#10b981';
+            badge.textContent = text || 'Sincronizado con administración ✓';
+        } else if (status === 'error') {
+            badge.style.color = '#ef4444';
+            badge.textContent = 'Error al sincronizar';
+        } else if (status === 'pending') {
+            badge.style.color = '#f59e0b';
+            badge.textContent = text || 'Guardado en el dispositivo · pendiente de sincronizar';
+        }
+    }
+
+    function collectFormData() {
+        const form = document.getElementById('formReporte');
+        if (!form) return {};
+        const fd = new FormData(form);
+        const payload = {};
+        for (let [k, v] of fd.entries()) {
+            if (k !== 'csrfmiddlewaretoken' && k !== 'fotos' && !k.startsWith('existing_foto_descripcion')) {
+                if (Object.prototype.hasOwnProperty.call(payload, k)) {
+                    payload[k] = Array.isArray(payload[k]) ? [...payload[k], v] : [payload[k], v];
+                } else {
+                    payload[k] = v;
+                }
+            }
+        }
+        const photoDescriptions = {};
+        document.querySelectorAll('input[name^="existing_foto_descripcion["]').forEach(inp => {
+            const m = inp.name.match(/\[(\d+)\]/);
+            if (m) photoDescriptions[m[1]] = inp.value;
+        });
+        payload['photo_descriptions'] = photoDescriptions;
+        return payload;
+    }
+
+    window.triggerLiveAutoSaveNow = triggerAutoSave;
+    async function triggerAutoSave() {
+        updateSyncIndicator('saving');
+        try {
+            const payload = collectFormData();
+            let data;
+            if (window.GDSOffline) {
+                const saved = await window.GDSOffline.sendJSON('autosave', AUTOSAVE_URL, payload);
+                if (saved.queued) {
+                    updateSyncIndicator('pending');
+                    return saved;
+                }
+                data = saved.data;
+            } else {
+                const res = await fetch(AUTOSAVE_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': window.CSRF_TOKEN,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                data = await res.json();
+            }
+            if (data.success) {
+                updateSyncIndicator('saved', 'Sincronizado a las ' + data.ultima_actividad + ' ✓');
+            } else {
+                updateSyncIndicator('error');
+            }
+        } catch (err) {
+            updateSyncIndicator('error');
+        }
+    }
+
+    function scheduleAutoSave() {
+        clearTimeout(autosaveTimer);
+        autosaveTimer = setTimeout(triggerAutoSave, 1800);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const form = document.getElementById('formReporte');
+        if (form) {
+            form.addEventListener('submit', async (e) => {
+                if (!navigator.onLine && window.GDSOffline) {
+                    e.preventDefault();
+                    await triggerAutoSave();
+                    updateSyncIndicator('pending', 'Formulario guardado en este dispositivo');
+                }
+            });
+            form.addEventListener('input', (e) => {
+                if (e.target.name && !e.target.name.startsWith('foto')) {
+                    scheduleAutoSave();
+                }
+            });
+            form.addEventListener('change', (e) => {
+                if (e.target.name && !e.target.name.startsWith('foto')) {
+                    scheduleAutoSave();
+                }
+            });
+        }
+    });
+})();
+</script>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// TIMESTAMP BUTTONS PARA VISITAS (HORA INICIO / HORA FIN)
+// ══════════════════════════════════════════════════════════════
+(function setupVisitaTimeStamps() {
+  const formatTime = v => {
+    const clean = String(v || '').trim();
+    if (!clean) return '';
+    const m = clean.match(/^(\d{1,2}):(\d{2})/);
+    return m ? m[1].padStart(2,'0') + ':' + m[2] : clean;
+  };
+  const nowHHMM = () => {
+    const d = new Date();
+    return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  };
+  const todayISO = () => {
+    const d = new Date();
+    const p = n => String(n).padStart(2,'0');
+    return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate());
+  };
+
+  const updateBtn = (btn, val) => {
+    const label  = btn.querySelector('[data-time-label]');
+    const helper = btn.querySelector('[data-time-helper]');
+    const time   = formatTime(val);
+    const empty  = btn.dataset.emptyLabel || 'Marcar hora';
+    const marked = empty.replace('Marcar','').trim();
+    const pretty = marked.charAt(0).toUpperCase() + marked.slice(1);
+    btn.classList.toggle('is-marked', Boolean(time));
+    if (label)  label.textContent  = time ? pretty + ': ' + time : empty;
+    if (helper) helper.textContent = time ? 'Clic para cambiar o actualizar' : 'Tomará la hora actual';
+  };
+
+  const validateRange = (container) => {
+    const startInput = container.querySelector('[name="visita_inicio_real"], [name="visita_inicio_real[]"], [name="visita_inicio"], [name="visita_inicio[]"]');
+    const endInput   = container.querySelector('[name="visita_fin_real"], [name="visita_fin_real[]"], [name="visita_fin"], [name="visita_fin[]"]');
+    const endBtn     = container.querySelector('[data-time-marker="visita_fin_real"], [data-time-marker="visita_fin"]');
+    const endHelper  = endBtn && endBtn.querySelector('[data-time-helper]');
+    if (!startInput || !endInput || !endBtn) return;
+    const s = startInput.value, e = endInput.value;
+    const bad = s && e && e < s;
+    endBtn.classList.toggle('needs-review', bad);
+    if (bad && endHelper) endHelper.textContent = formatTime(e) + ' · ⚠️ anterior al inicio';
+  };
+
+  const initContainer = (container) => {
+    const fechaInp = container.querySelector('[name="visita_fecha"], [name="visita_fecha[]"]');
+    if (fechaInp && !fechaInp.value) {
+      fechaInp.value = todayISO();
+      fechaInp.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    container.querySelectorAll('.visita-stamp-btn[data-time-marker]').forEach(btn => {
+      const fieldName = btn.dataset.timeMarker;
+      const hiddenInp = container.querySelector('[name="' + fieldName + '"], [name="' + fieldName + '[]"]');
+      if (!hiddenInp) return;
+
+      updateBtn(btn, hiddenInp.value);
+
+      // Usar onclick directo para evitar listeners duplicados
+      btn.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!hiddenInp.value) {
+          hiddenInp.value = nowHHMM();
+          const actualDate = container.querySelector('[name="visita_fecha_real"], [name="visita_fecha_real[]"]');
+          if (fieldName.endsWith('_real') && actualDate && !actualDate.value) actualDate.value = todayISO();
+          hiddenInp.dispatchEvent(new Event('input', { bubbles: true }));
+          hiddenInp.dispatchEvent(new Event('change', { bubbles: true }));
+          updateBtn(btn, hiddenInp.value);
+          validateRange(container);
+          if (window.lucide) lucide.createIcons();
+          // Notificar guardado inmediato
+          if (typeof window.triggerLiveAutoSaveNow === 'function') {
+            window.triggerLiveAutoSaveNow();
+          }
+        } else {
+          openTimeModal(btn, hiddenInp, container);
+        }
+      };
+    });
+
+    validateRange(container);
+  };
+
+  const openTimeModal = (btn, hiddenInp, container) => {
+    const existing = document.getElementById('visitaTimeModal');
+    if (existing) existing.remove();
+
+    const modal = document.createElement('div');
+    modal.id = 'visitaTimeModal';
+    modal.className = 'g-time-modal is-open';
+    const fieldName = btn.dataset.timeMarker;
+    const isInicio  = fieldName === 'visita_inicio' || fieldName === 'visita_inicio_real';
+    const isReal = fieldName.endsWith('_real');
+    const modalTitle = isReal
+      ? (isInicio ? 'Cambiar llegada al sitio' : 'Cambiar salida del sitio')
+      : (isInicio ? 'Cambiar hora de inicio' : 'Cambiar hora de fin');
+    modal.innerHTML = '<div class="g-time-modal-dialog">'
+      + '<div class="g-time-modal-head"><div>'
+      + '<h3 style="margin:0;font-size:15px;font-weight:600;color:#e8eaed">' + modalTitle + '</h3>'
+      + '<small style="color:#9fb2ce;font-size:12px;">Hora actual: ' + (formatTime(hiddenInp.value) || '--:--') + '</small>'
+      + '</div><button type="button" class="g-time-modal-close" id="vtmClose">&times;</button></div>'
+      + '<button type="button" class="g-time-modal-now-btn" id="vtmNow">'
+      + '<i data-lucide="refresh-cw" style="width:16px;height:16px;"></i>'
+      + '<span>Tomar hora actual (<strong id="vtmNowVal">--:--</strong>)</span></button>'
+      + '<div class="g-time-modal-divider"><span>O ingresar hora manual</span></div>'
+      + '<div class="g-time-modal-manual-row">'
+      + '<input type="time" id="vtmInput" class="g-time-modal-manual-input" value="' + (formatTime(hiddenInp.value) || '') + '">'
+      + '<button type="button" class="g-time-modal-save-btn" id="vtmSave">Guardar</button>'
+      + '</div>'
+      + '<button type="button" class="g-time-modal-clear-btn" id="vtmClear">Limpiar / Borrar hora</button>'
+      + '</div>';
+
+    document.body.appendChild(modal);
+    if (window.lucide) lucide.createIcons();
+
+    const nowValEl = modal.querySelector('#vtmNowVal');
+    const tick = () => { if (nowValEl) nowValEl.textContent = nowHHMM(); };
+    tick();
+    const ticker = setInterval(tick, 10000);
+
+    const close = () => { clearInterval(ticker); modal.remove(); };
+    const apply = val => {
+      hiddenInp.value = val;
+      hiddenInp.dispatchEvent(new Event('input', { bubbles: true }));
+      hiddenInp.dispatchEvent(new Event('change', { bubbles: true }));
+      updateBtn(btn, val);
+      validateRange(container);
+      if (window.lucide) lucide.createIcons();
+      if (typeof window.triggerLiveAutoSaveNow === 'function') {
+        window.triggerLiveAutoSaveNow();
+      }
+      close();
+    };
+
+    modal.querySelector('#vtmClose').onclick = close;
+    modal.querySelector('#vtmNow').onclick    = () => apply(nowHHMM());
+    modal.querySelector('#vtmSave').onclick   = () => { const v = modal.querySelector('#vtmInput').value; if (v) apply(v); };
+    modal.querySelector('#vtmClear').onclick  = () => apply('');
+    modal.addEventListener('click', e => { if (e.target === modal) close(); });
+  };
+
+  const initAll = () => {
+    document.querySelectorAll('#visitasContainer .g-day-row').forEach(initContainer);
+  };
+
+  const hookAddBtn = () => {
+    const observer = new MutationObserver(() => {
+      document.querySelectorAll('#visitasContainer .g-day-row:not([data-ts-init])').forEach(row => {
+        row.setAttribute('data-ts-init','1');
+        initContainer(row);
+      });
+    });
+    const cont = document.getElementById('visitasContainer');
+    if (cont) observer.observe(cont, { childList: true, subtree: true });
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => { initAll(); hookAddBtn(); });
+  } else {
+    initAll();
+    hookAddBtn();
+  }
+})();
+
+// ══════════════════════════════════════════════════════════════
+// RASTREO GPS EN TIEMPO REAL CON CALIBRACIÓN DE ALTA PRECISIÓN
+// ══════════════════════════════════════════════════════════════
+(function setupLiveGps() {
+  const GPS_URL = "{% url 'reportes.live_gps_ping' report.id %}";
+  let lastLat = null;
+  let lastLng = null;
+  let lastSentTime = 0;
+  let bestAccuracy = Infinity;
+  let isCalibrating = false;
+
+  function updateIndicator(acc, isCalibrated = false) {
+    const ind = document.getElementById('liveGpsIndicator');
+    if (!ind) return;
+    const rounded = Math.round(acc || 0);
+    if (rounded <= 20) {
+      ind.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:#10b981;"></span> GPS Satelital Óptimo (±${rounded}m)`;
+      ind.style.color = '#10b981';
+      ind.style.borderColor = 'rgba(16,185,129,0.3)';
+    } else if (rounded <= 60) {
+      ind.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:#38bdf8;"></span> GPS Activo (±${rounded}m)`;
+      ind.style.color = '#38bdf8';
+      ind.style.borderColor = 'rgba(56,189,248,0.3)';
+    } else {
+      ind.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:#f59e0b;"></span> Calibrando señal (±${rounded}m)...`;
+      ind.style.color = '#f59e0b';
+      ind.style.borderColor = 'rgba(245,158,11,0.3)';
+    }
+  }
+
+  async function postPing(lat, lng, acc, speed, heading) {
+    try {
+      const payload = { lat, lng, accuracy: acc, speed, heading };
+      if (window.GDSOffline) {
+        await window.GDSOffline.sendJSON('gps', GPS_URL, payload);
+      } else {
+        await fetch(GPS_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': window.CSRF_TOKEN,
+            'X-Requested-With': 'XMLHttpRequest'
+          },
+          body: JSON.stringify(payload)
+        });
+      }
+      // Actualizar campos ocultos de lat/lng si están presentes
+      const latInp = document.getElementById('lat');
+      const lngInp = document.getElementById('lng');
+      if (latInp && lngInp && (!latInp.value || isCalibrating)) {
+        latInp.value = Number(lat).toFixed(6);
+        lngInp.value = Number(lng).toFixed(6);
+      }
+    } catch (err) {
+      console.warn('Error enviando ping GPS:', err);
+    }
+  }
+
+  function handlePositionUpdate(position, force = false) {
+    const coords = position.coords;
+    const acc = coords.accuracy || 999;
+    const now = Date.now();
+
+    // Filtro de precisión: Si una lectura tiene un error enorme (> 150m) y ya tenemos una mejor, ignorarla
+    if (acc > 150 && bestAccuracy < 150 && !force) {
+      return;
+    }
+
+    // Si mejora significativamente la precisión (30% mejor), enviarla sin esperar el debounce
+    const isSignificantImprovement = acc < (bestAccuracy * 0.7);
+    if (!force && !isSignificantImprovement && (now - lastSentTime < 6000)) {
+      return;
+    }
+
+    if (acc < bestAccuracy) {
+      bestAccuracy = acc;
+    }
+
+    lastSentTime = now;
+    lastLat = coords.latitude;
+    lastLng = coords.longitude;
+
+    updateIndicator(acc);
+    postPing(coords.latitude, coords.longitude, acc, coords.speed, coords.heading);
+  }
+
+  function handleGpsError(err) {
+    console.warn('GPS Error:', err.message);
+    const ind = document.getElementById('liveGpsIndicator');
+    if (ind) {
+      if (err.code === 1) {
+        ind.innerHTML = '⚠️ Ubicación bloqueada. Concede permisos de GPS.';
+      } else {
+        ind.innerHTML = '⚠️ Calibrando antena GPS del móvil...';
+      }
+      ind.style.color = '#f59e0b';
+    }
+  }
+
+  // ── Función de calibración satelital (Muestreo múltiple directo a chip) ──
+  window.calibrarGpsMovil = function() {
+    if (!('geolocation' in navigator)) {
+      alert('Geolocalización no soportada en este dispositivo');
+      return;
+    }
+    const btn = document.getElementById('btnCalibrateGps');
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i data-lucide="loader-2"></i> Calibrando satélites...';
+      if (window.lucide) lucide.createIcons();
+    }
+    isCalibrating = true;
+
+    const samples = [];
+    let watchId = null;
+
+    const finishCalibration = () => {
+      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+      isCalibrating = false;
+
+      // Ordenar por menor margen de error (mejor precisión)
+      samples.sort((a, b) => (a.coords.accuracy || 999) - (b.coords.accuracy || 999));
+      const best = samples[0];
+
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="crosshair"></i> Calibrar GPS';
+        if (window.lucide) lucide.createIcons();
+      }
+
+      if (best) {
+        const acc = Math.round(best.coords.accuracy || 0);
+        bestAccuracy = best.coords.accuracy;
+        handlePositionUpdate(best, true);
+        alert(`✅ GPS Calibrado exitosamente.\n\nMargen de precisión satelital: ±${acc} metros.\nCoordenadas: ${best.coords.latitude.toFixed(6)}, ${best.coords.longitude.toFixed(6)}`);
+      } else {
+        alert('No se pudo calibrar la señal. Asegúrate de estar al aire libre con el GPS encendido.');
+      }
+    };
+
+    // Tomar ráfaga de muestras directamente del hardware (maximumAge: 0)
+    watchId = navigator.geolocation.watchPosition((pos) => {
+      samples.push(pos);
+      const curAcc = Math.round(pos.coords.accuracy || 0);
+      updateIndicator(curAcc);
+      // Si logramos precisión de alta calidad (menor o igual a 10 metros), finalizar de inmediato
+      if (samples.length >= 4 || curAcc <= 10) {
+        finishCalibration();
+      }
+    }, (err) => {
+      finishCalibration();
+    }, {
+      enableHighAccuracy: true,
+      maximumAge: 0,
+      timeout: 15000
+    });
+
+    // Timeout máximo de seguridad de 8 segundos para la calibración
+    setTimeout(() => {
+      if (isCalibrating) finishCalibration();
+    }, 8000);
+  };
+
+  function startTracking() {
+    if (!('geolocation' in navigator)) return;
+
+    // Conectar botón de calibración
+    const btnCal = document.getElementById('btnCalibrateGps');
+    if (btnCal) {
+      btnCal.onclick = (e) => {
+        e.preventDefault();
+        window.calibrarGpsMovil();
+      };
+    }
+
+    // 1. Obtener primera posición FORZANDO hardware (maximumAge: 0)
+    navigator.geolocation.getCurrentPosition(
+      pos => handlePositionUpdate(pos, true),
+      handleGpsError,
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
+    );
+
+    // 2. Rastreo continuo con alta precisión y sin caché vieja
+    navigator.geolocation.watchPosition(
+      pos => handlePositionUpdate(pos, false),
+      handleGpsError,
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }
+    );
+  }
+
+  document.addEventListener('DOMContentLoaded', startTracking);
+})();
+
+// ══════════════════════════════════════════════════════════════
+// BOTÓN: CONCLUIR SERVICIO EN SITIO
+// ══════════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  const btnStartAssigned = document.getElementById('btnStartAssignedLive');
+  if (btnStartAssigned) {
+    btnStartAssigned.addEventListener('click', async () => {
+      btnStartAssigned.disabled = true;
+      btnStartAssigned.innerHTML = '<i data-lucide="loader-2"></i> Iniciando...';
+      try {
+        const res = await fetch("{% url 'reportes.live_start' %}", {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}',
+            'X-Requested-With': 'XMLHttpRequest'
+          },
+          body: JSON.stringify({ report_id: {{ report.id }} })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || 'No se pudo iniciar el monitoreo.');
+        window.location.reload();
+      } catch (error) {
+        alert(error.message);
+        btnStartAssigned.disabled = false;
+        btnStartAssigned.innerHTML = '<i data-lucide="navigation"></i> Registrar salida de oficina';
+        if (window.lucide) lucide.createIcons();
+      }
+    });
+  }
+
+  const btnFinish = document.getElementById('btnFinishLiveBanner');
+  if (btnFinish) {
+    btnFinish.addEventListener('click', async () => {
+      if (!confirm('¿El equipo ya regresó a la oficina?\n\nSe registrará la hora actual como regreso y se concluirá el servicio.')) {
+        return;
+      }
+      btnFinish.disabled = true;
+      btnFinish.innerHTML = '<i data-lucide="loader-2"></i> Finalizando...';
+
+      const now = new Date();
+      const hhmm = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+
+      try {
+        if (typeof window.triggerLiveAutoSaveNow === 'function') {
+          await window.triggerLiveAutoSaveNow();
+        }
+        let data;
+        let queued = false;
+        if (window.GDSOffline) {
+          const completed = await window.GDSOffline.sendJSON(
+            'complete',
+            "{% url 'reportes.live_complete' report.id %}",
+            {}
+          );
+          queued = completed.queued;
+          data = completed.data || { success: true };
+        } else {
+          const res = await fetch("{% url 'reportes.live_complete' report.id %}", {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': window.CSRF_TOKEN,
+              'X-Requested-With': 'XMLHttpRequest'
+            }
+          });
+          data = await res.json();
+        }
+        if (data.success) {
+          btnFinish.innerHTML = '<i data-lucide="check"></i> Regreso registrado';
+          btnFinish.style.background = '#059669';
+          const badge = document.getElementById('syncStatusBadge');
+          if (badge) {
+            badge.style.color = queued ? '#f59e0b' : '#10b981';
+            badge.textContent = queued
+              ? 'Regreso guardado a las ' + hhmm + ' · pendiente de sincronizar'
+              : 'Regreso a oficina registrado a las ' + hhmm + ' ✓';
+          }
+          alert(queued
+            ? 'Regreso guardado en el dispositivo. La jornada se cerrará en el servidor al recuperar conexión.'
+            : (data.message || 'La jornada quedó concluida y sincronizada.'));
+          if (!queued && data.redirect_url) {
+            window.location.href = data.redirect_url;
+          }
+        } else {
+          alert(data.error || 'No se pudo finalizar el servicio.');
+          btnFinish.disabled = false;
+          btnFinish.innerHTML = '<i data-lucide="check-circle-2"></i> Registrar regreso a oficina';
+        }
+      } catch (err) {
+        alert('Error de conexión al finalizar el servicio.');
+        btnFinish.disabled = false;
+        btnFinish.innerHTML = '<i data-lucide="check-circle-2"></i> Registrar regreso a oficina';
+      }
+    });
+  }
+});
+</script>
+
+{% endblock %}

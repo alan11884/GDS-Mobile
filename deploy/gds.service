@@ -1,0 +1,30 @@
+[Unit]
+Description=GDS - Sistema de Reportes y Site Survey (Gunicorn)
+After=network.target mariadb.service
+
+[Service]
+# Usuario del sistema que ejecuta la aplicación (ejemplo: www-data o ubuntu)
+User=www-data
+Group=www-data
+
+# Directorio raíz del proyecto en el servidor
+WorkingDirectory=/var/www/gds
+
+# Entorno virtual y comando de arranque con Gunicorn
+EnvironmentFile=/var/www/gds/.env
+ExecStart=/var/www/gds/.venv/bin/gunicorn \
+    --workers 3 \
+    --bind unix:/run/gds.sock \
+    --access-logfile /var/log/gds/access.log \
+    --error-logfile /var/log/gds/error.log \
+    --capture-output \
+    --timeout 120 \
+    mysite.wsgi:application
+
+# Políticas de reinicio automático ante caídas
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+

@@ -1,0 +1,1465 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+
+{% block title %}Monitoreo en Vivo · Reporte #{{ report.id }} | GDS{% endblock %}
+{% block header_title %}Monitoreo en Vivo{% endblock %}
+{% block header_subtitle %}Reporte #{{ report.id }} · {{ report.cliente|default:"Sin cliente" }}{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+<style>
+  /* ══════════════════════════════════════════════════════════════
+     GDS · MONITOR EN VIVO (MODO ESPECTADOR / SUPERVISIÓN)
+  ══════════════════════════════════════════════════════════════ */
+  :root {
+    --live-red: #ef4444;
+    --live-red-bg: rgba(239, 68, 68, 0.12);
+    --live-green: #10b981;
+    --live-green-bg: rgba(16, 185, 129, 0.12);
+    --card-bg: #ffffff;
+    --card-border: #e2e8f0;
+    --card-header: #f8fafc;
+    --text-primary: #0f172a;
+    --text-muted: #64748b;
+  }
+
+  body.gds-dark-theme {
+    --card-bg: #0f172a;
+    --card-border: rgba(255, 255, 255, 0.08);
+    --card-header: #1e293b;
+    --text-primary: #f8fafc;
+    --text-muted: #94a3b8;
+  }
+
+  .live-shell {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px 24px 80px;
+  }
+
+  /* ── Header Bar ─────────────────────────────────────────── */
+  .live-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 20px 24px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+    margin-bottom: 24px;
+  }
+
+  .live-header-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .live-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+  }
+
+  .live-title-box h1 {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin: 0 0 4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .live-title-box p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .live-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* ── Live Pulse Badge ───────────────────────────────────── */
+  .badge-live-pulse {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .badge-live-pulse.en-progreso {
+    background: var(--live-red-bg);
+    color: var(--live-red);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+  }
+
+  .badge-live-pulse.completado {
+    background: var(--live-green-bg);
+    color: var(--live-green);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+  }
+
+  .pulse-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background-color: currentColor;
+    position: relative;
+  }
+
+  .pulse-dot::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    background-color: currentColor;
+    opacity: 0.4;
+    animation: livePulse 1.8s infinite;
+  }
+
+  @keyframes livePulse {
+    0% { transform: scale(1); opacity: 0.7; }
+    50% { transform: scale(2.2); opacity: 0; }
+    100% { transform: scale(1); opacity: 0; }
+  }
+
+  .timer-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: rgba(100, 116, 139, 0.08);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .timer-pill strong {
+    color: var(--text-primary);
+  }
+
+  /* ── Layout Grid ────────────────────────────────────────── */
+  .live-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (max-width: 1024px) {
+    .live-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ── Cards ──────────────────────────────────────────────── */
+  .live-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+
+  .live-card-head {
+    padding: 16px 20px;
+    background: var(--card-header);
+    border-bottom: 1px solid var(--card-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .live-card-head h2 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .live-card-body {
+    padding: 20px;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 600px) {
+    .field-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .field-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .field-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .field-val {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    word-break: break-word;
+  }
+
+  .field-val.empty {
+    color: var(--text-muted);
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  .box-text {
+    padding: 14px 16px;
+    background: rgba(100, 116, 139, 0.05);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    font-size: 13.5px;
+    color: var(--text-primary);
+    line-height: 1.5;
+    white-space: pre-wrap;
+    min-height: 52px;
+  }
+
+  /* ── Client Signature ───────────────────────────────────── */
+  .signature-live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 26px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+
+  .signature-live-badge.is-pending {
+    color: #b45309;
+    background: rgba(245, 158, 11, .10);
+    border: 1px solid rgba(245, 158, 11, .28);
+  }
+
+  .signature-live-badge.is-signed {
+    color: #047857;
+    background: rgba(16, 185, 129, .10);
+    border: 1px solid rgba(16, 185, 129, .30);
+  }
+
+  body.gds-dark-theme .signature-live-badge.is-pending { color: #fbbf24; }
+  body.gds-dark-theme .signature-live-badge.is-signed { color: #6ee7b7; }
+
+  .signature-live-empty {
+    display: grid;
+    place-items: center;
+    min-height: 150px;
+    padding: 24px;
+    color: var(--text-muted);
+    text-align: center;
+    border: 1px dashed var(--card-border);
+    border-radius: 12px;
+    background: rgba(100, 116, 139, .04);
+  }
+
+  .signature-live-empty[hidden],
+  .signature-live-preview[hidden] { display: none !important; }
+
+  .signature-live-preview {
+    display: grid;
+    gap: 10px;
+  }
+
+  .signature-live-frame {
+    display: grid;
+    place-items: center;
+    min-height: 170px;
+    padding: 18px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #d7e0e9;
+    border-radius: 12px;
+  }
+
+  .signature-live-frame img {
+    display: block;
+    width: 100%;
+    max-width: 520px;
+    height: 140px;
+    object-fit: contain;
+  }
+
+  .signature-live-note {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 11.5px;
+    text-align: center;
+  }
+
+  .signature-live-preview.is-updated .signature-live-frame {
+    animation: signatureReceived .8s ease;
+  }
+
+  @keyframes signatureReceived {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, .35); }
+    50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, .13); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  }
+
+  /* ── Photo Stream (Muro en Vivo) ────────────────────────── */
+  .photo-stream-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 14px;
+  }
+
+  .live-photo-card {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--card-header);
+    border: 1px solid var(--card-border);
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+  }
+
+  .live-photo-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  }
+
+  .live-photo-card img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .live-photo-footer {
+    padding: 8px 10px;
+    background: var(--card-bg);
+    border-top: 1px solid var(--card-border);
+  }
+
+  .live-photo-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 3px;
+  }
+
+  .live-photo-author {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .live-photo-time {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  .live-photo-caption {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .new-photo-tag {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: var(--live-red);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  }
+
+  /* ── Materials Table ────────────────────────────────────── */
+  .materials-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .materials-table th {
+    text-align: left;
+    padding: 10px 12px;
+    background: var(--card-header);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  .materials-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--card-border);
+    color: var(--text-primary);
+  }
+
+  /* ── Connection Status Bar ──────────────────────────────── */
+  .pulse-bar {
+    position: fixed;
+    bottom: 20px;
+    right: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    border-radius: 9999px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    z-index: 1000;
+  }
+
+  .pulse-bar .heartbeat {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--live-green);
+    transition: transform 0.2s ease;
+  }
+
+  .pulse-bar .heartbeat.beat {
+    transform: scale(1.6);
+    background: #38bdf8;
+  }
+
+  .pulse-bar .heartbeat.offline {
+    background: #f59e0b;
+    box-shadow: 0 0 0 5px rgba(245, 158, 11, .14);
+  }
+
+  /* ── Lightbox Modal ─────────────────────────────────────── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.88);
+    z-index: 99999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-overlay.active {
+    display: flex;
+  }
+
+  .modal-content {
+    max-width: 90vw;
+    max-height: 90vh;
+    position: relative;
+    text-align: center;
+  }
+
+  .modal-content img {
+    max-width: 100%;
+    max-height: 80vh;
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+
+  .modal-caption {
+    color: #fff;
+    margin-top: 12px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: -40px;
+    right: 0;
+    color: #fff;
+    font-size: 28px;
+    font-weight: 700;
+    cursor: pointer;
+    background: none;
+    border: none;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="live-shell">
+
+  {# ── HEADER SUPERIOR ── #}
+  <div class="live-header">
+    <div class="live-header-info">
+      <div class="live-avatar">
+        {{ report.cliente|default:"G"|make_list|first|upper }}
+      </div>
+      <div class="live-title-box">
+        <h1>
+          <span>Reporte #{{ report.id }}</span>
+          <span id="badgeLiveStatus" class="badge-live-pulse {% if report.is_en_progreso %}en-progreso{% else %}completado{% endif %}">
+            <span class="pulse-dot"></span>
+            <span id="txtLiveStatus">{% if report.is_en_progreso %}Servicio en curso{% else %}Servicio Finalizado{% endif %}</span>
+          </span>
+        </h1>
+        <p>
+          Cliente: <strong id="lblCliente" style="color:var(--text-primary);">{{ report.cliente|default:"Sin cliente asignado" }}</strong> ·
+          Técnico: <strong id="lblTecnico" style="color:var(--text-primary);">{{ report.tecnicos|default:report.created_by.name }}</strong>
+        </p>
+      </div>
+    </div>
+
+    <div class="live-header-actions">
+      {% if report.is_en_progreso %}
+      <button type="button" id="btnAdminFinish" class="btn btn-sm btn-success" style="border-radius:10px;padding:8px 14px;font-size:12px;display:flex;align-items:center;gap:6px;background:#16a34a;color:#ffffff;border:none;cursor:pointer;font-weight:700;box-shadow:0 2px 8px rgba(22,163,74,0.3);">
+        <i data-lucide="home" style="width:14px;height:14px;"></i> Registrar regreso a oficina
+      </button>
+      {% endif %}
+
+      <div class="timer-pill" title="Última actividad detectada en el formulario del técnico">
+        <i data-lucide="activity" style="width:14px;height:14px;color:var(--live-green);"></i>
+        <span id="lblUltimaActividad">{% if report.ultima_actividad %}Actividad: {{ report.ultima_actividad|timesince }} atrás{% else %}Iniciado{% endif %}</span>
+      </div>
+
+      {% if is_admin or user.id == report.created_by_id %}
+      <a href="{% url 'reportes.edit' report.id %}" class="btn btn-sm btn-outline" style="border-radius:10px;padding:8px 14px;font-size:12px;display:flex;align-items:center;gap:6px;">
+        <i data-lucide="edit-3" style="width:14px;height:14px;"></i> Abrir Edición
+      </a>
+      {% endif %}
+
+      <a href="{% url 'reportes.live_dashboard' %}" class="btn btn-sm btn-secondary" style="border-radius:10px;padding:8px 14px;font-size:12px;display:flex;align-items:center;gap:6px;">
+        <i data-lucide="arrow-left" style="width:14px;height:14px;"></i> Cuadrillas
+      </a>
+    </div>
+  </div>
+
+  {# ── CONTENIDO PRINCIPAL EN 2 COLUMNAS ── #}
+  
+  {# ── TARJETA MAPA GPS: RUTA Y SEGUIMIENTO EN TIEMPO REAL ── #}
+  <div class="live-card" style="margin-bottom:24px;">
+    <div class="live-card-head" style="flex-wrap:wrap;gap:12px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="live-tag live-tag-red"><span class="pulse-dot"></span> GPS EN VIVO</span>
+        <h2 style="font-size:15px;margin:0;display:flex;align-items:center;gap:6px;">
+          <i data-lucide="navigation" style="width:17px;height:17px;color:#2563eb;"></i>
+          Ruta y Ubicación en Tiempo Real del Técnico
+        </h2>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;font-size:12px;">
+        <span id="gpsPingsBadge" style="background:rgba(37,99,235,0.12);color:#2563eb;padding:4px 12px;border-radius:20px;font-weight:700;border:1px solid rgba(37,99,235,0.25);">
+          Buscando ruta...
+        </span>
+        <div style="display:flex;border:1px solid var(--card-border);border-radius:8px;overflow:hidden;">
+          <button type="button" id="btnLayerStreets" style="background:var(--card-bg);border:none;color:var(--text-primary);padding:5px 10px;cursor:pointer;font-weight:700;font-size:11px;">
+            🗺️ Calles
+          </button>
+          <button type="button" id="btnLayerSat" style="background:var(--card-header);border:none;border-left:1px solid var(--card-border);color:var(--text-muted);padding:5px 10px;cursor:pointer;font-weight:600;font-size:11px;">
+            🛰️ Satélite
+          </button>
+        </div>
+        <button type="button" id="btnCenterMap" style="background:var(--card-bg);border:1px solid var(--card-border);color:var(--text-primary);padding:5px 12px;border-radius:8px;cursor:pointer;font-weight:600;display:flex;align-items:center;gap:5px;font-size:11px;">
+          <i data-lucide="crosshair" style="width:13px;height:13px;"></i> Centrar
+        </button>
+      </div>
+    </div>
+    <div class="live-card-body" style="padding:16px;">
+      <div id="liveGpsMap" style="height:360px;width:100%;border-radius:12px;border:1px solid var(--card-border);position:relative;z-index:1;"></div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:12px;margin-top:14px;padding:12px 16px;background:var(--card-header);border-radius:10px;border:1px solid var(--card-border);font-size:12px;">
+        <div>
+          <span style="color:var(--text-muted);display:block;font-size:11px;text-transform:uppercase;font-weight:700;letter-spacing:0.04em;">Última posición GPS</span>
+          <strong id="gpsCoordsText" style="color:var(--text-primary);font-size:13px;">Sin coordenadas aún</strong>
+        </div>
+        <div>
+          <span style="color:var(--text-muted);display:block;font-size:11px;text-transform:uppercase;font-weight:700;letter-spacing:0.04em;">Último reporte de señal</span>
+          <strong id="gpsTimeText" style="color:var(--text-primary);font-size:13px;">—</strong>
+        </div>
+        <div>
+          <span style="color:var(--text-muted);display:block;font-size:11px;text-transform:uppercase;font-weight:700;letter-spacing:0.04em;">Velocidad estimada</span>
+          <strong id="gpsSpeedText" style="color:var(--text-primary);font-size:13px;">—</strong>
+        </div>
+        <div>
+          <span style="color:var(--text-muted);display:block;font-size:11px;text-transform:uppercase;font-weight:700;letter-spacing:0.04em;">Precisión GPS móvil</span>
+          <strong id="gpsAccuracyText" style="color:var(--text-primary);font-size:13px;">—</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="live-grid">
+
+    {# ── COLUMNA IZQUIERDA: DATOS DEL SERVICIO ── #}
+    <div>
+      {# TARJETA 1: DATOS GENERALES #}
+      <div class="live-card">
+        <div class="live-card-head">
+          <h2><i data-lucide="info" style="width:16px;height:16px;color:#2563eb;"></i> Información del Servicio</h2>
+          <span style="font-size:11px;color:var(--text-muted);font-weight:600;">Folio #{{ report.id }}</span>
+        </div>
+        <div class="live-card-body">
+          <div class="field-row">
+            <div class="field-item">
+              <span class="field-label">Cliente</span>
+              <span class="field-val" id="valCliente">{{ report.cliente|default:"—" }}</span>
+            </div>
+            <div class="field-item">
+              <span class="field-label">Tipo de Servicio</span>
+              <span class="field-val" id="valTipoServicio">{{ report.tipo_servicio|default:"Servicio Técnico" }}</span>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-item">
+              <span class="field-label">Dirección</span>
+              <span class="field-val" id="valDireccion">{{ report.direccion|default:"—" }}</span>
+            </div>
+            <div class="field-item">
+              <span class="field-label">Ciudad / Municipio</span>
+              <span class="field-val" id="valCiudad">{{ report.ciudad|default:"—" }}</span>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-item">
+              <span class="field-label">Forma de pago</span>
+              <span class="field-val">{{ report.forma_pago|default:"—" }}</span>
+            </div>
+            <div class="field-item">
+              <span class="field-label">Cotización / Folio Ref</span>
+              <span class="field-val" id="valCotizacion">{{ report.cotizacion_numero|default:"—" }}</span>
+            </div>
+          </div>
+
+          {% if report.lat and report.lng %}
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--card-border);display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <i data-lucide="map-pin" style="width:16px;height:16px;color:#ef4444;"></i>
+              <span style="font-size:12px;color:var(--text-muted);">Ubicación GPS registrada: <strong>{{ report.lat|floatformat:5 }}, {{ report.lng|floatformat:5 }}</strong></span>
+            </div>
+            <a href="https://www.google.com/maps?q={{ report.lat }},{{ report.lng }}" target="_blank" style="font-size:12px;color:#2563eb;text-decoration:none;font-weight:700;">
+              Ver en Google Maps ↗
+            </a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      {# TARJETA 2: DIAGNÓSTICO Y SOLUCIÓN #}
+      <div class="live-card">
+        <div class="live-card-head">
+          <h2><i data-lucide="wrench" style="width:16px;height:16px;color:#f59e0b;"></i> Diagnóstico y Solución en Sitio</h2>
+          <span class="badge-live-pulse en-progreso" style="font-size:10px;padding:3px 8px;">Auto-Sync</span>
+        </div>
+        <div class="live-card-body">
+          <div style="margin-bottom:16px;">
+            <span class="field-label" style="display:block;margin-bottom:6px;">Falla Reportada / Detección</span>
+            <div class="box-text" id="boxFalla">{{ report.falla_comun|default:report.falla_otro|default:"Esperando captura de falla por el técnico..." }}</div>
+          </div>
+
+          <div style="margin-bottom:16px;">
+            <span class="field-label" style="display:block;margin-bottom:6px;">Solución / Acciones Realizadas</span>
+            <div class="box-text" id="boxSolucion">{{ report.solucion|default:"El técnico no ha redactado la solución aún..." }}</div>
+          </div>
+
+          {% if report.inst_descripcion %}
+          <div>
+            <span class="field-label" style="display:block;margin-bottom:6px;">Descripción de Instalación / Servicio</span>
+            <div class="box-text" id="boxInstDescripcion">{{ report.inst_descripcion }}</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      {# TARJETA 3: MATERIALES REGISTRADOS #}
+      <div class="live-card">
+        <div class="live-card-head">
+          <h2><i data-lucide="package" style="width:16px;height:16px;color:#8b5cf6;"></i> Materiales Utilizados (<span id="countMaterials">{{ report.materials.count }}</span>)</h2>
+        </div>
+        <div class="live-card-body" style="padding:0;">
+          <table class="materials-table" id="tableMaterials">
+            <thead>
+              <tr>
+                <th>Material / Refacción</th>
+                <th style="width:90px;text-align:right;">Cantidad</th>
+              </tr>
+            </thead>
+            <tbody id="materialsBody">
+              {% for m in report.materials.all %}
+              <tr>
+                <td><strong>{{ m.nombre }}</strong></td>
+                <td style="text-align:right;font-weight:700;">{{ m.cantidad }}</td>
+              </tr>
+              {% empty %}
+              <tr id="emptyMaterialsRow">
+                <td colspan="2" style="text-align:center;color:var(--text-muted);padding:24px;">
+                  Sin materiales registrados aún
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {# FIRMA DEL CLIENTE EN TIEMPO REAL #}
+      <div class="live-card" id="clientSignatureCard">
+        <div class="live-card-head">
+          <h2><i data-lucide="pen-line" style="width:16px;height:16px;color:#10b981;"></i> Firma del Cliente</h2>
+          <span id="clientSignatureBadge" class="signature-live-badge {% if report.firma_cliente %}is-signed{% else %}is-pending{% endif %}">
+            {% if report.firma_cliente %}Firmado{% else %}Pendiente{% endif %}
+          </span>
+        </div>
+        <div class="live-card-body">
+          <div id="clientSignatureEmpty" class="signature-live-empty" {% if report.firma_cliente %}hidden{% endif %}>
+            <div>
+              <i data-lucide="signature" style="width:34px;height:34px;opacity:.55;margin-bottom:8px;"></i>
+              <strong style="display:block;color:var(--text-primary);margin-bottom:4px;">Esperando firma del cliente</strong>
+              <span style="font-size:12px;">Aparecerá aquí cuando el técnico la registre.</span>
+            </div>
+          </div>
+          <div id="clientSignaturePreview" class="signature-live-preview" {% if not report.firma_cliente %}hidden{% endif %}>
+            <div class="signature-live-frame">
+              <img id="clientSignatureImage" {% if report.firma_cliente %}src="{% url 'reportes.live_signature' report.id %}?v={{ signature_version }}"{% endif %} alt="Firma del cliente">
+            </div>
+            <p id="clientSignatureNote" class="signature-live-note">Firma recibida y disponible para administración.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {# ── COLUMNA DERECHA: EL MURO DE FOTOS EN VIVO ── #}
+    <div>
+      <div class="live-card" style="border: 2px solid rgba(37, 99, 235, 0.2);">
+        <div class="live-card-head" style="background: linear-gradient(90deg, rgba(37, 99, 235, 0.08), transparent);">
+          <div>
+            <h2>
+              <i data-lucide="camera" style="width:18px;height:18px;color:#2563eb;"></i>
+              Muro de Evidencias en Vivo
+            </h2>
+            <p style="font-size:11px;color:var(--text-muted);margin:3px 0 0;">
+              Las fotos capturadas por el técnico aparecen al instante
+            </p>
+          </div>
+          <span class="badge-live-pulse en-progreso" style="font-size:11px;padding:4px 10px;">
+            <span id="countPhotos">{{ report.photos.count }}</span> capturas
+          </span>
+        </div>
+
+        <div class="live-card-body">
+          <div class="photo-stream-grid" id="photoStream">
+            {% for photo in report.photos.all %}
+            <div class="live-photo-card" id="photo-card-{{ photo.id }}" data-photo-id="{{ photo.id }}" onclick="verFotoModal('/media/{{ photo.path }}', '{{ photo.descripcion|default:''|escapejs }}', '{% if photo.user %}{{ photo.user.name|default:photo.user.username|escapejs }}{% else %}Sin autor{% endif %}')">
+              <img src="/media/{{ photo.path }}" alt="Evidencia de campo" loading="lazy">
+              <div class="live-photo-footer">
+                <div class="live-photo-meta-row">
+                  <span class="live-photo-author" title="Subida por {% if photo.user %}{{ photo.user.name|default:photo.user.username }}{% else %}Sin autor{% endif %}">
+                    <i data-lucide="user" style="width:11px;height:11px;flex-shrink:0;"></i>
+                    {% if photo.user %}{{ photo.user.name|default:photo.user.username }}{% else %}Sin autor{% endif %}
+                  </span>
+                  <span class="live-photo-time">{{ photo.created_at|date:"H:i:s" }}</span>
+                </div>
+                <div class="live-photo-caption" id="caption-{{ photo.id }}" title="{{ photo.descripcion|default:'Sin notas' }}">
+                  {{ photo.descripcion|default:"Sin notas" }}
+                </div>
+              </div>
+            </div>
+            {% empty %}
+            <div id="emptyPhotosMsg" style="grid-column: 1 / -1; text-align: center; padding: 48px 20px; color: var(--text-muted);">
+              <i data-lucide="image" style="width:40px;height:40px;opacity:0.35;margin-bottom:8px;"></i>
+              <p style="font-size:14px;font-weight:600;margin:0 0 4px;color:var(--text-primary);">Esperando fotografías del técnico</p>
+              <small>En cuanto el técnico tome una foto en sitio, aparecerá aquí automáticamente.</small>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      {# BITÁCORA / HORAS DE VISITA #}
+      <div class="live-card">
+        <div class="live-card-head">
+          <h2><i data-lucide="clock" style="width:16px;height:16px;color:#10b981;"></i> Tiempos del Servicio y la Visita</h2>
+        </div>
+        <div class="live-card-body">
+          <div class="field-row">
+            <div class="field-item">
+              <span class="field-label">Fecha del servicio</span>
+              <span class="field-val">{{ report.fecha|date:"d/m/Y"|default:"Hoy" }}</span>
+            </div>
+            <div class="field-item">
+              <span class="field-label">Técnico responsable</span>
+              <span class="field-val">{{ report.tecnicos|default:report.created_by.name }}</span>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-item">
+              <span class="field-label">Salida de oficina</span>
+              <span class="field-val" id="valServicioInicio">{% if service_visit and service_visit.hora_salida_oficina %}{{ service_visit.hora_salida_oficina|time:"H:i" }}{% else %}{{ report.hora_inicio|time:"H:i"|default:"Pendiente" }}{% endif %}</span>
+            </div>
+            <div class="field-item">
+              <span class="field-label">Regreso a oficina</span>
+              <span class="field-val" id="valServicioFin">{% if service_visit and service_visit.hora_regreso_oficina %}{{ service_visit.hora_regreso_oficina|time:"H:i" }}{% else %}{{ report.hora_fin|time:"H:i"|default:"Pendiente" }}{% endif %}</span>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-item">
+              <span class="field-label">Llegada al sitio</span>
+              <span class="field-val" id="valHoraInicio">{% if actual_start_visit %}{{ actual_start_visit.hora_inicio_real|time:"H:i" }}{% else %}<em style="color:var(--text-muted);">Pendiente...</em>{% endif %}</span>
+            </div>
+            <div class="field-item">
+              <span class="field-label">Salida del sitio</span>
+              <span class="field-val" id="valHoraFin">{% if actual_end_visit %}{{ actual_end_visit.hora_fin_real|time:"H:i" }}{% else %}<em style="color:var(--text-muted);">Pendiente...</em>{% endif %}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+{# ── BARRA FLOTANTE DE PULSO DE CONEXIÓN ── #}
+<div class="pulse-bar">
+  <div class="heartbeat" id="liveHeartbeat"></div>
+  <span id="lblFeedStatus">Sincronizado en tiempo real</span>
+  <span style="opacity:0.4;">|</span>
+  <span id="lblLastTick" style="font-variant-numeric: tabular-nums;">0s</span>
+</div>
+
+{# ── MODAL LIGHTBOX PARA AMPLIAR FOTOS ── #}
+<div class="modal-overlay" id="photoModal" onclick="cerrarFotoModal()">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="cerrarFotoModal()">✕</button>
+    <img id="modalImg" src="" alt="Foto ampliada">
+    <div class="modal-caption" id="modalCaption"></div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+<script>
+  (function() {
+    const REPORT_ID = {{ report.id }};
+    const FEED_URL = "{% url 'reportes.live_feed' report.id %}";
+    const SIGNATURE_URL = "{% url 'reportes.live_signature' report.id %}";
+    const POLL_INTERVAL = 3500; // Cada 3.5 segundos
+    let knownSignatureVersion = "{{ signature_version|escapejs }}";
+    let knownPhotoIds = new Set([
+      {% for p in report.photos.all %}{{ p.id }},{% endfor %}
+    ]);
+    let secondsSinceLastPulse = 0;
+
+    // Actualizar segundero de pulso
+    setInterval(() => {
+      secondsSinceLastPulse++;
+      const el = document.getElementById("lblLastTick");
+      if (el) el.textContent = secondsSinceLastPulse + "s";
+    }, 1000);
+
+    // Sonido sutil al recibir nueva foto (Web Audio API sintética, no requiere archivo externo)
+    function playNotificationBeep() {
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(587.33, audioCtx.currentTime); // D5
+        osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.15); // A5
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.25);
+      } catch (err) {
+        // Silencio si el navegador no permite audio antes de interacción
+      }
+    }
+
+    function updateClientSignature(isPresent, version) {
+      const badge = document.getElementById("clientSignatureBadge");
+      const empty = document.getElementById("clientSignatureEmpty");
+      const preview = document.getElementById("clientSignaturePreview");
+      const image = document.getElementById("clientSignatureImage");
+      const note = document.getElementById("clientSignatureNote");
+      if (!badge || !empty || !preview || !image) return;
+
+      if (!isPresent || !version) {
+        badge.className = "signature-live-badge is-pending";
+        badge.textContent = "Pendiente";
+        empty.hidden = false;
+        preview.hidden = true;
+        image.removeAttribute("src");
+        knownSignatureVersion = "";
+        return;
+      }
+
+      const isNewSignature = version !== knownSignatureVersion;
+      const wasUnsigned = !knownSignatureVersion;
+      badge.className = "signature-live-badge is-signed";
+      badge.textContent = "Firmado";
+      empty.hidden = true;
+      preview.hidden = false;
+
+      if (isNewSignature) {
+        image.src = `${SIGNATURE_URL}?v=${encodeURIComponent(version)}`;
+        preview.classList.remove("is-updated");
+        void preview.offsetWidth;
+        preview.classList.add("is-updated");
+        if (note) note.textContent = "Firma recibida y sincronizada en tiempo real.";
+        if (wasUnsigned) playNotificationBeep();
+      }
+      knownSignatureVersion = version;
+    }
+
+    // Polling inteligente al feed en vivo
+    async function pollLiveFeed() {
+      try {
+        const res = await fetch(FEED_URL, {
+          cache: 'no-store',
+          headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+
+        // 1. Pulso visual
+        secondsSinceLastPulse = 0;
+        const heartbeat = document.getElementById("liveHeartbeat");
+        if (heartbeat) {
+          heartbeat.classList.add("beat");
+          setTimeout(() => heartbeat.classList.remove("beat"), 350);
+        }
+
+        // 2. Estado de actividad
+        if (data.ultima_actividad_str) {
+          const actEl = document.getElementById("lblUltimaActividad");
+          if (actEl) actEl.textContent = "Actividad: " + data.ultima_actividad_str;
+        }
+        const feedStatus = document.getElementById("lblFeedStatus");
+        const technicianOffline = data.is_en_progreso
+          && data.segundos_inactivo !== null
+          && data.segundos_inactivo > 75;
+        if (feedStatus) {
+          feedStatus.textContent = technicianOffline
+            ? "Técnico sin conexión · última señal " + (data.ultima_actividad_str || "sin registro")
+            : "Sincronizado en tiempo real";
+        }
+        if (heartbeat) heartbeat.classList.toggle("offline", technicianOffline);
+
+        // 3. Estado de reporte (si finalizó)
+        const badgeStatus = document.getElementById("badgeLiveStatus");
+        const txtStatus = document.getElementById("txtLiveStatus");
+        if (data.is_en_progreso) {
+          if (badgeStatus) {
+            badgeStatus.className = "badge-live-pulse en-progreso";
+            if (txtStatus) txtStatus.textContent = "Servicio en curso";
+          }
+        } else {
+          if (badgeStatus) {
+            badgeStatus.className = "badge-live-pulse completado";
+            if (txtStatus) txtStatus.textContent = "Servicio Finalizado";
+          }
+        }
+
+        // 4. Datos de texto actualizados
+        if (data.cliente) {
+          const el = document.getElementById("lblCliente");
+          const v = document.getElementById("valCliente");
+          if (el) el.textContent = data.cliente;
+          if (v) v.textContent = data.cliente;
+        }
+        if (data.tipo_servicio) {
+          const el = document.getElementById("valTipoServicio");
+          if (el) el.textContent = data.tipo_servicio;
+        }
+        if (data.direccion) {
+          const el = document.getElementById("valDireccion");
+          if (el) el.textContent = data.direccion;
+        }
+        if (data.ciudad) {
+          const el = document.getElementById("valCiudad");
+          if (el) el.textContent = data.ciudad;
+        }
+        if (data.falla_comun || data.falla_otro) {
+          const el = document.getElementById("boxFalla");
+          if (el) el.textContent = data.falla_comun || data.falla_otro;
+        }
+        if (data.solucion) {
+          const el = document.getElementById("boxSolucion");
+          if (el) el.textContent = data.solucion;
+        }
+
+        // 5. Firma del cliente
+        updateClientSignature(data.firma_cliente_presente, data.firma_cliente_version || "");
+
+        // 6. Fotos en vivo
+        if (data.photos !== undefined) {
+          const countEl = document.getElementById("countPhotos");
+          if (countEl) countEl.textContent = data.photos_count !== undefined ? data.photos_count : data.photos.length;
+
+          const stream = document.getElementById("photoStream");
+          const emptyMsg = document.getElementById("emptyPhotosMsg");
+
+          const currentIds = new Set(data.photos.map(p => p.id));
+
+          // Remover del stream las fotos que hayan sido eliminadas
+          if (stream) {
+            stream.querySelectorAll("[data-photo-id]").forEach(el => {
+              const pid = parseInt(el.dataset.photoId, 10);
+              if (!currentIds.has(pid)) {
+                knownPhotoIds.delete(pid);
+                el.remove();
+              }
+            });
+          }
+
+          if (data.photos.length === 0) {
+            if (stream && !document.getElementById("emptyPhotosMsg")) {
+              stream.innerHTML = `
+                <div id="emptyPhotosMsg" style="grid-column: 1 / -1; text-align: center; padding: 48px 20px; color: var(--text-muted);">
+                  <i data-lucide="image" style="width:40px;height:40px;opacity:0.35;margin-bottom:8px;"></i>
+                  <p style="font-size:14px;font-weight:600;margin:0 0 4px;color:var(--text-primary);">Esperando fotografías del técnico</p>
+                  <small>En cuanto el técnico tome una foto en sitio, aparecerá aquí automáticamente.</small>
+                </div>
+              `;
+              if (window.lucide) lucide.createIcons();
+            }
+          } else {
+            if (emptyMsg) emptyMsg.remove();
+            let hasNewPhotos = false;
+
+            // Invertir para que al hacer prepend queden en orden cronológico inverso (la más nueva arriba)
+            data.photos.slice().reverse().forEach(photo => {
+              if (!knownPhotoIds.has(photo.id)) {
+                knownPhotoIds.add(photo.id);
+                hasNewPhotos = true;
+
+                // Crear tarjeta de foto
+                const card = document.createElement("div");
+                card.className = "live-photo-card animate-in";
+                card.id = `photo-card-${photo.id}`;
+                card.dataset.photoId = photo.id;
+                card.style.animation = "fadeInDown 0.4s ease";
+                const uploader = photo.uploaded_by || 'Sin autor';
+                card.onclick = () => verFotoModal(photo.url, photo.descripcion || "", uploader);
+
+                card.innerHTML = `
+                  <span class="new-photo-tag">Nueva</span>
+                  <img src="${photo.url}" alt="Evidencia en vivo" loading="lazy">
+                  <div class="live-photo-footer">
+                    <div class="live-photo-meta-row">
+                      <span class="live-photo-author" title="Subida por ${escapeHtml(uploader)}">
+                        <i data-lucide="user" style="width:11px;height:11px;flex-shrink:0;"></i>
+                        ${escapeHtml(uploader)}
+                      </span>
+                      <span class="live-photo-time">${escapeHtml(photo.created_at)}</span>
+                    </div>
+                    <div class="live-photo-caption" id="caption-${photo.id}" title="${escapeHtml(photo.descripcion || 'Sin notas')}">
+                      ${escapeHtml(photo.descripcion || 'Sin notas')}
+                    </div>
+                  </div>
+                `;
+                if (stream) {
+                  stream.prepend(card);
+                  if (window.lucide) lucide.createIcons();
+                }
+              } else {
+                // Actualizar descripción si el técnico la editó
+                const capEl = document.getElementById(`caption-${photo.id}`);
+                if (capEl && photo.descripcion && capEl.textContent.trim() !== photo.descripcion) {
+                  capEl.textContent = photo.descripcion;
+                  capEl.title = photo.descripcion;
+                }
+              }
+            });
+
+            if (hasNewPhotos) {
+              playNotificationBeep();
+            }
+          }
+        }
+
+        // 7. Materiales actualizados
+        if (data.materials) {
+          const countMatEl = document.getElementById("countMaterials");
+          if (countMatEl) countMatEl.textContent = data.materials.length;
+
+          const tbody = document.getElementById("materialsBody");
+          if (tbody && data.materials.length > 0) {
+            tbody.innerHTML = data.materials.map(m => `
+              <tr>
+                <td><strong>${escapeHtml(m.nombre)}</strong></td>
+                <td style="text-align:right;font-weight:700;">${m.cantidad}</td>
+              </tr>
+            `).join("");
+          }
+        }
+
+        // 8. Traslado del servicio y ejecución real en sitio
+        const valServicioInicio = document.getElementById("valServicioInicio");
+        const valServicioFin = document.getElementById("valServicioFin");
+        if (valServicioInicio) valServicioInicio.textContent = data.servicio_hora_inicio || "Pendiente";
+        if (valServicioFin) valServicioFin.textContent = data.servicio_hora_fin || "Pendiente";
+        if (data.hora_inicio) {
+          const valInicio = document.getElementById("valHoraInicio");
+          if (valInicio) valInicio.textContent = data.hora_inicio;
+        }
+        if (data.hora_fin) {
+          const valFin = document.getElementById("valHoraFin");
+          if (valFin) valFin.textContent = data.hora_fin;
+        }
+
+        // 9. Ruta y puntos GPS en tiempo real
+        if (data.gps_pings && data.gps_pings.length > 0) {
+          updateGpsRouteMap(data.gps_pings);
+        }
+
+      } catch (err) {
+        console.warn("Live feed poll error:", err);
+      } finally {
+        setTimeout(pollLiveFeed, POLL_INTERVAL);
+      }
+    }
+
+    function escapeHtml(val) {
+      return String(val || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Modal de fotos
+    window.verFotoModal = function(url, caption, uploader) {
+      const modal = document.getElementById("photoModal");
+      const img = document.getElementById("modalImg");
+      const cap = document.getElementById("modalCaption");
+      if (modal && img) {
+        img.src = url;
+        const prefix = uploader ? `Subida por ${uploader}` : "";
+        cap.textContent = caption ? (prefix ? `${prefix} · ${caption}` : caption) : prefix;
+        modal.classList.add("active");
+      }
+    };
+
+    window.cerrarFotoModal = function() {
+      const modal = document.getElementById("photoModal");
+      if (modal) modal.classList.remove("active");
+    };
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") cerrarFotoModal();
+    });
+
+
+    // ══════════════════════════════════════════════════════════════
+    // MAPA LEAFLET · RUTA GPS EN TIEMPO REAL
+    // ══════════════════════════════════════════════════════════════
+    let gpsMap = null;
+    let routePolyline = null;
+    let techMarker = null;
+    let techAccuracyCircle = null;
+    let mapInitialized = false;
+    let allPings = [];
+
+    let currentMapLayer = null;
+    let streetTileLayer = null;
+    let satTileLayer = null;
+
+    function initGpsMap() {
+      const mapEl = document.getElementById("liveGpsMap");
+      if (!mapEl || typeof L === 'undefined') return;
+
+      const defaultLat = {% if report.lat %}{{ report.lat }}{% else %}19.54{% endif %};
+      const defaultLng = {% if report.lng %}{{ report.lng }}{% else %}-96.92{% endif %};
+
+      gpsMap = L.map('liveGpsMap', { zoomControl: true }).setView([defaultLat, defaultLng], 17);
+
+      // Capa de calles (Esri Streets)
+      streetTileLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 19,
+        maxNativeZoom: 19
+      });
+
+      // Capa satelital de alta resolución (Esri Satellite World Imagery)
+      satTileLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Satellite &copy; Esri, Maxar, Earthstar',
+        maxZoom: 19,
+        maxNativeZoom: 18
+      });
+
+      currentMapLayer = streetTileLayer;
+      currentMapLayer.addTo(gpsMap);
+
+      // Conmutador Calles / Satélite
+      const btnStreets = document.getElementById("btnLayerStreets");
+      const btnSat = document.getElementById("btnLayerSat");
+      if (btnStreets && btnSat) {
+        btnStreets.onclick = () => {
+          if (currentMapLayer !== streetTileLayer) {
+            gpsMap.removeLayer(currentMapLayer);
+            streetTileLayer.addTo(gpsMap);
+            currentMapLayer = streetTileLayer;
+            btnStreets.style.background = 'var(--card-bg)';
+            btnStreets.style.color = 'var(--text-primary)';
+            btnStreets.style.fontWeight = '700';
+            btnSat.style.background = 'var(--card-header)';
+            btnSat.style.color = 'var(--text-muted)';
+            btnSat.style.fontWeight = '600';
+          }
+        };
+        btnSat.onclick = () => {
+          if (currentMapLayer !== satTileLayer) {
+            gpsMap.removeLayer(currentMapLayer);
+            satTileLayer.addTo(gpsMap);
+            currentMapLayer = satTileLayer;
+            btnSat.style.background = 'var(--card-bg)';
+            btnSat.style.color = '#38bdf8';
+            btnSat.style.fontWeight = '700';
+            btnStreets.style.background = 'var(--card-header)';
+            btnStreets.style.color = 'var(--text-muted)';
+            btnStreets.style.fontWeight = '600';
+          }
+        };
+      }
+
+      // Trazo de la ruta (Polyline brillante con estilo tecnológico)
+      routePolyline = L.polyline([], {
+        color: '#2563eb',
+        weight: 5,
+        opacity: 0.85,
+        lineJoin: 'round',
+        lineCap: 'round',
+        dashArray: null
+      }).addTo(gpsMap);
+
+      // Ícono personalizado del técnico/vehículo con pulso
+      const techIcon = L.divIcon({
+        className: 'tech-live-marker',
+        html: `
+          <div style="position:relative;width:34px;height:34px;display:flex;align-items:center;justify-content:center;">
+            <div style="position:absolute;inset:-6px;border-radius:50%;background:rgba(37,99,235,0.3);animation:livePulse 1.8s infinite;"></div>
+            <div style="width:30px;height:30px;border-radius:50%;background:#2563eb;border:3px solid #ffffff;box-shadow:0 3px 10px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;color:#ffffff;font-size:14px;">
+              🚗
+            </div>
+          </div>
+        `,
+        iconSize: [34, 34],
+        iconAnchor: [17, 17]
+      });
+
+      techMarker = L.marker([defaultLat, defaultLng], { icon: techIcon }).addTo(gpsMap);
+      techMarker.bindPopup("<strong>Técnico en Campo</strong><br>{{ report.tecnicos|default:report.created_by.name }}");
+
+      // Botón centrar
+      const btnCenter = document.getElementById("btnCenterMap");
+      if (btnCenter) {
+        btnCenter.onclick = () => {
+          if (allPings.length > 0) {
+            const last = allPings[allPings.length - 1];
+            gpsMap.setView([last.lat, last.lng], 17, { animate: true });
+          } else {
+            gpsMap.setView([defaultLat, defaultLng], 16);
+          }
+        };
+      }
+
+      mapInitialized = true;
+    }
+
+    function updateGpsRouteMap(pings) {
+      if (!pings || pings.length === 0) return;
+      allPings = pings;
+
+      if (!mapInitialized) {
+        initGpsMap();
+      }
+
+      const latlngs = pings.map(p => [p.lat, p.lng]);
+      if (routePolyline) {
+        routePolyline.setLatLngs(latlngs);
+      }
+
+      const latest = pings[pings.length - 1];
+      if (techMarker) {
+        techMarker.setLatLng([latest.lat, latest.lng]);
+        techMarker.setPopupContent(`
+          <div style="font-size:12px;">
+            <strong>Técnico:</strong> {{ report.tecnicos|default:report.created_by.name }}<br>
+            <strong>Hora:</strong> ${latest.time}<br>
+            <strong>Velocidad:</strong> ${latest.speed ? (latest.speed * 3.6).toFixed(1) + ' km/h' : 'En sitio'}
+          </div>
+        `);
+      }
+
+      // Círculo de precisión
+      if (latest.accuracy) {
+        if (!techAccuracyCircle) {
+          techAccuracyCircle = L.circle([latest.lat, latest.lng], {
+            radius: latest.accuracy,
+            color: '#3b82f6',
+            fillColor: '#3b82f6',
+            fillOpacity: 0.12,
+            weight: 1
+          }).addTo(gpsMap);
+        } else {
+          techAccuracyCircle.setLatLng([latest.lat, latest.lng]);
+          techAccuracyCircle.setRadius(latest.accuracy);
+        }
+      }
+
+      // Actualizar tarjeta de estadísticas
+      const badge = document.getElementById("gpsPingsBadge");
+      if (badge) badge.textContent = `${pings.length} puntos de ruta`;
+
+      const coordsEl = document.getElementById("gpsCoordsText");
+      if (coordsEl) coordsEl.textContent = `${latest.lat.toFixed(6)}, ${latest.lng.toFixed(6)}`;
+
+      const timeEl = document.getElementById("gpsTimeText");
+      if (timeEl) timeEl.textContent = latest.time;
+
+      const speedEl = document.getElementById("gpsSpeedText");
+      if (speedEl) {
+        if (latest.speed && latest.speed > 0.5) {
+          speedEl.textContent = (latest.speed * 3.6).toFixed(1) + " km/h";
+          speedEl.style.color = "#10b981";
+        } else {
+          speedEl.textContent = "Detenido / En Sitio";
+          speedEl.style.color = "var(--text-muted)";
+        }
+      }
+
+      const accEl = document.getElementById("gpsAccuracyText");
+      if (accEl) accEl.textContent = `±${Math.round(latest.accuracy || 0)} metros`;
+
+      // Primer ajuste de cámara al recibir ruta
+      if (!gpsMap._hasFittedOnce && latlngs.length > 0) {
+        if (latlngs.length > 1) {
+          gpsMap.fitBounds(routePolyline.getBounds(), { padding: [40, 40] });
+        } else {
+          gpsMap.setView([latest.lat, latest.lng], 16);
+        }
+        gpsMap._hasFittedOnce = true;
+      }
+    }
+
+    // Botón de Concluir Servicio para Administrador
+    const btnAdminFinish = document.getElementById("btnAdminFinish");
+    if (btnAdminFinish) {
+      btnAdminFinish.onclick = async () => {
+        if (!confirm("¿El equipo ya regresó a la oficina?\n\nSe registrará la hora actual y el servicio pasará a completado.")) {
+          return;
+        }
+        btnAdminFinish.disabled = true;
+        btnAdminFinish.innerHTML = '<i data-lucide="loader-2"></i> Concluyendo...';
+
+        try {
+          const res = await fetch("{% url 'reportes.live_complete' report.id %}", {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': '{{ csrf_token }}',
+              'X-Requested-With': 'XMLHttpRequest'
+            }
+          });
+          const d = await res.json();
+          if (d.success) {
+            btnAdminFinish.innerHTML = '<i data-lucide="check"></i> ¡Concluido!';
+            btnAdminFinish.style.background = '#059669';
+            const badge = document.getElementById("badgeLiveStatus");
+            const txt = document.getElementById("txtLiveStatus");
+            if (badge) badge.className = "badge-live-pulse completado";
+            if (txt) txt.textContent = "Servicio Finalizado";
+            const valFin = document.getElementById("valServicioFin");
+            if (valFin) valFin.textContent = d.hora_fin || "Registrado";
+            alert("Regreso a oficina registrado. El servicio ha sido cerrado.");
+          } else {
+            alert(d.error || 'No se pudo concluir el servicio.');
+            btnAdminFinish.disabled = false;
+            btnAdminFinish.innerHTML = '<i data-lucide="home"></i> Registrar regreso a oficina';
+          }
+        } catch (err) {
+          alert('Error de conexión al concluir el servicio.');
+          btnAdminFinish.disabled = false;
+          btnAdminFinish.innerHTML = '<i data-lucide="home"></i> Registrar regreso a oficina';
+        }
+      };
+    }
+
+    document.addEventListener("DOMContentLoaded", initGpsMap);
+
+    // Iniciar polling
+    setTimeout(pollLiveFeed, 1000);
+  })();
+</script>
+{% endblock %}
+

@@ -1,0 +1,2810 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+
+{% block title %}Editar Site Survey | GDS{% endblock %}
+
+{% block styles %}
+  <style>
+/* Existing photos grid */
+    .existing-photos-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px 20px 0;
+    }
+    .existing-photos-summary {
+      font-size: 12px;
+      font-weight: 800;
+      color: #475569;
+    }
+    .existing-photos-filters {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .photo-filter-pill {
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid #d5deea;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .photo-filter-pill:hover {
+      border-color: #94a3b8;
+      color: #0f172a;
+    }
+    .photo-filter-pill.active {
+      background: #e8f0fe;
+      border-color: #1a73e8;
+      color: #1a73e8;
+    }
+    .existing-photos {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding: 14px 20px 16px;
+      margin-bottom: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(100,116,139,0.4) transparent;
+    }
+    .existing-photos::-webkit-scrollbar { width: 8px; }
+    .existing-photos::-webkit-scrollbar-thumb {
+      background: rgba(100,116,139,0.38);
+      border-radius: 999px;
+    }
+    .existing-photos::-webkit-scrollbar-track { background: transparent; }
+    .existing-photo-card.is-filtered-out { display: none !important; }
+    body.gds-dark-theme .existing-photos-summary { color: #cbd5e1; }
+    body.gds-dark-theme .photo-filter-pill {
+      background: rgba(255,255,255,0.04);
+      border-color: rgba(144,185,245,0.18);
+      color: #cbd5e1;
+    }
+    body.gds-dark-theme .photo-filter-pill.active {
+      background: rgba(59,130,246,0.22);
+      border-color: #60a5fa;
+      color: #93c5fd;
+    }
+    .existing-photo-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--g-border, #dadce0);
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(60,64,67,.10), 0 1px 2px rgba(60,64,67,.06);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+    .existing-photo-card:hover {
+      transform: translateY(-2px);
+      border-color: #1a73e8;
+      box-shadow: 0 6px 16px rgba(26,115,232,.14);
+    }
+    .existing-photo-card.is-discarded {
+      opacity: 0.62;
+      border-color: rgba(217, 48, 37, 0.45);
+    }
+    .existing-photo-card.is-backup-only {
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+    .existing-photo-card img {
+      width: 100%; height: 156px; object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+    .existing-photo-card:hover img { transform: scale(1.03); }
+    .existing-photo-card .desc {
+      padding: 12px;
+      background: #ffffff;
+      border-top: 1px solid #eef2f6;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .existing-photo-card .delete-btn {
+      position: absolute; top: 8px; right: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      color: #d93025; border: 1px solid rgba(217, 48, 37, 0.32);
+      width: 30px; height: 30px; border-radius: 999px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.14);
+      transition: all 0.15s ease; z-index: 10;
+    }
+    .existing-photo-card .delete-btn:hover {
+      background: #d93025;
+      color: #ffffff;
+      border-color: #d93025;
+    }
+    .photo-badge {
+      position: absolute; top: 8px; left: 8px;
+      max-width: calc(100% - 56px);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(6px);
+      color: #ffffff; font-size: 10.5px; font-weight: 700;
+      padding: 4px 9px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.22);
+      display: inline-flex; align-items: center; gap: 5px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18); z-index: 5;
+    }
+    .photo-state-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: auto;
+    }
+    .photo-state-status {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: #1a73e8;
+    }
+    .existing-photo-card.is-backup-only .photo-state-status { color: #b45309; }
+    .existing-photo-card.is-discarded .photo-state-status { color: #d93025; }
+    .photo-state-actions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .photo-state-btn {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 44px;
+      padding: 5px 4px;
+      border-radius: 9px;
+      border: 1px solid #dce3ec;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .photo-state-btn:hover {
+      border-color: #94a3b8;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .photo-state-btn.active {
+      background: #e8f0fe;
+      border-color: #1a73e8;
+      color: #1a73e8;
+    }
+    .photo-state-btn.danger.active {
+      background: #fce8e6;
+      border-color: #d93025;
+      color: #d93025;
+    }
+    body.gds-dark-theme .existing-photo-card,
+    body.gds-dark-theme .existing-photo-card .desc {
+      background: #0f172a;
+      border-color: rgba(144, 185, 245, 0.16);
+    }
+    body.gds-dark-theme .photo-state-btn {
+      background: rgba(255,255,255,0.04);
+      border-color: rgba(144, 185, 245, 0.18);
+      color: #cbd5e1;
+    }
+    body.gds-dark-theme .photo-state-btn.active {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: #60a5fa;
+      color: #93c5fd;
+    }
+    body.gds-dark-theme .photo-state-btn.danger.active {
+      background: rgba(239, 68, 68, 0.20);
+      border-color: #f87171;
+      color: #fca5a5;
+    }
+
+    /* Audit timeline */
+    .audit-timeline {
+      position: relative; margin-top: 18px;
+      padding-left: 6px;
+      display: flex; flex-direction: column; gap: 20px;
+    }
+    .audit-timeline::before {
+      content: ''; position: absolute;
+      left: 18px; top: 6px; bottom: 6px; width: 2px;
+      background: rgba(255,255,255,0.07);
+    }
+    .audit-item {
+      position: relative; display: flex; gap: 16px;
+      font-size: 11.5px; line-height: 1.5;
+    }
+    .audit-icon {
+      flex-shrink: 0; width: 26px; height: 26px;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      background: rgba(26,34,53,0.9);
+      border: 1.5px solid rgba(255,255,255,0.12);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      z-index: 1; position: relative;
+    }
+    .audit-content { flex: 1; color: rgba(243,247,255,0.75); }
+    .audit-content strong { color: #fff; font-weight: 700; }
+    .audit-time { display: block; font-size: 9px; color: var(--muted); margin-top: 3px; font-weight: 600; }
+
+    .workflow-admin-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      width: auto;
+      justify-content: flex-end;
+    }
+    .status-override {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 8px 12px;
+      border: 1.5px solid rgba(99, 102, 241, 0.22);
+      border-radius: 14px;
+      background:
+        linear-gradient(180deg, rgba(99,102,241,0.08), rgba(99,102,241,0.03)),
+        rgba(255,255,255,0.025);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+    .status-override-field {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .status-override-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 10px;
+      color: rgba(199, 210, 254, 0.82);
+      font-weight: 900;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+    .status-override-label i {
+      width: 13px;
+      height: 13px;
+      color: #818cf8;
+    }
+    .status-override-select {
+      height: 40px !important;
+      min-height: 40px !important;
+      width: 100% !important;
+      border-radius: 12px !important;
+      padding: 0 38px 0 13px !important;
+      border: 1.5px solid rgba(129,140,248,0.34) !important;
+      background:
+        linear-gradient(180deg, rgba(15,23,42,0.96), rgba(2,6,23,0.96)) !important;
+      color: #fff !important;
+      font-size: 12.5px !important;
+      font-weight: 800 !important;
+      cursor: pointer;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.03), 0 8px 20px rgba(0,0,0,0.18);
+    }
+    .status-override-select:focus {
+      border-color: #4d7fff !important;
+      box-shadow: 0 0 0 3px rgba(77,127,255,0.22) !important;
+    }
+    .status-override-btn {
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(129,140,248,0.38);
+      background: rgba(99,102,241,0.16);
+      color: #c7d2fe;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+    .status-override-btn:hover {
+      background: rgba(99,102,241,0.28);
+      border-color: rgba(165,180,252,0.58);
+      transform: translateY(-1px);
+    }
+    .status-override-btn i {
+      width: 14px;
+      height: 14px;
+    }
+    .workflow-review-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ── LAYOUT DESKTOP ─────────────────────────── */
+    .ss-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    @media (min-width: 1024px) {
+      .ss-layout { grid-template-columns: 1fr 280px; gap: 32px; }
+      .ai-assistant-inner { display: grid; grid-template-columns: 1fr 200px; gap: 20px; align-items: start; }
+      .ai-checklists { margin-top: 0 !important; padding-top: 0 !important; border-top: none !important; }
+      #ssPreview { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      #ssPreview .photo-empty { grid-column: 1 / -1; }
+      .proposals-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    }
+    @media (max-width: 1023px) {
+      .ss-sidebar { display: none !important; }
+      .status-override {
+        grid-template-columns: 1fr;
+        width: 100%;
+      }
+      .status-override-btn,
+      .workflow-review-actions,
+      .workflow-review-actions .btn {
+        width: 100%;
+      }
+    }
+    /* ── SIDEBAR ────────────────────────────────── */
+    .ss-sidebar { position: sticky; top: 20px; }
+    .side-nav-title { font-size: 10px; font-weight: 900; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); display: block; }
+    .side-nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px; cursor: pointer; transition: background 0.15s, color 0.15s; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 2px; list-style: none; }
+    .side-nav-item:hover { background: var(--surface2); color: #fff; }
+    .side-nav-item i { width: 15px; height: 15px; flex-shrink: 0; }
+    .progress-bar-wrap { background: var(--surface2); border-radius: 99px; height: 5px; margin: 14px 0 6px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #1a5fff, #4d7fff); border-radius: 99px; transition: width 0.4s ease; width: 0%; }
+    .progress-label { font-size: 10px; color: var(--muted); text-align: right; }
+    /* ── AI CHECKLIST BUTTONS ───────────────────── */
+    .ai-checklist-label { font-size: 9px; font-weight: 900; color: var(--muted); letter-spacing: 1.3px; text-transform: uppercase; margin-bottom: 8px; display: block; }
+    .ai-checklist-btn { display: flex; align-items: center; gap: 7px; width: 100%; padding: 7px 12px; font-size: 11px; border-radius: 10px; margin-bottom: 6px; text-align: left; }
+    @media (max-width: 1023px) { .ai-checklist-btn { display: inline-flex; width: auto; margin-bottom: 0; } }
+    /* ── LOADING INDICATOR FIX ──────────────────── */
+    #aiLoadingIndicator {
+      display: none;
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
+      background: rgba(10,10,20,0.92); backdrop-filter: blur(10px);
+      color: white; padding: 16px 28px; border-radius: 14px;
+      font-size: 13px; font-weight: 700;
+      align-items: center; gap: 12px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      z-index: 9999; border: 1px solid rgba(26,95,255,0.4);
+    }
+    #aiLoadingIndicator.visible { display: flex; }
+    .ai-assistant-inner {
+      grid-template-columns: minmax(0, 1fr) minmax(360px, 0.78fr) !important;
+      gap: 22px !important;
+    }
+
+    .ai-checklists {
+      padding: 16px !important;
+      border: 1px solid rgba(16,32,51,0.10) !important;
+      border-radius: 20px !important;
+      background: linear-gradient(180deg, rgba(248,251,255,0.96), rgba(239,247,255,0.82)) !important;
+      min-width: 0 !important;
+    }
+
+    .ai-checklists > div {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+      max-height: 300px !important;
+      overflow: auto !important;
+      padding-right: 4px !important;
+    }
+
+    .ai-checklist-btn {
+      width: 100% !important;
+      min-height: 42px !important;
+      justify-content: flex-start !important;
+      border-radius: 14px !important;
+      white-space: normal !important;
+      line-height: 1.15 !important;
+      margin: 0 !important;
+    }
+
+    @media (max-width: 1180px) {
+      .ai-assistant-inner { grid-template-columns: 1fr !important; }
+      .ai-checklists > div { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; max-height: none !important; }
+    }
+
+    @media (max-width: 760px) {
+      .ai-checklists > div { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    }
+
+    @media (max-width: 460px) {
+      .ai-checklists > div { grid-template-columns: 1fr !important; }
+    }
+
+    .workflow-status-card {
+      padding: 24px !important;
+      margin-bottom: 24px !important;
+      background: linear-gradient(180deg, #ffffff 0%, #f7fbff 100%) !important;
+      border: 1px solid rgba(16, 32, 51, 0.10) !important;
+      border-radius: 24px !important;
+      box-shadow: 0 18px 45px rgba(16, 32, 51, 0.10) !important;
+    }
+
+    .workflow-step-strip {
+      border-bottom: 1px solid rgba(16, 32, 51, 0.08) !important;
+      scrollbar-width: none;
+    }
+
+    .workflow-step-strip::-webkit-scrollbar { display: none; }
+
+    .workflow-step-strip > div[style*="flex:1"] {
+      background: #ffffff !important;
+      border-color: rgba(16, 32, 51, 0.12) !important;
+      box-shadow: 0 10px 24px rgba(16, 32, 51, 0.06) !important;
+    }
+
+    .workflow-step-strip > div[style*="color:rgba(255,255,255,0.15)"] {
+      color: rgba(76, 96, 118, 0.35) !important;
+    }
+
+    .workflow-step-strip p:first-child {
+      color: #102033 !important;
+    }
+
+    .workflow-step-strip p:last-child {
+      color: #64788e !important;
+    }
+
+    .workflow-step-strip div[style*="width:28px"] {
+      background: #edf6ff !important;
+      color: #2368d8 !important;
+      border: 1px solid rgba(35, 104, 216, 0.14);
+    }
+
+    .workflow-status-card .status-override {
+      background: #f6f9ff !important;
+      border: 1px solid rgba(35, 104, 216, 0.16) !important;
+      box-shadow: none !important;
+    }
+
+    .workflow-status-card .status-override-label {
+      color: #37516e !important;
+    }
+
+    .workflow-status-card .status-override-select {
+      background: #ffffff !important;
+      color: #102033 !important;
+      border-color: rgba(16, 32, 51, 0.14) !important;
+      box-shadow: 0 8px 18px rgba(16, 32, 51, 0.06) !important;
+    }
+
+    .workflow-status-card .status-override-btn {
+      background: linear-gradient(135deg, #2368d8, #2f9ce5) !important;
+      color: #ffffff !important;
+      box-shadow: 0 12px 26px rgba(35, 104, 216, 0.22) !important;
+    }
+
+    .workflow-status-card .workflow-status-note {
+      color: #36536f !important;
+    }
+
+    .workflow-status-card .workflow-admin-notes {
+      background: #fff8eb !important;
+      border: 1px solid rgba(245, 158, 11, 0.22) !important;
+      border-radius: 14px !important;
+    }
+
+    .workflow-status-card .workflow-admin-notes p:last-child {
+      color: #5c6f83 !important;
+    }
+    /* ── Google Material Light Theme variables ──────────────── */
+    
+
+    /* Override dark shell bg */
+    
+
+    /* ── Edit Hero Card — Premium Redesign ──────────────── */
+    .ss-hero-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--g-surface);
+      border: 1px solid var(--g-border);
+      border-radius: 20px;
+      padding: 0;
+      margin-bottom: 28px;
+      box-shadow: 0 4px 24px rgba(26,115,232,.10), 0 1px 4px rgba(0,0,0,.06);
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0;
+    }
+    /* Blue gradient left accent strip */
+    .ss-hero-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 5px;
+      background: linear-gradient(180deg, #1a73e8 0%, #0ea5e9 100%);
+      border-radius: 20px 0 0 20px;
+    }
+    /* Subtle mesh gradient background */
+    .ss-hero-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 80% at 0% 50%, rgba(26,115,232,.06) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 100% 0%, rgba(14,165,233,.05) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .ss-hero-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 22px 28px 22px 34px;
+      width: 100%;
+    }
+    .ss-hero-left { display: flex; align-items: center; gap: 16px; }
+    .ss-hero-icon {
+      width: 54px; height: 54px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #1a73e8 0%, #1e90f0 100%);
+      color: #ffffff;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(26,115,232,.38);
+    }
+    .ss-hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: 3px 10px 3px 8px;
+      border-radius: 50px;
+      background: rgba(26,115,232,.08);
+      border: 1px solid rgba(26,115,232,.2);
+      color: #1a73e8;
+      margin-bottom: 6px;
+    }
+    .ss-hero-title { font-size: 21px; font-weight: 800; color: var(--g-text); margin: 0 0 3px; letter-spacing: -0.4px; line-height: 1.15; }
+    .ss-hero-sub { font-size: 13px; color: var(--g-text-sub); margin: 0; font-weight: 500; }
+    .ss-hero-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 10.5px; font-weight: 700;
+      padding: 3px 10px; border-radius: 50px;
+      background: #e6f4ea; color: #137333;
+      border: 1px solid rgba(19,115,51,.25);
+      margin-left: 8px;
+    }
+
+    /* Progress ring in hero */
+    .ss-hero-progress {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      background: rgba(26,115,232,.05);
+      border: 1px solid rgba(26,115,232,.12);
+      border-radius: 14px;
+      flex-shrink: 0;
+    }
+    .ss-hero-ring {
+      flex-shrink: 0;
+      position: relative;
+      width: 44px;
+      height: 44px;
+    }
+    .ss-hero-ring svg { transform: rotate(-90deg); }
+    .ss-hero-ring-bg { fill: none; stroke: #e8eaed; stroke-width: 4; }
+    .ss-hero-ring-fill { fill: none; stroke: #1a73e8; stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset .6s ease; }
+    .ss-hero-ring-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #1a73e8;
+    }
+    .ss-hero-progress-info {}
+    .ss-hero-progress-pct { font-size: 22px; font-weight: 800; color: var(--g-text); line-height: 1; margin-bottom: 2px; }
+    .ss-hero-progress-lbl { font-size: 11px; font-weight: 600; color: var(--g-text-sub); }
+
+    .ss-hero-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .ss-action-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 18px; border-radius: 50px;
+      font-size: 13px; font-weight: 600; font-family: inherit;
+      cursor: pointer;
+      border: 1.5px solid var(--g-border);
+      background: var(--g-surface); color: var(--g-text-sub);
+      text-decoration: none; transition: all .18s;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    }
+    .ss-action-btn:hover { border-color: #adb3ba; background: #f1f3f4; color: var(--g-text); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,.10); }
+    .ss-action-btn.pdf  { color: #d93025; border-color: rgba(217,48,37,.25); background: rgba(217,48,37,.04); }
+    .ss-action-btn.pdf:hover  { background: rgba(217,48,37,.10); }
+    .ss-action-btn.word { color: var(--g-primary); border-color: rgba(26,115,232,.25); background: rgba(26,115,232,.06); }
+    .ss-action-btn.word:hover { background: rgba(26,115,232,.12); }
+
+    /* Unified edit form polish: match the current Site Survey create experience */
+    
+    .shell {
+      max-width: 1380px !important;
+      margin: 0 auto !important;
+      padding: 32px 18px 110px !important;
+    }
+    .back-link {
+      color: #5f6368 !important;
+      margin-bottom: 18px !important;
+    }
+    .ss-layout {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) 292px !important;
+      gap: 20px !important;
+      align-items: start !important;
+    }
+    .ss-layout > .app {
+      min-width: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 16px !important;
+    }
+    .ss-hero-card {
+      border: 1px solid #dadce0 !important;
+      border-radius: 14px !important;
+      background: #ffffff !important;
+      box-shadow: 0 2px 10px rgba(60,64,67,.08), 0 1px 2px rgba(60,64,67,.06) !important;
+      padding: 0 !important;
+      margin-bottom: 16px !important;
+    }
+    .ss-hero-inner {
+      padding: 18px 22px 18px 26px !important;
+      gap: 14px !important;
+      flex-wrap: nowrap !important;
+    }
+    @media (max-width: 1120px) {
+      .ss-hero-inner { flex-wrap: wrap !important; }
+    }
+    .ss-hero-icon {
+      background: #e8f0fe !important;
+      color: #1a73e8 !important;
+      border-radius: 12px !important;
+    }
+    .ss-hero-title {
+      color: #202124 !important;
+      font-size: 22px !important;
+      letter-spacing: -0.2px !important;
+    }
+    .ss-hero-sub {
+      color: #5f6368 !important;
+      font-size: 13px !important;
+    }
+    .ss-hero-badge {
+      background: #e6f4ea !important;
+      border: 1px solid #b7dfc3 !important;
+      color: #188038 !important;
+      border-radius: 50px !important;
+      padding: 4px 11px !important;
+    }
+
+    .workflow-status-card,
+    .section {
+      background: #ffffff !important;
+      border: 1px solid #dadce0 !important;
+      border-radius: 12px !important;
+      box-shadow: none !important;
+      overflow: hidden !important;
+      margin: 0 0 16px !important;
+    }
+    .workflow-status-card:hover,
+    .section:hover {
+      box-shadow: 0 1px 2px rgba(60,64,67,.14), 0 1px 3px rgba(60,64,67,.10) !important;
+    }
+    .workflow-status-card {
+      padding: 22px 24px !important;
+    }
+    .workflow-step-strip {
+      border-bottom: 1px solid #f1f3f4 !important;
+      padding-bottom: 18px !important;
+      margin-bottom: 20px !important;
+    }
+    .workflow-step-strip > div[style*="flex:1"] {
+      background: #ffffff !important;
+      border: 1px solid #dadce0 !important;
+      box-shadow: 0 1px 2px rgba(60,64,67,.08) !important;
+    }
+    .workflow-step-strip > div[style*="color:rgba(255,255,255,0.15)"] {
+      color: #c8d0da !important;
+    }
+    .workflow-step-strip p:first-child {
+      color: #202124 !important;
+    }
+    .workflow-step-strip p:last-child {
+      color: #6b7c93 !important;
+    }
+    .workflow-step-strip div[style*="width:28px"] {
+      background: #e8f0fe !important;
+      color: #1a73e8 !important;
+    }
+    .workflow-status-note {
+      color: #465a73 !important;
+    }
+    .workflow-quote-aging {
+      margin-top: 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 13px 15px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.45;
+    }
+    .workflow-quote-aging.is-green {
+      color: #137333;
+      background: #e6f4ea;
+      border: 1px solid #b7dfc2;
+    }
+    .workflow-quote-aging.is-yellow {
+      color: #9a5b00;
+      background: #fef7e0;
+      border: 1px solid #fce8b2;
+    }
+    .workflow-quote-aging.is-red {
+      color: #c5221f;
+      background: #fce8e6;
+      border: 1px solid #f5c6c4;
+    }
+    .workflow-admin-notes {
+      background: #fff8e1 !important;
+      border-color: #fde293 !important;
+    }
+    .workflow-admin-notes p:first-child {
+      color: #8a5a00 !important;
+    }
+    .workflow-admin-notes p:last-child {
+      color: #34445a !important;
+    }
+    .status-override {
+      background: #f8fbff !important;
+      border: 1px solid #c5d6f9 !important;
+      border-radius: 12px !important;
+      box-shadow: none !important;
+    }
+    .status-override-label {
+      color: #38516f !important;
+    }
+    .status-override-select {
+      background: #ffffff !important;
+      color: #202124 !important;
+      border-color: #dadce0 !important;
+      box-shadow: none !important;
+    }
+    .status-override-btn {
+      background: #1a73e8 !important;
+      border-color: #1a73e8 !important;
+      color: #ffffff !important;
+    }
+
+    .section-title {
+      display: flex !important;
+      align-items: center !important;
+      gap: 14px !important;
+      padding: 18px 24px 16px !important;
+      border-bottom: 1px solid #f1f3f4 !important;
+      margin: 0 !important;
+      background: #ffffff !important;
+    }
+    .section-title h2 {
+      margin: 0 !important;
+      color: #202124 !important;
+      font-size: 15px !important;
+      font-weight: 700 !important;
+      letter-spacing: -0.1px !important;
+    }
+    .section-title::before {
+      width: 36px !important;
+      height: 36px !important;
+      border-radius: 50% !important;
+      background: #1a73e8 !important;
+      color: #ffffff !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: 13px !important;
+      font-weight: 800 !important;
+      box-shadow: 0 2px 6px rgba(26,115,232,.28) !important;
+      flex: 0 0 auto !important;
+    }
+    #sec-ss-cliente .section-title::before { content: "1"; }
+    #sec-ss-tiempo .section-title::before { content: "2"; }
+    #sec-ai-assistant .section-title::before { content: "3"; }
+    #sec-ss-gps .section-title::before { content: "4"; background:#f1f3f4 !important; color:#5f6368 !important; box-shadow:none !important; }
+    #sec-ss-proyectista .section-title::before { content: "5"; }
+    #sec-ss-desc .section-title::before { content: "6"; }
+    #sec-ss-fotos .section-title::before { content: "7"; background:#f1f3f4 !important; color:#5f6368 !important; box-shadow:none !important; }
+    #sec-ss-mats .section-title::before { content: "8"; }
+    #sec-ss-elab .section-title::before { content: "9"; }
+    .section > .card,
+    .section > form > .card {
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: #ffffff !important;
+      box-shadow: none !important;
+      padding: 22px 24px 24px !important;
+      margin: 0 !important;
+    }
+    .section > .card + .card {
+      border-top: 1px solid #f1f3f4 !important;
+    }
+    .field label {
+      color: #5f6368 !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.3px !important;
+      text-transform: uppercase !important;
+      margin-bottom: 6px !important;
+    }
+    .input,
+    select.input,
+    textarea.input {
+      background: #ffffff !important;
+      border: 1.5px solid #dadce0 !important;
+      border-radius: 4px !important;
+      color: #202124 !important;
+      min-height: 42px !important;
+      box-shadow: none !important;
+      font-size: 14px !important;
+    }
+    .input:focus,
+    select.input:focus,
+    textarea.input:focus {
+      border-color: #1a73e8 !important;
+      box-shadow: 0 0 0 2px rgba(26,115,232,.20) !important;
+    }
+    .btn.btn-outline,
+    .picker {
+      background: #ffffff !important;
+      border: 1.5px solid #dadce0 !important;
+      color: #3f5873 !important;
+      border-radius: 8px !important;
+      min-height: 42px !important;
+      font-weight: 800 !important;
+      box-shadow: none !important;
+    }
+    .g-personnel-block {
+      padding: 18px 20px !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 18px !important;
+      background: #f8fafc !important;
+      margin-bottom: 18px !important;
+    }
+    .g-personnel-title {
+      display: flex !important;
+      align-items: flex-start !important;
+      gap: 12px !important;
+      margin-bottom: 16px !important;
+      color: #0f172a !important;
+    }
+    .g-personnel-title > i,
+    .g-personnel-title > svg {
+      flex: 0 0 auto !important;
+      width: 18px !important;
+      height: 18px !important;
+      color: #1a73e8 !important;
+      margin-top: 2px !important;
+    }
+    .g-personnel-title > div {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 2px !important;
+    }
+    .g-personnel-title strong {
+      display: block !important;
+      font-size: 14.5px !important;
+      font-weight: 700 !important;
+      color: #0f172a !important;
+      letter-spacing: -0.1px !important;
+    }
+    .g-personnel-title span {
+      display: block !important;
+      font-size: 12.5px !important;
+      font-weight: 400 !important;
+      color: #64748b !important;
+      line-height: 1.4 !important;
+    }
+    .btn.btn-primary,
+    .fabbar .btn.btn-primary {
+      background: linear-gradient(135deg, #246fe6, #2d9ae3) !important;
+      border: 0 !important;
+      color: #ffffff !important;
+      border-radius: 8px !important;
+      min-height: 42px !important;
+      font-weight: 800 !important;
+      box-shadow: 0 4px 12px rgba(26,115,232,.22) !important;
+    }
+    .fabbar,
+    body:has(#formSiteSurvey) .ss-edit-shell .fabbar {
+      position: sticky !important;
+      left: auto !important;
+      right: auto !important;
+      transform: none !important;
+      bottom: 16px !important;
+      z-index: 20 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 14px !important;
+      flex-wrap: wrap !important;
+      background: rgba(255,255,255,.94) !important;
+      border: 1px solid #d5deea !important;
+      border-radius: 14px !important;
+      padding: 12px 18px !important;
+      backdrop-filter: blur(14px) !important;
+      -webkit-backdrop-filter: blur(14px) !important;
+      box-shadow: 0 10px 28px rgba(15,23,42,.12) !important;
+      width: 100% !important;
+      max-width: none !important;
+      margin: 4px 0 0 !important;
+      box-sizing: border-box !important;
+    }
+    .fabbar-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #475569;
+    }
+    body.gds-dark-theme .fabbar {
+      background: rgba(15, 23, 42, 0.92) !important;
+      border-color: rgba(144, 185, 245, 0.22) !important;
+    }
+    body.gds-dark-theme .fabbar-hint { color: #cbd5e1; }
+    .fabbar .btn {
+      width: auto !important;
+      min-width: 210px !important;
+      padding: 0 24px !important;
+      flex: 0 0 auto !important;
+      justify-content: center !important;
+    }
+    @media (max-width: 640px) {
+      .fabbar-hint { display: none; }
+      .fabbar .btn { width: 100% !important; }
+    }
+    /* Section 7 & 8 polish */
+    #sec-ss-fotos .existing-photos {
+      padding: 18px 20px 0 !important;
+      margin-bottom: 0 !important;
+    }
+    #sec-ss-fotos > .card,
+    #sec-ss-mats > .card {
+      border: 0 !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      margin: 0 !important;
+      padding: 18px 20px 20px !important;
+    }
+    #sec-ss-mats .proposals-grid {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 20px !important;
+    }
+    .material-builder {
+      margin-top: 12px;
+      border: 1px solid #d5deea;
+      border-radius: 14px;
+      background: #f8fafd;
+      padding: 14px;
+    }
+    .material-builder-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .material-builder-head strong {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #102033;
+    }
+    .material-builder-head span {
+      display: block;
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+    .material-add-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid #1a73e8;
+      background: #e8f0fe;
+      color: #1a73e8;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .material-add-btn:hover {
+      background: #1a73e8;
+      color: #ffffff;
+    }
+    .material-builder-empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 20px 14px;
+      border: 1px dashed #c5d6f9;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #64748b;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: center;
+    }
+    body.gds-dark-theme .material-builder {
+      background: rgba(15, 23, 42, 0.55);
+      border-color: rgba(144, 185, 245, 0.18);
+    }
+    body.gds-dark-theme .material-builder-head strong { color: #f1f5f9; }
+    body.gds-dark-theme .material-builder-head span { color: #94a3b8; }
+    body.gds-dark-theme .material-builder-empty {
+      background: rgba(255,255,255,0.03);
+      border-color: rgba(144, 185, 245, 0.22);
+      color: #94a3b8;
+    }
+    .material-sheet-cta {
+      flex-wrap: wrap !important;
+    }
+
+    .ss-sidebar {
+      position: sticky !important;
+      top: 20px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 16px !important;
+    }
+    .ss-sidebar .card {
+      background: #ffffff !important;
+      border: 1px solid #dadce0 !important;
+      border-radius: 12px !important;
+      box-shadow: none !important;
+      padding: 18px !important;
+      margin: 0 !important;
+    }
+    .side-nav-title {
+      color: #5f6368 !important;
+      border-bottom-color: #f1f3f4 !important;
+    }
+    .audit-timeline::before {
+      background: #dbe6f5 !important;
+    }
+    .audit-icon {
+      background: #e8f0fe !important;
+      border-color: #c5d6f9 !important;
+      box-shadow: none !important;
+    }
+    .audit-content,
+    .audit-content strong,
+    .audit-time {
+      color: #5f6368 !important;
+    }
+    .audit-content strong {
+      color: #202124 !important;
+    }
+    .side-nav-item {
+      color: #5f6368 !important;
+      border-radius: 8px !important;
+    }
+    .side-nav-item:hover {
+      background: #e8f0fe !important;
+      color: #1a73e8 !important;
+    }
+    .progress-bar-wrap {
+      background: #e8eaed !important;
+    }
+    .progress-label {
+      color: #5f6368 !important;
+    }
+    .material-sheet-panel {
+      overflow: hidden;
+      margin-bottom: 14px;
+      background: var(--surface);
+      border: 1px solid #dadce0;
+      border-radius: 14px;
+      box-shadow: 0 1px 4px rgba(60,64,67,.08);
+    }
+    .ss-word-preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid #e8eef5;
+      background: #f8fafd;
+    }
+    .ss-word-preview-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .ss-word-preview-title > svg,
+    .ss-word-preview-title > i {
+      width: 18px;
+      height: 18px;
+      padding: 7px;
+      box-sizing: content-box;
+      border-radius: 10px;
+      background: #e8f0fe;
+      color: #1a73e8;
+      flex-shrink: 0;
+    }
+    .ss-word-preview-title strong {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #102033;
+      line-height: 1.25;
+    }
+    .ss-word-preview-title small {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+    .ss-word-preview-badge {
+      flex-shrink: 0;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      background: #e8f0fe;
+      color: #1a73e8;
+      border: 1px solid #c5d9f8;
+    }
+    body.gds-dark-theme .material-sheet-panel {
+      border-color: rgba(144, 185, 245, 0.18);
+    }
+    body.gds-dark-theme .ss-word-preview-head {
+      background: rgba(15, 23, 42, 0.85);
+      border-bottom-color: rgba(144, 185, 245, 0.14);
+    }
+    body.gds-dark-theme .ss-word-preview-title strong { color: #f1f5f9; }
+    body.gds-dark-theme .ss-word-preview-title small { color: #94a3b8; }
+    body.gds-dark-theme .ss-word-preview-title > svg,
+    body.gds-dark-theme .ss-word-preview-title > i,
+    body.gds-dark-theme .ss-word-preview-badge {
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+      border-color: rgba(96, 165, 250, 0.28);
+    }
+    .material-sheet-body {
+      padding: 14px;
+      background: linear-gradient(180deg, #07101e, #0b1728);
+    }
+    .material-sheet-empty,
+    .material-sheet-image-wrap {
+      min-height: 220px;
+      border: 1px dashed rgba(144, 185, 245, .35);
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, .03);
+      color: var(--muted);
+      text-align: center;
+      padding: 18px;
+    }
+    .material-sheet-image-wrap { display: none; padding: 10px; border-style: solid; }
+    .material-sheet-image-wrap img {
+      width: 100%;
+      max-height: 520px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #fff;
+    }
+    .material-sheet-cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px;
+      border: 1px solid rgba(144, 185, 245, .32);
+      border-radius: 16px;
+      background: rgba(47, 140, 255, .08);
+    }
+    .material-sheet-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .material-sheet-btn {
+      height: 42px;
+      border: 1px solid rgba(144, 185, 245, .36);
+      border-radius: 12px;
+      padding: 0 14px;
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .material-sheet-btn.primary {
+      color: #fff;
+      background: linear-gradient(135deg, #2878f0, #26a8f4);
+      border-color: rgba(142,197,255,.38);
+    }
+
+    @media (max-width: 1023px) {
+      .shell {
+        padding: 18px 12px 140px !important;
+      }
+      .ss-layout {
+        grid-template-columns: 1fr !important;
+      }
+      .ss-sidebar {
+        display: none !important;
+      }
+      .ss-hero-card {
+        padding: 16px !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+      }
+      .ss-hero-actions {
+        width: 100% !important;
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+      }
+      .ss-action-btn {
+        justify-content: center !important;
+      }
+      .workflow-status-card {
+        padding: 16px !important;
+      }
+      .workflow-step-strip {
+        align-items: stretch !important;
+      }
+      .workflow-step-strip > div[style*="flex:1"] {
+        min-width: 150px !important;
+      }
+      .section-title,
+      .section > .card,
+      .section > form > .card {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+      }
+      .grid-2,
+      .grid-3,
+      .proposals-grid {
+        grid-template-columns: 1fr !important;
+      }
+      .fabbar {
+        position: fixed !important;
+        left: 12px !important;
+        right: 12px !important;
+        bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+        max-width: none !important;
+      }
+    }
+
+    /* ── Light-mode overrides for workflow step strip (inline dark styles) ── */
+    body:not(.gds-dark-theme) .workflow-step-strip > div[style*="background:rgba(255,255,255,0.02)"],
+    body:not(.gds-dark-theme) .workflow-step-strip > div[style*="background: rgba(255,255,255,0.02)"] {
+      background: #f8fafc !important;
+      border-color: #e2e8f0 !important;
+    }
+    body:not(.gds-dark-theme) .workflow-step-strip p[style*="color:#fff"],
+    body:not(.gds-dark-theme) .workflow-step-strip p[style*="color: #fff"] {
+      color: #202124 !important;
+    }
+    body:not(.gds-dark-theme) .workflow-step-strip p[style*="color:rgba(255,255,255,0.4)"],
+    body:not(.gds-dark-theme) .workflow-step-strip p[style*="color: rgba(255,255,255,0.4)"],
+    body:not(.gds-dark-theme) .workflow-step-strip p[style*="color:rgba(255,255,255,0.6)"],
+    body:not(.gds-dark-theme) .workflow-step-strip p[style*="color: rgba(255,255,255,0.6)"] {
+      color: #64748b !important;
+    }
+    body:not(.gds-dark-theme) .workflow-step-strip div[style*="background:rgba(255,255,255,0.1)"],
+    body:not(.gds-dark-theme) .workflow-step-strip div[style*="background: rgba(255,255,255,0.1)"] {
+      background: #e8f0fe !important;
+      color: #1a73e8 !important;
+    }
+
+    /* ── Light-mode: admin notes block ── */
+    body:not(.gds-dark-theme) .workflow-admin-notes {
+      background: #fff8e1 !important;
+      border-color: #fde293 !important;
+    }
+    body:not(.gds-dark-theme) .workflow-admin-notes p[style*="color: #fbbf24"],
+    body:not(.gds-dark-theme) .workflow-admin-notes p[style*="color:#fbbf24"] {
+      color: #8a5a00 !important;
+    }
+    body:not(.gds-dark-theme) .workflow-admin-notes p[style*="color: #ccc"],
+    body:not(.gds-dark-theme) .workflow-admin-notes p[style*="color:#ccc"] {
+      color: #34445a !important;
+    }
+    body:not(.gds-dark-theme) div[style*="color: #fbbf24"],
+    body:not(.gds-dark-theme) div[style*="color:#fbbf24"],
+    body:not(.gds-dark-theme) p[style*="color: #fbbf24"],
+    body:not(.gds-dark-theme) p[style*="color:#fbbf24"] {
+      color: #8a5a00 !important;
+    }
+
+    /* ── Light-mode: photo counter #ssCount white text fix ── */
+    body:not(.gds-dark-theme) #ssCount {
+      color: #202124 !important;
+    }
+
+    /* ── Light-mode: material sheet panel dark body ── */
+    body:not(.gds-dark-theme) .material-sheet-body {
+      background: #f0f4f9 !important;
+    }
+    body:not(.gds-dark-theme) .material-sheet-empty,
+    body:not(.gds-dark-theme) .material-sheet-image-wrap {
+      border-color: #c5d6f9 !important;
+      background: #ffffff !important;
+      color: #64748b !important;
+    }
+    body:not(.gds-dark-theme) .material-sheet-cta {
+      border-color: #c5d6f9 !important;
+      background: rgba(37, 99, 235, 0.06) !important;
+    }
+    body:not(.gds-dark-theme) .material-sheet-btn {
+      border-color: #c5d6f9 !important;
+      background: #ffffff !important;
+      color: #1e293b !important;
+    }
+  </style>
+<link rel="stylesheet" href="{% static 'css/site-survey-create-dark.css' %}?v=20261209-pdf-diagrams1">
+<link rel="stylesheet" href="{% static 'css/site-survey-edit-dark.css' %}?v=20260821-edit-mobile1">
+<link rel="stylesheet" href="{% static 'css/site-survey-edit-mobile.css' %}?v=20261214-mobile-light-dark2">
+{% endblock %}
+
+{% block header_title %}Edición Survey{% endblock %}
+{% block header_subtitle %}Folio #{{ survey.id }}{% endblock %}
+
+{% block content %}
+  <div class="shell g-shell ss-edit-shell">
+
+    <a href="{% url 'dashboard' %}" class="back-link" style="display:inline-flex;align-items:center;gap:8px;margin-bottom:24px;color:var(--muted);text-decoration:none;font-weight:800;font-size:13px;">
+      <i data-lucide="arrow-left" style="width: 14px;"></i> Volver al Dashboard
+    </a>
+
+    {# ── HERO CARD — Premium redesign ──────────────────── #}
+    <div class="ss-hero-card animate-in">
+      <div class="ss-hero-inner">
+        <div class="ss-hero-left">
+          <div class="ss-hero-icon">
+            <i data-lucide="clipboard-list" style="width:26px;height:26px;"></i>
+          </div>
+          <div>
+            <div class="ss-hero-kicker">
+              <i data-lucide="building-2" style="width:11px;height:11px;"></i>
+              {{ survey.cliente_nombre|truncatechars:30|default:"Cliente" }}
+              &rsaquo;
+              <span>Reporte Técnico</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <h1 class="ss-hero-title">Survey #{{ survey.id }} &bull; {{ survey.opcion_label }}</h1>
+              <span class="ss-hero-badge">
+                <i data-lucide="check-circle" style="width:11px;height:11px;"></i>
+                {{ survey.status_label|default:"Activo" }}
+              </span>
+            </div>
+            <p class="ss-hero-sub">
+              <i data-lucide="calendar" style="width:11px;height:11px;display:inline;vertical-align:-1px;margin-right:3px;"></i>{{ survey.fecha|date:"d/m/Y"|default:"Sin fecha" }}
+              &nbsp;&bull;&nbsp;
+              <i data-lucide="map-pin" style="width:11px;height:11px;display:inline;vertical-align:-1px;margin-right:3px;"></i>{{ survey.tipo_servicio|default:survey.opcion_label|default:"Site Survey" }}
+            </p>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+          {# Inline progress ring #}
+          <div class="ss-hero-progress">
+            <div class="ss-hero-ring">
+              <svg width="44" height="44" viewBox="0 0 44 44">
+                <circle class="ss-hero-ring-bg" cx="22" cy="22" r="18"/>
+                <circle class="ss-hero-ring-fill" id="heroRingFill" cx="22" cy="22" r="18"
+                  stroke-dasharray="113.1" stroke-dashoffset="113.1"/>
+              </svg>
+              <div class="ss-hero-ring-label"><span id="heroRingPct">0%</span></div>
+            </div>
+            <div class="ss-hero-progress-info">
+              <div class="ss-hero-progress-pct" id="heroProgressPct">0%</div>
+              <div class="ss-hero-progress-lbl">completado</div>
+            </div>
+          </div>
+
+          <div class="ss-hero-actions">
+            <a href="{% url 'site_survey.export.pdf' survey.id %}#toolbar=0" target="_blank" class="ss-action-btn pdf">
+              <i data-lucide="file-text" style="width:15px;height:15px;"></i> PDF
+            </a>
+            <a href="{% url 'site_survey.export.word' survey.id %}" class="ss-action-btn word">
+              <i data-lucide="file-type-2" style="width:15px;height:15px;"></i> Word
+            </a>
+            <a href="{% url 'site_survey.export.json' survey.id %}" class="ss-action-btn" title="Descargar JSON para importar en otro sistema">
+              <i data-lucide="braces" style="width:15px;height:15px;"></i> JSON
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {# ── SELECTOR DE OPCIONES DEL LEVANTAMIENTO (A / B / C) ── #}
+    <style>
+      /* ── SS Options Bar ──────────────────────────────────────── */
+      .ss-options-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 28px;
+        padding: 10px 10px 10px 18px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        box-shadow: 0 2px 12px rgba(60,64,67,0.08), inset 0 0 6px rgba(0,0,0,0.05);
+        flex-wrap: wrap;
+        position: relative;
+        overflow: hidden;
+      }
+      .ss-options-bar::before {
+        content: '';
+        position: absolute;
+        left: 0; top: 0; bottom: 0;
+        width: 4px;
+        background: linear-gradient(180deg, #1a73e8, #0ea5e9);
+        border-radius: 4px 0 0 4px;
+      }
+      .ss-options-label {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 11px;
+        font-weight: 800;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        white-space: nowrap;
+      }
+      .ss-options-label svg { color: #1a73e8; flex-shrink: 0; }
+      .ss-options-tabs {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .ss-option-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 16px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1.5px solid transparent;
+        position: relative;
+        overflow: hidden;
+        background-clip: padding-box;
+      }
+
+.ss-option-tab::before {
+        content: '';
+        position: absolute;
+        inset: -2px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #1a73e8, #1e90f0);
+        opacity: 0;
+        transition: opacity 0.3s;
+        z-index: -1;
+      }
+
+.ss-option-tab.is-active::before {
+        opacity: 0.6;
+      }
+      .ss-option-tab:hover {
+        transform: translateY(-1px);
+      }
+      .ss-option-tab.is-active {
+        background: linear-gradient(135deg, #1a73e8, #1e90f0);
+        color: #ffffff;
+        border-color: rgba(26,115,232,0.4);
+        box-shadow: 0 4px 14px rgba(26,115,232,0.35), 0 1px 4px rgba(26,115,232,0.2);
+      }
+      .ss-option-tab.is-inactive {
+        background: #f8fafc;
+        color: #475569;
+        border-color: #e2e8f0;
+      }
+      .ss-option-tab.is-inactive:hover {
+        background: #f1f5f9;
+        border-color: #cbd5e1;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      }
+      .ss-option-tab-letter {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 900;
+        flex-shrink: 0;
+      }
+      .ss-option-tab.is-active .ss-option-tab-letter {
+        background: rgba(255,255,255,0.22);
+        color: #ffffff;
+      }
+      .ss-option-tab.is-inactive .ss-option-tab-letter {
+        background: #e2e8f0;
+        color: #64748b;
+      }
+      .ss-option-tab-status {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 6px;
+      }
+      .ss-option-tab.is-active .ss-option-tab-status {
+        background: rgba(255,255,255,0.2);
+        color: #e0f2fe;
+      }
+      .ss-option-tab.is-inactive .ss-option-tab-status {
+        background: #f1f5f9;
+        color: #94a3b8;
+      }
+      .ss-create-variant-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 18px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        color: #1a73e8;
+        background: #f0f7ff;
+        border: 1.5px dashed #93c5fd;
+        transition: all 0.18s ease;
+        white-space: nowrap;
+      }
+      .ss-create-variant-btn:hover {
+        background: #dbeafe;
+        border-color: #60a5fa;
+        border-style: solid;
+        box-shadow: 0 3px 10px rgba(26,115,232,0.18);
+        transform: translateY(-1px);
+      }
+      .ss-create-variant-btn svg { flex-shrink: 0; }
+    </style>
+
+    <div class="ss-options-bar animate-in" role="navigation" aria-label="Opciones de solución del levantamiento">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <span class="ss-options-label">
+          <i data-lucide="layers" style="width:15px;height:15px;"></i>
+          Opciones de Solución
+        </span>
+        <div class="ss-options-tabs" role="tablist">
+          {% for opt in sibling_options %}
+            <a href="{% url 'site_survey.edit' opt.id %}"
+               class="ss-option-tab {% if opt.id == survey.id %}is-active{% else %}is-inactive{% endif %}"
+               role="tab"
+               aria-selected="{% if opt.id == survey.id %}true{% else %}false{% endif %}"
+               title="{{ opt.opcion_label }} — {{ opt.status_label }}">
+              <span class="ss-option-tab-letter">{{ opt.opcion }}</span>
+              <span>{{ opt.opcion_label }}</span>
+              <span class="ss-option-tab-status">{{ opt.status_label }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% if can_create_variant %}
+        <a href="{% url 'site_survey.createVariant' survey.id %}" class="ss-create-variant-btn">
+          <i data-lucide="plus" style="width:15px;height:15px;"></i>
+          Crear Opción {{ next_option }}
+        </a>
+      {% endif %}
+    </div>
+
+    <nav class="ss-mobile-section-nav" aria-label="Secciones del Site Survey">
+      <a href="#sec-ss-cliente"><i data-lucide="building-2"></i><span>Cliente</span></a>
+      <a href="#sec-ss-tiempo"><i data-lucide="clock-3"></i><span>Horario</span></a>
+      <a href="#sec-ai-assistant"><i data-lucide="sparkles"></i><span>Asistente</span></a>
+      <a href="#sec-ss-gps"><i data-lucide="map-pin"></i><span>Ubicación</span></a>
+      <a href="#sec-ss-proyectista"><i data-lucide="users"></i><span>Personal</span></a>
+      <a href="#sec-ss-desc"><i data-lucide="file-text"></i><span>Descripción</span></a>
+      <a href="#sec-ss-diagramas"><i data-lucide="map"></i><span>Planos</span></a>
+      <a href="#sec-ss-fotos"><i data-lucide="images"></i><span>Evidencia</span></a>
+      <a href="#sec-ss-mats"><i data-lucide="package-search"></i><span>Materiales</span></a>
+      <a href="#sec-ss-elab"><i data-lucide="pen-line"></i><span>Cierre</span></a>
+    </nav>
+
+    {# Loading indicator #}
+    <div id="aiLoadingIndicator">
+      <i data-lucide="loader-2" class="animate-spin" style="width:18px;height:18px;"></i>
+      <span>Analizando notas... esto puede tardar unos segundos</span>
+    </div>
+
+    <div class="ss-layout">
+      <div class="app">
+
+        {% comment %}
+             Workflow status panel outside main form to avoid nesting
+        {% endcomment %}
+          {% with survey.status as current_status %}
+          <div class="card animate-in workflow-status-card workflow-status-card--{{ current_status }}">
+            
+            {# Visual Process Steps #}
+            <div class="workflow-step-strip" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.06); overflow-x: auto; gap: 8px; scrollbar-width: none;">
+              
+              {# Borrador step #}
+              <div style="flex:1; display:flex; align-items:center; gap:10px; min-width:130px; padding:10px 14px; background:rgba(255,255,255,0.02); border:1.5px solid rgba(255,255,255,0.05); border-radius:12px; transition:all 0.3s ease;">
+                <div style="flex-shrink:0; width:28px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,0.1); color:#fff;">
+                  <i data-lucide="edit-3" style="width:14px;height:14px;"></i>
+                </div>
+                <div>
+                  <p style="margin:0; font-size:11px; font-weight:900; letter-spacing:0.5px; text-transform:uppercase; color:#fff;">Borrador</p>
+                  <p style="margin:2px 0 0; font-size:9px; color:rgba(255,255,255,0.4); font-weight:600;">
+                    {% if current_status == 'borrador' %}Estado Actual{% else %}Completado{% endif %}
+                  </p>
+                </div>
+              </div>
+
+              <div style="color:rgba(255,255,255,0.15); flex-shrink:0;"><i data-lucide="chevron-right" style="width:16px;height:16px;"></i></div>
+
+              {# Revision or Rechazado Step #}
+              {% if current_status == 'rechazado' %}
+                <div style="flex:1; display:flex; align-items:center; gap:10px; min-width:130px; padding:10px 14px; background:rgba(239,68,68,0.10); border:1.5px solid rgba(239,68,68,0.35); border-radius:12px; transition:all 0.3s ease;">
+                  <div style="flex-shrink:0; width:28px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center; background:rgba(239,68,68,0.35); color:#f87171;">
+                    <i data-lucide="alert-triangle" style="width:14px;height:14px;"></i>
+                  </div>
+                  <div>
+                    <p style="margin:0; font-size:11px; font-weight:900; letter-spacing:0.5px; text-transform:uppercase; color:#f87171;">Correcciones</p>
+                    <p style="margin:2px 0 0; font-size:9px; color:rgba(255,255,255,0.4); font-weight:600;">Estado Actual</p>
+                  </div>
+                </div>
+              {% else %}
+                <div style="flex:1; display:flex; align-items:center; gap:10px; min-width:130px; padding:10px 14px; background:{% if current_status == 'revision' %}rgba(245,158,11,0.10){% else %}rgba(255,255,255,0.02){% endif %}; border:1.5px solid {% if current_status == 'revision' %}rgba(245,158,11,0.35){% else %}rgba(255,255,255,0.05){% endif %}; border-radius:12px; transition:all 0.3s ease;">
+                  <div style="flex-shrink:0; width:28px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center; background:{% if current_status == 'revision' %}rgba(245,158,11,0.35){% else %}rgba(255,255,255,0.10){% endif %}; color:{% if current_status == 'revision' %}#fbbf24{% else %}#fff{% endif %};">
+                    <i data-lucide="clock" style="width:14px;height:14px;"></i>
+                  </div>
+                  <div>
+                    <p style="margin:0; font-size:11px; font-weight:900; letter-spacing:0.5px; text-transform:uppercase; color:{% if current_status == 'revision' %}#fbbf24{% else %}rgba(255,255,255,0.6){% endif %};">En Revisión</p>
+                    <p style="margin:2px 0 0; font-size:9px; color:rgba(255,255,255,0.4); font-weight:600;">
+                      {% if current_status == 'revision' %}Estado Actual{% elif current_status == 'borrador' %}Pendiente{% else %}Completado{% endif %}
+                    </p>
+                  </div>
+                </div>
+              {% endif %}
+
+              <div style="color:rgba(255,255,255,0.15); flex-shrink:0;"><i data-lucide="chevron-right" style="width:16px;height:16px;"></i></div>
+
+              {# Validado step #}
+              <div style="flex:1; display:flex; align-items:center; gap:10px; min-width:130px; padding:10px 14px; background:{% if current_status == 'validado' %}rgba(34,197,94,0.10){% else %}rgba(255,255,255,0.02){% endif %}; border:1.5px solid {% if current_status == 'validado' %}rgba(34,197,94,0.35){% else %}rgba(255,255,255,0.05){% endif %}; border-radius:12px; transition:all 0.3s ease;">
+                <div style="flex-shrink:0; width:28px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center; background:{% if current_status == 'validado' %}rgba(34,197,94,0.35){% else %}rgba(255,255,255,0.10){% endif %}; color:{% if current_status == 'validado' %}#22c55e{% else %}#fff{% endif %};">
+                  <i data-lucide="check-circle" style="width:14px;height:14px;"></i>
+                </div>
+                <div>
+                  <p style="margin:0; font-size:11px; font-weight:900; letter-spacing:0.5px; text-transform:uppercase; color:{% if current_status == 'validado' %}#22c55e{% else %}rgba(255,255,255,0.6){% endif %};">Validado</p>
+                  <p style="margin:2px 0 0; font-size:9px; color:rgba(255,255,255,0.4); font-weight:600;">
+                    {% if current_status == 'validado' %}Estado Actual{% elif current_status == 'apto' %}Completado{% else %}Pendiente{% endif %}
+                  </p>
+                </div>
+              </div>
+
+              <div style="color:rgba(255,255,255,0.15); flex-shrink:0;"><i data-lucide="chevron-right" style="width:16px;height:16px;"></i></div>
+
+              {# Apto step #}
+              <div style="flex:1; display:flex; align-items:center; gap:10px; min-width:130px; padding:10px 14px; background:{% if current_status == 'apto' %}rgba(59,130,246,0.12){% else %}rgba(255,255,255,0.02){% endif %}; border:1.5px solid {% if current_status == 'apto' %}rgba(59,130,246,0.4){% else %}rgba(255,255,255,0.05){% endif %}; border-radius:12px; transition:all 0.3s ease;">
+                <div style="flex-shrink:0; width:28px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center; background:{% if current_status == 'apto' %}rgba(59,130,246,0.4){% else %}rgba(255,255,255,0.10){% endif %}; color:{% if current_status == 'apto' %}#60a5fa{% else %}#fff{% endif %};">
+                  <i data-lucide="briefcase" style="width:14px;height:14px;"></i>
+                </div>
+                <div>
+                  <p style="margin:0; font-size:11px; font-weight:900; letter-spacing:0.5px; text-transform:uppercase; color:{% if current_status == 'apto' %}#60a5fa{% else %}rgba(255,255,255,0.6){% endif %};">Apto para Cotizar</p>
+                  <p style="margin:2px 0 0; font-size:9px; color:rgba(255,255,255,0.4); font-weight:600;">
+                    {% if current_status == 'apto' %}Estado Actual{% else %}Pendiente{% endif %}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {# Actions Panel #}
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <span style="font-size: 11px; font-weight: 900; letter-spacing: 0.8px; text-transform: uppercase; color: {% if current_status == 'borrador' %}#888{% elif current_status == 'revision' %}#fbbf24{% elif current_status == 'rechazado' %}#f87171{% elif current_status == 'validado' %}#22c55e{% else %}#60a5fa{% endif %}; background: {% if current_status == 'borrador' %}rgba(128,128,128,0.12){% elif current_status == 'revision' %}rgba(245,158,11,0.12){% elif current_status == 'rechazado' %}rgba(239,68,68,0.12){% elif current_status == 'validado' %}rgba(34,197,94,0.12){% else %}rgba(59,130,246,0.12){% endif %}; border: 1px solid {% if current_status == 'borrador' %}rgba(128,128,128,0.25){% elif current_status == 'revision' %}rgba(245,158,11,0.30){% elif current_status == 'rechazado' %}rgba(239,68,68,0.30){% elif current_status == 'validado' %}rgba(34,197,94,0.30){% else %}rgba(59,130,246,0.30){% endif %}; padding: 4px 10px; border-radius: 8px;">
+                  {{ survey.status_label }}
+                </span>
+                {% if survey.status_updated_at %}
+                  <span style="font-size: 11px; color: var(--muted); font-weight: 600;">
+                    Actualizado el {{ survey.status_updated_at|date:"d/m/Y H:i" }}
+                  </span>
+                {% endif %}
+              </div>
+
+              {# PROYECTISTA: Enviar a revisión #}
+              {% if request.user.role == 'proyectistas' or request.user.role == 'proyectista' %}
+              {% if survey.is_editable %}
+                <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
+                  {% if survey.materiales_sugeridos %}
+                    <form action="{% url 'site_survey.enviarRevisionSoporte' survey.id %}" method="POST" style="display:inline;">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-outline" style="font-size: 12px; padding: 8px 18px; border-radius: 10px; min-height: 36px;"
+                        onclick="return confirm('¿Enviar los materiales a revisión técnica de soporte?')">
+                        <i data-lucide="wrench" style="width: 14px;"></i> Enviar a revisión técnica
+                      </button>
+                    </form>
+                  {% endif %}
+                  <form action="{% url 'site_survey.enviarRevision' survey.id %}" method="POST" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary" style="font-size: 12px; padding: 8px 18px; border-radius: 10px; min-height: 36px;"
+                      onclick="return confirm('¿Enviar este Survey a revisión directiva del Administrador?')">
+                      <i data-lucide="send" style="width: 14px;"></i> Enviar a revisión directiva
+                    </button>
+                  </form>
+                </div>
+              {% endif %}
+              {% endif %}
+
+              {# PROYECTISTA: Marcar como Apto #}
+              {% if request.user.role == 'proyectistas' or request.user.role == 'proyectista' %}
+              {% if survey.can_be_marked_apto %}
+                <form action="{% url 'site_survey.marcarApto' survey.id %}" method="POST" style="display:inline;">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-primary" style="font-size: 12px; padding: 8px 18px; border-radius: 10px; min-height: 36px; background: #3b82f6;"
+                    onclick="return confirm('¿Marcar este Survey como Apto para Cotizar y notificar a los cotizadores?')">
+                    <i data-lucide="briefcase" style="width: 14px;"></i> Marcar como Apto para Cotizar
+                  </button>
+                </form>
+              {% endif %}
+              {% endif %}
+
+              {# ADMIN: Direct Status Override Select & Quick Actions #}
+              {% if request.user.role == 'admin' %}
+                <div class="workflow-admin-actions">
+                  <form id="form-forzar-estado-{{ survey.id }}" class="status-override" action="{% url 'site_survey.forzarEstadoAdmin' survey.id %}" method="POST">
+                    {% csrf_token %}
+                    <div class="status-override-field">
+                      <label for="select-forzar-estado-{{ survey.id }}" class="status-override-label">
+                        <i data-lucide="sliders-horizontal"></i>
+                        Forzar estado
+                      </label>
+                      <select name="status" id="select-forzar-estado-{{ survey.id }}" class="status-override-select">
+                        <option value="borrador" {% if current_status == 'borrador' %}selected{% endif %}>Borrador</option>
+                        <option value="revision" {% if current_status == 'revision' %}selected{% endif %}>En Revisión</option>
+                        <option value="rechazado" {% if current_status == 'rechazado' %}selected{% endif %}>Cambios Solicitados</option>
+                        <option value="validado" {% if current_status == 'validado' %}selected{% endif %}>Validado</option>
+                        <option value="apto" {% if current_status == 'apto' %}selected{% endif %}>Apto para Cotizar</option>
+                      </select>
+                    </div>
+                    <button type="submit" class="status-override-btn"
+                      onclick="return confirm('¿Confirmar el cambio de estado para este levantamiento?')"
+                      title="Aplicar estado seleccionado">
+                      <i data-lucide="refresh-cw"></i>
+                      Aplicar
+                    </button>
+                  </form>
+
+                  {% if current_status == 'revision' %}
+                    <div class="workflow-review-actions">
+                      <button type="button" class="btn btn-primary" style="font-size: 12px; padding: 8px 16px; border-radius: 12px; min-height: 40px; background: #22c55e;"
+                        onclick="openAdminModal('modalValidarSurvey')">
+                        <i data-lucide="check" style="width: 14px;"></i> Validar Survey
+                      </button>
+                      <button type="button" class="btn btn-outline" style="font-size: 12px; padding: 8px 16px; border-radius: 12px; min-height: 40px; color: #f87171; border-color: rgba(239,68,68,0.3);"  
+                        onclick="openAdminModal('modalRechazarSurvey')">
+                        <i data-lucide="x" style="width: 14px;"></i> Solicitar Cambios
+                      </button>
+                    </div>
+                  {% endif %}
+                </div>
+              {% endif %}
+            </div>
+
+            {# Contextual status message #}
+            <div style="margin-top:16px; display:flex; align-items:flex-start; gap:12px; padding:14px 16px; border-radius:14px; 
+              {% if current_status == 'borrador' %}
+                background:rgba(148,163,184,0.08); border:1.5px solid rgba(148,163,184,0.2);
+              {% elif current_status == 'revision' %}
+                background:rgba(245,158,11,0.08); border:1.5px solid rgba(245,158,11,0.25);
+              {% elif current_status == 'rechazado' %}
+                background:rgba(239,68,68,0.10); border:1.5px solid rgba(239,68,68,0.35);
+              {% elif current_status == 'validado' %}
+                background:rgba(34,197,94,0.08); border:1.5px solid rgba(34,197,94,0.25);
+              {% else %}
+                background:rgba(96,165,250,0.08); border:1.5px solid rgba(96,165,250,0.25);
+              {% endif %}">
+              <i data-lucide="{% if current_status == 'borrador' %}edit-3{% elif current_status == 'revision' %}clock{% elif current_status == 'rechazado' %}alert-triangle{% elif current_status == 'validado' %}check-circle{% else %}briefcase{% endif %}" 
+                 style="width:18px; height:18px; flex-shrink:0; margin-top:1px;
+                 color:{% if current_status == 'borrador' %}#94a3b8{% elif current_status == 'revision' %}#fbbf24{% elif current_status == 'rechazado' %}#f87171{% elif current_status == 'validado' %}#22c55e{% else %}#60a5fa{% endif %};"></i>
+              <p class="workflow-status-note" style="margin:0; font-size:13px; font-weight:600; color:rgba(243,247,255,0.9); line-height:1.55;">
+                {% if request.user.role == 'admin' %}
+                  {% if current_status == 'borrador' %}Borrador en edición por el proyectista. Aún no ha sido enviado a revisión.{% elif current_status == 'revision' %}🔔 Este levantamiento requiere tu revisión. Usa los botones de arriba para Validar o Solicitar Cambios.{% elif current_status == 'rechazado' %}Cambios solicitados al proyectista. Esperando correcciones para volver a revisión.{% elif current_status == 'validado' %}Survey validado. El proyectista puede marcarlo como Apto para Cotizar, o puedes forzar el estado directamente.{% else %}💼 Listo. Los cotizadores fueron notificados y el proceso de cotización está en curso.{% endif %}
+                {% else %}
+                  {% if current_status == 'borrador' %}Estás editando un borrador. Cuando esté completo, envíalo a revisión del Administrador.{% elif current_status == 'revision' %}⏳ Tu levantamiento está siendo revisado por el Administrador. Te notificaremos el resultado por notificación push.{% elif current_status == 'rechazado' %}⚠️ El Administrador solicitó correcciones. Revisa las notas de abajo, realiza los cambios y vuelve a enviar a revisión.{% elif current_status == 'validado' %}✅ Survey validado por el Administrador. Puedes marcarlo como Apto para Cotizar para notificar a los cotizadores.{% else %}💼 Este levantamiento ya fue enviado a los cotizadores. El proceso de cotización está en curso.{% endif %}
+                {% endif %}
+              </p>
+            </div>
+
+            {% if survey.status == 'apto' and survey.cotizaciones.count == 0 %}
+              <div class="workflow-quote-aging is-{{ survey.quote_alert_level }}">
+                <i data-lucide="{% if survey.quote_alert_level == 'red' %}alarm-clock{% elif survey.quote_alert_level == 'yellow' %}clock-3{% else %}check-circle-2{% endif %}" style="width:18px;height:18px;flex-shrink:0;margin-top:1px;"></i>
+                <span>{{ survey.quote_alert_label }} - {{ survey.quote_alert_message }} Los proyectistas, cotizadores y administradores pueden ver este seguimiento hasta que se suba la cotizacion.</span>
+              </div>
+            {% endif %}
+
+            {# Admin notes #}
+            {% if survey.admin_notas_texto %}
+              <div class="workflow-admin-notes" style="margin-top: 16px; padding: 14px; background: rgba(0,0,0,0.3); border-radius: 10px; border: 1px solid rgba(255,255,255,0.07);">
+                <p style="margin: 0 0 6px; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.7px; color: #fbbf24;">Notas del Administrador</p>
+                <p style="margin: 0; font-size: 13px; color: #ccc; white-space: pre-line;">{{ survey.admin_notas_texto }}</p>
+              </div>
+            {% endif %}
+            {% if survey.admin_notas_audio %}
+              <div style="margin-top: 10px;">
+                <p style="margin: 0 0 6px; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.7px; color: #fbbf24;">Nota de Voz del Administrador</p>
+                <audio controls style="width: 100%; border-radius: 8px;">
+                  <source src="/media/{{ survey.admin_notas_audio }}">
+                </audio>
+              </div>
+            {% endif %}
+          </div>
+          {% endwith %}
+
+          {# ADMIN VALIDATION & REJECTION MODALS #}
+          {% if request.user.role == 'admin' and survey.status == 'revision' %}
+            <div class="modal" id="modalValidarSurvey" aria-hidden="true">
+              <div class="modal-backdrop" onclick="closeAdminModal('modalValidarSurvey')"></div>
+              <div class="modal-card" style="max-width: 560px; margin: auto;">
+                <div class="modal-head">
+                  <div style="display:flex; align-items:center; gap:12px;">
+                    <div style="width:38px; height:38px; border-radius:12px; background:rgba(34,197,94,0.15); border:1px solid rgba(34,197,94,0.3); display:flex; align-items:center; justify-content:center; color:#22c55e;">
+                      <i data-lucide="shield-check" style="width:20px; height:20px;"></i>
+                    </div>
+                    <div>
+                      <b style="font-size:16px;">Validar Site Survey #{{ survey.id }}</b>
+                      <small>Confirmar aprobación técnica y administrativa</small>
+                    </div>
+                  </div>
+                  <button type="button" class="modal-x" onclick="closeAdminModal('modalValidarSurvey')"><i data-lucide="x" style="width:18px;"></i></button>
+                </div>
+                <form action="{% url 'site_survey.validar' survey.id %}" method="POST" enctype="multipart/form-data">
+                  {% csrf_token %}
+                  <div class="modal-body" style="padding: 24px; display:flex; flex-direction:column; gap:16px;">
+                    <div style="padding: 14px 16px; border-radius: 14px; background: rgba(34,197,94,0.06); border: 1px solid rgba(34,197,94,0.22); display: flex; flex-direction: column; gap: 8px;">
+                      <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px;">
+                        <span style="color:var(--muted); font-weight:600;">Cliente:</span>
+                        <strong style="color:var(--text); font-weight:700;">{{ survey.cliente_nombre|default:"Sin cliente" }}</strong>
+                      </div>
+                      <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px;">
+                        <span style="color:var(--muted); font-weight:600;">Proyectista asignado:</span>
+                        <strong style="color:var(--text); font-weight:700;">{{ survey.proyectista|default:survey.elaboro_proyectista|default:"No asignado" }}</strong>
+                      </div>
+                      <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px;">
+                        <span style="color:var(--muted); font-weight:600;">Cotizador asignado:</span>
+                        <strong style="color:var(--text); font-weight:700;">{{ survey.cotizador_nombre|default:"No asignado" }}</strong>
+                      </div>
+                      {% if survey.support_review_pending %}
+                        <div style="margin-top:6px; padding:8px 12px; border-radius:10px; background:rgba(59,130,246,0.12); border:1px solid rgba(59,130,246,0.25); font-size:12px; color:#60a5fa; display:flex; align-items:center; gap:8px;">
+                          <i data-lucide="info" style="width:16px; height:16px; flex-shrink:0;"></i>
+                          <span>Los materiales técnicos sugeridos se validarán automáticamente con esta acción.</span>
+                        </div>
+                      {% endif %}
+                    </div>
+
+                    <div class="field">
+                      <label style="font-size:12.5px; font-weight:700; margin-bottom:6px; display:block;">Notas para el equipo <span style="font-weight:400; color:var(--muted);">(opcional)</span></label>
+                      <textarea name="admin_notas_texto" class="input" placeholder="Observaciones o notas para el proyectista/cotizador..." style="min-height:85px;"></textarea>
+                    </div>
+
+                    <div class="field">
+                      <label style="font-size:12.5px; font-weight:700; margin-bottom:6px; display:block;">Nota de voz <span style="font-weight:400; color:var(--muted);">(opcional)</span></label>
+                      <input type="file" name="admin_notas_audio" class="input" accept="audio/*">
+                    </div>
+                  </div>
+                  <div class="modal-foot" style="padding: 16px 24px; display:flex; justify-content:flex-end; gap:12px;">
+                    <button type="button" class="btn btn-outline" onclick="closeAdminModal('modalValidarSurvey')">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" style="background:#22c55e; border-color:#22c55e; min-height:42px; padding:0 20px; font-weight:700;">
+                      <i data-lucide="check-circle" style="width:16px;"></i> Confirmar Validación y Notificar
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <div class="modal" id="modalRechazarSurvey" aria-hidden="true">
+              <div class="modal-backdrop" onclick="closeAdminModal('modalRechazarSurvey')"></div>
+              <div class="modal-card" style="max-width: 560px; margin: auto;">
+                <div class="modal-head">
+                  <div style="display:flex; align-items:center; gap:12px;">
+                    <div style="width:38px; height:38px; border-radius:12px; background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.3); display:flex; align-items:center; justify-content:center; color:#f87171;">
+                      <i data-lucide="alert-triangle" style="width:20px; height:20px;"></i>
+                    </div>
+                    <div>
+                      <b style="font-size:16px;">Solicitar Cambios — Survey #{{ survey.id }}</b>
+                      <small>Devolver al proyectista para correcciones</small>
+                    </div>
+                  </div>
+                  <button type="button" class="modal-x" onclick="closeAdminModal('modalRechazarSurvey')"><i data-lucide="x" style="width:18px;"></i></button>
+                </div>
+                <form action="{% url 'site_survey.rechazar' survey.id %}" method="POST" enctype="multipart/form-data">
+                  {% csrf_token %}
+                  <div class="modal-body" style="padding: 24px; display:flex; flex-direction:column; gap:16px;">
+                    <div class="field">
+                      <label style="font-size:12.5px; font-weight:700; margin-bottom:6px; display:block; color:#f87171;">Describe los cambios requeridos <span style="font-weight:400; color:var(--muted);">(obligatorio)</span></label>
+                      <textarea name="admin_notas_texto" class="input" placeholder="Detalla qué observaciones debe subsanar el proyectista..." required style="min-height:95px;"></textarea>
+                    </div>
+
+                    <div class="field">
+                      <label style="font-size:12.5px; font-weight:700; margin-bottom:6px; display:block;">Nota de voz explicativa <span style="font-weight:400; color:var(--muted);">(opcional)</span></label>
+                      <input type="file" name="admin_notas_audio" class="input" accept="audio/*">
+                    </div>
+                  </div>
+                  <div class="modal-foot" style="padding: 16px 24px; display:flex; justify-content:flex-end; gap:12px;">
+                    <button type="button" class="btn btn-outline" onclick="closeAdminModal('modalRechazarSurvey')">Cancelar</button>
+                    <button type="submit" class="btn btn-outline" style="color:#f87171; border-color:rgba(239,68,68,0.4); min-height:42px; padding:0 20px; font-weight:700;">
+                      <i data-lucide="x-circle" style="width:16px;"></i> Enviar Solicitud de Cambios
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          {% endif %}
+
+          {% if survey.support_review_required or request.user.role == 'admin' %}
+            <div class="section animate-in" id="sec-ss-soporte">
+              <div class="section-title"><h2>Validacion tecnica de materiales</h2></div>
+              <div class="card">
+                <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:start;">
+                  <div>
+                    <p style="margin:0 0 8px;font-size:12px;font-weight:900;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);">Validacion de equipos</p>
+                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                      <span class="badge" style="padding:6px 12px;border-radius:999px;">{{ survey.support_status_label }}</span>
+                      {% if survey.soporte_materiales_status == 'validado' and survey.soporte_materiales_changed_by %}
+                        <span class="badge" style="padding:6px 12px;border-radius:999px;">Validado por {{ survey.soporte_materiales_changed_by.name }}</span>
+                      {% elif survey.soporte_materiales_status == 'cambios' and survey.soporte_materiales_changed_by %}
+                        <span class="badge" style="padding:6px 12px;border-radius:999px;">Revisado por {{ survey.soporte_materiales_changed_by.name }}</span>
+                      {% else %}
+                        <span class="badge" style="padding:6px 12px;border-radius:999px;">Admin o soporte tecnico</span>
+                      {% endif %}
+                      {% if survey.soporte_materiales_updated_at %}
+                        <span style="font-size:12px;color:var(--muted);font-weight:700;">Actualizado {{ survey.soporte_materiales_updated_at|date:"d/m/Y H:i" }}</span>
+                      {% endif %}
+                    </div>
+                  </div>
+                  {% if request.user.role == 'admin' and survey.materiales_sugeridos %}
+                    <form action="{% url 'site_survey.enviarRevisionSoporte' survey.id %}" method="POST">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-primary" style="min-height:40px;">
+                        <i data-lucide="send" style="width:15px;"></i> Enviar a revision tecnica
+                      </button>
+                    </form>
+                  {% endif %}
+                </div>
+
+                {% if survey.materiales_sugeridos %}
+                  <div style="margin-top:16px;padding:14px;border-radius:14px;border:1px solid rgba(77,127,255,.24);background:rgba(77,127,255,.06);">
+                    <p style="margin:0 0 8px;font-size:11px;font-weight:900;letter-spacing:.7px;text-transform:uppercase;color:#6da8ff;">Materiales a revisar</p>
+                    <p style="margin:0;white-space:pre-line;color:var(--text);font-size:13px;line-height:1.55;">{{ survey.materiales_sugeridos }}</p>
+                  </div>
+                {% endif %}
+
+                {% if survey.soporte_materiales_notas %}
+                  <div style="margin-top:14px;padding:14px;border-radius:14px;border:1px solid rgba(245,158,11,.28);background:rgba(245,158,11,.08);">
+                    <p style="margin:0 0 8px;font-size:11px;font-weight:900;letter-spacing:.7px;text-transform:uppercase;color:#fbbf24;">Notas de soporte</p>
+                    <p style="margin:0;white-space:pre-line;color:var(--text);font-size:13px;line-height:1.55;">{{ survey.soporte_materiales_notas }}</p>
+                  </div>
+                {% endif %}
+
+                {% if request.user.role == 'admin' or request.user.role == 'soporte_tecnico' %}
+                  <div style="margin-top:16px;display:grid;gap:10px;">
+                    <textarea id="supportMaterialsNotes" class="input" placeholder="Sugerencias de equipo, modelos alternativos, observaciones tecnicas..." style="min-height:86px;">{{ survey.soporte_materiales_notas|default:'' }}</textarea>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
+                      <form action="{% url 'site_survey.solicitarCambiosMaterialesSoporte' survey.id %}" method="POST" onsubmit="this.querySelector('[name=soporte_materiales_notas]').value=document.getElementById('supportMaterialsNotes').value;">
+                        {% csrf_token %}
+                        <input type="hidden" name="soporte_materiales_notas">
+                        <button type="submit" class="btn btn-outline" style="color:#f87171;border-color:rgba(239,68,68,.35);">
+                          <i data-lucide="message-square-warning" style="width:15px;"></i> Solicitar cambios
+                        </button>
+                      </form>
+                      <form action="{% url 'site_survey.validarMaterialesSoporte' survey.id %}" method="POST" onsubmit="this.querySelector('[name=soporte_materiales_notas]').value=document.getElementById('supportMaterialsNotes').value;">
+                        {% csrf_token %}
+                        <input type="hidden" name="soporte_materiales_notas">
+                        <button type="submit" class="btn btn-primary" style="background:#22c55e;">
+                          <i data-lucide="shield-check" style="width:15px;"></i> Aprobar materiales
+                        </button>
+                      </form>
+                    </div>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          {% endif %}
+
+        <form id="formSiteSurvey" method="POST" action="{% url 'site_survey.update' survey.id %}" enctype="multipart/form-data" autocomplete="off">
+          {% csrf_token %}
+
+          {# CLIENTE #}
+          <section class="section animate-in" id="sec-ss-cliente">
+            <div class="section-title"><h2>Cliente & Proyecto</h2></div>
+            <div class="card">
+              <div class="field" style="margin-bottom:16px;">
+                <label>Título del Proyecto / Encabezado</label>
+                <input name="titulo_proyecto" class="input req" placeholder="Ej. HABILITACIÓN DE ALARMA ALÁMBRICA HONEYWELL" value="{{ survey.titulo_proyecto|default:'' }}">
+              </div>
+              <div class="grid-2" style="margin-bottom:16px;">
+                <div class="field">
+                  <label>Nombre del Cliente</label>
+                  <div class="client-history-field">
+                    <input type="hidden" name="cliente_id" id="clienteId" value="{{ survey.cliente_ref_id|default:'' }}">
+                    <input name="cliente_nombre" class="input req" data-client-history-input value="{{ survey.cliente_nombre|default:'' }}">
+                    <div class="client-history-panel" data-client-history-panel hidden></div>
+                  </div>
+                </div>
+                <div class="field"><label>Dirección</label><textarea name="cliente_direccion" class="input req" style="min-height:50px;">{{ survey.cliente_direccion|default:'' }}</textarea></div>
+              </div>
+              <div class="grid-3" style="margin-bottom:20px;">
+                <div class="field"><label>Teléfono Cliente</label><input name="cliente_telefono" class="input" placeholder="Ej. 228 123 4567" value="{{ survey.cliente_telefono|default:'' }}"></div>
+                <div class="field"><label>Contacto Cliente</label><input name="cliente_contacto" class="input" placeholder="Ej. Lic. Alberto Manzanilla" value="{{ survey.cliente_contacto|default:'' }}"></div>
+                <div class="field"><label>Ciudad</label><input name="ciudad" class="input" placeholder="Ej. Xalapa, Ver" value="{{ survey.ciudad|default:'' }}"></div>
+              </div>
+            </div>
+          </section>
+
+          {# TIEMPO #}
+          <section class="section animate-in" id="sec-ss-tiempo">
+            <div class="section-title"><h2>Horario</h2></div>
+            <div class="card">
+              <div class="grid-3">
+                <div class="field"><label>Fecha</label><input type="date" name="fecha" class="input req" value="{{ survey.fecha|date:'Y-m-d' }}"></div>
+                <div class="field">
+                  <label>Inicio</label>
+                  <input type="hidden" name="hora_inicio" id="horaInicioInput" class="req" value="{{ survey.hora_inicio|time:'H:i' }}">
+                  <button type="button" class="time-stamp-btn" data-time-marker="hora_inicio" data-empty-label="Marcar inicio">
+                    <span class="time-stamp-icon"><i data-lucide="play" style="width:16px;"></i></span>
+                    <span class="time-stamp-copy">
+                      <strong data-time-label>Marcar inicio</strong>
+                      <small data-time-helper>Tomará la hora actual</small>
+                    </span>
+                  </button>
+                </div>
+                <div class="field">
+                  <label>Fin</label>
+                  <input type="hidden" name="hora_fin" id="horaFinInput" class="req" value="{{ survey.hora_fin|time:'H:i' }}">
+                  <button type="button" class="time-stamp-btn" data-time-marker="hora_fin" data-empty-label="Marcar fin">
+                    <span class="time-stamp-icon"><i data-lucide="square" style="width:16px;"></i></span>
+                    <span class="time-stamp-copy">
+                      <strong data-time-label>Marcar fin</strong>
+                      <small data-time-helper>Tomará la hora actual</small>
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {# AI ASSISTANT #}
+          <section class="section animate-in" id="sec-ai-assistant">
+            <div class="section-title"><h2><i data-lucide="sparkles" style="width:16px;"></i> Asistente de Levantamiento</h2></div>
+            <div class="card" style="border:1px solid rgba(26,95,255,0.25);background:rgba(26,95,255,0.03);">
+              <div class="ai-assistant-inner">
+                <div>
+                  <div class="field" style="margin-bottom:14px;">
+                    <label style="display:flex;justify-content:space-between;align-items:center;">
+                      Lluvia de Ideas / Observaciones de Campo
+                      <span class="badge" style="background:#1a5fff;">Recomendado</span>
+                    </label>
+                    <textarea id="aiBrainDump" class="input" placeholder="Escribe aquí todo lo que viste, hablaste con el cliente o requisitos técnicos en lenguaje común..." style="min-height:160px;border-color:rgba(26,95,255,0.2);resize:vertical;"></textarea>
+                  </div>
+                  <div style="display:flex;gap:10px;">
+                    <button type="button" id="btnAnalyzeAI" class="btn btn-primary" style="flex:2;background:#1a5fff;box-shadow:0 8px 24px rgba(26,95,255,0.3);">
+                      <i data-lucide="zap"></i> Analizar Notas
+                    </button>
+                    <button type="button" class="btn btn-outline" onclick="document.getElementById('aiBrainDump').value=''" style="flex:1;">
+                      <i data-lucide="trash-2"></i> Limpiar
+                    </button>
+                  </div>
+                </div>
+                <div class="g-ai-guides-panel ai-checklists" data-guides-panel style="margin-top:24px;">
+                  <div class="g-guides-head">
+                    <span class="ai-checklist-label g-ai-guides-label">Guías Técnicas</span>
+                    <button type="button" class="g-guide-add-toggle" data-guide-add-toggle>
+                      <i data-lucide="plus" style="width:13px;height:13px;"></i> Nueva guía
+                    </button>
+                  </div>
+                  <div class="g-guide-create-box" data-guide-create-box hidden>
+                    <input type="text" class="input g-guide-name-input" data-guide-name-input placeholder="Ej. Fibra optica, audio ambiental, torniquetes...">
+                    <button type="button" class="g-guide-save-btn" data-guide-save-btn>
+                      <i data-lucide="save" style="width:14px;height:14px;"></i> Agregar
+                    </button>
+                    <p class="g-guide-create-status" data-guide-create-status></p>
+                  </div>
+                  <div class="g-ai-guides-grid" data-guides-grid>
+                    <span class="g-guides-loading">Cargando guías...</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {# GPS #}
+          <section class="section animate-in" id="sec-ss-gps">
+            <div class="section-title"><h2>Ubicación GPS</h2></div>
+            <div class="card" style="background:rgba(26,95,255,0.02);border:1px solid rgba(26,95,255,0.18);">
+              <div class="field">
+                <label style="display:flex;justify-content:space-between;align-items:center;">
+                  Coordenadas del Sitio
+                  <button type="button" id="btnGetPreciseLocation" class="btn btn-outline" style="padding:5px 12px;font-size:11px;">
+                    <i data-lucide="locate-fixed" style="width:13px;"></i> Detectar ubicación precisa
+                  </button>
+                </label>
+                <div class="grid-2">
+                  <input type="number" step="any" name="lat" id="ssLat" class="input" placeholder="Latitud" value="{{ survey.lat|default:'' }}" readonly>
+                  <input type="number" step="any" name="lng" id="ssLng" class="input" placeholder="Longitud" value="{{ survey.lng|default:'' }}" readonly>
+                </div>
+                <p id="ssLocationStatus" style="font-size:11px;margin-top:6px;color:var(--muted);"></p>
+              </div>
+            </div>
+          </section>
+
+          {# ASIGNACIÓN #}
+          <section class="section animate-in" id="sec-ss-proyectista">
+            <div class="section-title"><h2>Asignación de personal</h2></div>
+            <div class="card">
+              <div class="g-personnel-block">
+                <div class="g-personnel-title">
+                  <i data-lucide="clipboard-check" style="width:17px;height:17px;"></i>
+                  <div>
+                    <strong>Personal del levantamiento</strong>
+                    <span>Responsable y colaboradores que acudieron a capturar información en sitio.</span>
+                  </div>
+                </div>
+              <div class="grid-3">
+                {% if request.user.role == 'admin' or request.user.role == 'proyectistas' or request.user.role == 'proyectista' or request.user.role == 'tecnicos' or request.user.role == 'tecnico' %}
+                  <div class="field">
+                    <label>Proyectista <span class="badge" id="countProyectista">0</span></label>
+                    <button type="button" class="btn btn-outline picker" data-role="proyectista"
+                      style="width: 100%; justify-content: space-between;">
+                      <span>Seleccionar</span>
+                      <i data-lucide="user-check" style="width: 16px;"></i>
+                    </button>
+                    <div class="chips" id="chipsProyectista"></div>
+                  </div>
+                  <input type="hidden" name="proyectista" id="proyectistaInput" class="req"
+                    value="{{ survey.proyectista|default:'' }}">
+
+                  <div class="field">
+                    <label>Técnico Asignado <span class="badge" id="countTecnicos">0</span></label>
+                    <button type="button" class="btn btn-outline picker" data-role="tecnicos"
+                      style="width: 100%; justify-content: space-between;">
+                      <span>Seleccionar</span>
+                      <i data-lucide="users" style="width: 16px;"></i>
+                    </button>
+                    <div class="chips" id="chipsTecnicos"></div>
+                  </div>
+                  <input type="hidden" name="tecnico_nombre" id="tecnicosInput" value="{{ survey.tecnico_nombre|default:'' }}">
+
+                  {% if request.user.role == 'admin' %}
+                    <div class="field">
+                      <label>Cotizador Asignado <span class="badge" id="countCotizadores">0</span></label>
+                      <button type="button" class="btn btn-outline picker" data-role="cotizadores"
+                        style="width: 100%; justify-content: space-between;">
+                        <span>Seleccionar</span>
+                        <i data-lucide="file-spreadsheet" style="width: 16px;"></i>
+                      </button>
+                      <div class="chips" id="chipsCotizadores"></div>
+                    </div>
+                    <input type="hidden" name="cotizador_nombre" id="cotizadoresInput" value="{{ survey.cotizador_nombre|default:'' }}">
+                  {% else %}
+                    <div class="field">
+                      <label>Cotizador Asignado</label>
+                      <div class="btn btn-outline" style="width:100%;justify-content:flex-start;gap:10px;pointer-events:none;color:var(--muted);">
+                        <i data-lucide="lock" style="width:16px;"></i>
+                        <span>{{ survey.cotizador_nombre|default:'Lo asigna el administrador' }}</span>
+                      </div>
+                    </div>
+                  {% endif %}
+
+                {% else %}
+                  <div class="field">
+                    <label>Proyectista</label>
+                    <div class="btn btn-outline" style="width:100%;justify-content:flex-start;gap:10px;pointer-events:none;">
+                      <i data-lucide="user-check" style="width:16px;"></i>
+                      <span>{{ survey.proyectista|default:request.user.name }}</span>
+                    </div>
+                  </div>
+                  <input type="hidden" name="proyectista" id="proyectistaInput" class="req" value="{{ survey.proyectista|default:request.user.name }}">
+
+                  <div class="field">
+                    <label>Técnico Asignado</label>
+                    <div class="btn btn-outline" style="width:100%;justify-content:flex-start;gap:10px;pointer-events:none;color:var(--muted);">
+                      <i data-lucide="lock" style="width:16px;"></i>
+                      <span>{{ survey.tecnico_nombre|default:'Lo asigna el administrador' }}</span>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label>Cotizador Asignado</label>
+                  <div class="btn btn-outline" style="width:100%;justify-content:flex-start;gap:10px;pointer-events:none;color:var(--muted);">
+                    <i data-lucide="lock" style="width:16px;"></i>
+                    <span>{{ survey.cotizador_nombre|default:'Lo asigna el administrador' }}</span>
+                  </div>
+                </div>
+
+                {% endif %}
+              </div>
+              <div class="field" style="margin-top:18px;">
+                <label>Colaboradores del levantamiento <span class="badge" id="countAsistentes">0</span></label>
+                <button type="button" class="btn btn-outline picker" data-role="asistentes" style="width:100%;justify-content:space-between;">
+                  <span>Seleccionar colaboradores</span>
+                  <i data-lucide="user-round-plus" style="width:16px;"></i>
+                </button>
+                <div class="chips" id="chipsAsistentes"></div>
+                <textarea name="asistentes_levantamiento" id="asistentesInput" class="input" placeholder="También puedes escribir nombres separados por coma..." style="min-height:74px;margin-top:10px;">{{ survey.asistentes_levantamiento|default:'' }}</textarea>
+                <p style="font-size:11px;margin-top:8px;color:var(--muted);">Registra a quienes colaboraron en campo. Este dato es independiente de proyectista, técnico y cotizador asignados.</p>
+              </div>
+              </div>
+              <div class="g-personnel-block" style="margin-top:18px;">
+                <div class="g-personnel-title">
+                  <i data-lucide="hard-hat" style="width:17px;height:17px;"></i>
+                  <div>
+                    <strong>Personal del servicio / ejecución</strong>
+                    <span>Equipo contemplado para instalación, configuración o atención posterior.</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Personal que asistirá a la ejecución <span class="badge" id="countEjecucion">0</span></label>
+                  <button type="button" class="btn btn-outline picker" data-role="ejecucion" style="width:100%;justify-content:space-between;">
+                    <span>Seleccionar personal de ejecución</span>
+                    <i data-lucide="users-round" style="width:16px;"></i>
+                  </button>
+                  <div class="chips" id="chipsEjecucion"></div>
+                  <textarea name="personal_ejecucion" id="ejecucionInput" class="input" placeholder="También puedes escribir nombres separados por coma..." style="min-height:74px;margin-top:10px;">{{ survey.personal_ejecucion|default:'' }}</textarea>
+                  <p style="font-size:11px;margin-top:8px;color:var(--muted);">Este grupo documenta la cuadrilla o personal que participará en la ejecución del servicio.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {# DESCRIPCIÓN #}
+          <section class="section animate-in" id="sec-ss-desc">
+            <div class="section-title"><h2>Descripción Detallada</h2></div>
+            <div class="card">
+              <div class="field">
+                <label style="display: flex; justify-content: space-between; align-items: center;">
+                  Descripción Detallada
+                  <div style="display: flex; gap: 6px;">
+                    <button type="button" class="btn btn-outline" onclick="processAudioField('descripcion')" style="padding: 4px 10px; font-size: 10px; height: 24px; color: #4d7fff; border-color: rgba(26, 95, 255, 0.25);">
+                      <i data-lucide="mic" style="width: 12px; height: 12px;"></i> Audio
+                    </button>
+                    <button type="button" class="btn btn-outline" onclick="refineField('descripcion')" style="padding:4px 10px;font-size:10px;height:24px;color:#4d7fff;border-color:rgba(26, 95, 255, 0.25);">
+                      <i data-lucide="sparkles" style="width: 12px; height: 12px;"></i> Refinar
+                    </button>
+                  </div>
+                </label>
+                <textarea name="descripcion" id="descripcion" class="input req" style="min-height: 120px;">{{ survey.descripcion|default:'' }}</textarea>
+              </div>
+            </div>
+          </section>
+
+          {# PLANOS Y DIAGRAMAS #}
+          <section class="section animate-in" id="sec-ss-diagramas">
+            <div class="section-title"><h2>Planos y Diagramas</h2></div>
+            {% if survey.diagrams.all %}
+              <div class="diagram-existing-grid">
+                {% for diagram in survey.diagrams.all %}
+                  <div class="diagram-existing-card" id="diagram-{{ diagram.id }}" data-existing-diagram data-diagram-kind="{% if diagram.is_pdf %}pdf{% else %}image{% endif %}">
+                    {% if diagram.is_pdf %}
+                      <a class="diagram-pdf-preview" href="/media/{{ diagram.path }}" target="_blank" rel="noopener" aria-label="Abrir {{ diagram.original_name|default:'documento PDF' }}">
+                        <strong>PDF</strong>
+                        <small>Abrir documento</small>
+                      </a>
+                    {% else %}
+                      <img src="/media/{{ diagram.path }}" alt="{{ diagram.original_name|default:'Plano o diagrama' }}">
+                    {% endif %}
+                    <button type="button" class="diagram-delete-btn" onclick="markDiagramForDelete({{ diagram.id }})" title="Eliminar diagrama">
+                      <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+                    </button>
+                    <div class="diagram-existing-meta">
+                      <span>{{ diagram.get_origen_display }}</span>
+                      <strong>{{ diagram.original_name|default:'Plano guardado' }}</strong>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+            <div class="card">
+              <div class="diagram-upload-grid">
+                <div class="diagram-upload-panel" data-diagram-panel="gds">
+                  <div class="diagram-upload-head">
+                    <div class="diagram-upload-icon"><i data-lucide="building-2"></i></div>
+                    <div>
+                      <strong>GDS</strong>
+                      <span>Imágenes o PDF generados por el equipo interno.</span>
+                    </div>
+                  </div>
+                  <input id="diagramGdsInput" type="file" name="diagramas_gds" accept="image/*,application/pdf,.pdf" multiple hidden>
+                  <button type="button" class="diagram-upload-btn" data-diagram-trigger="diagramGdsInput">
+                    <i data-lucide="upload-cloud" style="width:15px;height:15px;"></i>
+                    Agregar planos GDS
+                  </button>
+                  <div class="diagram-preview-grid" id="diagramGdsPreview">
+                    <div class="diagram-empty">Sin planos GDS nuevos</div>
+                  </div>
+                </div>
+
+                <div class="diagram-upload-panel" data-diagram-panel="cliente">
+                  <div class="diagram-upload-head">
+                    <div class="diagram-upload-icon"><i data-lucide="landmark"></i></div>
+                    <div>
+                      <strong>Cliente</strong>
+                      <span>Imágenes o PDF proporcionados por el cliente.</span>
+                    </div>
+                  </div>
+                  <input id="diagramClienteInput" type="file" name="diagramas_cliente" accept="image/*,application/pdf,.pdf" multiple hidden>
+                  <button type="button" class="diagram-upload-btn" data-diagram-trigger="diagramClienteInput">
+                    <i data-lucide="upload-cloud" style="width:15px;height:15px;"></i>
+                    Agregar planos cliente
+                  </button>
+                  <div class="diagram-preview-grid" id="diagramClientePreview">
+                    <div class="diagram-empty">Sin planos del cliente nuevos</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {# FOTOS #}
+          <section class="section animate-in" id="sec-ss-fotos">
+            <div class="section-title"><h2>Evidencia Existente</h2></div>
+            {% if survey.photos.all %}
+              <div class="existing-photos-toolbar">
+                <span class="existing-photos-summary" id="existingPhotosSummary">
+                  {{ survey.photos.count }} {{ survey.photos.count|pluralize:"foto,fotos" }} registradas
+                </span>
+                <div class="existing-photos-filters" role="tablist" aria-label="Filtrar fotos existentes">
+                  <button type="button" class="photo-filter-pill active" data-photo-filter="all" onclick="filterExistingPhotos('all', this)">Todas</button>
+                  <button type="button" class="photo-filter-pill" data-photo-filter="document" onclick="filterExistingPhotos('document', this)">Documento</button>
+                  <button type="button" class="photo-filter-pill" data-photo-filter="backup" onclick="filterExistingPhotos('backup', this)">Respaldo</button>
+                  <button type="button" class="photo-filter-pill" data-photo-filter="discard" onclick="filterExistingPhotos('discard', this)">Descartadas</button>
+                </div>
+              </div>
+              <div class="existing-photos" id="existingPhotosGrid">
+                {% for photo in survey.photos.all %}
+                  <div class="existing-photo-card {% if photo.descartada %}is-discarded{% elif not photo.incluir_documento %}is-backup-only{% endif %}" id="ss-photo-{{ photo.id }}" data-existing-photo-card>
+                    <img src="/media/{{ photo.path }}">
+                    <button type="button" class="delete-btn" onclick="marcarFotoSurveyParaEliminar({{ photo.id }})" title="Marcar como descartada">
+                      <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+                    </button>
+                    <div class="photo-badge">
+                      <i data-lucide="user" style="width: 8px;"></i>
+                      {{ photo.user.name|default:'Sistema' }}
+                    </div>
+                    <div class="desc">
+                      <input type="text" name="existing_foto_descripcion[{{ photo.id }}]" class="input" style="font-size: 11px; padding: 6px;" value="{{ photo.descripcion|default:'' }}" placeholder="Descripción...">
+                      <input type="hidden" name="existing_foto_incluir_documento[{{ photo.id }}]" id="existing-photo-include-{{ photo.id }}" value="{% if photo.incluir_documento %}1{% else %}0{% endif %}">
+                      <input type="hidden" name="existing_foto_descartada[{{ photo.id }}]" id="existing-photo-discarded-{{ photo.id }}" value="{% if photo.descartada %}1{% else %}0{% endif %}">
+                      <div class="photo-state-panel existing-photo-state-panel">
+                        <div class="photo-state-status" id="existing-photo-status-{{ photo.id }}">
+                          {% if photo.descartada %}Descartada{% elif photo.incluir_documento %}Documento{% else %}Respaldo{% endif %}
+                        </div>
+                        <div class="photo-state-actions">
+                          <button type="button" class="photo-state-btn {% if photo.incluir_documento and not photo.descartada %}active{% endif %}" onclick="setExistingSurveyPhotoState({{ photo.id }}, 'document')">
+                            <i data-lucide="file-check-2" style="width:13px;height:13px;"></i><span>Documento</span>
+                          </button>
+                          <button type="button" class="photo-state-btn {% if not photo.incluir_documento and not photo.descartada %}active{% endif %}" onclick="setExistingSurveyPhotoState({{ photo.id }}, 'backup')">
+                            <i data-lucide="archive" style="width:13px;height:13px;"></i><span>Respaldo</span>
+                          </button>
+                          <button type="button" class="photo-state-btn danger {% if photo.descartada %}active{% endif %}" onclick="setExistingSurveyPhotoState({{ photo.id }}, 'discard')">
+                            <i data-lucide="trash-2" style="width:13px;height:13px;"></i><span>Descartar</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+            <div class="card">
+              <input id="ssCameraInput" type="file" accept="image/*" capture="environment" hidden>
+              <input id="ssFotoInput" type="file" name="fotos" accept="image/*" multiple hidden>
+              <div class="grid-2" style="margin-bottom: 20px;">
+                <button type="button" class="btn btn-primary" onclick="document.getElementById('ssCameraInput').click()"><i data-lucide="camera"></i> Nueva Foto</button>
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('ssFotoInput').click()"><i data-lucide="image"></i> Galería</button>
+              </div>
+              <div id="ssPreview" class="photos">
+                <div class="photo-empty" style="color:var(--muted);border-radius:20px;border:2px dashed var(--border);padding:40px;text-align:center;">Las fotos nuevas aparecerán aquí</div>
+              </div>
+              <template id="photoItemTemplate">
+                <div class="photo-item card" style="padding:12px;margin-bottom:0;">
+                  <img src="" style="width:100%;height:120px;object-fit:cover;border-radius:12px;margin-bottom:12px;">
+                  <div class="field" style="margin-bottom:8px;"><input type="text" class="input photo-desc" placeholder="Descripción breve..." style="font-size:11px;padding:8px 10px;"></div>
+                  <div class="field" style="margin-bottom:0;">
+                    <select class="input photo-cat" hidden style="display:none !important;">
+                      <option value="">— Categoría —</option>
+                      <option value="Rack / Site">Rack / Site</option>
+                      <option value="Trayectoria">Trayectoria</option>
+                      <option value="Punto de Instalación">Punto de Instalación</option>
+                      <option value="Fachada">Fachada</option>
+                      <option value="Obstrucción">Obstrucción</option>
+                    </select>
+                  </div>
+                </div>
+              </template>
+              <div class="counter" style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center;">
+                <span style="color: var(--muted); font-weight: 800; font-size: 13px;">Nuevas Capturas: <strong id="ssCount" style="color:#fff;">0</strong></span>
+                <button type="button" class="btn btn-outline" id="ssClear" style="padding: 6px 12px; font-size: 11px; color: var(--danger); border-color: rgba(251, 113, 133, 0.2);">Limpiar Nuevas</button>
+              </div>
+            </div>
+          </section>
+
+          {# PROPUESTAS #}
+          <section class="section animate-in" id="sec-ss-mats">
+            <div class="section-title"><h2>Propuestas Técnicas</h2></div>
+            <div class="card">
+              <div class="proposals-grid grid-1">
+                <div class="field">
+                  <label style="display: flex; justify-content: space-between; align-items: center;">
+                    Materiales Sugeridos
+                    <div style="display: flex; gap: 6px;">
+                      <button type="button" class="btn btn-outline" onclick="processAudioField('materiales_sugeridos')" style="padding: 4px 10px; font-size: 10px; height: 24px; color: #4d7fff; border-color: rgba(26, 95, 255, 0.25);">
+                        <i data-lucide="mic" style="width: 12px; height: 12px;"></i> Audio
+                      </button>
+                      <button type="button" class="btn btn-outline" onclick="refineField('materiales_sugeridos')" style="padding:4px 10px;font-size:10px;height:24px;color:#4d7fff;border-color:rgba(26, 95, 255, 0.25);">
+                        <i data-lucide="sparkles" style="width: 12px; height: 12px;"></i> Refinar
+                      </button>
+                    </div>
+                  </label>
+                  <textarea name="materiales_sugeridos" id="materiales_sugeridos" class="input req material-source-sync" placeholder="Equipos, cables, conectores, etc.">{{ survey.materiales_sugeridos|default:'' }}</textarea>
+                  <div class="material-builder" data-material-builder aria-label="Lista tecnica de materiales sugeridos">
+                    <div class="material-builder-head">
+                      <div>
+                        <strong>Lista tecnica de materiales</strong>
+                        <span>Captura cada insumo por separado para que la cotizacion sea mas clara.</span>
+                      </div>
+                      <button type="button" class="material-add-btn" data-material-add>
+                        <i data-lucide="plus" style="width:14px;height:14px;"></i>
+                        Agregar material
+                      </button>
+                    </div>
+                    <div class="material-builder-list" data-material-list></div>
+                    <div class="material-builder-empty" data-material-empty>
+                      <i data-lucide="package-plus" style="width:20px;height:20px;"></i>
+                      <span>Selecciona una guia tecnica o agrega materiales manualmente.</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Hoja de materiales del técnico</label>
+                  <div class="material-sheet-cta">
+                    <div>
+                      <strong style="display:block;color:var(--text);font-size:14px;">Referencia visual para captura</strong>
+                      <span id="materialSheetName" style="display:block;color:var(--muted);font-size:12px;font-weight:700;">
+                        {% if survey.materiales_hoja_original_name %}
+                          {{ survey.materiales_hoja_original_name }}
+                        {% else %}
+                          Sube la foto de la hoja escrita por el técnico para consultarla a un lado del formulario.
+                        {% endif %}
+                      </span>
+                    </div>
+                    <div class="material-sheet-actions">
+                      <input id="materialSheetInput" type="file" name="materiales_hoja" accept="image/*" hidden>
+                      <button type="button" class="material-sheet-btn primary" data-material-sheet-upload>
+                        <i data-lucide="upload-cloud" style="width:15px;height:15px;"></i> Reemplazar hoja
+                      </button>
+                      <button type="button" class="material-sheet-btn" data-open-material-sheet>
+                        <i data-lucide="eye" style="width:15px;height:15px;"></i> Ver hoja
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div class="field">
+                  <label style="display: flex; justify-content: space-between; align-items: center;">
+                    Servicios Propuestos
+                    <div style="display: flex; gap: 6px;">
+                      <button type="button" class="btn btn-outline" onclick="processAudioField('servicios_propuestos')" style="padding: 4px 10px; font-size: 10px; height: 24px; color: #4d7fff; border-color: rgba(26, 95, 255, 0.25);">
+                        <i data-lucide="mic" style="width: 12px; height: 12px;"></i> Audio
+                      </button>
+                      <button type="button" class="btn btn-outline" onclick="refineField('servicios_propuestos')" style="padding:4px 10px;font-size:10px;height:24px;color:#4d7fff;border-color:rgba(26, 95, 255, 0.25);">
+                        <i data-lucide="sparkles" style="width: 12px; height: 12px;"></i> Refinar
+                      </button>
+                    </div>
+                  </label>
+                  <textarea name="servicios_propuestos" id="servicios_propuestos" class="input req" placeholder="Instalación, configuración, programación, etc.">{{ survey.servicios_propuestos|default:'' }}</textarea>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {# FINALIZACIÓN #}
+          <section class="section animate-in" id="sec-ss-elab">
+            <div class="section-title"><h2>Finalización</h2></div>
+            <div class="card">
+              <div class="grid-2">
+                <div class="field">
+                  <label>Elaboró (Proyectista)</label>
+                  <select name="elaboro_proyectista" class="input req">
+                    <option value="">— Selecciona —</option>
+                    {% for p in proyectistas %}
+                      <option value="{{ p.name }}" {% if survey.elaboro_proyectista == p.name %}selected{% endif %}>{{ p.name }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Nombre del Responsable</label>
+                  <input name="elaboro_nombre" class="input req" placeholder="Nombre completo..." value="{{ survey.elaboro_nombre|default:'' }}">
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div class="fabbar">
+            <span class="fabbar-hint">
+              <i data-lucide="info" style="width:15px;height:15px;color:#1a73e8;flex-shrink:0;"></i>
+              {% if request.user.role == 'admin' or survey.is_editable %}Revisa los cambios antes de guardar el levantamiento.{% else %}Este levantamiento está en modo solo lectura.{% endif %}
+            </span>
+            {% if request.user.role == 'admin' or request.user.role == 'proyectistas' or request.user.role == 'proyectista' %}
+              {% if request.user.role == 'admin' or survey.is_editable %}
+              <button type="submit" class="btn btn-primary">
+                <i data-lucide="save"></i> Actualizar Survey
+              </button>
+              {% else %}
+              <button type="button" class="btn btn-primary" style="background: #374151; cursor: not-allowed;" disabled>
+                <i data-lucide="lock" style="width: 16px; height: 16px;"></i> Survey Bloqueado (Solo Lectura)
+              </button>
+              {% endif %}
+            {% else %}
+              <button type="button" class="btn btn-primary" style="background: #374151; cursor: not-allowed;" disabled>
+                <i data-lucide="lock" style="width: 16px; height: 16px;"></i> Survey Bloqueado (Solo Lectura)
+              </button>
+            {% endif %}
+          </div>
+          <input type="file" id="audioInput" accept="audio/*,.mp3,.wav,.m4a,.ogg,.opus,.aac,.webm" style="display:none;">
+          <div id="deletedSurveyPhotosContainer"></div>
+        </form>
+      </div>
+
+      <aside class="ss-sidebar">
+        <section class="material-sheet-panel" id="materialSheetPanel" aria-label="Hoja de materiales del técnico">
+          <div class="ss-word-preview-head">
+            <div class="ss-word-preview-title">
+              <i data-lucide="clipboard-list"></i>
+              <div>
+                <strong>Hoja de materiales</strong>
+                <small>Referencia capturada por técnico</small>
+              </div>
+            </div>
+            <span class="ss-word-preview-badge">Imagen</span>
+          </div>
+          <div class="material-sheet-body">
+            <div class="material-sheet-empty" id="materialSheetEmpty" {% if survey.materiales_hoja_path %}style="display:none;"{% endif %}>
+              <div>
+                <i data-lucide="image-plus" style="width:32px;height:32px;margin-bottom:8px;"></i>
+                <strong style="display:block;color:var(--text);">Sin hoja cargada</strong>
+                <span>Cuando selecciones la foto se mostrará aquí para consultarla mientras llenas materiales.</span>
+              </div>
+            </div>
+            <div class="material-sheet-image-wrap" id="materialSheetImageWrap" {% if survey.materiales_hoja_path %}style="display:grid;"{% endif %}>
+              <img id="materialSheetPreview" alt="Hoja de materiales del técnico" {% if survey.materiales_hoja_path %}src="{% get_media_prefix %}{{ survey.materiales_hoja_path }}"{% endif %}>
+            </div>
+          </div>
+        </section>
+        <div class="card" style="margin-bottom: 24px;">
+          <span class="side-nav-title">Historial de Cambios</span>
+          <div class="audit-timeline">
+            {% for activity in survey.activities.all|dictsortreversed:"created_at"|slice:":10" %}
+              <div class="audit-item">
+                <div class="audit-icon">
+                  {% if activity.event == 'created' %}
+                    <i data-lucide="plus" style="width:12px; color: #4d7fff;"></i>
+                  {% elif activity.event == 'updated' %}
+                    <i data-lucide="edit-2" style="width:12px; color: #a855f7;"></i>
+                  {% else %}
+                    <i data-lucide="trash" style="width:12px; color: #ef4444;"></i>
+                  {% endif %}
+                </div>
+                <div class="audit-content">
+                  <strong>{{ activity.user.name|default:'Sistema' }}</strong> 
+                  {% if activity.event == 'created' %}
+                    creó el survey.
+                  {% elif activity.event == 'updated' %}
+                    modificó <code>{{ activity.field }}</code>.
+                  {% else %}
+                    realizó una acción.
+                  {% endif %}
+                  <span class="audit-time">{{ activity.created_at|date:"d/m/Y H:i" }}</span>
+                </div>
+              </div>
+            {% empty %}
+              <p style="font-size: 11px; color: var(--muted); text-align: center;">Sin actividad reciente.</p>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="side-nav-title">Resumen & Navegación</span>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill" style="width: 0%;"></div></div>
+          <p class="progress-label"><span id="progressText">0% completo</span></p>
+          <ul style="list-style:none;padding:0;margin:14px 0 0;">
+            <li class="side-nav-item" onclick="document.getElementById('sec-ss-cliente').scrollIntoView({behavior:'smooth'})"><i data-lucide="building"></i> <span>Cliente</span></li>
+            <li class="side-nav-item" onclick="document.getElementById('sec-ss-tiempo').scrollIntoView({behavior:'smooth'})"><i data-lucide="clock"></i> <span>Tiempo</span></li>
+            <li class="side-nav-item" onclick="document.getElementById('sec-ai-assistant').scrollIntoView({behavior:'smooth'})"><i data-lucide="sparkles"></i> <span>Asistente</span></li>
+            <li class="side-nav-item" onclick="document.getElementById('sec-ss-gps').scrollIntoView({behavior:'smooth'})"><i data-lucide="map-pin"></i> <span>Ubicación GPS</span></li>
+            <li class="side-nav-item" onclick="document.getElementById('sec-ss-proyectista').scrollIntoView({behavior:'smooth'})"><i data-lucide="user-check"></i> <span>Asignación</span></li>
+            <li class="side-nav-item" onclick="document.getElementById('sec-ss-desc').scrollIntoView({behavior:'smooth'})"><i data-lucide="file-text"></i> <span>Descripción</span></li>
+            <li class="side-nav-item" onclick="document.getElementById('sec-ss-diagramas').scrollIntoView({behavior:'smooth'})"><i data-lucide="map"></i> <span>Planos</span></li>
+            <li class="side-nav-item" onclick="document.getElementById('sec-ss-fotos').scrollIntoView({behavior:'smooth'})"><i data-lucide="camera"></i> <span>Fotos (<span id="sidePhotoCount">0</span>)</span></li>
+            <li class="side-nav-item" onclick="document.getElementById('sec-ss-mats').scrollIntoView({behavior:'smooth'})"><i data-lucide="package"></i> <span>Propuestas</span></li>
+            <li class="side-nav-item" onclick="document.getElementById('sec-ss-elab').scrollIntoView({behavior:'smooth'})"><i data-lucide="pen-tool"></i> <span>Finalización</span></li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  {% include 'reportes/modals.html' %}
+  <link rel="stylesheet" href="{% static 'css/site-survey-personnel-mobile.css' %}?v=20260728-personnel-chip1">
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.AI_ANALYZE_URL = '{% url "ai.analyze_survey" %}';
+  window.AI_REFINE_URL  = '{% url "ai.refine" %}';
+  window.AI_AUDIO_URL   = '{% url "ai.process_audio" %}';
+  window.CSRF_TOKEN     = '{{ csrf_token }}';
+</script>
+<script src="{% static 'js/site-survey-create.js' %}?v=20261209-pdf-diagrams1"></script>
+  <script>
+    window.openAdminModal = function(id) {
+        const m = document.getElementById(id);
+        if (m) {
+            m.classList.add('show');
+            m.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+    };
+
+    window.closeAdminModal = function(id) {
+        const m = document.getElementById(id);
+        if (m) {
+            m.classList.remove('show');
+            m.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+    };
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            window.closeAdminModal('modalValidarSurvey');
+            window.closeAdminModal('modalRechazarSurvey');
+        }
+    });
+
+    window.setExistingSurveyPhotoState = function(photoId, mode) {
+        const card = document.getElementById('ss-photo-' + photoId);
+        const includeInput = document.getElementById('existing-photo-include-' + photoId);
+        const discardedInput = document.getElementById('existing-photo-discarded-' + photoId);
+        const status = document.getElementById('existing-photo-status-' + photoId);
+        if (!card || !includeInput || !discardedInput) return;
+
+        const isDocument = mode === 'document';
+        const isBackup = mode === 'backup';
+        const isDiscard = mode === 'discard';
+
+        includeInput.value = isDocument ? '1' : '0';
+        discardedInput.value = isDiscard ? '1' : '0';
+        card.classList.toggle('is-discarded', isDiscard);
+        card.classList.toggle('is-backup-only', isBackup);
+        card.querySelectorAll('.photo-state-btn').forEach(btn => btn.classList.remove('active'));
+        const activeIndex = isDocument ? 0 : (isBackup ? 1 : 2);
+        card.querySelectorAll('.photo-state-btn')[activeIndex]?.classList.add('active');
+        if (status) status.textContent = isDiscard ? 'Descartada' : (isDocument ? 'Documento' : 'Respaldo');
+    };
+
+    window.marcarFotoSurveyParaEliminar = function(photoId) {
+        if (confirm('¿Marcar esta fotografía como descartada? Se conservará como respaldo, pero no aparecerá en el documento.')) {
+            window.setExistingSurveyPhotoState(photoId, 'discard');
+        }
+    };
+
+    {% if request.user.role != 'admin' and not survey.is_editable %}
+    function filterExistingPhotos(mode, pill) {
+      document.querySelectorAll('.photo-filter-pill').forEach(el => el.classList.remove('active'));
+      if (pill) pill.classList.add('active');
+      const cards = document.querySelectorAll('#existingPhotosGrid [data-existing-photo-card]');
+      let shown = 0;
+      cards.forEach(card => {
+        const isDiscarded = card.classList.contains('is-discarded');
+        const isBackup = card.classList.contains('is-backup-only');
+        const match =
+          mode === 'all' ||
+          (mode === 'discard' && isDiscarded) ||
+          (mode === 'backup' && isBackup && !isDiscarded) ||
+          (mode === 'document' && !isDiscarded && !isBackup);
+        card.classList.toggle('is-filtered-out', !match);
+        if (match) shown += 1;
+      });
+      const summary = document.getElementById('existingPhotosSummary');
+      if (summary) {
+        summary.textContent = mode === 'all'
+          ? `${cards.length} ${cards.length === 1 ? 'foto registrada' : 'fotos registradas'}`
+          : `Mostrando ${shown} de ${cards.length}`;
+      }
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+        const form = document.getElementById('formSiteSurvey');
+        if (form) {
+            const elements = form.querySelectorAll('input, select, textarea, button[type="button"]');
+            elements.forEach(el => {
+                if (el.id !== 'ssClear') {
+                    el.disabled = true;
+                    el.style.opacity = '0.6';
+                    el.style.cursor = 'not-allowed';
+                }
+            });
+        }
+    });
+    {% endif %}
+
+    // Overwrite updateProgress and sidePhotoCount triggers on state changes
+    const oldRenderPhotos = window.renderPhotos;
+    window.renderPhotos = function() {
+        if (typeof oldRenderPhotos === 'function') oldRenderPhotos();
+        const sidePhotoCount = document.getElementById('sidePhotoCount');
+        const count = document.getElementById('ssCount');
+        if (sidePhotoCount && count) {
+            sidePhotoCount.textContent = count.textContent;
+        }
+    };
+
+    // Hero progress ring observer
+    const heroRingFill = document.getElementById('heroRingFill');
+    const heroRingPct = document.getElementById('heroRingPct');
+    const heroProgressPct = document.getElementById('heroProgressPct');
+    const pText = document.getElementById('progressText');
+    if (pText) {
+      const updateHeroRing = () => {
+        const val = parseInt(pText.textContent) || 0;
+        const circ = 113.1;
+        if (heroRingFill) heroRingFill.style.strokeDashoffset = circ - (circ * val / 100);
+        if (heroRingPct) heroRingPct.textContent = val + '%';
+        if (heroProgressPct) heroProgressPct.textContent = val + '%';
+      };
+      const obs = new MutationObserver(updateHeroRing);
+      obs.observe(pText, { childList: true, characterData: true, subtree: true });
+      updateHeroRing();
+    }
+  </script>
+{% endblock %}

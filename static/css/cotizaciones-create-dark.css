@@ -1,0 +1,418 @@
+body.gds-dark-theme .quote-create-shell {
+  width: min(100%, 1540px) !important;
+  max-width: calc(100vw - 46px) !important;
+  padding: 34px 0 112px !important;
+  color: #f7fbff !important;
+  background: transparent !important;
+}
+
+body.gds-dark-theme:has(.quote-create-shell) .content-area {
+  background: transparent !important;
+}
+
+body.gds-dark-theme .quote-workspace {
+  gap: 24px !important;
+}
+
+body.gds-dark-theme .quote-command-hero {
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px) !important;
+  gap: 28px !important;
+  min-height: 220px !important;
+  padding: 34px 38px !important;
+  border-radius: 22px !important;
+  border: 1px solid rgba(125, 190, 255, .26) !important;
+  background:
+    radial-gradient(circle at 82% 16%, rgba(45, 155, 255, .22), transparent 34%),
+    linear-gradient(135deg, #08111f 0%, #0c182b 52%, #102f52 100%) !important;
+  box-shadow: 0 26px 72px rgba(0, 0, 0, .36) !important;
+}
+
+body.gds-dark-theme .quote-command-hero::before {
+  width: 5px !important;
+  background: linear-gradient(180deg, #2f8cff, #22b4ff) !important;
+}
+
+body.gds-dark-theme .quote-command-titlewrap {
+  gap: 20px !important;
+}
+
+body.gds-dark-theme .quote-command-icon,
+body.gds-dark-theme .quote-card-title-icon {
+  color: #8ec5ff !important;
+  background: rgba(47, 140, 255, .13) !important;
+  border: 1px solid rgba(142, 197, 255, .40) !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.04) !important;
+}
+
+body.gds-dark-theme .quote-command-icon {
+  width: 58px !important;
+  height: 58px !important;
+  border-radius: 14px !important;
+}
+
+body.gds-dark-theme .quote-command-eyebrow {
+  color: #5fb0ff !important;
+  background: rgba(47, 140, 255, .16) !important;
+  border-color: rgba(142, 197, 255, .45) !important;
+}
+
+body.gds-dark-theme .quote-command-title {
+  color: #ffffff !important;
+  font-size: clamp(32px, 4.4vw, 58px) !important;
+  line-height: .96 !important;
+  letter-spacing: 0 !important;
+  text-shadow: 0 18px 42px rgba(0,0,0,.26) !important;
+}
+
+body.gds-dark-theme .quote-command-copy {
+  max-width: 800px !important;
+  margin-top: 12px !important;
+  color: #b8c7db !important;
+  font-size: 15px !important;
+}
+
+body.gds-dark-theme .quote-command-side {
+  min-width: 0 !important;
+  gap: 10px !important;
+}
+
+body.gds-dark-theme .quote-process-pill {
+  min-height: 56px !important;
+  padding: 12px 16px !important;
+  color: #d9e8fb !important;
+  background: rgba(255, 255, 255, .075) !important;
+  border-color: rgba(142, 197, 255, .24) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08) !important;
+}
+
+body.gds-dark-theme .quote-process-pill i {
+  color: #8ec5ff !important;
+}
+
+body.gds-dark-theme .quote-create-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 420px) !important;
+  gap: 24px !important;
+}
+
+body.gds-dark-theme .quote-create-card,
+body.gds-dark-theme .quote-summary-card {
+  border-radius: 20px !important;
+  border: 1px solid rgba(125, 190, 255, .22) !important;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.018)),
+    #0b1424 !important;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, .30) !important;
+}
+
+body.gds-dark-theme .quote-summary-card {
+  top: 112px !important;
+}
+
+body.gds-dark-theme .quote-card-head {
+  padding: 22px 24px !important;
+  border-bottom-color: rgba(142, 197, 255, .17) !important;
+  background:
+    radial-gradient(circle at 92% 0%, rgba(47,140,255,.18), transparent 36%),
+    linear-gradient(180deg, rgba(15,31,52,.96), rgba(10,20,36,.96)) !important;
+}
+
+body.gds-dark-theme .quote-card-title {
+  gap: 14px !important;
+}
+
+body.gds-dark-theme .quote-card-title h2,
+body.gds-dark-theme .quote-summary-card h3 {
+  color: #f8fbff !important;
+  font-size: 21px !important;
+  letter-spacing: 0 !important;
+}
+
+body.gds-dark-theme .quote-card-title p,
+body.gds-dark-theme .quote-summary-card p {
+  color: #a9bad3 !important;
+  font-size: 13px !important;
+}
+
+body.gds-dark-theme .quote-step-badge {
+  color: #72e5a4 !important;
+  background: rgba(29, 185, 84, .14) !important;
+  border-color: rgba(114, 229, 164, .42) !important;
+}
+
+body.gds-dark-theme .quote-form-body,
+body.gds-dark-theme .quote-summary-body {
+  padding: 24px !important;
+}
+
+body.gds-dark-theme .quote-section + .quote-section,
+body.gds-dark-theme .quote-form-actions {
+  border-top-color: rgba(142, 197, 255, .15) !important;
+}
+
+body.gds-dark-theme .quote-section-label,
+body.gds-dark-theme .quote-field label {
+  color: #c7d8ef !important;
+}
+
+body.gds-dark-theme .quote-section-label i {
+  color: #6bb9ff !important;
+}
+
+body.gds-dark-theme .quote-control,
+body.gds-dark-theme .quote-field .input,
+body.gds-dark-theme .quote-field select,
+body.gds-dark-theme .quote-field textarea {
+  min-height: 54px !important;
+  border-radius: 12px !important;
+  color: #f7fbff !important;
+  background: #07111f !important;
+  border-color: rgba(142, 197, 255, .26) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035) !important;
+  color-scheme: dark !important;
+}
+
+body.gds-dark-theme .quote-control::placeholder,
+body.gds-dark-theme .quote-field textarea::placeholder {
+  color: #7187a5 !important;
+}
+
+body.gds-dark-theme .quote-control:focus,
+body.gds-dark-theme .quote-field .input:focus,
+body.gds-dark-theme .quote-field select:focus,
+body.gds-dark-theme .quote-field textarea:focus {
+  border-color: #5fb0ff !important;
+  box-shadow: 0 0 0 4px rgba(47, 140, 255, .18), inset 0 1px 0 rgba(255,255,255,.04) !important;
+}
+
+body.gds-dark-theme .quote-field select option {
+  background: #07111f !important;
+  color: #f7fbff !important;
+}
+
+body.gds-dark-theme .quote-survey-context {
+  gap: 16px !important;
+  padding: 18px !important;
+  border-radius: 16px !important;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(47,140,255,.20), transparent 36%),
+    linear-gradient(180deg, rgba(16,47,82,.82), rgba(12,29,52,.78)) !important;
+  border-color: rgba(142, 197, 255, .34) !important;
+}
+
+body.gds-dark-theme .quote-survey-kicker {
+  color: #5fb0ff !important;
+}
+
+body.gds-dark-theme .quote-survey-context h3 {
+  color: #ffffff !important;
+  font-size: 17px !important;
+}
+
+body.gds-dark-theme .quote-survey-context p {
+  color: #b7c9df !important;
+}
+
+body.gds-dark-theme .quote-survey-status {
+  color: #8ec5ff;
+  background: rgba(255,255,255,.08);
+  border-color: rgba(142,197,255,.34);
+}
+
+body.gds-dark-theme .quote-survey-meta-item,
+body.gds-dark-theme .quote-survey-brief,
+body.gds-dark-theme .quote-summary-item {
+  background: rgba(5, 13, 26, .76) !important;
+  border-color: rgba(142, 197, 255, .17) !important;
+}
+
+body.gds-dark-theme .quote-survey-meta-item span,
+body.gds-dark-theme .quote-survey-brief-title,
+body.gds-dark-theme .quote-summary-item span {
+  color: #8ea5c2 !important;
+}
+
+body.gds-dark-theme .quote-survey-meta-item strong,
+body.gds-dark-theme .quote-survey-brief-text,
+body.gds-dark-theme .quote-summary-item strong {
+  color: #f7fbff !important;
+}
+
+body.gds-dark-theme .quote-survey-brief-title i,
+body.gds-dark-theme .quote-summary-item i {
+  color: #7dc2ff !important;
+}
+
+body.gds-dark-theme .quote-upload-zone {
+  padding: 20px !important;
+  border-radius: 16px !important;
+  background:
+    linear-gradient(135deg, rgba(47,140,255,.13), rgba(33,167,255,.06)),
+    rgba(8, 18, 32, .88) !important;
+  border-color: rgba(142, 197, 255, .34) !important;
+}
+
+body.gds-dark-theme .quote-upload-zone:hover {
+  background:
+    linear-gradient(135deg, rgba(47,140,255,.18), rgba(33,167,255,.08)),
+    rgba(8, 18, 32, .92) !important;
+  border-color: #5fb0ff !important;
+}
+
+body.gds-dark-theme .quote-upload-icon {
+  color: #7dc2ff !important;
+  background: rgba(47,140,255,.14) !important;
+  border-color: rgba(142,197,255,.34) !important;
+}
+
+body.gds-dark-theme .quote-upload-top strong {
+  color: #ffffff !important;
+}
+
+body.gds-dark-theme .quote-upload-top span,
+body.gds-dark-theme .quote-file-name {
+  color: #a9bad3 !important;
+}
+
+body.gds-dark-theme .quote-upload-button {
+  min-height: 42px !important;
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #2477f2, #23a8e9) !important;
+  border: 1px solid rgba(142,197,255,.28) !important;
+  box-shadow: 0 14px 30px rgba(36,119,242,.24) !important;
+}
+
+body.gds-dark-theme .quote-rule {
+  min-height: 34px !important;
+  color: #cfe0f4 !important;
+  background: rgba(255,255,255,.06) !important;
+  border-color: rgba(142,197,255,.18) !important;
+}
+
+body.gds-dark-theme .quote-rule i {
+  color: #72e5a4 !important;
+}
+
+body.gds-dark-theme .quote-summary-list {
+  gap: 10px !important;
+}
+
+body.gds-dark-theme .quote-summary-item {
+  grid-template-columns: 42px minmax(0, 1fr) !important;
+  padding: 14px !important;
+  border-radius: 14px !important;
+}
+
+body.gds-dark-theme .quote-summary-item i {
+  width: 42px !important;
+  height: 42px !important;
+  padding: 10px !important;
+  background: rgba(47,140,255,.14) !important;
+  border: 1px solid rgba(142,197,255,.26) !important;
+}
+
+body.gds-dark-theme .quote-checklist {
+  gap: 10px !important;
+  padding: 16px !important;
+  border-radius: 14px !important;
+  background: rgba(29, 185, 84, .12) !important;
+  border-color: rgba(114, 229, 164, .42) !important;
+}
+
+body.gds-dark-theme .quote-check {
+  align-items: flex-start !important;
+  color: #8bf0b5 !important;
+  line-height: 1.35 !important;
+}
+
+body.gds-dark-theme .quote-check i {
+  color: #72e5a4 !important;
+  margin-top: 1px !important;
+}
+
+body.gds-dark-theme .quote-form-actions .btn {
+  min-height: 52px !important;
+  border-radius: 14px !important;
+}
+
+body.gds-dark-theme .quote-form-actions .btn-outline {
+  color: #cfe0f4 !important;
+  background: rgba(255,255,255,.06) !important;
+  border-color: rgba(142,197,255,.22) !important;
+}
+
+body.gds-dark-theme .quote-form-actions .btn-primary {
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #2477f2, #23a8e9) !important;
+  border: 1px solid rgba(142,197,255,.24) !important;
+  box-shadow: 0 18px 36px rgba(36,119,242,.28) !important;
+}
+
+body.gds-dark-theme .quote-form-actions .btn-primary:hover {
+  filter: brightness(1.08) !important;
+}
+
+@media (max-width: 1120px) {
+  body.gds-dark-theme .quote-command-hero,
+  body.gds-dark-theme .quote-create-layout {
+    grid-template-columns: 1fr !important;
+  }
+
+  body.gds-dark-theme .quote-summary-card {
+    position: static !important;
+  }
+}
+
+@media (max-width: 760px) {
+  body.gds-dark-theme .quote-create-shell {
+    max-width: 100% !important;
+    padding: 18px 14px 112px !important;
+  }
+
+  body.gds-dark-theme .quote-command-hero {
+    min-height: 0 !important;
+    padding: 22px 18px !important;
+    border-radius: 18px !important;
+  }
+
+  body.gds-dark-theme .quote-command-titlewrap {
+    align-items: flex-start !important;
+  }
+
+  body.gds-dark-theme .quote-command-icon {
+    width: 48px !important;
+    height: 48px !important;
+  }
+
+  body.gds-dark-theme .quote-command-title {
+    font-size: 28px !important;
+    line-height: 1.05 !important;
+  }
+
+  body.gds-dark-theme .quote-command-copy {
+    font-size: 13px !important;
+  }
+
+  body.gds-dark-theme .quote-command-side {
+    grid-template-columns: 1fr !important;
+  }
+
+  body.gds-dark-theme .quote-card-head,
+  body.gds-dark-theme .quote-form-body,
+  body.gds-dark-theme .quote-summary-body {
+    padding: 18px !important;
+  }
+
+  body.gds-dark-theme .quote-field-grid,
+  body.gds-dark-theme .quote-survey-meta,
+  body.gds-dark-theme .quote-survey-brief-grid,
+  body.gds-dark-theme .quote-file-rules,
+  body.gds-dark-theme .quote-form-actions {
+    grid-template-columns: 1fr !important;
+  }
+
+  body.gds-dark-theme .quote-survey-context-head,
+  body.gds-dark-theme .quote-upload-top {
+    align-items: flex-start !important;
+    flex-direction: column !important;
+  }
+}

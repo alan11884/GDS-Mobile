@@ -1,0 +1,5 @@
+@import "./reportes-create.css";
+
+/* Ajustes mínimos para diferenciar Site Survey */
+.h1{ letter-spacing:1.3px; }
+.badge-soft{ background: rgba(107,140,255,.12); }

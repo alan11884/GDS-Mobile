@@ -1,0 +1,335 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1750 1450" width="100%" height="100%" style="background-color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif;">
+
+    <defs>
+        <style>
+            .ent-rect { fill: #ffffff; stroke: #1e293b; stroke-width: 2.2; }
+            .ent-text { font-size: 14px; font-weight: bold; fill: #0f172a; text-anchor: middle; dominant-baseline: central; letter-spacing: 0.5px; }
+            .sub-text { font-size: 12px; font-weight: 600; fill: #1e293b; text-anchor: middle; dominant-baseline: central; }
+            .rel-poly { fill: #ffffff; stroke: #1e293b; stroke-width: 2.0; }
+            .rel-text { font-size: 13px; font-weight: 600; fill: #0f172a; text-anchor: middle; dominant-baseline: central; }
+            .isa-poly { fill: #ffffff; stroke: #1e293b; stroke-width: 2.0; }
+            .isa-text { font-size: 12px; font-weight: bold; fill: #0f172a; text-anchor: middle; dominant-baseline: central; }
+            .attr-ellipse { fill: #ffffff; stroke: #475569; stroke-width: 1.5; }
+            .attr-text { font-size: 11px; fill: #1e293b; text-anchor: middle; dominant-baseline: central; }
+            .attr-pk { font-size: 11px; font-weight: bold; fill: #0f172a; text-anchor: middle; dominant-baseline: central; text-decoration: underline; }
+            .conn-line { stroke: #334155; stroke-width: 1.6; fill: none; }
+            .attr-line { stroke: #64748b; stroke-width: 1.2; fill: none; }
+            .card-text { font-size: 13px; font-weight: bold; fill: #0369a1; text-anchor: middle; dominant-baseline: central; }
+            .title-main { font-size: 20px; font-weight: 800; fill: #0f172a; text-anchor: middle; }
+            .title-sub { font-size: 13px; fill: #64748b; text-anchor: middle; }
+        </style>
+    </defs>
+    
+<text x="875.0" y="35" class="title-main">DIAGRAMA ENTIDAD - RELACIÓN (MODELO DE CHEN)</text>
+<text x="875.0" y="58" class="title-sub">Base de Datos del Sistema GDS (Gestión Digital de Servicios) · Django / MariaDB</text>
+<line x1="80" y1="75" x2="1670" y2="75" stroke="#cbd5e1" stroke-width="1.5" />
+<line x1="650" y1="150" x2="520" y2="95" class="attr-line" />
+<line x1="650" y1="150" x2="610" y2="85" class="attr-line" />
+<line x1="650" y1="150" x2="695" y2="85" class="attr-line" />
+<line x1="650" y1="150" x2="780" y2="95" class="attr-line" />
+<line x1="650" y1="150" x2="795" y2="135" class="attr-line" />
+<line x1="650" y1="174" x2="650" y2="223" class="conn-line" />
+<line x1="650" y1="256" x2="480" y2="300" class="conn-line" />
+<line x1="650" y1="256" x2="610" y2="300" class="conn-line" />
+<line x1="650" y1="256" x2="730" y2="300" class="conn-line" />
+<line x1="650" y1="256" x2="840" y2="300" class="conn-line" />
+<line x1="170" y1="480" x2="80" y2="425" class="attr-line" />
+<line x1="170" y1="480" x2="150" y2="410" class="attr-line" />
+<line x1="170" y1="480" x2="235" y2="415" class="attr-line" />
+<line x1="170" y1="480" x2="70" y2="475" class="attr-line" />
+<line x1="170" y1="480" x2="75" y2="525" class="attr-line" />
+<line x1="235" y1="480" x2="295" y2="480" class="conn-line" />
+<line x1="405" y1="480" x2="460" y2="480" class="conn-line" />
+<line x1="530" y1="480" x2="445" y2="420" class="attr-line" />
+<line x1="530" y1="480" x2="530" y2="410" class="attr-line" />
+<line x1="530" y1="480" x2="620" y2="420" class="attr-line" />
+<line x1="530" y1="480" x2="415" y2="530" class="attr-line" />
+<line x1="530" y1="480" x2="465" y2="555" class="attr-line" />
+<line x1="730" y1="338" x2="660" y2="375" class="conn-line" />
+<line x1="615" y1="415" x2="580" y2="456" class="conn-line" />
+<line x1="600" y1="480" x2="680" y2="480" class="conn-line" />
+<line x1="780" y1="480" x2="865" y2="480" class="conn-line" />
+<line x1="930" y1="480" x2="900" y2="410" class="attr-line" />
+<line x1="930" y1="480" x2="975" y2="410" class="attr-line" />
+<line x1="930" y1="480" x2="1040" y2="435" class="attr-line" />
+<line x1="930" y1="480" x2="1045" y2="480" class="attr-line" />
+<line x1="840" y1="338" x2="890" y2="350" class="conn-line" />
+<line x1="930" y1="395" x2="930" y2="456" class="conn-line" />
+<line x1="530" y1="504" x2="530" y2="595" class="conn-line" />
+<line x1="530" y1="645" x2="530" y2="755" class="conn-line" />
+<line x1="530" y1="780" x2="360" y2="720" class="attr-line" />
+<line x1="530" y1="780" x2="340" y2="760" class="attr-line" />
+<line x1="530" y1="780" x2="350" y2="805" class="attr-line" />
+<line x1="530" y1="780" x2="375" y2="845" class="attr-line" />
+<line x1="530" y1="780" x2="445" y2="875" class="attr-line" />
+<line x1="530" y1="780" x2="530" y2="885" class="attr-line" />
+<line x1="530" y1="780" x2="615" y2="875" class="attr-line" />
+<line x1="460" y1="338" x2="380" y2="595" class="conn-line" />
+<line x1="380" y1="620" x2="290" y2="620" class="attr-line" />
+<line x1="380" y1="645" x2="470" y2="754" class="conn-line" />
+<line x1="620" y1="338" x2="650" y2="625" class="conn-line" />
+<line x1="640" y1="675" x2="580" y2="754" class="conn-line" />
+<line x1="900" y1="780" x2="980" y2="740" class="attr-line" />
+<line x1="900" y1="780" x2="1015" y2="780" class="attr-line" />
+<line x1="900" y1="780" x2="990" y2="820" class="attr-line" />
+<line x1="840" y1="780" x2="790" y2="780" class="conn-line" />
+<line x1="690" y1="780" x2="615" y2="780" class="conn-line" />
+<line x1="480" y1="806" x2="355" y2="910" class="conn-line" />
+<line x1="285" y1="950" x2="220" y2="1026" class="conn-line" />
+<line x1="180" y1="1050" x2="85" y2="1000" class="attr-line" />
+<line x1="180" y1="1050" x2="75" y2="1045" class="attr-line" />
+<line x1="180" y1="1050" x2="90" y2="1090" class="attr-line" />
+<line x1="180" y1="1050" x2="160" y2="1120" class="attr-line" />
+<line x1="180" y1="1050" x2="240" y2="1110" class="attr-line" />
+<line x1="180" y1="1050" x2="255" y2="1065" class="attr-line" />
+<line x1="520" y1="806" x2="495" y2="925" class="conn-line" />
+<line x1="495" y1="975" x2="480" y2="1026" class="conn-line" />
+<line x1="480" y1="1050" x2="405" y2="1115" class="attr-line" />
+<line x1="480" y1="1050" x2="470" y2="1125" class="attr-line" />
+<line x1="480" y1="1050" x2="540" y2="1120" class="attr-line" />
+<line x1="480" y1="1050" x2="565" y2="1070" class="attr-line" />
+<line x1="565" y1="806" x2="660" y2="920" class="conn-line" />
+<line x1="720" y1="960" x2="730" y2="1026" class="conn-line" />
+<line x1="770" y1="1050" x2="710" y2="1115" class="attr-line" />
+<line x1="770" y1="1050" x2="785" y2="1125" class="attr-line" />
+<line x1="770" y1="1050" x2="855" y2="1110" class="attr-line" />
+<line x1="600" y1="806" x2="840" y2="935" class="conn-line" />
+<line x1="920" y1="965" x2="1000" y2="1026" class="conn-line" />
+<line x1="1040" y1="1050" x2="985" y2="1115" class="attr-line" />
+<line x1="1040" y1="1050" x2="1055" y2="1125" class="attr-line" />
+<line x1="1040" y1="1050" x2="1125" y2="1115" class="attr-line" />
+<line x1="1040" y1="1050" x2="1145" y2="1065" class="attr-line" />
+<line x1="615" y1="780" x2="1115" y2="780" class="conn-line" />
+<line x1="1350" y1="780" x2="1280" y2="715" class="attr-line" />
+<line x1="1350" y1="780" x2="1365" y2="705" class="attr-line" />
+<line x1="1350" y1="780" x2="1445" y2="715" class="attr-line" />
+<line x1="1350" y1="780" x2="1465" y2="765" class="attr-line" />
+<line x1="1350" y1="780" x2="1445" y2="815" class="attr-line" />
+<line x1="960" y1="780" x2="1120" y2="780" class="conn-line" />
+<line x1="1220" y1="780" x2="1270" y2="780" class="conn-line" />
+<line x1="1300" y1="150" x2="1200" y2="95" class="attr-line" />
+<line x1="1300" y1="150" x2="1270" y2="85" class="attr-line" />
+<line x1="1300" y1="150" x2="1340" y2="85" class="attr-line" />
+<line x1="1300" y1="150" x2="1410" y2="95" class="attr-line" />
+<line x1="1300" y1="150" x2="1420" y2="140" class="attr-line" />
+<line x1="720" y1="150" x2="920" y2="150" class="conn-line" />
+<line x1="1020" y1="150" x2="1230" y2="150" class="conn-line" />
+<rect x="580.0" y="126.0" width="140" height="48" class="ent-rect" rx="2" />
+<text x="650" y="150" class="ent-text">USUARIO</text>
+<ellipse cx="520" cy="95" rx="38" ry="16" class="attr-ellipse" />
+<text x="520" y="95" class="attr-pk">id_usuario</text>
+<ellipse cx="610" cy="85" rx="34" ry="16" class="attr-ellipse" />
+<text x="610" y="85" class="attr-text">nombre</text>
+<ellipse cx="695" cy="85" rx="34" ry="16" class="attr-ellipse" />
+<text x="695" y="85" class="attr-text">correo</text>
+<ellipse cx="780" cy="95" rx="30" ry="16" class="attr-ellipse" />
+<text x="780" y="95" class="attr-text">rol</text>
+<ellipse cx="795" cy="135" rx="32" ry="16" class="attr-ellipse" />
+<text x="795" y="135" class="attr-text">activo</text>
+<polygon points="618,224.0 682,224.0 650,256.0" class="isa-poly" />
+<text x="650" y="238" class="isa-text">Es_un</text>
+<rect x="425.0" y="302.0" width="110" height="36" class="ent-rect" rx="2" />
+<text x="480" y="320" class="sub-text">ADMIN</text>
+<rect x="562.5" y="302.0" width="95" height="36" class="ent-rect" rx="2" />
+<text x="610" y="320" class="sub-text">TÉCNICO</text>
+<rect x="675.0" y="302.0" width="110" height="36" class="ent-rect" rx="2" />
+<text x="730" y="320" class="sub-text">PROYECTISTA</text>
+<rect x="790.0" y="302.0" width="100" height="36" class="ent-rect" rx="2" />
+<text x="840" y="320" class="sub-text">COTIZADOR</text>
+<rect x="105.0" y="456.0" width="130" height="48" class="ent-rect" rx="2" />
+<text x="170" y="480" class="ent-text">CLIENTE</text>
+<ellipse cx="80" cy="425" rx="35" ry="16" class="attr-ellipse" />
+<text x="80" y="425" class="attr-pk">id_cliente</text>
+<ellipse cx="150" cy="410" rx="32" ry="16" class="attr-ellipse" />
+<text x="150" y="410" class="attr-text">nombre</text>
+<ellipse cx="235" cy="415" rx="36" ry="16" class="attr-ellipse" />
+<text x="235" y="415" class="attr-text">dirección</text>
+<ellipse cx="70" cy="475" rx="32" ry="16" class="attr-ellipse" />
+<text x="70" y="475" class="attr-text">teléfono</text>
+<ellipse cx="75" cy="525" rx="32" ry="16" class="attr-ellipse" />
+<text x="75" y="525" class="attr-text">ciudad</text>
+<text x="250" y="468" class="card-text">1</text>
+<polygon points="350,454.0 405.0,480 350,506.0 295.0,480" class="rel-poly" />
+<text x="350" y="480" class="rel-text">Solicita</text>
+<text x="445" y="468" class="card-text">N</text>
+<rect x="460.0" y="456.0" width="140" height="48" class="ent-rect" rx="2" />
+<text x="530" y="480" class="ent-text">SITE_SURVEY</text>
+<ellipse cx="445" cy="420" rx="36" ry="16" class="attr-ellipse" />
+<text x="445" y="420" class="attr-pk">id_survey</text>
+<ellipse cx="530" cy="410" rx="38" ry="16" class="attr-ellipse" />
+<text x="530" y="410" class="attr-text">descripción</text>
+<ellipse cx="620" cy="420" rx="42" ry="16" class="attr-ellipse" />
+<text x="620" y="420" class="attr-text">materiales_sug</text>
+<ellipse cx="415" cy="530" rx="32" ry="16" class="attr-ellipse" />
+<text x="415" y="530" class="attr-text">estatus</text>
+<ellipse cx="465" cy="555" rx="32" ry="16" class="attr-ellipse" />
+<text x="465" y="555" class="attr-text">lat_lng</text>
+<text x="742" y="350" class="card-text">1</text>
+<polygon points="660,375.0 710.0,400 660,425.0 610.0,400" class="rel-poly" />
+<text x="660" y="400" class="rel-text">Levanta</text>
+<text x="590" y="445" class="card-text">N</text>
+<text x="615" y="468" class="card-text">1</text>
+<polygon points="730,455.0 780.0,480 730,505.0 680.0,480" class="rel-poly" />
+<text x="730" y="480" class="rel-text">Origina</text>
+<text x="850" y="468" class="card-text">N</text>
+<rect x="865.0" y="456.0" width="130" height="48" class="ent-rect" rx="2" />
+<text x="930" y="480" class="ent-text">COTIZACIÓN</text>
+<ellipse cx="900" cy="410" rx="32" ry="16" class="attr-ellipse" />
+<text x="900" y="410" class="attr-pk">id_cotiz</text>
+<ellipse cx="975" cy="410" rx="30" ry="16" class="attr-ellipse" />
+<text x="975" y="410" class="attr-text">monto</text>
+<ellipse cx="1040" cy="435" rx="32" ry="16" class="attr-ellipse" />
+<text x="1040" y="435" class="attr-text">estatus</text>
+<ellipse cx="1045" cy="480" rx="38" ry="16" class="attr-ellipse" />
+<text x="1045" y="480" class="attr-text">autorizada</text>
+<text x="852" y="350" class="card-text">1</text>
+<polygon points="910,345.0 960.0,370 910,395.0 860.0,370" class="rel-poly" />
+<text x="910" y="370" class="rel-text">Elabora</text>
+<text x="920" y="445" class="card-text">N</text>
+<text x="542" y="515" class="card-text">1</text>
+<polygon points="530,595.0 585.0,620 530,645.0 475.0,620" class="rel-poly" />
+<text x="530" y="620" class="rel-text">Deriva_en</text>
+<text x="542" y="745" class="card-text">N</text>
+<rect x="445.0" y="754.0" width="170" height="52" class="ent-rect" rx="2" />
+<text x="530" y="780" class="ent-text">REPORTE_TÉCNICO</text>
+<ellipse cx="360" cy="720" rx="38" ry="16" class="attr-ellipse" />
+<text x="360" y="720" class="attr-pk">id_reporte</text>
+<ellipse cx="340" cy="760" rx="42" ry="16" class="attr-ellipse" />
+<text x="340" y="760" class="attr-text">tipo_servicio</text>
+<ellipse cx="350" cy="805" rx="34" ry="16" class="attr-ellipse" />
+<text x="350" y="805" class="attr-text">estatus</text>
+<ellipse cx="375" cy="845" rx="48" ry="16" class="attr-ellipse" />
+<text x="375" y="845" class="attr-text">fecha_límite_sla</text>
+<ellipse cx="445" cy="875" rx="46" ry="16" class="attr-ellipse" />
+<text x="445" y="875" class="attr-text">fue_retrasado</text>
+<ellipse cx="530" cy="885" rx="40" ry="16" class="attr-ellipse" />
+<text x="530" y="885" class="attr-text">firma_cliente</text>
+<ellipse cx="615" cy="875" rx="34" ry="16" class="attr-ellipse" />
+<text x="615" y="875" class="attr-text">lat_lng</text>
+<text x="450" y="355" class="card-text">1</text>
+<polygon points="380,595.0 430.0,620 380,645.0 330.0,620" class="rel-poly" />
+<text x="380" y="620" class="rel-text">Asigna</text>
+<ellipse cx="290" cy="620" rx="42" ry="16" class="attr-ellipse" />
+<text x="290" y="620" class="attr-text">fecha_asign</text>
+<text x="455" y="745" class="card-text">N</text>
+<text x="632" y="355" class="card-text">M</text>
+<polygon points="660,625.0 710.0,650 660,675.0 610.0,650" class="rel-poly" />
+<text x="660" y="650" class="rel-text">Ejecuta</text>
+<text x="595" y="745" class="card-text">N</text>
+<rect x="840.0" y="756.0" width="120" height="48" class="ent-rect" rx="2" />
+<text x="900" y="780" class="ent-text">VEHÍCULO</text>
+<ellipse cx="980" cy="740" rx="32" ry="16" class="attr-ellipse" />
+<text x="980" y="740" class="attr-pk">id_vehic</text>
+<ellipse cx="1015" cy="780" rx="30" ry="16" class="attr-ellipse" />
+<text x="1015" y="780" class="attr-text">nombre</text>
+<ellipse cx="990" cy="820" rx="28" ry="16" class="attr-ellipse" />
+<text x="990" y="820" class="attr-text">placas</text>
+<text x="825" y="768" class="card-text">1</text>
+<polygon points="740,755.0 792.5,780 740,805.0 687.5,780" class="rel-poly" />
+<text x="740" y="780" class="rel-text">Asignado_a</text>
+<text x="630" y="768" class="card-text">N</text>
+<text x="465" y="820" class="card-text">1</text>
+<polygon points="320,906.0 365.0,930 320,954.0 275.0,930" class="rel-poly" />
+<text x="320" y="930" class="rel-text">Registra</text>
+<text x="235" y="1015" class="card-text">N</text>
+<rect x="120.0" y="1026.0" width="120" height="48" class="ent-rect" rx="2" />
+<text x="180" y="1050" class="ent-text">VISITA</text>
+<ellipse cx="85" cy="1000" rx="32" ry="16" class="attr-ellipse" />
+<text x="85" y="1000" class="attr-pk">id_visita</text>
+<ellipse cx="75" cy="1045" rx="26" ry="16" class="attr-ellipse" />
+<text x="75" y="1045" class="attr-text">fecha</text>
+<ellipse cx="90" cy="1090" rx="36" ry="16" class="attr-ellipse" />
+<text x="90" y="1090" class="attr-text">hora_inicio</text>
+<ellipse cx="160" cy="1120" rx="34" ry="16" class="attr-ellipse" />
+<text x="160" y="1120" class="attr-text">hora_fin</text>
+<ellipse cx="240" cy="1110" rx="42" ry="16" class="attr-ellipse" />
+<text x="240" y="1110" class="attr-text">salida_oficina</text>
+<ellipse cx="255" cy="1065" rx="44" ry="16" class="attr-ellipse" />
+<text x="255" y="1065" class="attr-text">regreso_oficina</text>
+<text x="508" y="820" class="card-text">1</text>
+<polygon points="500,926.0 547.5,950 500,974.0 452.5,950" class="rel-poly" />
+<text x="500" y="950" class="rel-text">Evidencia</text>
+<text x="468" y="1015" class="card-text">N</text>
+<rect x="415.0" y="1026.0" width="130" height="48" class="ent-rect" rx="2" />
+<text x="480" y="1050" class="ent-text">FOTOGRAFÍA</text>
+<ellipse cx="405" cy="1115" rx="30" ry="16" class="attr-ellipse" />
+<text x="405" y="1115" class="attr-pk">id_foto</text>
+<ellipse cx="470" cy="1125" rx="26" ry="16" class="attr-ellipse" />
+<text x="470" y="1125" class="attr-text">ruta</text>
+<ellipse cx="540" cy="1120" rx="36" ry="16" class="attr-ellipse" />
+<text x="540" y="1120" class="attr-text">descripción</text>
+<ellipse cx="565" cy="1070" rx="28" ry="16" class="attr-ellipse" />
+<text x="565" y="1070" class="attr-text">etapa</text>
+<text x="575" y="820" class="card-text">1</text>
+<polygon points="690,916.0 737.5,940 690,964.0 642.5,940" class="rel-poly" />
+<text x="690" y="940" class="rel-text">Consume</text>
+<text x="715" y="1015" class="card-text">N</text>
+<rect x="705.0" y="1026.0" width="130" height="48" class="ent-rect" rx="2" />
+<text x="770" y="1050" class="ent-text">MATERIAL</text>
+<ellipse cx="710" cy="1115" rx="34" ry="16" class="attr-ellipse" />
+<text x="710" y="1115" class="attr-pk">id_material</text>
+<ellipse cx="785" cy="1125" rx="30" ry="16" class="attr-ellipse" />
+<text x="785" y="1125" class="attr-text">nombre</text>
+<ellipse cx="855" cy="1110" rx="30" ry="16" class="attr-ellipse" />
+<text x="855" y="1110" class="attr-text">cantidad</text>
+<text x="615" y="820" class="card-text">1</text>
+<polygon points="880,926.0 925.0,950 880,974.0 835.0,950" class="rel-poly" />
+<text x="880" y="950" class="rel-text">Genera</text>
+<text x="985" y="1015" class="card-text">N</text>
+<rect x="970.0" y="1026.0" width="140" height="48" class="ent-rect" rx="2" />
+<text x="1040" y="1050" class="ent-text">GASTO_VIÁTICO</text>
+<ellipse cx="985" cy="1115" rx="30" ry="16" class="attr-ellipse" />
+<text x="985" y="1115" class="attr-pk">id_gasto</text>
+<ellipse cx="1055" cy="1125" rx="32" ry="16" class="attr-ellipse" />
+<text x="1055" y="1125" class="attr-text">categoría</text>
+<ellipse cx="1125" cy="1115" rx="30" ry="16" class="attr-ellipse" />
+<text x="1125" y="1115" class="attr-text">importe</text>
+<ellipse cx="1145" cy="1065" rx="42" ry="16" class="attr-ellipse" />
+<text x="1145" y="1065" class="attr-text">comprobante</text>
+<rect x="1270.0" y="754.0" width="160" height="52" class="ent-rect" rx="2" />
+<text x="1350" y="780" class="ent-text">MEMORIA_TÉCNICA</text>
+<ellipse cx="1280" cy="715" rx="35" ry="16" class="attr-ellipse" />
+<text x="1280" y="715" class="attr-pk">id_memoria</text>
+<ellipse cx="1365" cy="705" rx="42" ry="16" class="attr-ellipse" />
+<text x="1365" y="705" class="attr-text">nombre_proy</text>
+<ellipse cx="1445" cy="715" rx="35" ry="16" class="attr-ellipse" />
+<text x="1445" y="715" class="attr-text">objetivo</text>
+<ellipse cx="1465" cy="765" rx="42" ry="16" class="attr-ellipse" />
+<text x="1465" y="765" class="attr-text">solución_arq</text>
+<ellipse cx="1445" cy="815" rx="42" ry="16" class="attr-ellipse" />
+<text x="1445" y="815" class="attr-text">secciones_json</text>
+<text x="985" y="768" class="card-text">1</text>
+<polygon points="1170,755.0 1220.0,780 1170,805.0 1120.0,780" class="rel-poly" />
+<text x="1170" y="780" class="rel-text">Documenta</text>
+<text x="1255" y="768" class="card-text">1</text>
+<rect x="1230.0" y="126.0" width="140" height="48" class="ent-rect" rx="2" />
+<text x="1300" y="150" class="ent-text">NOTIFICACIÓN</text>
+<ellipse cx="1200" cy="95" rx="32" ry="16" class="attr-ellipse" />
+<text x="1200" y="95" class="attr-pk">id_notif</text>
+<ellipse cx="1270" cy="85" rx="28" ry="16" class="attr-ellipse" />
+<text x="1270" y="85" class="attr-text">título</text>
+<ellipse cx="1340" cy="85" rx="30" ry="16" class="attr-ellipse" />
+<text x="1340" y="85" class="attr-text">mensaje</text>
+<ellipse cx="1410" cy="95" rx="32" ry="16" class="attr-ellipse" />
+<text x="1410" y="95" class="attr-text">link_url</text>
+<ellipse cx="1420" cy="140" rx="30" ry="16" class="attr-ellipse" />
+<text x="1420" y="140" class="attr-text">leído_en</text>
+<text x="740" y="138" class="card-text">1</text>
+<polygon points="970,125.0 1020.0,150 970,175.0 920.0,150" class="rel-poly" />
+<text x="970" y="150" class="rel-text">Recibe</text>
+<text x="1215" y="138" class="card-text">N</text>
+<rect x="1250" y="1080" width="340" height="200" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" rx="6" />
+<text x="1420" y="1105" style="font-size:13px; font-weight:bold; fill:#0f172a; text-anchor:middle;">NOMENCLATURA CHEN</text>
+<rect x="1275" y="1130" width="70" height="24" class="ent-rect" />
+<text x="1310" y="1142" style="font-size:10px; font-weight:bold; text-anchor:middle; dominant-baseline:central;">ENTIDAD</text>
+<text x="1375" y="1142" style="font-size:11px; fill:#334155; dominant-baseline:central;">Tabla / Entidad fuerte</text>
+<polygon points="1310,1162 1340,1176 1310,1190 1280,1176" class="rel-poly" />
+<text x="1310" y="1176" style="font-size:9px; font-weight:bold; text-anchor:middle; dominant-baseline:central;">REL</text>
+<text x="1375" y="1176" style="font-size:11px; fill:#334155; dominant-baseline:central;">Relación / Vínculo</text>
+<ellipse cx="1310" cy="1210" rx="32" ry="12" class="attr-ellipse" />
+<text x="1310" y="1210" class="attr-pk" style="font-size:10px;">clave_pk</text>
+<text x="1375" y="1210" style="font-size:11px; fill:#334155; dominant-baseline:central;">Atributo (PK subrayado)</text>
+<polygon points="1295,1235 1325,1235 1310,1255" class="isa-poly" />
+<text x="1310" y="1242" style="font-size:8px; font-weight:bold; text-anchor:middle; dominant-baseline:central;">Es_un</text>
+<text x="1375" y="1245" style="font-size:11px; fill:#334155; dominant-baseline:central;">Especialización / Roles</text>
+</svg>

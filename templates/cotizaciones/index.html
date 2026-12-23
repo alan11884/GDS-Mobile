@@ -1,0 +1,1549 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+
+{% block title %}Cotizaciones | GDS{% endblock %}
+{% block header_title %}Cotizaciones{% endblock %}
+{% block header_subtitle %}Gestión de propuestas económicas{% endblock %}
+
+{% block styles %}
+<style>
+  /* ══════════════════════════════════════════════════════════════
+     COTIZACIONES DASHBOARD · CLON EXACTO DE PROYECTISTA DASHBOARD
+  ══════════════════════════════════════════════════════════════ */
+  .project-home {
+    min-height: 100vh;
+    padding: clamp(18px, 3vw, 36px);
+    color: #f8fbff;
+    background:
+      radial-gradient(circle at 12% 0%, rgba(47, 140, 255, .10), transparent 28%),
+      linear-gradient(160deg, #070e1c 0%, #0a1525 60%, #0c1a2e 100%);
+  }
+
+  .project-home-shell {
+    width: min(100%, 1260px);
+    margin: 0 auto;
+    display: grid;
+    gap: 16px;
+  }
+
+  .mobile-module-quotes {
+    display: none;
+  }
+
+  .project-home-head {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 24px;
+    align-items: center;
+    min-height: 180px;
+    padding: clamp(20px, 3vw, 32px) clamp(20px, 3.5vw, 36px);
+    border-radius: 16px;
+    border: 1px solid rgba(142, 197, 255, .16);
+    background: linear-gradient(135deg, rgba(14, 32, 58, .98), rgba(8, 18, 34, .99));
+    box-shadow: 0 4px 24px rgba(0, 0, 0, .22);
+  }
+
+  .project-home-head::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background: linear-gradient(180deg, #2f8cff, #1a7ae0);
+    border-radius: 4px 0 0 4px;
+  }
+
+  .project-hero-copy,
+  .project-hero-side {
+    position: relative;
+    z-index: 1;
+  }
+
+  .project-home-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    width: fit-content;
+    min-height: 28px;
+    padding: 0 12px;
+    margin-bottom: 12px;
+    border-radius: 6px;
+    color: #7db8f7;
+    background: rgba(47, 140, 255, .10);
+    border: 1px solid rgba(142, 197, 255, .20);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+  }
+
+  .project-home-title {
+    margin: 0;
+    color: #f0f6ff !important;
+    font-size: clamp(22px, 2.8vw, 36px);
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -.02em;
+  }
+
+  .project-home-subtitle {
+    max-width: 640px;
+    margin: 10px 0 0;
+    color: #94adc8 !important;
+    font-size: clamp(13px, 1.1vw, 15px);
+    line-height: 1.55;
+    font-weight: 500;
+  }
+
+  .project-hero-side {
+    display: grid;
+    gap: 10px;
+  }
+
+  .project-create-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 20px;
+    border-radius: 10px;
+    color: #fff !important;
+    text-decoration: none !important;
+    background: linear-gradient(135deg, #2672e0, #1f9ce0);
+    box-shadow: 0 2px 10px rgba(38, 114, 224, .28);
+    font-weight: 700;
+    font-size: 14px;
+    white-space: nowrap;
+    transition: filter .15s, box-shadow .15s;
+  }
+
+  .project-create-btn:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 4px 16px rgba(38, 114, 224, .38);
+  }
+
+  .project-create-btn i {
+    width: 18px;
+    height: 18px;
+  }
+
+  .project-hero-note {
+    display: grid;
+    gap: 4px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: rgba(5, 14, 28, .70);
+    border: 1px solid rgba(142, 197, 255, .16);
+  }
+
+  .project-hero-note small {
+    color: #6b92b8;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+  }
+
+  .project-hero-note strong {
+    color: #f0f6ff !important;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .project-hero-note span {
+    color: #8aaac4 !important;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .project-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .project-summary-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+    min-height: 82px;
+    padding: 16px 18px;
+    border-radius: 12px;
+    background: rgba(10, 22, 42, .92);
+    border: 1px solid rgba(142, 197, 255, .16);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .14);
+  }
+
+  .project-summary-icon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    color: #7db8f7;
+    background: rgba(47, 140, 255, .12);
+    border: 1px solid rgba(142, 197, 255, .18);
+  }
+
+  .project-summary-icon i {
+    width: 20px;
+    height: 20px;
+  }
+
+  .project-summary-card strong {
+    display: block;
+    color: #f0f6ff !important;
+    font-size: 26px;
+    line-height: 1;
+    font-weight: 800;
+  }
+
+  .project-summary-card span {
+    display: block;
+    margin-top: 4px;
+    color: #7a9cbd !important;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+  }
+
+  .project-list-panel {
+    overflow: hidden;
+    border-radius: 14px;
+    border: 1px solid rgba(142, 197, 255, .14);
+    background: rgba(9, 20, 37, .96);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, .18);
+  }
+
+  .project-list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 18px clamp(16px, 2.5vw, 24px);
+    border-bottom: 1px solid rgba(142, 197, 255, .10);
+    background: rgba(12, 26, 46, .60);
+  }
+
+  .project-list-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .project-list-title i,
+  .project-survey-icon {
+    width: 40px;
+    height: 40px;
+    padding: 10px;
+    border-radius: 10px;
+    color: #7db8f7;
+    background: rgba(47, 140, 255, .12);
+    border: 1px solid rgba(142, 197, 255, .18);
+  }
+
+  .project-list-title h2 {
+    margin: 0;
+    color: #f0f6ff !important;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .project-list-title small {
+    color: #7a9cbd !important;
+    font-weight: 500;
+    font-size: 13px;
+  }
+
+  .project-count-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 0 12px;
+    border-radius: 6px;
+    color: #7db8f7;
+    background: rgba(47, 140, 255, .10);
+    border: 1px solid rgba(142, 197, 255, .18);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    white-space: nowrap;
+  }
+
+  .project-survey-list {
+    display: grid;
+    gap: 1px;
+    padding: 0;
+  }
+
+  .project-survey-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 16px;
+    align-items: center;
+    min-height: 72px;
+    padding: 13px clamp(16px, 2.5vw, 24px);
+    color: #e8f1fc !important;
+    text-decoration: none !important;
+    border-bottom: 1px solid rgba(142, 197, 255, .08);
+    background: transparent;
+    transition: background .12s;
+  }
+
+  .project-survey-row.quote-age-green {
+    background: linear-gradient(90deg, rgba(45, 212, 132, .075), transparent 40%);
+  }
+
+  .project-survey-row.quote-age-yellow {
+    background: linear-gradient(90deg, rgba(245, 158, 11, .09), transparent 40%);
+  }
+
+  .project-survey-row.quote-age-red {
+    background: linear-gradient(90deg, rgba(248, 113, 113, .09), transparent 40%);
+  }
+
+  .project-survey-row.quote-age-green::before,
+  .project-survey-row.quote-age-yellow::before,
+  .project-survey-row.quote-age-red::before {
+    content: "";
+    position: absolute;
+    inset: 12px auto 12px 0;
+    width: 3px;
+    border-radius: 999px;
+  }
+
+  .project-survey-row.quote-age-green::before { background: #35d08f; }
+  .project-survey-row.quote-age-yellow::before { background: #f0b941; }
+  .project-survey-row.quote-age-red::before { background: #f87171; }
+
+  .project-survey-row.quote-age-green .project-survey-icon {
+    color: #6fd9a6;
+    background: rgba(45, 212, 132, .10);
+    border-color: rgba(45, 212, 132, .20);
+  }
+
+  .project-survey-row.quote-age-yellow .project-survey-icon {
+    color: #e6b94a;
+    background: rgba(245, 158, 11, .10);
+    border-color: rgba(245, 158, 11, .20);
+  }
+
+  .project-survey-row.quote-age-red .project-survey-icon {
+    color: #f59aaa;
+    background: rgba(248, 113, 113, .10);
+    border-color: rgba(248, 113, 113, .22);
+  }
+
+  .project-survey-row:last-child {
+    border-bottom: none;
+  }
+
+  .project-survey-row:hover {
+    background: rgba(47, 140, 255, .055);
+  }
+
+  .project-survey-main h3 {
+    margin: 0 0 5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #f0f6ff !important;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .project-survey-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 10px;
+    color: #7a9cbd !important;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .project-survey-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .project-survey-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .project-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 26px;
+    padding: 0 10px;
+    border-radius: 5px;
+    color: #9dbfdf !important;
+    background: rgba(47, 140, 255, .14);
+    border: 1px solid rgba(142, 197, 255, .20);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .project-status.quote-age-green {
+    color: #6fd9a6 !important;
+    border-color: rgba(45, 212, 132, .22);
+    background: rgba(45, 212, 132, .08);
+  }
+
+  .project-status.quote-age-yellow {
+    color: #e6b94a !important;
+    border-color: rgba(245, 158, 11, .22);
+    background: rgba(245, 158, 11, .08);
+  }
+
+  .project-status.quote-age-red {
+    color: #f59aaa !important;
+    border-color: rgba(248, 113, 113, .24);
+    background: rgba(248, 113, 113, .08);
+  }
+
+  .project-delay-note {
+    color: #8fb4dc !important;
+  }
+
+  .project-open-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #7db8f7 !important;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  .project-open-hint i {
+    width: 14px;
+    height: 14px;
+  }
+
+  .quote-pending-panel {
+    overflow: hidden;
+    border-radius: 14px;
+    border: 1px solid rgba(142, 197, 255, .14);
+    background: rgba(9, 20, 37, .96);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, .18);
+  }
+
+  .quote-pending-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 18px clamp(16px, 2.5vw, 24px);
+    border-bottom: 1px solid rgba(142, 197, 255, .10);
+    background: rgba(12, 26, 46, .60);
+  }
+
+  .quote-pending-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .quote-pending-title i {
+    width: 40px;
+    height: 40px;
+    padding: 10px;
+    border-radius: 10px;
+    color: #7db8f7;
+    background: rgba(47, 140, 255, .12);
+    border: 1px solid rgba(142, 197, 255, .18);
+  }
+
+  .quote-pending-title h2 {
+    margin: 0;
+    color: #f0f6ff !important;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .quote-pending-title small {
+    color: #7a9cbd !important;
+    font-weight: 500;
+    font-size: 13px;
+  }
+
+  .quote-pending-summary {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .quote-pending-pill,
+  .quote-delay-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 26px;
+    padding: 0 10px;
+    border-radius: 5px;
+    color: #7db8f7 !important;
+    background: rgba(47, 140, 255, .10);
+    border: 1px solid rgba(142, 197, 255, .18);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .quote-delay-pill.is-green  { color: #6fd9a6 !important; border-color: rgba(35, 197, 123, .24); background: transparent; }
+  .quote-delay-pill.is-yellow { color: #e6b94a !important; border-color: rgba(245, 158, 11, .24); background: transparent; }
+  .quote-delay-pill.is-red    { color: #e08090 !important; border-color: rgba(220, 80, 96, .24); background: transparent; }
+
+  .quote-pending-list {
+    display: grid;
+    gap: 1px;
+    padding: 0;
+  }
+
+  .quote-pending-assignment-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: stretch;
+    border-bottom: 1px solid rgba(148, 163, 184, .12);
+  }
+
+  .quote-pending-assignment-row .quote-pending-row { border-bottom: 0; }
+
+  .quote-assignment-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    min-width: 260px;
+    background: rgba(15, 31, 52, .35);
+  }
+
+  .quote-assignment-form label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .quote-assignment-form select,
+  .quote-assignment-form button {
+    min-height: 36px;
+    border: 1px solid rgba(111, 170, 232, .35);
+    border-radius: 8px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .quote-assignment-form select {
+    max-width: 170px;
+    padding: 0 8px;
+    color: #dcecff;
+    background: #091426;
+  }
+
+  .quote-assignment-form button {
+    padding: 0 12px;
+    color: #fff;
+    background: #1687e8;
+    cursor: pointer;
+  }
+
+  .quote-pending-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 14px;
+    align-items: center;
+    padding: 13px clamp(16px, 2.5vw, 24px);
+    text-decoration: none !important;
+    color: #e8f1fc !important;
+    border-bottom: 1px solid rgba(142, 197, 255, .08);
+    background: transparent;
+    transition: background .12s;
+  }
+
+  .quote-pending-row::before {
+    content: "";
+    position: absolute;
+    inset: 12px auto 12px 0;
+    width: 3px;
+    border-radius: 999px;
+    background: rgba(125, 184, 247, .65);
+  }
+
+  .quote-pending-row.is-green::before { background: #35d08f; }
+  .quote-pending-row.is-yellow::before { background: #f0b941; }
+  .quote-pending-row.is-red::before { background: #f87171; }
+
+  .quote-pending-row.is-green {
+    background: linear-gradient(90deg, rgba(45, 212, 132, .075), transparent 38%);
+  }
+
+  .quote-pending-row.is-yellow {
+    background: linear-gradient(90deg, rgba(245, 158, 11, .09), transparent 38%);
+  }
+
+  .quote-pending-row.is-red {
+    background: linear-gradient(90deg, rgba(248, 113, 113, .09), transparent 38%);
+  }
+
+  .quote-pending-row:last-child {
+    border-bottom: none;
+  }
+
+  .quote-pending-row:hover {
+    background: rgba(47, 140, 255, .055);
+  }
+
+  .quote-pending-icon {
+    width: 44px;
+    height: 44px;
+    padding: 11px;
+    border-radius: 10px;
+    color: #7db8f7;
+    background: rgba(47, 140, 255, .12);
+    border: 1px solid rgba(142, 197, 255, .18);
+  }
+
+  .quote-pending-row.is-green .quote-pending-icon {
+    color: #6fd9a6;
+    background: rgba(45, 212, 132, .10);
+    border-color: rgba(45, 212, 132, .20);
+  }
+
+  .quote-pending-row.is-yellow .quote-pending-icon {
+    color: #e6b94a;
+    background: rgba(245, 158, 11, .10);
+    border-color: rgba(245, 158, 11, .20);
+  }
+
+  .quote-pending-row.is-red .quote-pending-icon {
+    color: #f59aaa;
+    background: rgba(248, 113, 113, .10);
+    border-color: rgba(248, 113, 113, .22);
+  }
+
+  .quote-pending-main h3 {
+    margin: 0 0 5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #f0f6ff !important;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .quote-pending-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 10px;
+    color: #7a9cbd !important;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .project-empty {
+    min-height: 240px;
+    display: grid;
+    place-items: center;
+    padding: 32px;
+    text-align: center;
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     ULTRA-COMPACT MOBILE STYLES (< 768px)
+  ══════════════════════════════════════════════════════════════ */
+  @media (max-width: 768px) {
+    body.gds-dark-theme .project-home {
+      padding: 8px 10px calc(106px + env(safe-area-inset-bottom, 0px)) !important;
+      background: #060d18 !important;
+    }
+    body.gds-light-theme .project-home,
+    body:not(.gds-dark-theme) .project-home {
+      padding: 8px 10px calc(106px + env(safe-area-inset-bottom, 0px)) !important;
+      background: #f0f4f9 !important;
+    }
+
+    .project-home-shell {
+      gap: 10px !important;
+    }
+
+    .project-home-head,
+    .project-summary-grid {
+      display: none !important;
+    }
+
+    .mobile-module-quotes {
+      display: block !important;
+      margin-bottom: 4px !important;
+    }
+
+    .project-list-panel {
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+    }
+
+    .project-list-head {
+      padding: 6px 4px 10px !important;
+      border: none !important;
+      background: transparent !important;
+    }
+
+    .project-list-title i,
+    .project-list-title small {
+      display: none !important;
+    }
+
+    .project-list-title h2 {
+      font-size: 16px !important;
+      font-weight: 900 !important;
+      color: #f8fbff !important;
+    }
+
+    .project-count-pill {
+      min-height: 26px !important;
+      padding: 0 10px !important;
+      font-size: 10.5px !important;
+      border-radius: 999px !important;
+    }
+
+    .project-survey-list {
+      padding: 0 !important;
+      gap: 8px !important;
+    }
+
+    .quote-pending-panel {
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+    }
+
+    .quote-pending-head {
+      display: grid !important;
+      grid-template-columns: 1fr !important;
+      padding: 6px 4px 10px !important;
+      gap: 8px !important;
+      border: none !important;
+      background: transparent !important;
+    }
+
+    .quote-pending-title i,
+    .quote-pending-title small {
+      display: none !important;
+    }
+
+    .quote-pending-title h2 {
+      font-size: 16px !important;
+    }
+
+    .quote-pending-summary {
+      justify-content: flex-start !important;
+    }
+
+    .quote-pending-list {
+      padding: 0 !important;
+      gap: 8px !important;
+    }
+
+    .quote-pending-assignment-row {
+      grid-template-columns: 1fr;
+      border: 0;
+    }
+
+    .quote-assignment-form {
+      min-width: 0;
+      padding: 10px 16px 12px 54px;
+      border-radius: 0 0 16px 16px;
+    }
+
+    .quote-assignment-form select {
+      flex: 1;
+      max-width: none;
+    }
+
+    .quote-pending-row {
+      grid-template-columns: 38px minmax(0, 1fr) !important;
+      padding: 10px 12px !important;
+      min-height: 58px !important;
+      border-radius: 16px !important;
+      gap: 10px !important;
+      background: rgba(15, 33, 57, .94) !important;
+    }
+
+    .quote-pending-row.is-green {
+      background: linear-gradient(90deg, rgba(45, 212, 132, .11), rgba(15, 33, 57, .94) 52%) !important;
+    }
+
+    .quote-pending-row.is-yellow {
+      background: linear-gradient(90deg, rgba(245, 158, 11, .13), rgba(15, 33, 57, .94) 52%) !important;
+    }
+
+    .quote-pending-row.is-red {
+      background: linear-gradient(90deg, rgba(248, 113, 113, .13), rgba(15, 33, 57, .94) 52%) !important;
+    }
+
+    .quote-pending-icon {
+      width: 38px !important;
+      height: 38px !important;
+      padding: 9px !important;
+      border-radius: 12px !important;
+    }
+
+    .quote-pending-main h3 {
+      font-size: 14px !important;
+      margin: 0 0 3px !important;
+    }
+
+    .quote-pending-meta {
+      gap: 4px !important;
+      font-size: 11px !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+
+    .quote-delay-pill {
+      width: fit-content !important;
+      min-height: 24px !important;
+      padding: 0 8px !important;
+      font-size: 10px !important;
+      grid-column: 2 !important;
+    }
+
+    .project-survey-row {
+      display: grid !important;
+      grid-template-columns: 38px minmax(0, 1fr) auto !important;
+      align-items: center !important;
+      min-height: 56px !important;
+      padding: 10px 12px !important;
+      border-radius: 16px !important;
+      gap: 10px !important;
+      background: rgba(15, 33, 57, .94) !important;
+      border: 1px solid rgba(142, 197, 255, .16) !important;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .22) !important;
+    }
+
+    .project-survey-row.quote-age-green {
+      background: linear-gradient(90deg, rgba(45, 212, 132, .11), rgba(15, 33, 57, .94) 52%) !important;
+      border-color: rgba(45, 212, 132, .22) !important;
+    }
+
+    .project-survey-row.quote-age-yellow {
+      background: linear-gradient(90deg, rgba(245, 158, 11, .13), rgba(15, 33, 57, .94) 52%) !important;
+      border-color: rgba(245, 158, 11, .22) !important;
+    }
+
+    .project-survey-row.quote-age-red {
+      background: linear-gradient(90deg, rgba(248, 113, 113, .13), rgba(15, 33, 57, .94) 52%) !important;
+      border-color: rgba(248, 113, 113, .24) !important;
+    }
+
+    .project-survey-row:active {
+      background: rgba(28, 58, 96, .98) !important;
+      border-color: rgba(142, 197, 255, .34) !important;
+    }
+
+    .project-survey-icon {
+      display: flex !important;
+      width: 38px !important;
+      height: 38px !important;
+      padding: 9px !important;
+      border-radius: 12px !important;
+      background: rgba(47, 140, 255, .15) !important;
+      border: 1px solid rgba(142, 197, 255, .24) !important;
+      color: #8ec5ff !important;
+      flex-shrink: 0 !important;
+    }
+
+    .project-survey-row.quote-age-green .project-survey-icon {
+      color: #6fd9a6 !important;
+      background: rgba(45, 212, 132, .12) !important;
+      border-color: rgba(45, 212, 132, .24) !important;
+    }
+
+    .project-survey-row.quote-age-yellow .project-survey-icon {
+      color: #e6b94a !important;
+      background: rgba(245, 158, 11, .12) !important;
+      border-color: rgba(245, 158, 11, .24) !important;
+    }
+
+    .project-survey-row.quote-age-red .project-survey-icon {
+      color: #f59aaa !important;
+      background: rgba(248, 113, 113, .12) !important;
+      border-color: rgba(248, 113, 113, .26) !important;
+    }
+
+    .project-survey-main {
+      min-width: 0 !important;
+    }
+
+    .project-survey-main h3 {
+      font-size: 14px !important;
+      font-weight: 800 !important;
+      line-height: 1.2 !important;
+      margin: 0 0 3px !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+
+    .project-survey-meta {
+      display: flex !important;
+      align-items: center !important;
+      gap: 4px !important;
+      font-size: 11px !important;
+      color: #9eb5ce !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+
+    .project-survey-meta span {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 3px !important;
+    }
+
+    .project-survey-meta span:not(:last-child)::after {
+      content: "•";
+      margin-left: 4px;
+      color: rgba(158, 181, 206, .4);
+    }
+
+    .project-survey-side {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 8px !important;
+      padding: 0 !important;
+      border: none !important;
+      width: auto !important;
+    }
+
+    .project-status {
+      min-height: 24px !important;
+      padding: 0 8px !important;
+      font-size: 10px !important;
+      font-weight: 900 !important;
+      border-radius: 999px !important;
+      max-width: 105px !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+    }
+
+    .project-open-hint {
+      display: inline-flex !important;
+      font-size: 0 !important;
+      color: #8ec5ff !important;
+    }
+
+    .project-open-hint i {
+      width: 16px !important;
+      height: 16px !important;
+    }
+
+    /* Composicion clara para Cotizaciones en telefono */
+    body.gds-light-theme .mobile-module-quotes,
+    body:not(.gds-dark-theme) .mobile-module-quotes {
+      min-height: 0 !important;
+      height: auto !important;
+    }
+    body.gds-light-theme .mobile-module-quotes .module-command-card,
+    body:not(.gds-dark-theme) .mobile-module-quotes .module-command-card {
+      min-height: 0 !important;
+      height: auto !important;
+      align-content: start !important;
+      padding: 14px !important;
+      gap: 11px !important;
+      border: 1px solid #c9dced !important;
+      border-radius: 18px !important;
+      background: linear-gradient(145deg, #ffffff 0%, #f4f8fc 100%) !important;
+      box-shadow: 0 8px 22px rgba(24, 54, 84, .09) !important;
+    }
+    body.gds-light-theme .mobile-module-quotes .mobile-online-pill,
+    body:not(.gds-dark-theme) .mobile-module-quotes .mobile-online-pill {
+      margin-bottom: 5px !important;
+      padding: 5px 9px !important;
+      color: #176b58 !important;
+      background: #e4f6ef !important;
+      border-color: #b9e5d6 !important;
+    }
+    body.gds-light-theme .mobile-module-quotes .mobile-command-copy h2,
+    body:not(.gds-dark-theme) .mobile-module-quotes .mobile-command-copy h2 { color: #102033 !important; }
+    body.gds-light-theme .mobile-module-quotes .mobile-command-copy p,
+    body:not(.gds-dark-theme) .mobile-module-quotes .mobile-command-copy p { color: #60758b !important; }
+    body.gds-light-theme .mobile-module-quotes .mobile-command-avatar,
+    body:not(.gds-dark-theme) .mobile-module-quotes .mobile-command-avatar {
+      color: #1d5fc0 !important;
+      background: #e7f0ff !important;
+      border-color: #c4d9f6 !important;
+      box-shadow: none !important;
+    }
+    body.gds-light-theme .mobile-module-quotes .mobile-primary-action,
+    body:not(.gds-dark-theme) .mobile-module-quotes .mobile-primary-action {
+      min-height: 54px !important;
+      margin-top: 2px !important;
+      padding: 10px 12px !important;
+      color: #174a91 !important;
+      background: #edf5ff !important;
+      border-color: #c6ddf7 !important;
+      box-shadow: none !important;
+    }
+    body.gds-light-theme .mobile-module-quotes .mobile-primary-action strong,
+    body:not(.gds-dark-theme) .mobile-module-quotes .mobile-primary-action strong { color: #174a91 !important; }
+    body.gds-light-theme .mobile-module-quotes .mobile-primary-action small,
+    body:not(.gds-dark-theme) .mobile-module-quotes .mobile-primary-action small { color: #607b9a !important; }
+    body.gds-light-theme .mobile-module-quotes .mobile-metrics-strip,
+    body:not(.gds-dark-theme) .mobile-module-quotes .mobile-metrics-strip {
+      margin-top: 1px !important;
+      padding: 6px !important;
+      background: #eaf2fa !important;
+      border-color: #d5e3ef !important;
+    }
+    body.gds-light-theme .mobile-module-quotes .mobile-metric,
+    body:not(.gds-dark-theme) .mobile-module-quotes .mobile-metric {
+      min-height: 46px !important;
+      padding: 7px 5px !important;
+      background: #ffffff !important;
+      border: 1px solid #d9e5ef !important;
+    }
+    body.gds-light-theme .mobile-module-quotes .mobile-metric strong,
+    body:not(.gds-dark-theme) .mobile-module-quotes .mobile-metric strong { color: #102033 !important; }
+    body.gds-light-theme .mobile-module-quotes .mobile-metric span,
+    body:not(.gds-dark-theme) .mobile-module-quotes .mobile-metric span { color: #647b91 !important; }
+
+    body.gds-light-theme .quote-pending-panel,
+    body:not(.gds-dark-theme) .quote-pending-panel,
+    body.gds-light-theme .project-list-panel,
+    body:not(.gds-dark-theme) .project-list-panel {
+      overflow: hidden !important;
+      border: 1px solid #d4e0eb !important;
+      border-radius: 18px !important;
+      background: #ffffff !important;
+      box-shadow: 0 8px 22px rgba(24, 54, 84, .07) !important;
+    }
+    body.gds-light-theme .quote-pending-head,
+    body:not(.gds-dark-theme) .quote-pending-head,
+    body.gds-light-theme .project-list-head,
+    body:not(.gds-dark-theme) .project-list-head {
+      padding: 14px 14px 10px !important;
+      background: #f7fafd !important;
+      border-bottom: 1px solid #e0e8f0 !important;
+    }
+    body.gds-light-theme .quote-pending-title h2,
+    body:not(.gds-dark-theme) .quote-pending-title h2,
+    body.gds-light-theme .project-list-title h2,
+    body:not(.gds-dark-theme) .project-list-title h2 { color: #102033 !important; font-size: 17px !important; }
+    body.gds-light-theme .quote-pending-summary,
+    body:not(.gds-dark-theme) .quote-pending-summary { gap: 6px !important; flex-wrap: wrap !important; }
+    body.gds-light-theme .project-survey-list,
+    body:not(.gds-dark-theme) .project-survey-list,
+    body.gds-light-theme .quote-pending-list,
+    body:not(.gds-dark-theme) .quote-pending-list {
+      max-height: min(560px, calc(100dvh - 330px)) !important;
+      min-height: 100px !important;
+      padding: 10px !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      overscroll-behavior: contain !important;
+      scrollbar-width: thin !important;
+      scrollbar-color: rgba(37, 99, 235, .42) transparent !important;
+      background: #ffffff !important;
+    }
+    body.gds-light-theme .project-survey-list::-webkit-scrollbar,
+    body.gds-light-theme .quote-pending-list::-webkit-scrollbar,
+    body:not(.gds-dark-theme) .project-survey-list::-webkit-scrollbar,
+    body:not(.gds-dark-theme) .quote-pending-list::-webkit-scrollbar { width: 7px !important; }
+    body.gds-light-theme .project-survey-list::-webkit-scrollbar-thumb,
+    body.gds-light-theme .quote-pending-list::-webkit-scrollbar-thumb,
+    body:not(.gds-dark-theme) .project-survey-list::-webkit-scrollbar-thumb,
+    body:not(.gds-dark-theme) .quote-pending-list::-webkit-scrollbar-thumb {
+      background: rgba(37, 99, 235, .42) !important;
+      border-radius: 999px !important;
+    }
+    body.gds-light-theme .project-survey-row,
+    body:not(.gds-dark-theme) .project-survey-row {
+      color: #102033 !important;
+      background: #ffffff !important;
+      border-color: #d5e2ed !important;
+      box-shadow: 0 4px 12px rgba(24, 54, 84, .07) !important;
+    }
+    body.gds-light-theme .quote-pending-row,
+    body:not(.gds-dark-theme) .quote-pending-row {
+      color: #102033 !important;
+      background: #ffffff !important;
+      border: 1px solid #d5e2ed !important;
+      box-shadow: 0 4px 12px rgba(24, 54, 84, .07) !important;
+    }
+    body.gds-light-theme .project-survey-main h3,
+    body:not(.gds-dark-theme) .project-survey-main h3,
+    body.gds-light-theme .quote-pending-main h3,
+    body:not(.gds-dark-theme) .quote-pending-main h3 { color: #102033 !important; }
+    body.gds-light-theme .project-survey-meta,
+    body:not(.gds-dark-theme) .project-survey-meta,
+    body.gds-light-theme .quote-pending-meta,
+    body:not(.gds-dark-theme) .quote-pending-meta { color: #647b91 !important; }
+
+    /* Tarjetas de cotizacion: lectura vertical en pantallas estrechas */
+    body.gds-light-theme .project-survey-row,
+    body:not(.gds-dark-theme) .project-survey-row {
+      grid-template-columns: 38px minmax(0, 1fr) !important;
+      align-items: start !important;
+      min-height: 0 !important;
+      padding: 13px 12px !important;
+      gap: 9px 10px !important;
+      border-left: 4px solid #2563eb !important;
+      border-radius: 14px !important;
+      background-color: #ffffff !important;
+    }
+    body.gds-light-theme .project-survey-row.quote-age-green,
+    body:not(.gds-dark-theme) .project-survey-row.quote-age-green {
+      border-left-color: #16a34a !important;
+      background: linear-gradient(100deg, #f5fdf9 0%, #ffffff 46%) !important;
+    }
+    body.gds-light-theme .project-survey-row.quote-age-yellow,
+    body:not(.gds-dark-theme) .project-survey-row.quote-age-yellow {
+      border-left-color: #d97706 !important;
+      background: linear-gradient(100deg, #fffdf5 0%, #ffffff 46%) !important;
+    }
+    body.gds-light-theme .project-survey-row.quote-age-red,
+    body:not(.gds-dark-theme) .project-survey-row.quote-age-red {
+      border-left-color: #dc2626 !important;
+      background: linear-gradient(100deg, #fff8f8 0%, #ffffff 46%) !important;
+    }
+    body.gds-light-theme .project-survey-main,
+    body:not(.gds-dark-theme) .project-survey-main { padding-top: 1px !important; }
+    body.gds-light-theme .project-survey-main h3,
+    body:not(.gds-dark-theme) .project-survey-main h3 {
+      font-size: 15px !important;
+      line-height: 1.25 !important;
+      margin-bottom: 6px !important;
+    }
+    body.gds-light-theme .project-survey-meta,
+    body:not(.gds-dark-theme) .project-survey-meta {
+      display: block !important;
+      line-height: 1.45 !important;
+      white-space: normal !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      max-height: 2.9em !important;
+    }
+    body.gds-light-theme .project-survey-meta span,
+    body:not(.gds-dark-theme) .project-survey-meta span { display: inline !important; }
+    body.gds-light-theme .project-survey-meta span:not(:last-child)::after,
+    body:not(.gds-dark-theme) .project-survey-meta span:not(:last-child)::after { margin: 0 5px !important; }
+    body.gds-light-theme .project-survey-side,
+    body:not(.gds-dark-theme) .project-survey-side {
+      grid-column: 2 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      padding-top: 8px !important;
+      border-top: 1px solid #e2eaf1 !important;
+      gap: 7px !important;
+    }
+    body.gds-light-theme .project-status,
+    body:not(.gds-dark-theme) .project-status {
+      max-width: none !important;
+      min-height: 25px !important;
+      padding: 0 9px !important;
+      background: #eef5ff !important;
+      border: 1px solid #cbdcf2 !important;
+      color: #245a9c !important;
+    }
+    body.gds-light-theme .project-survey-row.quote-age-green .project-status,
+    body:not(.gds-dark-theme) .project-survey-row.quote-age-green .project-status {
+      background: #ecfdf5 !important; border-color: #bbf7d0 !important; color: #15803d !important;
+    }
+    body.gds-light-theme .project-survey-row.quote-age-yellow .project-status,
+    body:not(.gds-dark-theme) .project-survey-row.quote-age-yellow .project-status {
+      background: #fffbeb !important; border-color: #fde68a !important; color: #b45309 !important;
+    }
+    body.gds-light-theme .project-survey-row.quote-age-red .project-status,
+    body:not(.gds-dark-theme) .project-survey-row.quote-age-red .project-status {
+      background: #fef2f2 !important; border-color: #fecaca !important; color: #b91c1c !important;
+    }
+    body.gds-light-theme .project-open-hint,
+    body:not(.gds-dark-theme) .project-open-hint { color: #2563eb !important; }
+
+    body.gds-light-theme .quote-assignment-form,
+    body:not(.gds-dark-theme) .quote-assignment-form {
+      padding: 10px 12px 12px 54px !important;
+      background: #f5f9fd !important;
+      border-top: 1px solid #dce7f0 !important;
+      border-radius: 0 0 14px 14px !important;
+    }
+    body.gds-light-theme .quote-assignment-form select,
+    body:not(.gds-dark-theme) .quote-assignment-form select {
+      color: #102033 !important;
+      background: #ffffff !important;
+      border-color: #cbd9e6 !important;
+      box-shadow: 0 2px 5px rgba(24, 54, 84, .05) !important;
+    }
+    body.gds-light-theme .quote-assignment-form button,
+    body:not(.gds-dark-theme) .quote-assignment-form button {
+      background: linear-gradient(135deg, #2672e0, #1f9ce0) !important;
+      border-color: #2672e0 !important;
+      box-shadow: 0 4px 10px rgba(38, 114, 224, .18) !important;
+    }
+
+    /* Panel de asignacion: superficie clara y limpia en escritorio. */
+    body.gds-light-theme .quote-pending-assignment-row,
+    body:not(.gds-dark-theme) .quote-pending-assignment-row {
+      background: #ffffff !important;
+      border-bottom-color: #e4edf6 !important;
+    }
+    body.gds-light-theme .quote-assignment-form,
+    body:not(.gds-dark-theme) .quote-assignment-form {
+      min-width: 304px !important;
+      padding: 14px 20px !important;
+      background: linear-gradient(180deg, #f9fcff 0%, #eef6ff 100%) !important;
+      border-top: 0 !important;
+      border-left: 1px solid #d8e6f4 !important;
+      border-radius: 0 !important;
+    }
+    body.gds-light-theme .quote-assignment-form select,
+    body:not(.gds-dark-theme) .quote-assignment-form select {
+      min-width: 170px !important;
+      background: #ffffff !important;
+      border-color: #c4d7ea !important;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, .07) !important;
+    }
+    body.gds-light-theme .quote-assignment-form button,
+    body:not(.gds-dark-theme) .quote-assignment-form button {
+      min-width: 104px !important;
+    }
+
+    /* Fallback visual: evita que la regla base translucida se vea gris. */
+    .quote-pending-assignment-row .quote-assignment-form {
+      background: #f4f8fd !important;
+      border-left: 1px solid #d8e6f4 !important;
+    }
+    .quote-pending-assignment-row {
+      background: #ffffff !important;
+    }
+
+    @media (max-width: 390px) {
+      body.gds-light-theme .project-survey-list,
+      body:not(.gds-dark-theme) .project-survey-list,
+      body.gds-light-theme .quote-pending-list,
+      body:not(.gds-dark-theme) .quote-pending-list { max-height: calc(100dvh - 306px) !important; }
+    }
+  }
+
+  /* Escritorio claro: integra la asignacion con la fila, sin bloque gris. */
+  @media (min-width: 769px) {
+    body.gds-light-theme .quote-pending-assignment-row,
+    body:not(.gds-dark-theme) .quote-pending-assignment-row {
+      grid-template-columns: minmax(0, 1fr) 324px;
+      background: #ffffff !important;
+      border-bottom: 1px solid #e4ebf2;
+    }
+
+    body.gds-light-theme .quote-assignment-form,
+    body:not(.gds-dark-theme) .quote-assignment-form {
+      min-width: 0;
+      padding: 10px 14px;
+      gap: 9px;
+      background: #ffffff !important;
+      border-left: 1px solid #e4ebf2;
+      box-shadow: none !important;
+    }
+
+    body.gds-light-theme .quote-assignment-form select,
+    body:not(.gds-dark-theme) .quote-assignment-form select {
+      width: 100%;
+      min-width: 0;
+      max-width: none;
+      min-height: 42px;
+      padding: 0 12px;
+      color: #102033;
+      background: #ffffff;
+      border: 1px solid #cfdbe7;
+      border-radius: 8px;
+      box-shadow: none;
+    }
+
+    body.gds-light-theme .quote-assignment-form button,
+    body:not(.gds-dark-theme) .quote-assignment-form button {
+      min-height: 42px;
+      padding: 0 14px;
+      color: #ffffff;
+      background: #2386e8;
+      border: 1px solid #2386e8;
+      border-radius: 8px;
+      box-shadow: none;
+    }
+
+    body.gds-light-theme .quote-assignment-form button:hover,
+    body:not(.gds-dark-theme) .quote-assignment-form button:hover {
+      background: #176fca;
+      border-color: #176fca;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="project-home">
+  <div class="project-home-shell">
+
+    {# ── TARJETA MÓVIL RESPONSIVA (Solo Móvil < 768px) ── #}
+    <section class="mobile-module-home mobile-module-quotes" aria-label="Resumen movil de cotizaciones">
+      <div class="mobile-command-card module-command-card">
+        <div class="mobile-command-top">
+          <div class="mobile-command-copy">
+            <span class="mobile-online-pill">
+              <i data-lucide="file-spreadsheet" style="width:12px;height:12px;"></i>
+              Cotizaciones
+            </span>
+            <h2>Mis Cotizaciones</h2>
+            <p>{% if request.user.role == 'admin' or request.user.role == 'admin_ventas' or request.user.role == 'cotizadores' %}Control de presupuestos y propuestas activas{% else %}Consulta de propuestas vinculadas a tus levantamientos{% endif %}</p>
+          </div>
+          <div class="mobile-command-avatar">{{ total_count }}</div>
+        </div>
+
+        {% if request.user.role == 'admin' or request.user.role == 'cotizadores' %}
+          <a href="{% url 'cotizaciones.create' %}" class="mobile-primary-action">
+            <span>
+              <strong>Nueva cotización</strong>
+              <small>Sube presupuesto y vincula el site survey.</small>
+            </span>
+            <i data-lucide="plus" style="width:20px;height:20px;"></i>
+          </a>
+        {% endif %}
+
+        <div class="mobile-metrics-strip">
+          <div class="mobile-metric">
+            <strong>{{ total_count }}</strong>
+            <span>Total</span>
+          </div>
+          <div class="mobile-metric">
+            <strong>{{ approved_count }}</strong>
+            <span>Aprobadas</span>
+          </div>
+          <div class="mobile-metric">
+            <strong>{{ pending_count }}</strong>
+            <span>Seguimiento</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {# ── BANNER DE ESCRITORIO (Oculto en Móvil) ── #}
+    <header class="project-home-head">
+      <div class="project-hero-copy">
+        <span class="project-home-kicker">
+          <i data-lucide="file-spreadsheet" style="width:16px;height:16px;"></i>
+          Cotizaciones
+        </span>
+        <h1 class="project-home-title">Mis Cotizaciones</h1>
+        <p class="project-home-subtitle">
+          {% if request.user.role == 'admin' or request.user.role == 'admin_ventas' or request.user.role == 'cotizadores' %}
+            Consulta tus propuestas económicas activas, sube nuevos presupuestos y revisa el estatus de validación.
+          {% else %}
+            Consulta las propuestas económicas vinculadas a tus levantamientos y revisa su estatus de validación.
+          {% endif %}
+        </p>
+      </div>
+      <aside class="project-hero-side" aria-label="Accion principal">
+        {% if request.user.role == 'admin' or request.user.role == 'cotizadores' %}
+          <a href="{% url 'cotizaciones.create' %}" class="project-create-btn">
+            <i data-lucide="plus"></i>
+            Subir Cotización
+          </a>
+        {% endif %}
+        <div class="project-hero-note">
+          <small>Total Registradas</small>
+          <strong>{{ total_count }}</strong>
+          <span>Cotizacion{{ total_count|pluralize:"es" }} en el sistema.</span>
+        </div>
+      </aside>
+    </header>
+
+    {# ── TARJETAS KPI DE ESCRITORIO (Ocultas en Móvil) ── #}
+    <section class="project-summary-grid" aria-label="Resumen de trabajo">
+      <article class="project-summary-card">
+        <span class="project-summary-icon"><i data-lucide="file-spreadsheet"></i></span>
+        <div>
+          <strong>{{ total_count }}</strong>
+          <span>Total registradas</span>
+        </div>
+      </article>
+      <article class="project-summary-card">
+        <span class="project-summary-icon"><i data-lucide="badge-check"></i></span>
+        <div>
+          <strong>{{ approved_count }}</strong>
+          <span>Aprobadas</span>
+        </div>
+      </article>
+      <article class="project-summary-card">
+        <span class="project-summary-icon"><i data-lucide="clock-3"></i></span>
+        <div>
+          <strong>{{ pending_count }}</strong>
+          <span>En seguimiento</span>
+        </div>
+      </article>
+    </section>
+
+    {% if pending_quote_surveys %}
+      <section class="quote-pending-panel" aria-label="Site Surveys pendientes de cotizacion">
+        <div class="quote-pending-head">
+          <div class="quote-pending-title">
+            <i data-lucide="timer-reset"></i>
+            <div>
+              <h2>Site Surveys sin cotizacion</h2>
+              <small>Tiempo transcurrido desde que quedaron aptos para cotizar.</small>
+            </div>
+          </div>
+          <div class="quote-pending-summary">
+            <span class="quote-pending-pill">{{ pending_quote_summary.total }} pendientes</span>
+            {% if pending_quote_summary.red %}
+              <span class="quote-delay-pill is-red">{{ pending_quote_summary.red }} atrasada(s)</span>
+            {% endif %}
+            {% if pending_quote_summary.yellow %}
+              <span class="quote-delay-pill is-yellow">{{ pending_quote_summary.yellow }} por atender</span>
+            {% endif %}
+            {% if pending_quote_summary.green %}
+              <span class="quote-delay-pill is-green">{{ pending_quote_summary.green }} en tiempo</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="quote-pending-list">
+          {% for survey in pending_quote_surveys %}
+            <div class="quote-pending-assignment-row">
+            {% if request.user.role == 'admin' or request.user.role == 'cotizadores' %}
+              <a href="{% url 'cotizaciones.create' %}?site_survey_id={{ survey.id }}" class="quote-pending-row is-{{ survey.quote_alert_level }}">
+            {% else %}
+              <a href="{% url 'site_survey.seguimiento' survey.id %}" class="quote-pending-row is-{{ survey.quote_alert_level }}">
+            {% endif %}
+              <i
+                data-lucide="{% if survey.quote_alert_level == 'red' %}alarm-clock{% elif survey.quote_alert_level == 'yellow' %}clock-3{% else %}timer{% endif %}"
+                class="quote-pending-icon"
+              ></i>
+              <div class="quote-pending-main">
+                <h3>#{{ survey.id }} - {{ survey.titulo_proyecto|default:survey.cliente_nombre|default:"Site Survey sin titulo" }}</h3>
+                <div class="quote-pending-meta">
+                  <span>{{ survey.cliente_nombre|default:"Sin cliente" }}</span>
+                  <span>Cotizador: {{ survey.cotizador_nombre|default:"Pendiente" }}</span>
+                  <span>Sin subir desde hace {{ survey.quote_pending_since|timesince }}</span>
+                </div>
+              </div>
+              <span class="quote-delay-pill is-{{ survey.quote_alert_level }}">{{ survey.quote_alert_label }}</span>
+            </a>
+            {% if can_assign_cotizaciones %}
+              <form method="post" action="{% url 'cotizaciones.assign' survey.id %}" class="quote-assignment-form">
+                {% csrf_token %}
+                <label for="cotizador-{{ survey.id }}">Asignar cotizador</label>
+                <select id="cotizador-{{ survey.id }}" name="cotizador_id" required>
+                  <option value="">Seleccionar...</option>
+                  {% for cotizador in cotizadores %}
+                    <option value="{{ cotizador.id }}" {% if survey.cotizador_asignado_id == cotizador.id %}selected{% endif %}>{{ cotizador.name }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit">{% if survey.cotizador_asignado_id %}Reasignar{% else %}Asignar{% endif %}</button>
+              </form>
+            {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    {# ── LISTA DE COTIZACIONES (CLON EXACTO DE PROYECTISTA DASHBOARD) ── #}
+    <section class="project-list-panel">
+      <div class="project-list-head">
+        <div class="project-list-title">
+          <i data-lucide="file-spreadsheet"></i>
+          <div>
+            <h2>
+              {% if request.user.role == 'admin' or request.user.role == 'admin_ventas' %}Todas las cotizaciones
+              {% elif request.user.role == 'proyectistas' %}Cotizaciones de mis proyectos
+              {% else %}Mis cotizaciones{% endif %}
+            </h2>
+            <small>Abre una cotización para consultar su detalle, documentos o historial.</small>
+          </div>
+        </div>
+        <span class="project-count-pill">{{ cotizaciones|length }} registro(s)</span>
+      </div>
+
+      <div class="project-survey-list">
+        {% for c in cotizaciones %}
+          <a class="project-survey-row quote-age-{{ c.quote_wait_level }}" href="{% url 'cotizaciones.show' c.id %}">
+            <i data-lucide="file-spreadsheet" class="project-survey-icon"></i>
+            <div class="project-survey-main">
+              <h3>{{ c.site_survey.titulo_proyecto|default:c.site_survey.cliente_nombre|default:"Cotización sin título" }}</h3>
+              <div class="project-survey-meta">
+                <span>#{{ c.id|stringformat:"05d" }}</span>
+                <span>{{ c.created_at|date:"d/m/Y" }}</span>
+                {% if c.quote_wait_message %}
+                  <span class="project-delay-note">{{ c.quote_wait_message }}</span>
+                {% endif %}
+                {% if c.site_survey.cliente_nombre %}
+                  <span>{{ c.site_survey.cliente_nombre }}</span>
+                {% endif %}
+                {% if request.user.role == 'admin' %}
+                  <span>{{ c.user.name }}</span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="project-survey-side">
+              <span class="project-status">{{ c.get_status_display }}</span>
+              {% if c.quote_wait_label %}
+                <span class="project-status quote-age-{{ c.quote_wait_level }}">{{ c.quote_wait_label }}</span>
+              {% endif %}
+              <span class="project-open-hint"><i data-lucide="chevron-right"></i></span>
+            </div>
+          </a>
+        {% empty %}
+          <div class="project-empty">
+            <div>
+              <i data-lucide="inbox" style="width:36px;height:36px;margin:0 auto 12px;opacity:.4;display:block;"></i>
+              <h3 style="color:var(--text, #0f172a);font-size:18px;font-weight:900;margin:0 0 6px;">Aún no hay cotizaciones</h3>
+              <p style="color:var(--muted, #64748b);font-size:13px;margin:0 0 16px;">
+                {% if request.user.role == 'admin' or request.user.role == 'cotizadores' %}
+                  Sube tu primera propuesta para comenzar el seguimiento.
+                {% else %}
+                  Aún no hay propuestas vinculadas a tus levantamientos.
+                {% endif %}
+              </p>
+              {% if request.user.role == 'admin' or request.user.role == 'cotizadores' %}
+                <a href="{% url 'cotizaciones.create' %}" class="project-create-btn">
+                  <i data-lucide="plus"></i>
+                  Subir Cotización
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+  </div>
+</main>
+{% endblock %}

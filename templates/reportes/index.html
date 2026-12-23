@@ -1,0 +1,1422 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+
+{% block title %}Reportes Técnicos | GDS{% endblock %}
+{% block header_title %}Reportes Técnicos{% endblock %}
+{% block header_subtitle %}Historial de servicios{% endblock %}
+
+{% block styles %}
+<style>
+  /* ══════════════════════════════════════════════════════════════
+     REPORTES TÉCNICOS DASHBOARD · CLON EXACTO DE PROYECTISTA DASHBOARD
+  ══════════════════════════════════════════════════════════════ */
+  .project-home {
+    min-height: 100vh;
+    padding: clamp(18px, 3vw, 36px);
+    color: #f8fbff;
+    background:
+      radial-gradient(circle at 12% 0%, rgba(47, 140, 255, .10), transparent 28%),
+      linear-gradient(160deg, #070e1c 0%, #0a1525 60%, #0c1a2e 100%);
+  }
+
+  .project-home-shell {
+    width: min(100%, 1260px);
+    margin: 0 auto;
+    display: grid;
+    gap: 16px;
+  }
+
+  .mobile-module-reports {
+    display: none;
+  }
+
+  .project-home-head {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 24px;
+    align-items: center;
+    min-height: 180px;
+    padding: clamp(20px, 3vw, 32px) clamp(20px, 3.5vw, 36px);
+    border-radius: 16px;
+    border: 1px solid rgba(142, 197, 255, .16);
+    background: linear-gradient(135deg, rgba(14, 32, 58, .98), rgba(8, 18, 34, .99));
+    box-shadow: 0 4px 24px rgba(0, 0, 0, .22);
+  }
+
+  .project-home-head::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background: linear-gradient(180deg, #2f8cff, #1a7ae0);
+    border-radius: 4px 0 0 4px;
+  }
+
+  .project-hero-copy,
+  .project-hero-side {
+    position: relative;
+    z-index: 1;
+  }
+
+  .project-home-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    width: fit-content;
+    min-height: 28px;
+    padding: 0 12px;
+    margin-bottom: 12px;
+    border-radius: 6px;
+    color: #7db8f7;
+    background: rgba(47, 140, 255, .10);
+    border: 1px solid rgba(142, 197, 255, .20);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+  }
+
+  .project-home-title {
+    margin: 0;
+    color: #f0f6ff !important;
+    font-size: clamp(22px, 2.8vw, 36px);
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -.02em;
+  }
+
+  .project-home-subtitle {
+    max-width: 640px;
+    margin: 10px 0 0;
+    color: #94adc8 !important;
+    font-size: clamp(13px, 1.1vw, 15px);
+    line-height: 1.55;
+    font-weight: 500;
+  }
+
+  .project-hero-side {
+    display: grid;
+    gap: 10px;
+  }
+
+  .project-create-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 20px;
+    border-radius: 10px;
+    color: #fff !important;
+    text-decoration: none !important;
+    background: linear-gradient(135deg, #2672e0, #1f9ce0);
+    box-shadow: 0 2px 10px rgba(38, 114, 224, .28);
+    font-weight: 700;
+    font-size: 14px;
+    white-space: nowrap;
+    transition: filter .15s, box-shadow .15s;
+  }
+
+  .project-create-btn:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 4px 16px rgba(38, 114, 224, .38);
+  }
+
+  .project-create-btn i {
+    width: 18px;
+    height: 18px;
+  }
+
+  .project-hero-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .project-guide-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 18px;
+    border-radius: 10px;
+    color: #e0f2fe !important;
+    text-decoration: none !important;
+    background: linear-gradient(135deg, rgba(16, 42, 77, 0.95), rgba(9, 24, 46, 0.98));
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    font-weight: 700;
+    font-size: 13.5px;
+    white-space: nowrap;
+    transition: all .2s ease;
+  }
+
+  .project-guide-btn:hover {
+    background: linear-gradient(135deg, rgba(24, 60, 110, 0.98), rgba(14, 35, 68, 1));
+    border-color: rgba(56, 189, 248, 0.65);
+    box-shadow: 0 4px 18px rgba(56, 189, 248, 0.25);
+    color: #ffffff !important;
+    transform: translateY(-1px);
+  }
+
+  .project-guide-btn.is-live-monitor {
+    color: #b4232c !important;
+    background: #fff1f2;
+    border-color: #fca5a5;
+    box-shadow: 0 2px 10px rgba(220, 38, 38, .10);
+  }
+
+  .project-guide-btn.is-live-monitor:hover {
+    color: #991b1b !important;
+    background: #fee2e2;
+    border-color: #f87171;
+    box-shadow: 0 4px 14px rgba(220, 38, 38, .16);
+  }
+
+  body.gds-dark-theme .project-guide-btn.is-live-monitor {
+    color: #fecaca !important;
+    background: rgba(127, 29, 29, .28);
+    border-color: rgba(248, 113, 113, .45);
+  }
+
+  body.gds-dark-theme .project-guide-btn.is-live-monitor:hover {
+    color: #ffffff !important;
+    background: rgba(153, 27, 27, .42);
+    border-color: rgba(252, 165, 165, .62);
+  }
+
+  .project-guide-btn i {
+    width: 17px;
+    height: 17px;
+    color: #38bdf8;
+  }
+
+  .project-hero-note {
+    display: grid;
+    gap: 4px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: rgba(5, 14, 28, .70);
+    border: 1px solid rgba(142, 197, 255, .16);
+  }
+
+  .project-hero-note small {
+    color: #6b92b8;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+  }
+
+  .project-hero-note strong {
+    color: #f0f6ff !important;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .project-hero-note span {
+    color: #8aaac4 !important;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .project-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .project-summary-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+    min-height: 82px;
+    padding: 16px 18px;
+    border-radius: 12px;
+    background: rgba(10, 22, 42, .92);
+    border: 1px solid rgba(142, 197, 255, .16);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .14);
+  }
+
+  .project-summary-icon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    color: #7db8f7;
+    background: rgba(47, 140, 255, .12);
+    border: 1px solid rgba(142, 197, 255, .18);
+  }
+
+  .project-summary-icon i {
+    width: 20px;
+    height: 20px;
+  }
+
+  .project-summary-card strong {
+    display: block;
+    color: #f0f6ff !important;
+    font-size: 26px;
+    line-height: 1;
+    font-weight: 800;
+  }
+
+  .project-summary-card span {
+    display: block;
+    margin-top: 4px;
+    color: #7a9cbd !important;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+  }
+
+  .project-list-panel {
+    overflow: hidden;
+    border-radius: 14px;
+    border: 1px solid rgba(142, 197, 255, .14);
+    background: rgba(9, 20, 37, .96);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, .18);
+  }
+
+  .project-list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 18px clamp(16px, 2.5vw, 24px);
+    border-bottom: 1px solid rgba(142, 197, 255, .10);
+    background: rgba(12, 26, 46, .60);
+  }
+
+  .project-list-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .project-list-title i,
+  .project-survey-icon {
+    width: 40px;
+    height: 40px;
+    padding: 10px;
+    border-radius: 10px;
+    color: #7db8f7;
+    background: rgba(47, 140, 255, .12);
+    border: 1px solid rgba(142, 197, 255, .18);
+  }
+
+  .project-list-title h2 {
+    margin: 0;
+    color: #f0f6ff !important;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .project-list-title small {
+    color: #7a9cbd !important;
+    font-weight: 500;
+    font-size: 13px;
+  }
+
+  .project-count-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 0 12px;
+    border-radius: 6px;
+    color: #7db8f7;
+    background: rgba(47, 140, 255, .10);
+    border: 1px solid rgba(142, 197, 255, .18);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    white-space: nowrap;
+  }
+
+  .report-filter-bar {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(155px, .55fr) minmax(180px, .65fr) auto auto;
+    gap: 10px;
+    align-items: end;
+    padding: 14px clamp(16px, 2.5vw, 24px);
+    border-bottom: 1px solid rgba(142, 197, 255, .1);
+    background: rgba(8, 20, 36, .72);
+  }
+
+  .report-filter-field {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .report-filter-field label {
+    color: #8da8c3;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+
+  .report-filter-control {
+    position: relative;
+  }
+
+  .report-filter-control > i {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    width: 15px;
+    height: 15px;
+    color: #6fa9e4;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .report-filter-control input,
+  .report-filter-control select {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px 0 36px;
+    border: 1px solid rgba(142, 197, 255, .18);
+    border-radius: 7px;
+    outline: none;
+    color: #e8f1fc;
+    background: rgba(18, 39, 66, .9);
+    font: inherit;
+    font-size: 12px;
+  }
+
+  .report-filter-control select { cursor: pointer; }
+  .report-filter-control input:focus,
+  .report-filter-control select:focus { border-color: #4b9cff; box-shadow: 0 0 0 3px rgba(47, 140, 255, .13); }
+
+  .report-filter-submit,
+  .report-filter-clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 15px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 800;
+    text-decoration: none !important;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .report-filter-submit {
+    border: 1px solid #2f8cff;
+    color: #fff;
+    background: #2563eb;
+  }
+
+  .report-filter-clear {
+    border: 1px solid rgba(142, 197, 255, .18);
+    color: #9dbfdf !important;
+    background: transparent;
+  }
+
+  .report-filter-submit i,
+  .report-filter-clear i { width: 14px; height: 14px; }
+
+  .project-survey-list {
+    display: grid;
+    gap: 1px;
+    padding: 0;
+  }
+
+  .project-survey-row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 16px;
+    align-items: center;
+    min-height: 72px;
+    padding: 13px clamp(16px, 2.5vw, 24px);
+    color: #e8f1fc !important;
+    text-decoration: none !important;
+    border-bottom: 1px solid rgba(142, 197, 255, .08);
+    background: transparent;
+    transition: background .12s;
+  }
+
+  .project-survey-row:last-child {
+    border-bottom: none;
+  }
+
+  .project-survey-row:hover {
+    background: rgba(47, 140, 255, .055);
+  }
+
+  .report-list-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: stretch;
+    border-bottom: 1px solid rgba(142, 197, 255, .08);
+  }
+
+  .report-list-item .project-survey-row {
+    border-bottom: 0;
+  }
+
+  .report-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  .report-card-statuses {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .report-state-chip,
+  .report-alert-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 24px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .report-state-chip i,
+  .report-alert-chip i {
+    width: 12px;
+    height: 12px;
+  }
+
+  .report-state-chip.is-asignado {
+    color: #60a5fa;
+    background: rgba(37, 99, 235, .13);
+    border: 1px solid rgba(96, 165, 250, .3);
+  }
+
+  .report-state-chip.is-en_progreso,
+  .report-alert-chip.is-live,
+  .report-alert-chip.is-overdue {
+    color: #ef4444;
+    background: rgba(239, 68, 68, .13);
+    border: 1px solid rgba(239, 68, 68, .3);
+  }
+
+  .report-state-chip.is-completado {
+    color: #10b981;
+    background: rgba(16, 185, 129, .13);
+    border: 1px solid rgba(16, 185, 129, .3);
+  }
+
+  .report-state-chip.is-cancelado,
+  .report-alert-chip.is-delayed {
+    color: #f97316;
+    background: rgba(249, 115, 22, .13);
+    border: 1px solid rgba(249, 115, 22, .3);
+  }
+
+  .report-alert-chip.is-warning {
+    color: #eab308;
+    background: rgba(234, 179, 8, .13);
+    border: 1px solid rgba(234, 179, 8, .3);
+  }
+
+  .report-export-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 12px 20px 12px 0;
+  }
+
+  .report-export-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 72px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 7px;
+    border: 1px solid rgba(142, 197, 255, .2);
+    color: #b9d8f8 !important;
+    background: rgba(47, 140, 255, .08);
+    text-decoration: none !important;
+    font-size: 11px;
+    font-weight: 800;
+    transition: background .15s, border-color .15s;
+  }
+
+  .report-export-btn:hover {
+    background: rgba(47, 140, 255, .16);
+    border-color: rgba(142, 197, 255, .4);
+  }
+
+  .report-export-btn.pdf {
+    color: #fda4af !important;
+    border-color: rgba(251, 113, 133, .28);
+    background: rgba(190, 24, 93, .1);
+  }
+
+  .report-export-btn i {
+    width: 14px;
+    height: 14px;
+  }
+
+  body.gds-light-theme .report-list-item,
+  body:not(.gds-dark-theme) .report-list-item {
+    background: #ffffff;
+    border-color: #e2eaf1;
+  }
+
+  body.gds-light-theme .report-export-btn,
+  body:not(.gds-dark-theme) .report-export-btn {
+    color: #1d4ed8 !important;
+    background: #eff6ff;
+    border-color: #bfdbfe;
+  }
+
+  body.gds-light-theme .report-export-btn.pdf,
+  body:not(.gds-dark-theme) .report-export-btn.pdf {
+    color: #be123c !important;
+    background: #fff1f2;
+    border-color: #fecdd3;
+  }
+
+  body.gds-light-theme .report-filter-bar,
+  body:not(.gds-dark-theme) .report-filter-bar {
+    background: #fbfdff;
+    border-color: #e0e8f0;
+  }
+
+  body.gds-light-theme .report-filter-field label,
+  body:not(.gds-dark-theme) .report-filter-field label { color: #5f7288; }
+
+  body.gds-light-theme .report-filter-control input,
+  body.gds-light-theme .report-filter-control select,
+  body:not(.gds-dark-theme) .report-filter-control input,
+  body:not(.gds-dark-theme) .report-filter-control select {
+    color: #172033;
+    background: #ffffff;
+    border-color: #cdd9e6;
+  }
+
+  body.gds-light-theme .report-filter-clear,
+  body:not(.gds-dark-theme) .report-filter-clear {
+    color: #536a82 !important;
+    background: #ffffff;
+    border-color: #cdd9e6;
+  }
+
+  .project-survey-main h3 {
+    margin: 0 0 5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #f0f6ff !important;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .project-survey-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 10px;
+    color: #7a9cbd !important;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .project-survey-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .project-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 26px;
+    padding: 0 10px;
+    border-radius: 5px;
+    color: #9dbfdf !important;
+    background: rgba(47, 140, 255, .14);
+    border: 1px solid rgba(142, 197, 255, .20);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .project-open-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #7db8f7 !important;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  .project-open-hint i {
+    width: 14px;
+    height: 14px;
+  }
+
+  .project-empty {
+    min-height: 240px;
+    display: grid;
+    place-items: center;
+    padding: 32px;
+    text-align: center;
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     ULTRA-COMPACT MOBILE STYLES (< 768px)
+  ══════════════════════════════════════════════════════════════ */
+  @media (max-width: 768px) {
+    body.gds-dark-theme .project-home {
+      padding: 8px 10px calc(106px + env(safe-area-inset-bottom, 0px)) !important;
+      background: #060d18 !important;
+    }
+    body.gds-light-theme .project-home,
+    body:not(.gds-dark-theme) .project-home {
+      padding: 8px 10px calc(106px + env(safe-area-inset-bottom, 0px)) !important;
+      background: #f0f4f9 !important;
+    }
+
+    .project-home-shell {
+      gap: 10px !important;
+    }
+
+    .project-home-head,
+    .project-summary-grid {
+      display: none !important;
+    }
+
+    .mobile-module-reports {
+      display: block !important;
+      margin-bottom: 4px !important;
+    }
+
+    .project-list-panel {
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+    }
+
+    .project-list-head {
+      padding: 6px 4px 10px !important;
+      border: none !important;
+      background: transparent !important;
+    }
+
+    .report-filter-bar {
+      grid-template-columns: 1fr 1fr !important;
+      gap: 8px !important;
+      margin-bottom: 10px !important;
+      padding: 10px !important;
+      border: 1px solid rgba(142, 197, 255, .14) !important;
+      border-radius: 14px !important;
+    }
+
+    .report-filter-field:first-child { grid-column: 1 / -1; }
+    .report-filter-submit,
+    .report-filter-clear { width: 100% !important; }
+    .report-filter-submit.is-wide { grid-column: 1 / -1 !important; }
+
+    .project-list-title i,
+    .project-list-title small {
+      display: none !important;
+    }
+
+    .project-list-title h2 {
+      font-size: 16px !important;
+      font-weight: 900 !important;
+      color: #f8fbff !important;
+    }
+
+    .project-count-pill {
+      min-height: 26px !important;
+      padding: 0 10px !important;
+      font-size: 10.5px !important;
+      border-radius: 999px !important;
+    }
+
+    .project-survey-list {
+      padding: 0 !important;
+      gap: 8px !important;
+    }
+
+    .project-survey-row {
+      display: grid !important;
+      grid-template-columns: 38px minmax(0, 1fr) auto !important;
+      align-items: center !important;
+      min-height: 56px !important;
+      padding: 10px 12px !important;
+      border-radius: 16px !important;
+      gap: 10px !important;
+      background: rgba(15, 33, 57, .94) !important;
+      border: 1px solid rgba(142, 197, 255, .16) !important;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .22) !important;
+    }
+
+    .report-list-item {
+      grid-template-columns: 1fr !important;
+      gap: 0 !important;
+      border: 0 !important;
+      border-radius: 16px !important;
+      background: rgba(15, 33, 57, .94) !important;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .22) !important;
+    }
+
+    .report-list-item .project-survey-row {
+      border-radius: 16px 16px 0 0 !important;
+      box-shadow: none !important;
+      background: transparent !important;
+    }
+
+    .report-export-actions {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 8px !important;
+      padding: 0 12px 10px !important;
+    }
+
+    .report-export-btn {
+      width: 100% !important;
+      min-width: 0 !important;
+      height: 36px !important;
+    }
+
+    .project-survey-row:active {
+      background: rgba(28, 58, 96, .98) !important;
+      border-color: rgba(142, 197, 255, .34) !important;
+    }
+
+    .project-survey-icon {
+      display: flex !important;
+      width: 38px !important;
+      height: 38px !important;
+      padding: 9px !important;
+      border-radius: 12px !important;
+      background: rgba(47, 140, 255, .15) !important;
+      border: 1px solid rgba(142, 197, 255, .24) !important;
+      color: #8ec5ff !important;
+      flex-shrink: 0 !important;
+    }
+
+    .project-survey-main {
+      min-width: 0 !important;
+    }
+
+    .project-survey-main h3 {
+      font-size: 14px !important;
+      font-weight: 800 !important;
+      line-height: 1.2 !important;
+      margin: 0 0 3px !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+
+    .project-survey-meta {
+      display: flex !important;
+      align-items: center !important;
+      gap: 4px !important;
+      font-size: 11px !important;
+      color: #9eb5ce !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+
+    .project-survey-meta span {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 3px !important;
+    }
+
+    .project-survey-meta span:not(:last-child)::after {
+      content: "•";
+      margin-left: 4px;
+      color: rgba(158, 181, 206, .4);
+    }
+
+    .project-survey-side {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 8px !important;
+      padding: 0 !important;
+      border: none !important;
+      width: auto !important;
+    }
+
+    .project-status {
+      min-height: 24px !important;
+      padding: 0 8px !important;
+      font-size: 10px !important;
+      font-weight: 900 !important;
+      border-radius: 999px !important;
+      max-width: 105px !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+    }
+
+    .project-open-hint {
+      display: inline-flex !important;
+      font-size: 0 !important;
+      color: #8ec5ff !important;
+    }
+
+    .project-open-hint i {
+      width: 16px !important;
+      height: 16px !important;
+    }
+
+    /* Composicion clara para Reportes en telefono */
+    body.gds-light-theme .mobile-module-reports,
+    body:not(.gds-dark-theme) .mobile-module-reports {
+      min-height: 0 !important;
+      height: auto !important;
+    }
+    body.gds-light-theme .mobile-module-reports .module-command-card,
+    body:not(.gds-dark-theme) .mobile-module-reports .module-command-card {
+      min-height: 0 !important;
+      height: auto !important;
+      align-content: start !important;
+      padding: 14px !important;
+      gap: 11px !important;
+      border: 1px solid #c9dced !important;
+      border-radius: 18px !important;
+      background: linear-gradient(145deg, #ffffff 0%, #f4f8fc 100%) !important;
+      box-shadow: 0 8px 22px rgba(24, 54, 84, .09) !important;
+    }
+    body.gds-light-theme .mobile-module-reports .mobile-online-pill,
+    body:not(.gds-dark-theme) .mobile-module-reports .mobile-online-pill {
+      margin-bottom: 5px !important;
+      padding: 5px 9px !important;
+      color: #176b58 !important;
+      background: #e4f6ef !important;
+      border-color: #b9e5d6 !important;
+    }
+    body.gds-light-theme .mobile-module-reports .mobile-command-copy h2,
+    body:not(.gds-dark-theme) .mobile-module-reports .mobile-command-copy h2 { color: #102033 !important; }
+    body.gds-light-theme .mobile-module-reports .mobile-command-copy p,
+    body:not(.gds-dark-theme) .mobile-module-reports .mobile-command-copy p { color: #60758b !important; }
+    body.gds-light-theme .mobile-module-reports .mobile-command-avatar,
+    body:not(.gds-dark-theme) .mobile-module-reports .mobile-command-avatar {
+      color: #1d5fc0 !important;
+      background: #e7f0ff !important;
+      border-color: #c4d9f6 !important;
+      box-shadow: none !important;
+    }
+    body.gds-light-theme .mobile-module-reports .mobile-primary-action,
+    body:not(.gds-dark-theme) .mobile-module-reports .mobile-primary-action {
+      min-height: 54px !important;
+      margin-top: 0 !important;
+      padding: 10px 12px !important;
+      color: #174a91 !important;
+      background: #edf5ff !important;
+      border: 1px solid #c6ddf7 !important;
+      box-shadow: none !important;
+    }
+    body.gds-light-theme .mobile-module-reports .mobile-primary-action strong,
+    body:not(.gds-dark-theme) .mobile-module-reports .mobile-primary-action strong { color: #174a91 !important; }
+    body.gds-light-theme .mobile-module-reports .mobile-primary-action small,
+    body:not(.gds-dark-theme) .mobile-module-reports .mobile-primary-action small { color: #607b9a !important; }
+    body.gds-light-theme .mobile-module-reports .mobile-metrics-strip,
+    body:not(.gds-dark-theme) .mobile-module-reports .mobile-metrics-strip {
+      margin-top: 1px !important;
+      padding: 6px !important;
+      background: #eaf2fa !important;
+      border-color: #d5e3ef !important;
+    }
+    body.gds-light-theme .mobile-module-reports .mobile-metric,
+    body:not(.gds-dark-theme) .mobile-module-reports .mobile-metric {
+      min-height: 46px !important;
+      padding: 7px 5px !important;
+      background: #ffffff !important;
+      border: 1px solid #d9e5ef !important;
+    }
+    body.gds-light-theme .mobile-module-reports .mobile-metric strong,
+    body:not(.gds-dark-theme) .mobile-module-reports .mobile-metric strong { color: #102033 !important; }
+    body.gds-light-theme .mobile-module-reports .mobile-metric span,
+    body:not(.gds-dark-theme) .mobile-module-reports .mobile-metric span { color: #647b91 !important; }
+
+    body.gds-light-theme .project-list-panel,
+    body:not(.gds-dark-theme) .project-list-panel {
+      overflow: hidden !important;
+      border: 1px solid #d4e0eb !important;
+      border-radius: 18px !important;
+      background: #ffffff !important;
+      box-shadow: 0 8px 22px rgba(24, 54, 84, .07) !important;
+    }
+    body.gds-light-theme .project-list-head,
+    body:not(.gds-dark-theme) .project-list-head {
+      padding: 14px 14px 10px !important;
+      background: #f7fafd !important;
+      border-bottom: 1px solid #e0e8f0 !important;
+    }
+    body.gds-light-theme .project-list-title h2,
+    body:not(.gds-dark-theme) .project-list-title h2 { color: #102033 !important; font-size: 17px !important; }
+    body.gds-light-theme .project-survey-list,
+    body:not(.gds-dark-theme) .project-survey-list {
+      max-height: min(560px, calc(100dvh - 310px)) !important;
+      min-height: 100px !important;
+      padding: 10px !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      overscroll-behavior: contain !important;
+      scrollbar-width: thin !important;
+      scrollbar-color: rgba(37, 99, 235, .42) transparent !important;
+      background: #ffffff !important;
+    }
+    body.gds-light-theme .project-survey-list::-webkit-scrollbar,
+    body:not(.gds-dark-theme) .project-survey-list::-webkit-scrollbar { width: 7px !important; }
+    body.gds-light-theme .project-survey-list::-webkit-scrollbar-thumb,
+    body:not(.gds-dark-theme) .project-survey-list::-webkit-scrollbar-thumb {
+      background: rgba(37, 99, 235, .42) !important;
+      border-radius: 999px !important;
+    }
+    body.gds-light-theme .project-survey-row,
+    body:not(.gds-dark-theme) .project-survey-row {
+      grid-template-columns: 38px minmax(0, 1fr) !important;
+      align-items: start !important;
+      min-height: 0 !important;
+      padding: 13px 12px !important;
+      gap: 9px 10px !important;
+      color: #102033 !important;
+      background: #ffffff !important;
+      border: 1px solid #d5e2ed !important;
+      border-radius: 14px !important;
+      box-shadow: 0 4px 12px rgba(24, 54, 84, .07) !important;
+    }
+    body.gds-light-theme .project-survey-icon,
+    body:not(.gds-dark-theme) .project-survey-icon {
+      background: #edf5ff !important;
+      border-color: #c6ddf7 !important;
+      color: #2563eb !important;
+    }
+    body.gds-light-theme .project-survey-main h3,
+    body:not(.gds-dark-theme) .project-survey-main h3 {
+      color: #102033 !important;
+      font-size: 15px !important;
+      line-height: 1.25 !important;
+      margin-bottom: 6px !important;
+    }
+    body.gds-light-theme .project-survey-meta,
+    body:not(.gds-dark-theme) .project-survey-meta {
+      display: block !important;
+      color: #647b91 !important;
+      line-height: 1.45 !important;
+      white-space: normal !important;
+      max-height: 2.9em !important;
+      overflow: hidden !important;
+    }
+    body.gds-light-theme .project-survey-meta span,
+    body:not(.gds-dark-theme) .project-survey-meta span { display: inline !important; }
+    body.gds-light-theme .project-survey-meta span:not(:last-child)::after,
+    body:not(.gds-dark-theme) .project-survey-meta span:not(:last-child)::after { margin: 0 5px !important; }
+    body.gds-light-theme .project-survey-side,
+    body:not(.gds-dark-theme) .project-survey-side {
+      grid-column: 2 !important;
+      justify-content: flex-end !important;
+      width: 100% !important;
+      padding-top: 8px !important;
+      border-top: 1px solid #e2eaf1 !important;
+    }
+    body.gds-light-theme .project-open-hint,
+    body:not(.gds-dark-theme) .project-open-hint { color: #2563eb !important; }
+
+    body.gds-light-theme .report-list-item,
+    body:not(.gds-dark-theme) .report-list-item {
+      background: #ffffff !important;
+      border-color: #e2eaf1 !important;
+    }
+
+    body.gds-light-theme .report-export-btn,
+    body:not(.gds-dark-theme) .report-export-btn {
+      color: #1d4ed8 !important;
+      background: #eff6ff !important;
+      border-color: #bfdbfe !important;
+    }
+
+    body.gds-light-theme .report-export-btn.pdf,
+    body:not(.gds-dark-theme) .report-export-btn.pdf {
+      color: #be123c !important;
+      background: #fff1f2 !important;
+      border-color: #fecdd3 !important;
+    }
+
+    @media (max-width: 390px) {
+      body.gds-light-theme .project-survey-list,
+      body:not(.gds-dark-theme) .project-survey-list { max-height: calc(100dvh - 290px) !important; }
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if request.user.role == 'admin' or request.user.role == 'tecnicos' or request.user.role == 'tecnico' %}
+<a href="{% url 'warehouse' %}" style="display:inline-block;margin:12px;padding:10px 16px;border-radius:10px;background:#155bbb;color:white;text-decoration:none">Listas de Almacén</a>
+{% endif %}
+<main class="project-home">
+  <div class="project-home-shell">
+
+    {# ── TARJETA MÓVIL RESPONSIVA (Solo Móvil < 768px) ── #}
+    <section class="mobile-module-home mobile-module-reports" aria-label="Resumen movil de reportes">
+      <div class="mobile-command-card module-command-card">
+        <div class="mobile-command-top">
+          <div class="mobile-command-copy">
+            <span class="mobile-online-pill">
+              <i data-lucide="file-text" style="width:12px;height:12px;"></i>
+              Reportes
+            </span>
+            <h2>{% if user.role == 'cotizadores' %}Reportes vinculados{% else %}Mis Reportes{% endif %}</h2>
+            <p>{% if user.role == 'cotizadores' %}Servicios realizados de tus cotizaciones{% else %}Historial técnico y memorias de servicio{% endif %}</p>
+          </div>
+          <div class="mobile-command-avatar">{{ reports_count }}</div>
+        </div>
+
+        {% if user.role != 'proyectista' and user.role != 'proyectistas' and user.role != 'cotizadores' %}
+          <div class="mobile-actions-stack" style="display:grid;gap:8px;">
+            {% if user.role == 'admin' or user.role == 'admin_ventas' or user.role == 'soporte_tecnico' %}
+              <a href="{% url 'reportes.live_dashboard' %}" class="mobile-primary-action" style="background:linear-gradient(135deg,rgba(40,15,20,.95),rgba(20,5,8,.98));border:1px solid rgba(239,68,68,.4);">
+                <span>
+                  <strong style="color:#ef4444;display:flex;align-items:center;gap:6px;">
+                    <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;box-shadow:0 0 6px #ef4444;"></span>
+                    Monitoreo en Vivo
+                  </strong>
+                  <small>Supervisa cuadrillas y reportes en tiempo real.</small>
+                </span>
+                <i data-lucide="radio" style="width:20px;height:20px;color:#ef4444;"></i>
+              </a>
+            {% endif %}
+            {% if user.role != 'tecnico' and user.role != 'tecnicos' %}
+              <a href="{% url 'reportes.create' %}" class="mobile-primary-action">
+                <span>
+                  <strong>Nuevo reporte</strong>
+                  <small>Registra visitas, evidencias y cierre de servicio.</small>
+                </span>
+                <i data-lucide="plus" style="width:20px;height:20px;"></i>
+              </a>
+            {% endif %}
+            <a href="{% url 'reportes.memoria_tecnica.entry' %}?standalone=1" class="mobile-primary-action" style="background:linear-gradient(135deg,rgba(16,42,77,.95),rgba(9,24,46,.98));border:1px solid rgba(56,189,248,.35);">
+              <span>
+                <strong>Realizar Memoria Técnica</strong>
+                <small>Formulario y documentación técnica de servicios.</small>
+              </span>
+              <i data-lucide="book-open-text" style="width:20px;height:20px;color:#38bdf8;"></i>
+            </a>
+            <a href="{% url 'reportes.fotografico.index' %}" class="mobile-primary-action" style="background:linear-gradient(135deg,rgba(26,57,83,.95),rgba(9,24,46,.98));border:1px solid rgba(56,189,248,.25);">
+              <span><strong>Reportes fotográficos</strong><small>Documenta evidencias por etapas.</small></span>
+              <i data-lucide="images" style="width:20px;height:20px;color:#38bdf8;"></i>
+            </a>
+          </div>
+        {% endif %}
+
+        <div class="mobile-metrics-strip">
+          <div class="mobile-metric">
+            <strong>{{ reports_count }}</strong>
+            <span>Total</span>
+          </div>
+          <div class="mobile-metric">
+            <strong>{{ reports|length }}</strong>
+            <span>Registros</span>
+          </div>
+          <div class="mobile-metric">
+            <strong>OK</strong>
+            <span>Campo</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {# ── BANNER DE ESCRITORIO (Oculto en Móvil) ── #}
+    <header class="project-home-head">
+      <div class="project-hero-copy">
+        <span class="project-home-kicker">
+          <i data-lucide="file-text" style="width:16px;height:16px;"></i>
+          Reportes Técnicos
+        </span>
+        <h1 class="project-home-title">{% if user.role == 'cotizadores' %}Reportes vinculados{% else %}Mis Reportes{% endif %}</h1>
+        <p class="project-home-subtitle">
+          {% if user.role == 'cotizadores' %}
+            Consulta los reportes de servicio asociados a los levantamientos y cotizaciones donde participas.
+          {% else %}
+            Consulta tu historial de servicios en campo, edita observaciones, registra evidencias y exporta memorias técnicas.
+          {% endif %}
+        </p>
+      </div>
+      <aside class="project-hero-side" aria-label="Accion principal">
+        {% if user.role != 'proyectista' and user.role != 'proyectistas' and user.role != 'cotizadores' %}
+          <div class="project-hero-actions">
+            {% if user.role == 'admin' or user.role == 'admin_ventas' or user.role == 'soporte_tecnico' %}
+              <a href="{% url 'reportes.live_dashboard' %}" class="project-guide-btn is-live-monitor" title="Supervisión en vivo de cuadrillas">
+                <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;box-shadow:0 0 6px #ef4444;"></span>
+                Monitoreo en Vivo
+              </a>
+            {% endif %}
+            {% if user.role != 'tecnico' and user.role != 'tecnicos' %}
+              <a href="{% url 'reportes.create' %}" class="project-create-btn">
+                <i data-lucide="plus"></i>
+                Nuevo Reporte
+              </a>
+            {% endif %}
+            <a href="{% url 'reportes.memoria_tecnica.entry' %}?standalone=1" class="project-guide-btn" title="Formulario de memorias técnicas">
+              <i data-lucide="book-open-text"></i>
+              Realizar Memoria Técnica
+            </a>
+            <a href="{% url 'reportes.fotografico.index' %}" class="project-guide-btn" title="Gestionar reportes fotográficos">
+              <i data-lucide="images"></i>
+              Reportes fotográficos
+            </a>
+          </div>
+        {% endif %}
+        <div class="project-hero-note">
+          <small>Total Registrados</small>
+          <strong>{{ reports_count }}</strong>
+          <span>Reporte{{ reports_count|pluralize:"s" }} técnicos en el sistema.</span>
+        </div>
+      </aside>
+    </header>
+
+    {# ── TARJETAS KPI DE ESCRITORIO (Ocultas en Móvil) ── #}
+    <section class="project-summary-grid" aria-label="Resumen de trabajo">
+      <article class="project-summary-card">
+        <span class="project-summary-icon"><i data-lucide="clipboard-list"></i></span>
+        <div>
+          <strong>{{ reports_count }}</strong>
+          <span>Total reportes</span>
+        </div>
+      </article>
+      <article class="project-summary-card">
+        <span class="project-summary-icon"><i data-lucide="calendar-check"></i></span>
+        <div>
+          <strong>{{ reports|length }}</strong>
+          <span>Mis registros</span>
+        </div>
+      </article>
+      <article class="project-summary-card">
+        <span class="project-summary-icon"><i data-lucide="wrench"></i></span>
+        <div>
+          <strong>Activo</strong>
+          <span>Estado campo</span>
+        </div>
+      </article>
+    </section>
+
+    {% if standalone_memories %}
+    <section class="project-list-panel" style="margin-bottom:18px;">
+      <div class="project-list-head">
+        <div class="project-list-title">
+          <i data-lucide="book-open-text"></i>
+          <div>
+            <h2>Memorias técnicas independientes</h2>
+            <small>Documentos creados sin depender de un reporte técnico.</small>
+          </div>
+        </div>
+        <span class="project-count-pill">{{ standalone_memories|length }} memoria(s)</span>
+      </div>
+      <div class="project-survey-list">
+        {% for memory in standalone_memories %}
+          <div style="display:flex;align-items:center;gap:8px;width:100%;">
+            <a class="project-survey-row" href="{% url 'reportes.memoria_tecnica.standalone' memory.id %}" style="flex:1;min-width:0;">
+              <i data-lucide="book-open-text" class="project-survey-icon"></i>
+              <div class="project-survey-main">
+                <h3>{{ memory.project_name|default:'Memoria técnica independiente' }}</h3>
+                <div class="project-survey-meta">
+                  <span>{{ memory.client_name|default:'Cliente pendiente' }}</span>
+                  <span>Actualizada {{ memory.updated_at|date:'d/m/Y H:i' }}</span>
+                </div>
+              </div>
+              <span class="project-open-hint"><i data-lucide="chevron-right"></i></span>
+            </a>
+            <form method="post" action="{% url 'reportes.memoria_tecnica.standalone.delete' memory.id %}" onsubmit="return confirm('¿Deseas eliminar esta memoria técnica independiente?');" style="margin:0;flex-shrink:0;">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline" title="Eliminar memoria" style="padding:10px 14px;border-radius:12px;color:#ef4444;border-color:rgba(239,68,68,0.35);background:rgba(239,68,68,0.06);cursor:pointer;">
+                <i data-lucide="trash-2" style="width:15px;height:15px;"></i>
+              </button>
+            </form>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {# ── LISTA DE REPORTES (CLON EXACTO DE PROYECTISTA DASHBOARD) ── #}
+    <section class="project-list-panel report-history-panel">
+      <div class="project-list-head">
+        <div class="project-list-title">
+          <i data-lucide="clipboard-list"></i>
+          <div>
+            <h2>{% if user.role == 'cotizadores' %}Reportes de servicios vinculados{% else %}Historial de Reportes{% endif %}</h2>
+            <small>{% if user.role == 'cotizadores' %}Abre un reporte técnico para consultar detalles y documentos del servicio.{% else %}Abre un reporte técnico para ver detalles, editar o exportar la memoria técnica.{% endif %}</small>
+          </div>
+        </div>
+        <span class="project-count-pill">
+          {{ filtered_reports_count }}{% if report_filters_active %} de {{ reports_count }}{% endif %} registro(s)
+        </span>
+      </div>
+
+      <details class="report-filter-disclosure"{% if report_filters_active %} open{% endif %}>
+        <summary>
+          <span class="report-filter-summary-label">
+            <i data-lucide="sliders-horizontal"></i>
+            Filtrar reportes
+          </span>
+          {% if report_filters_active %}
+            <span class="report-filter-active-label">Filtros activos</span>
+          {% endif %}
+          <i data-lucide="chevron-down" class="report-filter-summary-chevron"></i>
+        </summary>
+      <form method="get" class="report-filter-bar" aria-label="Filtros del historial de reportes">
+        <div class="report-filter-field">
+          <label for="reportFilterClient">Cliente</label>
+          <div class="report-filter-control">
+            <i data-lucide="search"></i>
+            <input id="reportFilterClient" type="search" name="q" value="{{ report_filters.q }}" placeholder="Buscar cliente" autocomplete="off">
+          </div>
+        </div>
+        <div class="report-filter-field">
+          <label for="reportFilterDate">Fecha</label>
+          <div class="report-filter-control">
+            <i data-lucide="calendar-days"></i>
+            <input id="reportFilterDate" type="date" name="fecha" value="{{ report_filters.fecha }}">
+          </div>
+        </div>
+        <div class="report-filter-field">
+          <label for="reportFilterStatus">Estado</label>
+          <div class="report-filter-control">
+            <i data-lucide="list-filter"></i>
+            <select id="reportFilterStatus" name="estado">
+              <option value="">Todos los estados</option>
+              {% for value, label in report_status_choices %}
+                <option value="{{ value }}" {% if report_filters.estado == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="report-filter-submit{% if not report_filters_active %} is-wide{% endif %}">
+          <i data-lucide="filter"></i>
+          Filtrar
+        </button>
+        {% if report_filters_active %}
+          <a href="{% url 'reportes.index' %}" class="report-filter-clear">
+            <i data-lucide="x"></i>
+            Limpiar
+          </a>
+        {% endif %}
+      </form>
+      </details>
+
+      <div class="project-survey-list report-history-list">
+        {% for report in reports %}
+          <div class="report-list-item">
+          <a class="project-survey-row" href="{% url 'reportes.edit' report.id %}">
+            <i data-lucide="file-text" class="project-survey-icon"></i>
+            <div class="project-survey-main">
+              <h3>{{ report.cliente|default:"Reporte Técnico sin Cliente" }}</h3>
+              <div class="project-survey-meta">
+                <span>#{{ report.id|stringformat:"05d" }}</span>
+                {% if report.fecha %}
+                  <span>{{ report.fecha|date:"d/m/Y" }}</span>
+                {% endif %}
+                {% if report.tipo_servicio %}
+                  <span>{{ report.tipo_servicio }}</span>
+                {% endif %}
+                {% if report.vehicle %}
+                  <span>{{ report.vehicle.nombre }}</span>
+                {% endif %}
+                {% if report.tecnicos %}
+                  <span>{{ report.tecnicos }}</span>
+                {% endif %}
+              </div>
+            </div>
+            <span class="project-open-hint report-card-open-hint"><i data-lucide="chevron-right"></i></span>
+          </a>
+          <div class="report-card-footer">
+            <div class="project-survey-side report-card-statuses">
+              <span class="report-state-chip is-{{ report.status }}">
+                {% if report.status == 'asignado' %}<i data-lucide="calendar-clock"></i>{% endif %}
+                {% if report.status == 'en_progreso' %}<i data-lucide="radio"></i>{% endif %}
+                {% if report.status == 'completado' %}<i data-lucide="circle-check"></i>{% endif %}
+                {% if report.status == 'cancelado' %}<i data-lucide="circle-x"></i>{% endif %}
+                {% if report.status == 'asignado' %}Pendiente{% elif report.status == 'en_progreso' %}En progreso{% elif report.status == 'completado' %}Completado{% else %}Cancelado{% endif %}
+              </span>
+              {% if report.esta_vencido or report.bloqueado_por_retraso %}
+                <span class="report-alert-chip is-overdue">
+                  <i data-lucide="lock" style="width:11px;height:11px;"></i> Vencido
+                </span>
+              {% elif report.status == 'completado' and report.fue_retrasado %}
+                <span class="report-alert-chip is-delayed">
+                  Con retraso
+                </span>
+              {% elif report.tiempo_restante_info.estado == 'por_vencer' %}
+                <span class="report-alert-chip is-warning">
+                  <i data-lucide="clock" style="width:11px;height:11px;"></i> Vence pronto
+                </span>
+              {% endif %}
+              {% if report.is_en_progreso %}
+                <span class="report-alert-chip is-live">
+                  <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#ef4444;"></span>
+                  En Vivo
+                </span>
+              {% endif %}
+            </div>
+            <div class="report-export-actions" aria-label="Exportar reporte {{ report.id }}">
+              <a href="{% url 'reportes.export_pdf' report.id %}" target="_blank" rel="noopener" class="report-export-btn pdf" title="Abrir reporte en formato PDF">
+                <i data-lucide="file-type-2"></i>
+                <span>PDF</span>
+              </a>
+              <a href="{% url 'reportes.export_word' report.id %}" class="report-export-btn" title="Descargar reporte en Word">
+                <i data-lucide="file-down"></i>
+                <span>Word</span>
+              </a>
+            </div>
+          </div>
+          </div>
+        {% empty %}
+          <div class="project-empty">
+            <div>
+              <i data-lucide="inbox" style="width:36px;height:36px;margin:0 auto 12px;opacity:.4;display:block;"></i>
+              <h3 style="color:var(--text, #0f172a);font-size:18px;font-weight:900;margin:0 0 6px;">{% if report_filters_active %}No hay coincidencias{% else %}Aún no hay reportes{% endif %}</h3>
+              <p style="color:var(--muted, #64748b);font-size:13px;margin:0 0 16px;">{% if report_filters_active %}Prueba con otro cliente, fecha o estado.{% elif user.role == 'cotizadores' %}Cuando un técnico registre un servicio vinculado a tus levantamientos, aparecerá aquí.{% else %}Crea tu primer reporte técnico para iniciar el historial.{% endif %}</p>
+              {% if report_filters_active %}
+                <a href="{% url 'reportes.index' %}" class="project-create-btn">Limpiar filtros</a>
+              {% endif %}
+              {% if not report_filters_active and user.role != 'proyectista' and user.role != 'proyectistas' and user.role != 'cotizadores' and user.role != 'tecnico' and user.role != 'tecnicos' %}
+                <a href="{% url 'reportes.create' %}" class="project-create-btn">
+                  <i data-lucide="plus"></i>
+                  Crear primer reporte
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+  </div>
+</main>
+{% endblock %}

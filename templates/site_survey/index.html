@@ -1,0 +1,1758 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+
+{% block title %}Site Surveys | GDS{% endblock %}
+{% block header_title %}Site Surveys{% endblock %}
+{% block header_subtitle %}Levantamientos Técnicos en Campo{% endblock %}
+
+{% block styles %}
+<style>
+  /* ══════════════════════════════════════════════════════════════
+     SITE SURVEYS — DASHBOARD PROYECTISTAS
+  ══════════════════════════════════════════════════════════════ */
+  .project-home {
+    min-height: 100vh;
+    padding: clamp(18px, 3vw, 36px);
+    color: #f8fbff;
+    background:
+      radial-gradient(circle at 12% 0%, rgba(47, 140, 255, .10), transparent 28%),
+      linear-gradient(160deg, #070e1c 0%, #0a1525 60%, #0c1a2e 100%);
+  }
+  .project-home-shell {
+    width: min(100%, 1260px);
+    margin: 0 auto;
+    display: grid;
+    gap: 16px;
+  }
+  .mobile-module-surveys { display: none; }
+
+  /* ── Banner hero ─────────────────────────────────────────── */
+  .project-home-head {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 24px;
+    align-items: center;
+    min-height: 180px;
+    padding: clamp(20px, 3vw, 32px) clamp(20px, 3.5vw, 36px);
+    border-radius: 16px;
+    border: 1px solid rgba(142, 197, 255, .16);
+    background: linear-gradient(135deg, rgba(14, 32, 58, .98), rgba(8, 18, 34, .99));
+    box-shadow: 0 4px 24px rgba(0, 0, 0, .22);
+  }
+  .project-home-head::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background: linear-gradient(180deg, #2f8cff, #1a7ae0);
+    border-radius: 4px 0 0 4px;
+  }
+  .project-hero-copy, .project-hero-side { position: relative; z-index: 1; }
+  .project-home-kicker {
+    display: inline-flex; align-items: center; gap: 7px;
+    width: fit-content; min-height: 28px; padding: 0 12px;
+    margin-bottom: 12px; border-radius: 6px; color: #7db8f7;
+    background: rgba(47, 140, 255, .10); border: 1px solid rgba(142, 197, 255, .20);
+    font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
+  }
+  .project-home-title {
+    margin: 0; color: #f0f6ff !important;
+    font-size: clamp(22px, 2.8vw, 36px); line-height: 1.1; font-weight: 800;
+    letter-spacing: -.02em;
+  }
+  .project-home-subtitle {
+    max-width: 640px; margin: 10px 0 0; color: #94adc8 !important;
+    font-size: clamp(13px, 1.1vw, 15px); line-height: 1.55; font-weight: 500;
+  }
+  .project-hero-side { display: grid; gap: 10px; }
+  .project-create-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 42px; padding: 0 20px; border-radius: 10px;
+    color: #fff !important; text-decoration: none !important;
+    background: linear-gradient(135deg, #2672e0, #1f9ce0);
+    box-shadow: 0 2px 10px rgba(38, 114, 224, .28); font-weight: 700; white-space: nowrap;
+    transition: filter .15s, box-shadow .15s;
+    font-size: 14px;
+  }
+  .project-create-btn:hover { filter: brightness(1.08); box-shadow: 0 4px 16px rgba(38, 114, 224, .38); }
+  .project-hero-note {
+    display: grid; gap: 4px; padding: 14px 16px; border-radius: 10px;
+    background: rgba(5, 14, 28, .70); border: 1px solid rgba(142, 197, 255, .16);
+  }
+  .project-hero-note small { color: #6b92b8; font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+  .project-hero-note strong { color: #f0f6ff !important; font-size: 28px; font-weight: 800; line-height: 1; }
+  .project-hero-note span { color: #8aaac4 !important; font-size: 12px; font-weight: 500; }
+
+  /* ── KPI Grid ────────────────────────────────────────────── */
+  .project-summary-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+  }
+  .project-summary-card {
+    display: grid; grid-template-columns: auto minmax(0, 1fr);
+    gap: 14px; align-items: center; min-height: 82px; padding: 16px 18px; border-radius: 12px;
+    background: rgba(10, 22, 42, .92);
+    border: 1px solid rgba(142, 197, 255, .16); box-shadow: 0 2px 10px rgba(0, 0, 0, .14);
+  }
+  .project-summary-icon {
+    width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px;
+    color: #7db8f7; background: rgba(47, 140, 255, .12); border: 1px solid rgba(142, 197, 255, .18);
+  }
+  .project-summary-card strong { display: block; color: #f0f6ff !important; font-size: 26px; line-height: 1; font-weight: 800; }
+  .project-summary-card span { display: block; margin-top: 4px; color: #7a9cbd !important; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+
+  /* ── 4. Modern Site Survey Cards List ────────────────────── */
+  .project-list-panel {
+    border-radius: 16px;
+    border: 1px solid rgba(142, 197, 255, .16);
+    background: rgba(9, 20, 37, .96);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, .22);
+    overflow: hidden;
+  }
+  body.gds-light-theme .project-list-panel,
+  body:not(.gds-dark-theme) .project-list-panel {
+    background: #ffffff;
+    border: 1px solid rgba(16, 32, 51, 0.08);
+    box-shadow: 0 6px 24px rgba(16, 32, 51, 0.05);
+  }
+
+  .project-list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 22px;
+    border-bottom: 1px solid rgba(142, 197, 255, .10);
+    background: rgba(12, 26, 46, .65);
+    flex-wrap: wrap;
+  }
+  body.gds-light-theme .project-list-head,
+  body:not(.gds-dark-theme) .project-list-head {
+    background: #f8fafc;
+    border-bottom: 1px solid rgba(16, 32, 51, 0.06);
+  }
+
+  .project-list-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .project-list-icon {
+    width: 44px;
+    height: 44px;
+    padding: 10px;
+    border-radius: 12px;
+    color: #7db8f7;
+    background: rgba(47, 140, 255, .12);
+    border: 1px solid rgba(142, 197, 255, .20);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  body.gds-light-theme .project-list-icon,
+  body:not(.gds-dark-theme) .project-list-icon {
+    background: rgba(37, 99, 235, 0.08);
+    border-color: rgba(37, 99, 235, 0.18);
+    color: #2563eb;
+  }
+
+  .project-list-title h2 {
+    margin: 0;
+    color: #f0f6ff !important;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  body.gds-light-theme .project-list-title h2,
+  body:not(.gds-dark-theme) .project-list-title h2 {
+    color: #0f172a !important;
+  }
+
+  .project-list-title small {
+    display: block;
+    margin-top: 3px;
+    color: #94adc8 !important;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  body.gds-light-theme .project-list-title small,
+  body:not(.gds-dark-theme) .project-list-title small {
+    color: #64748b !important;
+  }
+
+  .project-list-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* Search Box */
+  .survey-search-box {
+    position: relative;
+    width: 290px;
+  }
+  .survey-search-box input {
+    width: 100%;
+    box-sizing: border-box;
+    height: 38px;
+    padding: 0 32px 0 34px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    outline: none;
+    transition: all .15s ease;
+    font-family: inherit;
+    background: rgba(5, 14, 26, .85);
+    border: 1px solid rgba(142, 197, 255, .20);
+    color: #f0f6ff;
+  }
+  body.gds-light-theme .survey-search-box input,
+  body:not(.gds-dark-theme) .survey-search-box input {
+    background: #ffffff;
+    border: 1px solid rgba(16, 32, 51, 0.15);
+    color: #0f172a;
+  }
+  .survey-search-box input:focus {
+    border-color: #2f8cff;
+    box-shadow: 0 0 0 3px rgba(47, 140, 255, .18);
+  }
+  body.gds-light-theme .survey-search-box input:focus,
+  body:not(.gds-dark-theme) .survey-search-box input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  }
+  .survey-search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 15px;
+    height: 15px;
+    color: #7db8f7;
+    pointer-events: none;
+  }
+  body.gds-light-theme .survey-search-icon,
+  body:not(.gds-dark-theme) .survey-search-icon {
+    color: #64748b;
+  }
+  .survey-search-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #8faec9;
+    cursor: pointer;
+    padding: 2px;
+    display: none;
+  }
+  .survey-search-clear svg { width: 14px; height: 14px; }
+
+  /* Filter Tabs */
+  .survey-filter-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 22px;
+    background: rgba(10, 22, 40, .45);
+    border-bottom: 1px solid rgba(142, 197, 255, .08);
+    overflow-x: auto;
+  }
+  body.gds-light-theme .survey-filter-tabs,
+  body:not(.gds-dark-theme) .survey-filter-tabs {
+    background: #ffffff;
+    border-bottom: 1px solid rgba(16, 32, 51, 0.06);
+  }
+  .survey-tab-btn {
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #8faec9;
+    transition: all .15s ease;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  body.gds-light-theme .survey-tab-btn,
+  body:not(.gds-dark-theme) .survey-tab-btn {
+    color: #64748b;
+  }
+  .survey-tab-btn:hover {
+    color: #f0f6ff;
+    background: rgba(47, 140, 255, .10);
+  }
+  body.gds-light-theme .survey-tab-btn:hover,
+  body:not(.gds-dark-theme) .survey-tab-btn:hover {
+    color: #2563eb;
+    background: rgba(37, 99, 235, 0.06);
+  }
+  .survey-tab-btn.active {
+    background: rgba(47, 140, 255, .18);
+    border-color: rgba(142, 197, 255, .30);
+    color: #93c5fd;
+  }
+  body.gds-light-theme .survey-tab-btn.active,
+  body:not(.gds-dark-theme) .survey-tab-btn.active {
+    background: #eff6ff;
+    border-color: rgba(37, 99, 235, 0.25);
+    color: #1d4ed8;
+  }
+
+  .project-count-pill {
+    display: inline-flex; align-items: center; min-height: 28px; padding: 0 12px;
+    border-radius: 6px; color: #7db8f7; background: rgba(47, 140, 255, .10);
+    border: 1px solid rgba(142, 197, 255, .18); font-size: 11.5px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .05em; white-space: nowrap;
+  }
+  body.gds-light-theme .project-count-pill,
+  body:not(.gds-dark-theme) .project-count-pill {
+    background: #f1f5f9;
+    border-color: rgba(16, 32, 51, 0.12);
+    color: #1e293b;
+  }
+
+  /* ── 5. Survey Cards List ─────────────────────────────────── */
+  .project-survey-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px 22px;
+    box-sizing: border-box;
+  }
+
+  .site-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px 20px;
+    border-radius: 14px;
+    border: 1px solid rgba(142, 197, 255, .14);
+    border-left: 4px solid #2f8cff;
+    background: rgba(11, 24, 46, .85);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .14);
+    transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease, background .15s ease;
+    box-sizing: border-box;
+  }
+  body.gds-light-theme .site-card,
+  body:not(.gds-dark-theme) .site-card {
+    background: #ffffff;
+    border: 1px solid rgba(16, 32, 51, 0.08);
+    border-left: 4px solid #2563eb;
+    box-shadow: 0 2px 10px rgba(16, 32, 51, 0.04);
+  }
+
+  .site-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(142, 197, 255, .32);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .24);
+  }
+  body.gds-light-theme .site-card:hover,
+  body:not(.gds-dark-theme) .site-card:hover {
+    border-color: rgba(37, 99, 235, 0.28);
+    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.08);
+  }
+
+  /* Status Accents */
+  .site-card.status-validado, .site-card.status-apto { border-left-color: #10b981 !important; }
+  .site-card.status-revision { border-left-color: #f59e0b !important; }
+  .site-card.status-rechazado { border-left-color: #ef4444 !important; }
+  .site-card.status-borrador { border-left-color: #64748b !important; }
+
+  /* Card Top Row */
+  .site-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .site-card-headline {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .site-card-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: rgba(47, 140, 255, .14);
+    border: 1px solid rgba(142, 197, 255, .22);
+    color: #7db8f7;
+  }
+  .site-card-icon svg { width: 20px; height: 20px; }
+  .site-card-icon.is-validado { background: rgba(16, 185, 129, .14); border-color: rgba(16, 185, 129, .25); color: #34d399; }
+  .site-card-icon.is-revision { background: rgba(245, 158, 11, .14); border-color: rgba(245, 158, 11, .25); color: #fbbf24; }
+  .site-card-icon.is-rechazado { background: rgba(239, 68, 68, .14); border-color: rgba(239, 68, 68, .25); color: #f87171; }
+
+  body.gds-light-theme .site-card-icon,
+  body:not(.gds-dark-theme) .site-card-icon {
+    background: rgba(37, 99, 235, 0.08);
+    border-color: rgba(37, 99, 235, 0.18);
+    color: #2563eb;
+  }
+
+  .site-card-title-group {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .site-card-badges {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 5px;
+  }
+
+  .site-id-badge {
+    font-size: 11px;
+    font-weight: 800;
+    color: #7a9cbd;
+    background: rgba(142, 197, 255, .10);
+    padding: 2px 8px;
+    border-radius: 5px;
+    border: 1px solid rgba(142, 197, 255, .15);
+    letter-spacing: .02em;
+  }
+  body.gds-light-theme .site-id-badge,
+  body:not(.gds-dark-theme) .site-id-badge {
+    color: #475569;
+    background: #f1f5f9;
+    border-color: rgba(16, 32, 51, 0.10);
+  }
+
+  .site-card-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  .site-card-title a {
+    color: #f0f6ff !important;
+    text-decoration: none;
+    transition: color .15s ease;
+  }
+  .site-card-title a:hover {
+    color: #38bdf8 !important;
+  }
+  body.gds-light-theme .site-card-title a,
+  body:not(.gds-dark-theme) .site-card-title a {
+    color: #0f172a !important;
+  }
+  body.gds-light-theme .site-card-title a:hover,
+  body:not(.gds-dark-theme) .site-card-title a:hover {
+    color: #2563eb !important;
+  }
+
+  .site-card-date {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #8faec9;
+    background: rgba(142, 197, 255, .08);
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(142, 197, 255, .14);
+    white-space: nowrap;
+  }
+  .site-card-date svg { width: 14px; height: 14px; color: #7db8f7; }
+  body.gds-light-theme .site-card-date,
+  body:not(.gds-dark-theme) .site-card-date {
+    background: #f8fafc;
+    border-color: rgba(16, 32, 51, 0.10);
+    color: #475569;
+  }
+  body.gds-light-theme .site-card-date svg,
+  body:not(.gds-dark-theme) .site-card-date svg {
+    color: #2563eb;
+  }
+
+  /* Card Meta Grid */
+  .site-card-meta-grid {
+    display: flex;
+    align-items: center;
+    gap: 16px 24px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    background: rgba(5, 14, 28, .50);
+    border-radius: 10px;
+    border: 1px solid rgba(142, 197, 255, .08);
+  }
+  body.gds-light-theme .site-card-meta-grid,
+  body:not(.gds-dark-theme) .site-card-meta-grid {
+    background: #f8fafc;
+    border-color: rgba(16, 32, 51, 0.06);
+  }
+
+  .site-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+  }
+  .site-meta-item svg {
+    width: 14px;
+    height: 14px;
+    color: #7db8f7;
+    flex-shrink: 0;
+  }
+  body.gds-light-theme .site-meta-item svg,
+  body:not(.gds-dark-theme) .site-meta-item svg {
+    color: #2563eb;
+  }
+
+  .site-meta-label {
+    color: #7a9cbd;
+    font-weight: 500;
+  }
+  body.gds-light-theme .site-meta-label,
+  body:not(.gds-dark-theme) .site-meta-label {
+    color: #64748b;
+  }
+
+  .site-meta-val {
+    color: #e2e8f0;
+    font-weight: 700;
+  }
+  body.gds-light-theme .site-meta-val,
+  body:not(.gds-dark-theme) .site-meta-val {
+    color: #0f172a;
+  }
+
+  /* Card Footer */
+  .site-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(142, 197, 255, .08);
+    flex-wrap: wrap;
+  }
+  body.gds-light-theme .site-card-footer,
+  body:not(.gds-dark-theme) .site-card-footer {
+    border-top-color: rgba(16, 32, 51, 0.06);
+  }
+
+  .site-options-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .site-actions-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Primary Action Button */
+  .btn-site-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 14px;
+    height: 34px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #ffffff !important;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none !important;
+    box-shadow: 0 2px 10px rgba(37, 99, 235, .25);
+    transition: all .15s ease;
+    border: 1px solid rgba(255, 255, 255, .15);
+  }
+  .btn-site-primary svg { width: 14px; height: 14px; }
+  .btn-site-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(37, 99, 235, .38);
+    filter: brightness(1.08);
+  }
+
+  /* Quick Tool Buttons */
+  .btn-site-tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    background: rgba(47, 140, 255, .10);
+    border: 1px solid rgba(142, 197, 255, .18);
+    color: #8faec9;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-decoration: none !important;
+    cursor: pointer;
+    transition: all .15s ease;
+    font-family: inherit;
+  }
+  .btn-site-tool svg { width: 14px; height: 14px; }
+  .btn-site-tool:hover {
+    background: rgba(47, 140, 255, .20);
+    border-color: rgba(142, 197, 255, .32);
+    color: #ffffff;
+    transform: translateY(-1px);
+  }
+
+  body.gds-light-theme .btn-site-tool,
+  body:not(.gds-dark-theme) .btn-site-tool {
+    background: #f1f5f9;
+    border-color: rgba(16, 32, 51, 0.12);
+    color: #475569;
+  }
+  body.gds-light-theme .btn-site-tool:hover,
+  body:not(.gds-dark-theme) .btn-site-tool:hover {
+    background: #e2e8f0;
+    border-color: rgba(16, 32, 51, 0.20);
+    color: #0f172a;
+  }
+
+  .btn-site-tool--report {
+    color: #34d399;
+    background: rgba(16, 185, 129, .10);
+    border-color: rgba(16, 185, 129, .22);
+  }
+  .btn-site-tool--report:hover {
+    background: rgba(16, 185, 129, .20);
+    border-color: rgba(16, 185, 129, .35);
+    color: #6ee7b7;
+  }
+  body.gds-light-theme .btn-site-tool--report,
+  body:not(.gds-dark-theme) .btn-site-tool--report {
+    color: #047857;
+    background: #ecfdf5;
+    border-color: rgba(16, 185, 129, 0.24);
+  }
+
+  .btn-site-tool--danger {
+    color: #f87171;
+    background: rgba(239, 68, 68, .10);
+    border-color: rgba(239, 68, 68, .22);
+    padding: 0 9px;
+  }
+  .btn-site-tool--danger:hover {
+    background: rgba(239, 68, 68, .22);
+    border-color: rgba(239, 68, 68, .35);
+    color: #ffffff;
+  }
+  body.gds-light-theme .btn-site-tool--danger,
+  body:not(.gds-dark-theme) .btn-site-tool--danger {
+    color: #dc2626;
+    background: #fef2f2;
+    border-color: rgba(239, 68, 68, 0.24);
+  }
+
+  .site-delete-form {
+    display: inline-flex;
+    margin: 0;
+  }
+
+  /* ── Project Survey Options Badges (PSO) ─────────────── */
+  .pso-label {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 800; color: #7a9cbd;
+    text-transform: uppercase; letter-spacing: 0.05em; margin-right: 2px;
+  }
+  .pso-label svg { width: 13px; height: 13px; }
+  body.gds-light-theme .pso-label,
+  body:not(.gds-dark-theme) .pso-label {
+    color: #64748b;
+  }
+
+  .pso-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700;
+    transition: all 0.15s ease; white-space: nowrap; text-decoration: none !important;
+  }
+  .pso-badge-letter {
+    width: 17px; height: 17px; border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 900; flex-shrink: 0;
+  }
+  .pso-badge-status { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 5px; }
+  
+  .pso-badge--root {
+    background: rgba(47,140,255,0.18); color: #93c5fd; border: 1px solid rgba(47,140,255,0.32);
+  }
+  .pso-badge--root .pso-badge-letter { background: rgba(47,140,255,0.35); color: #bfdbfe; }
+  .pso-badge--root .pso-badge-status { background: rgba(47,140,255,0.25); color: #bfdbfe; }
+  
+  .pso-badge--child {
+    background: rgba(255,255,255,0.06); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.12);
+  }
+  .pso-badge--child:hover {
+    background: rgba(47,140,255,0.14); border-color: rgba(47,140,255,0.28);
+    color: #93c5fd; transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+  }
+  .pso-badge--child .pso-badge-letter { background: rgba(255,255,255,0.1); color: #94a3b8; }
+  .pso-badge--child .pso-badge-status { background: rgba(255,255,255,0.07); color: #64748b; }
+  
+  .pso-badge--create {
+    background: rgba(56,189,248,0.08); color: #38bdf8; border: 1px dashed rgba(56,189,248,0.40);
+  }
+  .pso-badge--create svg { width: 12px; height: 12px; }
+  .pso-badge--create:hover {
+    background: rgba(56,189,248,0.16); border-color: rgba(56,189,248,0.7); border-style: solid;
+    transform: translateY(-1px); box-shadow: 0 3px 8px rgba(56,189,248,0.15);
+  }
+
+  body.gds-light-theme .pso-badge--root,
+  body:not(.gds-dark-theme) .pso-badge--root {
+    background: #eff6ff; color: #1d4ed8; border-color: rgba(37, 99, 235, 0.25);
+  }
+  body.gds-light-theme .pso-badge--root .pso-badge-letter,
+  body:not(.gds-dark-theme) .pso-badge--root .pso-badge-letter {
+    background: #2563eb; color: #ffffff;
+  }
+  body.gds-light-theme .pso-badge--root .pso-badge-status,
+  body:not(.gds-dark-theme) .pso-badge--root .pso-badge-status {
+    background: rgba(37, 99, 235, 0.12); color: #1d4ed8;
+  }
+  body.gds-light-theme .pso-badge--child,
+  body:not(.gds-dark-theme) .pso-badge--child {
+    background: #f8fafc; color: #475569; border-color: rgba(16, 32, 51, 0.12);
+  }
+  body.gds-light-theme .pso-badge--child:hover,
+  body:not(.gds-dark-theme) .pso-badge--child:hover {
+    background: #eff6ff; border-color: #2563eb; color: #2563eb;
+  }
+  body.gds-light-theme .pso-badge--child .pso-badge-letter,
+  body:not(.gds-dark-theme) .pso-badge--child .pso-badge-letter {
+    background: #e2e8f0; color: #475569;
+  }
+  body.gds-light-theme .pso-badge--create,
+  body:not(.gds-dark-theme) .pso-badge--create {
+    background: #f0fdf4; color: #16a34a; border-color: rgba(22, 163, 74, 0.35);
+  }
+
+  /* Badges */
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px;
+    border-radius: 6px; font-size: 11px; font-weight: 700;
+    border: 1px solid rgba(142, 197, 255, .20); background: rgba(47, 140, 255, .14); color: #9dbfdf;
+  }
+  .status-badge svg { width: 12px; height: 12px; }
+  .status-badge.is-approved { background: rgba(35, 197, 123, .14); color: #6fd9a6; border-color: rgba(35, 197, 123, .24); }
+  .status-badge.is-pending  { background: rgba(251, 188, 4, .14); color: #e6b94a; border-color: rgba(251, 188, 4, .24); }
+  .status-badge.is-review   { background: rgba(47, 140, 255, .14); color: #7db8f7; border-color: rgba(142, 197, 255, .22); }
+  .status-badge.is-rejected { background: rgba(220, 80, 96, .14); color: #e08090; border-color: rgba(220, 80, 96, .24); }
+
+  body.gds-light-theme .status-badge.is-approved,
+  body:not(.gds-dark-theme) .status-badge.is-approved { background: #ecfdf5; color: #047857; border-color: rgba(16, 185, 129, 0.25); }
+  body.gds-light-theme .status-badge.is-pending,
+  body:not(.gds-dark-theme) .status-badge.is-pending { background: #fffbeb; color: #b45309; border-color: rgba(245, 158, 11, 0.25); }
+  body.gds-light-theme .status-badge.is-review,
+  body:not(.gds-dark-theme) .status-badge.is-review { background: #eff6ff; color: #1d4ed8; border-color: rgba(37, 99, 235, 0.25); }
+  body.gds-light-theme .status-badge.is-rejected,
+  body:not(.gds-dark-theme) .status-badge.is-rejected { background: #fef2f2; color: #b91c1c; border-color: rgba(239, 68, 68, 0.25); }
+
+  .cot-badge {
+    display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px;
+    font-size: 11px; font-weight: 700;
+    background: rgba(35, 197, 123, .14); color: #6fd9a6; border: 1px solid rgba(35, 197, 123, .24);
+  }
+  .cot-badge svg { width: 12px; height: 12px; }
+  body.gds-light-theme .cot-badge,
+  body:not(.gds-dark-theme) .cot-badge {
+    background: #ecfdf5; color: #047857; border-color: rgba(16, 185, 129, 0.25);
+  }
+
+  .survey-quote-alert {
+    display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px;
+    border-radius: 6px; font-size: 11px; font-weight: 700;
+  }
+  .survey-quote-alert svg { width: 12px; height: 12px; }
+  .survey-quote-alert.is-green  { background: rgba(35, 197, 123, .14); color: #6fd9a6; border: 1px solid rgba(35, 197, 123, .24); }
+  .survey-quote-alert.is-yellow { background: rgba(251, 188, 4, .14); color: #e6b94a; border: 1px solid rgba(251, 188, 4, .24); }
+  .survey-quote-alert.is-red    { background: rgba(220, 80, 96, .14); color: #e08090; border: 1px solid rgba(220, 80, 96, .24); }
+
+  /* Empty state */
+  .project-empty { min-height: 240px; display: grid; place-items: center; padding: 32px; text-align: center; }
+
+  /* Mobile-only "Más" action toggle (hidden on desktop) */
+  .site-card-more-btn { display: none; }
+  .site-card-more-btn svg { transition: transform .18s ease; }
+  .site-card.is-mobile-expanded .site-card-more-btn svg { transform: rotate(180deg); }
+
+  /* Expand / collapse bar (shows first 5 by default) */
+  .survey-expand-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 22px 18px;
+    border-top: 1px solid rgba(142, 197, 255, .10);
+    background: rgba(10, 22, 40, .35);
+    flex-wrap: wrap;
+  }
+  body.gds-light-theme .survey-expand-bar,
+  body:not(.gds-dark-theme) .survey-expand-bar {
+    background: #f8fafc;
+    border-top: 1px solid rgba(16, 32, 51, 0.08);
+  }
+  .survey-expand-meta {
+    font-size: 12px;
+    font-weight: 600;
+    color: #8faec9;
+  }
+  body.gds-light-theme .survey-expand-meta,
+  body:not(.gds-dark-theme) .survey-expand-meta {
+    color: #64748b;
+  }
+  .survey-expand-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 0 16px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    border: 1px solid rgba(142, 197, 255, .28);
+    background: rgba(47, 140, 255, .14);
+    color: #93c5fd;
+    transition: all .15s ease;
+  }
+  .survey-expand-btn:hover {
+    background: rgba(47, 140, 255, .24);
+    border-color: rgba(142, 197, 255, .45);
+    color: #ffffff;
+  }
+  .survey-expand-btn svg {
+    width: 15px;
+    height: 15px;
+    transition: transform .18s ease;
+  }
+  .survey-expand-btn.is-expanded svg {
+    transform: rotate(180deg);
+  }
+  body.gds-light-theme .survey-expand-btn,
+  body:not(.gds-dark-theme) .survey-expand-btn {
+    background: #eff6ff;
+    border-color: rgba(37, 99, 235, 0.25);
+    color: #1d4ed8;
+  }
+  body.gds-light-theme .survey-expand-btn:hover,
+  body:not(.gds-dark-theme) .survey-expand-btn:hover {
+    background: #dbeafe;
+    border-color: rgba(37, 99, 235, 0.40);
+  }
+</style>
+{% endblock %}
+
+{% block extra_styles %}
+<style>
+  /* ══ OVERRIDE MÓVIL — Carga DESPUÉS de gds-dark.css ══════════
+     Garantiza que los estilos compactos de 56px no sean pisados.
+  ══════════════════════════════════════════════════════════════ */
+  @media (max-width: 768px) {
+    body.gds-dark-theme .project-home {
+      padding: 4px 0 16px !important;
+      background: #060d18 !important;
+    }
+    body.gds-light-theme .project-home,
+    body:not(.gds-dark-theme) .project-home {
+      padding: 4px 0 16px !important;
+      background: #f0f4f9 !important;
+    }
+    .project-home-shell { gap: 10px !important; }
+
+    /* Ocultar desktop, mostrar móvil */
+    .project-home-head,
+    .project-summary-grid { display: none !important; }
+    .mobile-module-surveys { display: block !important; margin-bottom: 4px !important; }
+
+    /* Panel sin decoración */
+    .project-list-panel {
+      border: none !important; background: transparent !important;
+      box-shadow: none !important; border-radius: 0 !important;
+    }
+    .project-list-head {
+      display: grid !important;
+      gap: 8px !important;
+      padding: 10px 12px 8px !important;
+      border: none !important;
+      background: transparent !important;
+    }
+    .project-list-icon { display: none !important; }
+    .project-list-title small { display: none !important; }
+    .project-list-title { min-width: 0 !important; }
+    .project-list-title h2 {
+      font-size: 16px !important;
+      font-weight: 900 !important;
+      color: #f8fbff !important;
+      max-width: 100% !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+    }
+    .project-list-actions {
+      width: 100% !important;
+      min-width: 0 !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 8px !important;
+    }
+    .survey-search-box {
+      flex: 1 1 auto !important;
+      width: auto !important;
+      min-width: 0 !important;
+    }
+    .survey-search-box input {
+      height: 38px !important;
+      border-radius: 10px !important;
+      font-size: 16px !important;
+    }
+    .project-count-pill {
+      flex: 0 0 auto !important;
+      min-height: 30px !important;
+      padding: 0 9px !important;
+      font-size: 10.5px !important;
+    }
+    .survey-filter-tabs {
+      padding: 6px 10px !important;
+      margin: 0 !important;
+      gap: 5px !important;
+      scrollbar-width: none !important;
+      -webkit-overflow-scrolling: touch !important;
+    }
+    .survey-filter-tabs::-webkit-scrollbar { display: none !important; }
+    .survey-tab-btn {
+      min-height: 30px !important;
+      padding: 4px 10px !important;
+      font-size: 11px !important;
+    }
+
+    /* Lista compacta y sin scroll interno atrapado */
+    .project-survey-list {
+      padding: 8px 10px !important;
+      gap: 8px !important;
+      max-height: none !important;
+      min-height: 80px !important;
+      overflow-y: visible !important;
+      overflow-x: hidden !important;
+    }
+
+    /* Tarjeta de Site Survey compacta en teléfono */
+    .site-card {
+      width: 100% !important;
+      min-width: 0 !important;
+      padding: 10px 12px !important;
+      gap: 7px !important;
+      border-radius: 12px !important;
+      box-shadow: 0 3px 10px rgba(16, 32, 51, .07) !important;
+    }
+    .site-card:hover { transform: none !important; }
+    .site-card-top {
+      position: relative !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 3px !important;
+    }
+    .site-card-headline {
+      gap: 0 !important;
+      width: 100% !important;
+    }
+    .site-card-icon { display: none !important; }
+    .site-card-title-group { min-width: 0 !important; flex: 1 !important; }
+    .site-card-badges {
+      gap: 5px !important;
+      margin-bottom: 3px !important;
+      padding-right: 88px !important;
+    }
+    .site-id-badge { font-size: 10px !important; padding: 1px 6px !important; }
+    .status-badge, .cot-badge, .survey-quote-alert {
+      font-size: 10px !important;
+      padding: 2px 6px !important;
+    }
+    .site-card-title { font-size: 14px !important; line-height: 1.25 !important; }
+    .site-card-title a {
+      display: block !important;
+      white-space: normal !important;
+      overflow: visible !important;
+      line-height: 1.25 !important;
+    }
+    .site-card-date {
+      position: absolute !important;
+      top: 1px !important;
+      right: 0 !important;
+      padding: 0 !important;
+      background: transparent !important;
+      border: none !important;
+      font-size: 10.5px !important;
+      gap: 4px !important;
+    }
+    .site-card-date svg { width: 12px !important; height: 12px !important; }
+
+    /* Meta compacta en 2 columnas sin etiquetas largas */
+    .site-card-meta-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 4px 10px !important;
+      padding: 6px 8px !important;
+      border-radius: 8px !important;
+    }
+    .site-meta-label { display: none !important; }
+    .site-meta-item {
+      font-size: 11px !important;
+      gap: 4px !important;
+      min-width: 0 !important;
+      align-items: center !important;
+    }
+    .site-meta-item svg { width: 12px !important; height: 12px !important; }
+    .site-meta-val {
+      min-width: 0 !important;
+      font-size: 11px !important;
+      line-height: 1.25 !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+
+    /* Footer compacto: 1 fila rápida + "Más" desplegable por tarjeta */
+    .site-card-footer {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      padding-top: 6px !important;
+      gap: 7px !important;
+    }
+    .site-options-strip {
+      display: none !important;
+      width: 100% !important;
+      overflow-x: auto !important;
+      flex-wrap: nowrap !important;
+      padding-bottom: 2px !important;
+    }
+    .site-card.is-mobile-expanded .site-options-strip {
+      display: flex !important;
+    }
+    .site-options-strip > * { flex: 0 0 auto !important; }
+
+    .site-actions-strip {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      gap: 6px !important;
+      width: 100% !important;
+    }
+    .btn-site-primary {
+      flex: 1 1 auto !important;
+      min-height: 34px !important;
+      height: 34px !important;
+      padding: 0 10px !important;
+      font-size: 11.5px !important;
+      justify-content: center !important;
+    }
+    .btn-site-tool {
+      flex: 0 0 auto !important;
+      min-height: 34px !important;
+      height: 34px !important;
+      padding: 0 9px !important;
+      font-size: 11px !important;
+    }
+    .site-mobile-secondary {
+      display: none !important;
+    }
+    .site-card.is-mobile-expanded .site-mobile-secondary {
+      display: inline-flex !important;
+    }
+    .site-card-more-btn {
+      display: inline-flex !important;
+    }
+
+    .survey-expand-bar {
+      padding: 10px 12px 12px !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      text-align: center !important;
+      gap: 7px !important;
+    }
+    .survey-expand-btn {
+      width: 100% !important;
+      min-height: 40px !important;
+    }
+
+    body.gds-light-theme .project-list-title h2,
+    body:not(.gds-dark-theme) .project-list-title h2 { color: #102033 !important; }
+    body.gds-light-theme .project-list-panel,
+    body:not(.gds-dark-theme) .project-list-panel { background: transparent !important; }
+    body.gds-light-theme .site-card,
+    body:not(.gds-dark-theme) .site-card { background: #ffffff !important; border-color: #dbe5ef !important; }
+    body.gds-light-theme .site-card-meta-grid,
+    body:not(.gds-dark-theme) .site-card-meta-grid { background: #f4f8fc !important; border-color: #dbe5ef !important; }
+    body.gds-light-theme .site-card-footer,
+    body:not(.gds-dark-theme) .site-card-footer { border-top-color: #dbe5ef !important; }
+    body.gds-light-theme .survey-search-box input,
+    body:not(.gds-dark-theme) .survey-search-box input { background: #ffffff !important; color: #102033 !important; border-color: #cbd8e5 !important; }
+
+    /* Encabezado móvil compacto */
+    .mobile-module-surveys .module-command-card {
+      display: grid !important;
+      gap: 9px !important;
+      padding: 12px !important;
+      border-radius: 14px !important;
+      overflow: hidden !important;
+    }
+    .mobile-module-surveys .mobile-command-top {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) 42px !important;
+      align-items: center !important;
+      gap: 10px !important;
+    }
+    .mobile-module-surveys .mobile-command-copy { min-width: 0 !important; }
+    .mobile-module-surveys .mobile-online-pill {
+      width: fit-content !important;
+      max-width: 100% !important;
+      margin-bottom: 4px !important;
+      padding: 3px 8px !important;
+      font-size: 9px !important;
+      letter-spacing: .06em !important;
+    }
+    .mobile-module-surveys .mobile-command-copy h2 {
+      margin: 0 !important;
+      font-size: 19px !important;
+      line-height: 1.08 !important;
+      letter-spacing: -.02em !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+    }
+    .mobile-module-surveys .mobile-command-copy p {
+      display: none !important;
+    }
+    .mobile-module-surveys .mobile-command-avatar {
+      width: 42px !important;
+      height: 42px !important;
+      display: grid !important;
+      place-items: center !important;
+      border-radius: 12px !important;
+      font-size: 17px !important;
+    }
+    .mobile-module-surveys .mobile-primary-action {
+      min-height: 42px !important;
+      padding: 8px 11px !important;
+      border-radius: 10px !important;
+    }
+    .mobile-module-surveys .mobile-primary-action strong { font-size: 12.5px !important; }
+    .mobile-module-surveys .mobile-primary-action small { display: none !important; }
+    .mobile-module-surveys .mobile-metrics-strip {
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 6px !important;
+      padding: 4px !important;
+    }
+    .mobile-module-surveys .mobile-metric {
+      min-width: 0 !important;
+      min-height: 38px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: center !important;
+      padding: 4px 5px !important;
+      border-radius: 8px !important;
+      text-align: center !important;
+    }
+    .mobile-module-surveys .mobile-metric strong { font-size: 15px !important; line-height: 1 !important; }
+    .mobile-module-surveys .mobile-metric span { margin-top: 2px !important; font-size: 8.5px !important; }
+
+    /* Composición clara en modo claro */
+    body.gds-light-theme .mobile-module-surveys,
+    body:not(.gds-dark-theme) .mobile-module-surveys {
+      min-height: 0 !important;
+      height: auto !important;
+    }
+    body.gds-light-theme .mobile-module-surveys .module-command-card,
+    body:not(.gds-dark-theme) .mobile-module-surveys .module-command-card {
+      min-height: 0 !important;
+      height: auto !important;
+      align-content: start !important;
+      padding: 12px !important;
+      gap: 9px !important;
+      border: 1px solid #c9dced !important;
+      border-radius: 14px !important;
+      background: linear-gradient(145deg, #ffffff 0%, #f4f8fc 100%) !important;
+      box-shadow: 0 6px 16px rgba(24, 54, 84, .08) !important;
+    }
+    body.gds-light-theme .mobile-module-surveys .mobile-online-pill,
+    body:not(.gds-dark-theme) .mobile-module-surveys .mobile-online-pill {
+      margin-bottom: 4px !important;
+      padding: 3px 8px !important;
+      color: #176b58 !important;
+      background: #e4f6ef !important;
+      border-color: #b9e5d6 !important;
+    }
+    body.gds-light-theme .mobile-module-surveys .mobile-command-copy h2,
+    body:not(.gds-dark-theme) .mobile-module-surveys .mobile-command-copy h2 {
+      color: #102033 !important;
+    }
+    body.gds-light-theme .mobile-module-surveys .mobile-command-avatar,
+    body:not(.gds-dark-theme) .mobile-module-surveys .mobile-command-avatar {
+      color: #1d5fc0 !important;
+      background: #e7f0ff !important;
+      border-color: #c4d9f6 !important;
+      box-shadow: none !important;
+    }
+    body.gds-light-theme .mobile-module-surveys .mobile-primary-action,
+    body:not(.gds-dark-theme) .mobile-module-surveys .mobile-primary-action {
+      min-height: 42px !important;
+      margin-top: 0 !important;
+      padding: 8px 11px !important;
+      color: #174a91 !important;
+      background: #edf5ff !important;
+      border-color: #c6ddf7 !important;
+      box-shadow: none !important;
+    }
+    body.gds-light-theme .mobile-module-surveys .mobile-primary-action strong,
+    body:not(.gds-dark-theme) .mobile-module-surveys .mobile-primary-action strong {
+      color: #174a91 !important;
+    }
+    body.gds-light-theme .mobile-module-surveys .mobile-metrics-strip,
+    body:not(.gds-dark-theme) .mobile-module-surveys .mobile-metrics-strip {
+      margin-top: 0 !important;
+      padding: 4px !important;
+      background: #eaf2fa !important;
+      border-color: #d5e3ef !important;
+    }
+    body.gds-light-theme .mobile-module-surveys .mobile-metric,
+    body:not(.gds-dark-theme) .mobile-module-surveys .mobile-metric {
+      min-height: 38px !important;
+      padding: 4px 5px !important;
+      background: #ffffff !important;
+      border: 1px solid #d9e5ef !important;
+    }
+    body.gds-light-theme .mobile-module-surveys .mobile-metric strong,
+    body:not(.gds-dark-theme) .mobile-module-surveys .mobile-metric strong { color: #102033 !important; }
+    body.gds-light-theme .mobile-module-surveys .mobile-metric span,
+    body:not(.gds-dark-theme) .mobile-module-surveys .mobile-metric span { color: #647b91 !important; }
+
+    body.gds-light-theme .project-list-panel,
+    body:not(.gds-dark-theme) .project-list-panel {
+      overflow: hidden !important;
+      border: 1px solid #d4e0eb !important;
+      border-radius: 14px !important;
+      background: #ffffff !important;
+      box-shadow: 0 6px 18px rgba(24, 54, 84, .06) !important;
+    }
+    body.gds-light-theme .project-list-head,
+    body:not(.gds-dark-theme) .project-list-head {
+      padding: 10px 12px 8px !important;
+      background: #f7fafd !important;
+      border-bottom-color: #e0e8f0 !important;
+    }
+    body.gds-light-theme .project-list-title h2,
+    body:not(.gds-dark-theme) .project-list-title h2 { font-size: 15.5px !important; }
+    body.gds-light-theme .project-list-actions,
+    body:not(.gds-dark-theme) .project-list-actions { gap: 7px !important; }
+    body.gds-light-theme .survey-search-box input,
+    body:not(.gds-dark-theme) .survey-search-box input {
+      height: 38px !important;
+      background: #ffffff !important;
+      border-color: #cbd9e6 !important;
+      box-shadow: 0 2px 6px rgba(24, 54, 84, .04) !important;
+    }
+    body.gds-light-theme .survey-filter-tabs,
+    body:not(.gds-dark-theme) .survey-filter-tabs {
+      padding: 6px 10px !important;
+      background: #ffffff !important;
+      border-bottom-color: #e0e8f0 !important;
+    }
+    body.gds-light-theme .project-survey-list,
+    body:not(.gds-dark-theme) .project-survey-list {
+      padding: 8px 10px !important;
+      background: #f3f7fb !important;
+    }
+    body.gds-light-theme .site-card,
+    body:not(.gds-dark-theme) .site-card {
+      gap: 7px !important;
+      padding: 10px 12px !important;
+      border-radius: 12px !important;
+      box-shadow: 0 3px 10px rgba(24, 54, 84, .06) !important;
+    }
+  }
+
+  @media (max-width: 390px) {
+    .mobile-module-surveys .module-command-card { padding: 10px !important; }
+    .mobile-module-surveys .mobile-command-copy h2 { font-size: 18px !important; }
+    .mobile-module-surveys .mobile-command-avatar { width: 38px !important; height: 38px !important; }
+    .site-card-badges { padding-right: 82px !important; }
+    .site-card-meta-grid { gap: 4px 6px !important; padding: 6px 7px !important; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="project-home {% if user.role == 'cotizadores' %}project-home-cotizador{% endif %}">
+  <div class="project-home-shell">
+
+    {# ── TARJETA MÓVIL (Solo < 768px) ─── #}
+    <section class="mobile-module-home mobile-module-surveys" aria-label="Resumen movil de site surveys">
+      <div class="mobile-command-card module-command-card">
+        <div class="mobile-command-top">
+          <div class="mobile-command-copy">
+            <span class="mobile-online-pill">
+              <i data-lucide="scan-search" style="width:12px;height:12px;"></i>
+              {% if user.role == 'cotizadores' %}Cotizador{% else %}Levantamientos{% endif %}
+            </span>
+            <h2>{% if user.role == 'cotizadores' %}Sites para cotizar{% else %}Site Surveys{% endif %}</h2>
+            <p>{% if user.role == 'cotizadores' %}Propuestas economicas pendientes{% else %}Seguimiento técnico de campo{% endif %}</p>
+          </div>
+          <div class="mobile-command-avatar">{{ surveys_count }}</div>
+        </div>
+        {% if user.role == 'admin' or user.role == 'proyectistas' or user.role == 'proyectista' %}
+          <a href="{% url 'site_survey.create' %}" class="mobile-primary-action">
+            <span>
+              <strong>Nuevo survey</strong>
+              <small>Captura datos, evidencias y alcance técnico.</small>
+            </span>
+            <i data-lucide="plus" style="width:20px;height:20px;"></i>
+          </a>
+        {% endif %}
+        <div class="mobile-metrics-strip">
+          <div class="mobile-metric"><strong>{{ surveys_count }}</strong><span>Total</span></div>
+          <div class="mobile-metric"><strong>{{ surveys|length }}</strong><span>Proceso</span></div>
+          <div class="mobile-metric"><strong>{{ surveys_count }}</strong><span>Registros</span></div>
+        </div>
+      </div>
+    </section>
+
+    {# ── BANNER HERO (Solo Desktop) ──────────────────────────── #}
+    <header class="project-home-head">
+      <div class="project-hero-copy">
+        <span class="project-home-kicker">
+          <i data-lucide="scan-search" style="width:16px;height:16px;"></i>
+          {% if user.role == 'cotizadores' %}Cotizador{% else %}Site Surveys{% endif %}
+        </span>
+        <h1 class="project-home-title">{% if user.role == 'cotizadores' %}Sites para cotizar{% else %}Mis Site Surveys{% endif %}</h1>
+        <p class="project-home-subtitle">
+          {% if user.role == 'cotizadores' %}
+            Revisa los levantamientos aprobados, consulta su informacion tecnica y sube la propuesta economica correspondiente.
+          {% else %}
+            Da seguimiento a levantamientos, evidencias, estados y documentos para cotizar o reportar sin perder contexto.
+          {% endif %}
+        </p>
+      </div>
+      <aside class="project-hero-side">
+        {% if user.role == 'admin' or user.role == 'proyectistas' or user.role == 'proyectista' %}
+          <a href="{% url 'site_survey.create' %}" class="project-create-btn">
+            <i data-lucide="plus"></i> Nuevo Survey
+          </a>
+        {% endif %}
+        <div class="project-hero-note">
+          <small>Total registrados</small>
+          <strong>{{ surveys_count }}</strong>
+          <span>{% if user.role == 'cotizadores' %}Levantamiento{{ surveys_count|pluralize:"s" }} disponible{{ surveys_count|pluralize:"s" }} para tu flujo.{% else %}Survey{{ surveys_count|pluralize:"s" }} en el sistema.{% endif %}</span>
+        </div>
+      </aside>
+    </header>
+
+    {# ── KPI CARDS (Solo Desktop) ───────────────────────────── #}
+    <section class="project-summary-grid" aria-label="Resumen de site surveys">
+      <article class="project-summary-card">
+        <span class="project-summary-icon"><i data-lucide="scan-search" style="width:23px;height:23px;"></i></span>
+        <div><strong>{{ surveys_count }}</strong><span>{% if user.role == 'cotizadores' %}Asignados{% else %}Total Surveys{% endif %}</span></div>
+      </article>
+      <article class="project-summary-card">
+        <span class="project-summary-icon"><i data-lucide="clock" style="width:23px;height:23px;"></i></span>
+        <div><strong>{{ surveys|length }}</strong><span>{% if user.role == 'cotizadores' %}Por revisar{% else %}En Proceso{% endif %}</span></div>
+      </article>
+      <article class="project-summary-card">
+        <span class="project-summary-icon"><i data-lucide="check-circle" style="width:23px;height:23px;"></i></span>
+        <div><strong>{{ surveys_count }}</strong><span>{% if user.role == 'cotizadores' %}Disponibles{% else %}Registrados{% endif %}</span></div>
+      </article>
+    </section>
+
+    {# ── LISTA DE SURVEYS MODERNA ───────────────────────────── #}
+    <section class="project-list-panel">
+      <!-- Panel Header with Search & Filter -->
+      <div class="project-list-head">
+        <div class="project-list-title">
+          <div class="project-list-icon">
+            <i data-lucide="clipboard-list"></i>
+          </div>
+          <div>
+            <h2>{% if user.role == 'cotizadores' %}Levantamientos para Cotización{% else %}Levantamientos Técnicos{% endif %}</h2>
+            <small>{% if user.role == 'cotizadores' %}Revisa información técnica o sube propuesta económica{% else %}Consulta, edita y da seguimiento a tus site surveys{% endif %}</small>
+          </div>
+        </div>
+        
+        <div class="project-list-actions">
+          <div class="survey-search-box">
+            <i data-lucide="search" class="survey-search-icon"></i>
+            <input type="text" id="surveySearchInput" placeholder="Buscar por cliente, título, ciudad, #ID..." autocomplete="off">
+            <button type="button" id="surveySearchClear" class="survey-search-clear" title="Limpiar búsqueda">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+          <span class="project-count-pill" id="surveyCountBadge">{{ surveys_count }} registro(s)</span>
+        </div>
+      </div>
+
+      <!-- Quick Filter Tabs -->
+      <div class="survey-filter-tabs">
+        <button type="button" class="survey-tab-btn active" data-filter="all">Todos ({{ surveys_count }})</button>
+        <button type="button" class="survey-tab-btn" data-filter="validado">Validados</button>
+        <button type="button" class="survey-tab-btn" data-filter="revision">En Revisión</button>
+        <button type="button" class="survey-tab-btn" data-filter="apto">Aptos para Cotizar</button>
+        <button type="button" class="survey-tab-btn" data-filter="borrador">Borradores</button>
+      </div>
+
+      <div class="project-survey-list" id="surveyCardList">
+        {% for survey in surveys %}
+          {% if user.role == 'admin' or user.name == survey.proyectista or user.name == survey.elaboro_nombre %}
+            {% url 'site_survey.edit' survey.id as survey_href %}
+          {% else %}
+            {% url 'site_survey.export.pdf' survey.id as survey_href %}
+          {% endif %}
+
+          <article class="site-card status-{{ survey.status }}" data-status="{{ survey.status }}" data-href="{{ survey_href }}" data-search="{{ survey.titulo_proyecto|default:'' }} {{ survey.cliente_nombre|default:'' }} {{ survey.ciudad|default:'' }} #{{ survey.id }}">
+            <!-- Card Top Header -->
+            <div class="site-card-top">
+              <div class="site-card-headline">
+                <div class="site-card-icon is-{{ survey.status }}">
+                  <i data-lucide="clipboard-list"></i>
+                </div>
+                <div class="site-card-title-group">
+                  <div class="site-card-badges">
+                    <span class="site-id-badge">#{{ survey.id }}</span>
+                    {% if survey.status == 'validado' %}
+                      <span class="status-badge is-approved"><i data-lucide="check-circle-2"></i> Validado</span>
+                    {% elif survey.status == 'revision' %}
+                      <span class="status-badge is-pending"><i data-lucide="clock"></i> En Revisión</span>
+                    {% elif survey.status == 'apto' %}
+                      <span class="status-badge is-review"><i data-lucide="check"></i> Apto para Cotizar</span>
+                    {% elif survey.status == 'rechazado' %}
+                      <span class="status-badge is-rejected"><i data-lucide="alert-circle"></i> Cambios Solicitados</span>
+                    {% else %}
+                      <span class="status-badge"><i data-lucide="file-edit"></i> Borrador</span>
+                    {% endif %}
+
+                    {% if survey.cotizaciones.count > 0 %}
+                      <span class="cot-badge">
+                        <i data-lucide="file-spreadsheet"></i> {{ survey.cotizaciones.count }} Cot.
+                      </span>
+                    {% endif %}
+
+                    {% if survey.status == 'apto' and survey.cotizaciones.count == 0 %}
+                      <span class="survey-quote-alert is-{{ survey.quote_alert_level }}">
+                        <i data-lucide="{% if survey.quote_alert_level == 'red' %}alarm-clock{% elif survey.quote_alert_level == 'yellow' %}clock-3{% else %}check-circle-2{% endif %}"></i>
+                        {{ survey.quote_alert_label }}
+                      </span>
+                    {% endif %}
+                  </div>
+                  <h3 class="site-card-title">
+                    <a href="{{ survey_href }}">{{ survey.titulo_proyecto|default:survey.cliente_nombre|default:"Site Survey sin título" }}</a>
+                  </h3>
+                </div>
+              </div>
+
+              <div class="site-card-date">
+                <i data-lucide="calendar"></i>
+                <span>{{ survey.fecha|date:"j M Y"|default:"Sin fecha" }}</span>
+              </div>
+            </div>
+
+            <!-- Card Meta Info Grid -->
+            <div class="site-card-meta-grid">
+              <div class="site-meta-item">
+                <i data-lucide="building-2"></i>
+                <span class="site-meta-label">Cliente:</span>
+                <strong class="site-meta-val">{{ survey.cliente_nombre|default:"Sin cliente registrado" }}</strong>
+              </div>
+              {% if survey.ciudad %}
+                <div class="site-meta-item">
+                  <i data-lucide="map-pin"></i>
+                  <span class="site-meta-label">Ubicación:</span>
+                  <strong class="site-meta-val">{{ survey.ciudad }}</strong>
+                </div>
+              {% endif %}
+              {% if survey.proyectista or survey.elaboro_nombre %}
+                <div class="site-meta-item">
+                  <i data-lucide="user"></i>
+                  <span class="site-meta-label">Elaboró:</span>
+                  <strong class="site-meta-val">{{ survey.proyectista|default:survey.elaboro_nombre }}</strong>
+                </div>
+              {% endif %}
+              <div class="site-meta-item">
+                <i data-lucide="clock-4"></i>
+                <span class="site-meta-label">Actualizado:</span>
+                <strong class="site-meta-val">hace {{ survey.updated_at|timesince }}</strong>
+              </div>
+            </div>
+
+            <!-- Card Footer: Variants & Action Buttons -->
+            <div class="site-card-footer">
+              <div class="site-options-strip">
+                <span class="pso-label"><i data-lucide="layers"></i> Opciones:</span>
+                <a href="{% url 'site_survey.edit' survey.id %}" class="pso-badge pso-badge--root" title="Opción {{ survey.opcion }}">
+                  <span class="pso-badge-letter">{{ survey.opcion }}</span>
+                  <span>{{ survey.opcion_label }}</span>
+                  <span class="pso-badge-status">{{ survey.status_label }}</span>
+                </a>
+                {% for child in survey.opciones_hijas.all %}
+                  <a href="{% url 'site_survey.edit' child.id %}" class="pso-badge pso-badge--child" title="Opción {{ child.opcion }}">
+                    <span class="pso-badge-letter">{{ child.opcion }}</span>
+                    <span>{{ child.opcion_label }}</span>
+                    <span class="pso-badge-status">{{ child.status_label }}</span>
+                  </a>
+                {% endfor %}
+                {% if survey.next_available_option and user.role != 'cotizadores' %}
+                  <a href="{% url 'site_survey.createVariant' survey.id %}" class="pso-badge pso-badge--create" title="Crear Opción {{ survey.next_available_option }}">
+                    <i data-lucide="plus"></i> Opción {{ survey.next_available_option }}
+                  </a>
+                {% endif %}
+              </div>
+
+              <div class="site-actions-strip">
+                {% if user.role == 'cotizadores' %}
+                  {% if survey.status == 'apto' %}
+                    <a href="{% url 'cotizaciones.create' %}?site_survey_id={{ survey.id }}" class="btn-site-primary">
+                      <i data-lucide="upload-cloud"></i> Subir cotización
+                    </a>
+                  {% endif %}
+                {% else %}
+                  <a href="{{ survey_href }}" class="btn-site-primary">
+                    <i data-lucide="edit-3"></i> Abrir Survey
+                  </a>
+                {% endif %}
+
+                <a href="{% url 'site_survey.export.pdf' survey.id %}#toolbar=0" target="_blank" class="btn-site-tool" title="Exportar a PDF">
+                  <i data-lucide="file-text"></i> PDF
+                </a>
+                <a href="{% url 'site_survey.export.word' survey.id %}" class="btn-site-tool site-mobile-secondary" title="Exportar a Word">
+                  <i data-lucide="file-type-2"></i> Word
+                </a>
+                <a href="{% url 'site_survey.export.json' survey.id %}" class="btn-site-tool site-mobile-secondary" title="Descargar JSON para importar en otro sistema">
+                  <i data-lucide="braces"></i> JSON
+                </a>
+                {% if user.role == 'admin' or user.role == 'tecnicos' or user.role == 'tecnico' or user.role == 'soporte_tecnico' %}
+                  <a href="{% url 'reportes.create' %}?site_survey_id={{ survey.id }}" class="btn-site-tool btn-site-tool--report site-mobile-secondary" title="Generar Reporte Técnico">
+                    <i data-lucide="file-plus-2"></i> Reporte
+                  </a>
+                {% endif %}
+                {% if user.role == 'admin' %}
+                  <form method="POST" action="{% url 'site_survey.destroy' survey.id %}" onsubmit="return confirm('¿Seguro que deseas eliminar este Site Survey? Se borrarán sus fotos y diagramas.')" class="site-delete-form site-mobile-secondary">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-site-tool btn-site-tool--danger" title="Eliminar survey">
+                      <i data-lucide="trash-2"></i>
+                    </button>
+                  </form>
+                {% endif %}
+                <button type="button" class="btn-site-tool site-card-more-btn" aria-expanded="false" title="Ver opciones y más acciones">
+                  <span class="site-more-label">Más</span>
+                  <i data-lucide="chevron-down"></i>
+                </button>
+              </div>
+            </div>
+          </article>
+        {% empty %}
+          <div class="project-empty">
+            <div>
+              <i data-lucide="inbox" style="width:40px;height:40px;margin:0 auto 12px;opacity:.4;display:block;"></i>
+              <h3 style="color:var(--text, #0f172a);font-size:18px;font-weight:900;margin:0 0 6px;">Sin levantamientos registrados</h3>
+              <p style="color:var(--muted, #64748b);font-size:13px;margin:0 0 16px;">Aún no hay site surveys en el sistema.</p>
+              {% if user.role == 'admin' or user.role == 'proyectistas' or user.role == 'proyectista' %}
+                <a href="{% url 'site_survey.create' %}" class="project-create-btn">
+                  <i data-lucide="plus"></i> Crear primer survey
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+        <div id="surveyFilterEmpty" class="project-empty" style="display:none;">
+          <div>
+            <i data-lucide="search-x" style="width:40px;height:40px;margin:0 auto 12px;opacity:.4;display:block;"></i>
+            <h3 style="font-size:17px;font-weight:800;margin:0 0 6px;">Sin resultados encontrados</h3>
+            <p style="color:var(--muted, #64748b);font-size:13px;margin:0 0 14px;">No hay levantamientos que coincidan con los filtros aplicados.</p>
+            <button type="button" id="surveyResetFilters" class="btn-site-primary" style="margin:0 auto;">Restablecer filtros</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="surveyExpandBar" class="survey-expand-bar" style="display:none;">
+        <span id="surveyExpandMeta" class="survey-expand-meta"></span>
+        <button type="button" id="surveyExpandBtn" class="survey-expand-btn" aria-expanded="false">
+          <span id="surveyExpandBtnText">Ver todos</span>
+          <i data-lucide="chevron-down"></i>
+        </button>
+      </div>
+    </section>
+
+  </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const INITIAL_VISIBLE_COUNT = 5;
+    const searchInput = document.getElementById('surveySearchInput');
+    const searchClear = document.getElementById('surveySearchClear');
+    const tabButtons = document.querySelectorAll('.survey-tab-btn');
+    const cards = Array.from(document.querySelectorAll('#surveyCardList .site-card'));
+    const countBadge = document.getElementById('surveyCountBadge');
+    const emptyState = document.getElementById('surveyFilterEmpty');
+    const resetBtn = document.getElementById('surveyResetFilters');
+    const expandBar = document.getElementById('surveyExpandBar');
+    const expandMeta = document.getElementById('surveyExpandMeta');
+    const expandBtn = document.getElementById('surveyExpandBtn');
+    const expandBtnText = document.getElementById('surveyExpandBtnText');
+    const listPanel = document.querySelector('.project-list-panel');
+
+    let currentFilter = 'all';
+    let isListExpanded = false;
+
+    function filterSurveys() {
+      const q = (searchInput ? searchInput.value : '').toLowerCase().trim();
+      const matchedCards = [];
+
+      cards.forEach(card => {
+        card.style.display = 'none';
+        const searchText = (card.getAttribute('data-search') || '').toLowerCase();
+        const status = (card.getAttribute('data-status') || '').toLowerCase();
+
+        const matchesQuery = !q || searchText.includes(q);
+        const matchesStatus = currentFilter === 'all' || status === currentFilter;
+
+        if (matchesQuery && matchesStatus) {
+          matchedCards.push(card);
+        }
+      });
+
+      const hasMoreThanLimit = matchedCards.length > INITIAL_VISIBLE_COUNT;
+      const limit = (!isListExpanded && hasMoreThanLimit) ? INITIAL_VISIBLE_COUNT : matchedCards.length;
+
+      for (let i = 0; i < limit; i++) {
+        matchedCards[i].style.display = 'flex';
+      }
+
+      if (countBadge) {
+        countBadge.textContent = matchedCards.length + (matchedCards.length === 1 ? ' registro' : ' registros');
+      }
+
+      if (expandBar && expandMeta && expandBtn && expandBtnText) {
+        if (hasMoreThanLimit) {
+          const remaining = matchedCards.length - INITIAL_VISIBLE_COUNT;
+          expandBar.style.display = 'flex';
+          expandBtn.classList.toggle('is-expanded', isListExpanded);
+          expandBtn.setAttribute('aria-expanded', isListExpanded ? 'true' : 'false');
+          if (isListExpanded) {
+            expandMeta.textContent = 'Mostrando todos (' + matchedCards.length + ' levantamientos)';
+            expandBtnText.textContent = 'Mostrar solo los primeros ' + INITIAL_VISIBLE_COUNT;
+          } else {
+            expandMeta.textContent = 'Mostrando ' + INITIAL_VISIBLE_COUNT + ' de ' + matchedCards.length + ' levantamientos';
+            expandBtnText.textContent = 'Ver ' + remaining + ' más (' + matchedCards.length + ' en total)';
+          }
+        } else {
+          expandBar.style.display = 'none';
+        }
+      }
+
+      if (emptyState) {
+        emptyState.style.display = (matchedCards.length === 0 && cards.length > 0) ? 'grid' : 'none';
+      }
+
+      if (searchClear && searchInput) {
+        searchClear.style.display = searchInput.value ? 'block' : 'none';
+      }
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener('input', filterSurveys);
+    }
+
+    if (searchClear && searchInput) {
+      searchClear.addEventListener('click', function() {
+        searchInput.value = '';
+        this.style.display = 'none';
+        filterSurveys();
+      });
+    }
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', function() {
+        tabButtons.forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        currentFilter = this.getAttribute('data-filter') || 'all';
+        isListExpanded = false;
+        filterSurveys();
+      });
+    });
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function() {
+        if (searchInput) searchInput.value = '';
+        currentFilter = 'all';
+        isListExpanded = false;
+        tabButtons.forEach(b => b.classList.toggle('active', b.getAttribute('data-filter') === 'all'));
+        filterSurveys();
+      });
+    }
+
+    if (expandBtn) {
+      expandBtn.addEventListener('click', function() {
+        const wasExpanded = isListExpanded;
+        isListExpanded = !isListExpanded;
+        filterSurveys();
+        if (wasExpanded && listPanel) {
+          listPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    }
+
+    document.querySelectorAll('.site-card-more-btn').forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        const card = this.closest('.site-card');
+        if (!card) return;
+        const expanded = card.classList.toggle('is-mobile-expanded');
+        this.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        const label = this.querySelector('.site-more-label');
+        if (label) label.textContent = expanded ? 'Menos' : 'Más';
+      });
+    });
+
+    // Make card background clickable while preserving individual action buttons
+    cards.forEach(card => {
+      card.addEventListener('click', function(e) {
+        if (e.target.closest('a, button, form, input')) return;
+        const href = card.getAttribute('data-href');
+        if (href) window.location.href = href;
+      });
+    });
+
+    filterSurveys();
+
+    if (window.lucide) {
+      lucide.createIcons();
+    }
+  });
+</script>
+{% endblock %}

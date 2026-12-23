@@ -1,0 +1,2185 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+
+{% block title %}Nuevo Reporte | GDS{% endblock %}
+{% block header_title %}Creación de Reporte{% endblock %}
+{% block header_subtitle %}Servicios › Registro Técnico{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{% static 'css/reportes-create.css' %}?v=20261208-photo-card-spacing-v2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════════════════════
+   GDS · REPORTE CREATE · GOOGLE MATERIAL 3 DESIGN SYSTEM
+   Full Light & Dark Mode Compatibility (body.gds-dark-theme)
+══════════════════════════════════════════════════════════════ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+/* ── Light Mode Base Variables ──────────────────────────── */
+body:not(.gds-dark-theme) {
+  --g-bg:         #f8fafc;
+  --g-surface:    #ffffff;
+  --g-surface-2:  #f1f5f9;
+  --g-border:     #e2e8f0;
+  --g-primary:    #1a73e8;
+  --g-primary-dk: #1558b0;
+  --g-text:       #0f172a;
+  --g-text-sub:   #64748b;
+  --g-text-muted: #94a3b8;
+  --g-blue-bg:    #e8f0fe;
+  --g-green-bg:   #e6f4ea;
+  --g-yellow-bg:  #fef7e0;
+  --g-red-bg:     #fce8e6;
+  --g-radius:     16px;
+  --g-radius-lg:  16px;
+  --g-radius-md:  12px;
+  --g-radius-sm:  8px;
+  --g-shadow:     0 4px 12px rgba(15,23,42,.06), 0 1px 2px rgba(15,23,42,.04);
+  --g-shadow-1:   0 4px 12px rgba(15,23,42,.08);
+  --g-shadow-2:   0 8px 24px rgba(15,23,42,.10);
+  background: var(--g-bg) !important;
+  font-family: 'Plus Jakarta Sans', -apple-system, sans-serif !important;
+  color: var(--g-text) !important;
+}
+
+.g-shell {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 0 0 80px;
+}
+
+.g-layout {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 256px;
+  gap: 20px;
+  align-items: start;
+}
+
+/* ── Dashboard Command Bar Header ───────────────────────── */
+.g-dash-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  padding: 24px 30px;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
+  position: relative;
+  overflow: hidden;
+}
+
+.g-dash-header::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 5px;
+  background: linear-gradient(180deg, var(--g-primary, #1a73e8) 0%, #0ea5e9 100%);
+  border-radius: 20px 0 0 20px;
+}
+
+.g-dash-header::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 80% at 0% 50%, rgba(26, 115, 232, 0.05) 0%, transparent 65%),
+    radial-gradient(ellipse 45% 60% at 100% 0%, rgba(14, 165, 233, 0.04) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.g-dash-welcome {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.g-dash-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #1a73e8 0%, #0284c7 100%);
+  color: #ffffff;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 6px 16px rgba(26, 115, 232, 0.32);
+}
+
+.g-dash-title h1 {
+  font-size: 22px;
+  font-weight: 850;
+  color: #0f172a;
+  margin: 0 0 5px;
+  letter-spacing: -0.4px;
+  line-height: 1.2;
+}
+
+.g-dash-title p {
+  font-size: 13px;
+  color: #64748b;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.g-breadcrumb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 11px;
+  border-radius: 50px;
+  background: rgba(26, 115, 232, 0.08);
+  color: #1a73e8;
+  border: 1px solid rgba(26, 115, 232, 0.22);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+.g-dash-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* ── Hero Steps — Light Mode & Responsive ── */
+.report-hero-steps {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 4px 6px;
+}
+
+.report-hero-steps span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: default;
+}
+
+.report-hero-steps span svg,
+.report-hero-steps span i {
+  color: #1a73e8;
+  stroke: #1a73e8;
+  stroke-width: 2.2;
+}
+
+.report-hero-steps span:hover {
+  transform: translateY(-1px);
+  border-color: #cbd5e1;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  color: #0f172a;
+}
+
+/* ── Progress Pill ──────────────────────────────────────── */
+.g-progress-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 6px 14px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+}
+
+.g-progress-ring {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+}
+
+.g-progress-ring circle {
+  fill: none;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.g-progress-ring .track { stroke: #e2e8f0; }
+.g-progress-ring .fill  {
+  stroke: var(--g-primary, #1a73e8);
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transform-origin: center;
+  transform: rotate(-90deg);
+  transition: stroke-dashoffset 0.4s ease;
+}
+
+.g-progress-label {
+  font-size: 13px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+}
+
+/* ── Preload Banner ─────────────────────────────────────── */
+.g-preload-banner {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+
+.g-preload-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: rgba(26, 115, 232, 0.09);
+  border: 1px solid rgba(26, 115, 232, 0.2);
+  color: #1a73e8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.g-preload-text { flex: 1; min-width: 180px; }
+.g-preload-text strong { font-size: 13px; font-weight: 750; color: #1e293b; display: block; margin-bottom: 2px; }
+.g-preload-text span   { font-size: 12px; color: #64748b; }
+
+.g-preload-select {
+  flex: 1;
+  min-width: 260px;
+  max-width: 420px;
+  height: 40px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  font-size: 13px;
+  font-family: inherit;
+  font-weight: 500;
+  color: #1e293b;
+  padding: 0 12px;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.g-preload-select:focus {
+  border-color: #1a73e8;
+  box-shadow: 0 0 0 3px rgba(26,115,232,.15);
+}
+
+/* ── Section Card ───────────────────────────────────────── */
+.g-section {
+  background: var(--g-surface);
+  border: 1px solid var(--g-border);
+  border-radius: var(--g-radius-lg);
+  margin-bottom: 16px;
+  overflow: hidden;
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+.g-section:hover {
+  box-shadow: var(--g-shadow-1);
+  border-color: #cbd5e1;
+}
+
+/* ── Section Header ─────────────────────────────────────── */
+.g-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px 16px;
+  border-bottom: 1px solid #f1f5f9;
+  gap: 16px;
+  background: var(--g-surface);
+}
+
+.g-sec-head-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.g-sec-step {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--g-primary);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(26,115,232,.35);
+}
+
+.g-sec-step.optional {
+  background: #f1f5f9;
+  color: var(--g-text-sub);
+  box-shadow: none;
+}
+
+.g-sec-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--g-text);
+  margin: 0 0 2px;
+}
+
+.g-sec-sub {
+  font-size: 12.5px;
+  color: var(--g-text-sub);
+  margin: 0;
+}
+
+.g-chip {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  padding: 3px 10px;
+  border-radius: 50px;
+}
+.g-chip-req { background: var(--g-blue-bg); color: var(--g-primary); border: 1px solid #c5d6f9; }
+.g-chip-opt { background: #f1f5f9; color: var(--g-text-sub); border: 1px solid var(--g-border); }
+
+/* ── Section Body ───────────────────────────────────────── */
+.g-sec-body { padding: 20px 24px; }
+
+/* ── Outlined Text Fields ───────────────────────────────── */
+.g-field {
+  position: relative;
+  margin-bottom: 20px;
+}
+.g-field:last-child { margin-bottom: 0; }
+
+.g-field label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--g-text-sub);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+
+.g-field label .req { color: #d93025; margin-left: 2px; }
+
+.g-input,
+.g-select,
+.g-textarea {
+  width: 100%;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--g-text);
+  background: var(--g-surface);
+  border: 1.5px solid var(--g-border);
+  border-radius: var(--g-radius-sm);
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+  line-height: 1.5;
+}
+.g-textarea { min-height: 100px; resize: vertical; }
+.g-input::placeholder, .g-textarea::placeholder { color: var(--g-text-muted); }
+.g-input:hover, .g-select:hover, .g-textarea:hover { border-color: #adb3ba; }
+.g-input:focus, .g-select:focus, .g-textarea:focus {
+  border-color: var(--g-primary);
+  box-shadow: 0 0 0 3px rgba(26,115,232,.15);
+}
+
+.g-helper {
+  font-size: 11.5px;
+  color: var(--g-text-sub);
+  margin: 4px 0 0;
+}
+
+/* ── Grids ──────────────────────────────────────────────── */
+.g-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 20px; }
+.g-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+.g-grid-2:last-child, .g-grid-3:last-child { margin-bottom: 0; }
+.g-grid-2 > .g-field, .g-grid-3 > .g-field { margin-bottom: 0; }
+
+/* ── AI Inline Actions ──────────────────────────────────── */
+.g-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.g-ai-actions { display: flex; gap: 6px; }
+.g-ai-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-family: inherit;
+  border-radius: 50px;
+  border: 1px solid #c5d6f9;
+  background: var(--g-blue-bg);
+  color: var(--g-primary);
+  cursor: pointer;
+  transition: filter .15s;
+}
+.g-ai-btn:hover { filter: brightness(0.96); }
+
+/* ── Visita Day Row ─────────────────────────────────────── */
+.g-day-row {
+  border: 1px solid var(--g-border);
+  border-radius: var(--g-radius-md);
+  padding: 16px 18px;
+  margin-bottom: 10px;
+  background: var(--g-surface);
+}
+.g-day-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #f1f5f9;
+}
+.g-day-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--g-text-sub);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.g-add-day-btn {
+  width: 100%;
+  height: 40px;
+  background: transparent;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: var(--g-radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--g-primary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background .15s, border-color .15s;
+}
+.g-add-day-btn:hover { background: var(--g-blue-bg); border-color: var(--g-primary); }
+
+/* ── Segmented Control ──────────────────────────────────── */
+.g-seg {
+  display: inline-flex;
+  background: #e2e8f0;
+  border-radius: 50px;
+  padding: 4px;
+  gap: 4px;
+  border: 1px solid var(--g-border);
+}
+.g-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 20px;
+  border-radius: 50px;
+  border: none;
+  font-size: 13.5px;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--g-text-sub);
+  background: transparent;
+  cursor: pointer;
+  transition: all .2s;
+}
+.g-seg-btn.active {
+  background: var(--g-surface);
+  color: var(--g-primary);
+  box-shadow: 0 2px 6px rgba(15,23,42,.08);
+}
+
+/* ── GPS Button ─────────────────────────────────────────── */
+.g-gps-btn {
+  width: 100%;
+  height: 40px;
+  background: transparent;
+  border: 1.5px solid var(--g-border);
+  border-radius: var(--g-radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--g-primary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+  transition: background .15s, border-color .15s;
+}
+.g-gps-btn:hover { background: var(--g-blue-bg); border-color: var(--g-primary); }
+
+/* ── Personnel Picker Button ────────────────────────────── */
+.g-picker-btn {
+  width: 100%;
+  height: 42px;
+  background: var(--g-surface);
+  border: 1.5px solid var(--g-border);
+  border-radius: var(--g-radius-sm);
+  font-size: 14px;
+  font-weight: 400;
+  font-family: inherit;
+  color: var(--g-text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  transition: border-color .15s;
+}
+.g-picker-btn:hover { border-color: #adb3ba; }
+
+/* ── Materials ──────────────────────────────────────────── */
+.g-mat-row { display: flex; gap: 10px; margin-bottom: 12px; }
+.g-quote-import-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0 0 14px;
+  padding: 14px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  background: #f8fbff;
+}
+.g-quote-import-panel strong {
+  display: block;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 900;
+}
+.g-quote-import-panel span {
+  display: block;
+  margin-top: 3px;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+}
+.g-quote-import-btn {
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 4px;
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
+  color: #1d4ed8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform .15s ease, border-color .15s ease, background .15s ease;
+  white-space: nowrap;
+}
+.g-quote-import-btn:hover { transform: translateY(-1px); border-color: #60a5fa; background: #dbeafe; }
+.g-quote-import-btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+.g-mat-list { display: grid; gap: 8px; max-height: 300px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #dadce0 transparent; }
+.g-empty-state {
+  text-align: center;
+  padding: 24px;
+  border: 1.5px dashed var(--g-border);
+  border-radius: var(--g-radius-md);
+  color: var(--g-text-sub);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* ── Photo Buttons ──────────────────────────────────────── */
+.g-photo-actions { display: flex; gap: 10px; margin-bottom: 14px; }
+.g-photo-btn {
+  flex: 1;
+  height: 42px;
+  font-size: 13.5px;
+  font-weight: 700;
+  font-family: inherit;
+  border-radius: var(--g-radius-sm);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all .15s;
+}
+.g-photo-btn-primary { background: var(--g-primary); color: #fff; border: none; }
+.g-photo-btn-primary:hover { background: var(--g-primary-dk); }
+.g-photo-btn-outline { background: transparent; color: var(--g-primary); border: 1.5px solid var(--g-primary); }
+.g-photo-btn-outline:hover { background: var(--g-blue-bg); }
+
+/* ── Sticky Sidebar ─────────────────────────────────────── */
+.g-sidebar { position: sticky; top: 90px; }
+.g-side-card {
+  background: var(--g-surface);
+  border: 1px solid var(--g-border);
+  border-radius: var(--g-radius-lg);
+  padding: 14px 8px;
+  box-shadow: var(--g-shadow);
+}
+.g-side-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--g-text-sub);
+  padding: 0 12px 8px;
+  display: block;
+}
+.g-side-list { list-style: none; padding: 0; margin: 0; }
+.g-side-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: var(--g-radius-md);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--g-text-sub);
+  transition: all .15s;
+}
+.g-side-item:hover { background: #f1f5f9; color: var(--g-text); }
+.g-side-item.active { background: var(--g-blue-bg); color: var(--g-primary); font-weight: 700; }
+.g-side-dot {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700;
+  flex-shrink: 0;
+}
+.g-side-item.active .g-side-dot { background: var(--g-primary); border-color: var(--g-primary); color: #fff; }
+.g-side-divider { height: 1px; background: var(--g-border); margin: 8px 12px; }
+
+/* ── Floating Submit Bar ────────────────────────────────── */
+.g-submit-bar {
+  position: sticky;
+  bottom: 16px;
+  z-index: 500;
+  background: var(--g-surface);
+  border: 1px solid var(--g-border);
+  border-radius: var(--g-radius-lg);
+  padding: 14px 24px;
+  box-shadow: 0 8px 24px rgba(15,23,42,.10);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 20px;
+}
+.g-submit-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--g-text-sub);
+  font-size: 13px;
+  font-weight: 500;
+}
+.g-submit-btn {
+  height: 44px;
+  padding: 0 32px;
+  background: var(--g-primary);
+  color: #fff;
+  border: none;
+  border-radius: 50px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 6px rgba(26,115,232,.35);
+  transition: background .15s, box-shadow .15s, transform .15s;
+}
+.g-submit-btn:hover {
+  background: var(--g-primary-dk);
+  box-shadow: 0 4px 12px rgba(26,115,232,.45);
+  transform: translateY(-1px);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   DARK MODE OVERRIDES (body.gds-dark-theme)
+   Garantiza contraste óptimo y lectura nítida en tema oscuro
+══════════════════════════════════════════════════════════════ */
+
+body.gds-dark-theme .g-shell {
+  --g-bg:         #050b14;
+  --g-surface:    #0b1423;
+  --g-surface-2:  #101b2d;
+  --g-border:     rgba(91, 156, 255, .20);
+  --g-primary:    #2f8cff;
+  --g-primary-dk: #1768d5;
+  --g-text:       #f6f9ff;
+  --g-text-sub:   #a9bad3;
+  --g-text-muted: #71849f;
+  --g-blue-bg:    rgba(47, 140, 255, .16);
+  --g-green-bg:   rgba(38, 208, 124, .14);
+  --g-yellow-bg:  rgba(251, 188, 4, .16);
+  --g-red-bg:     rgba(255, 107, 122, .14);
+  --g-shadow:     0 18px 46px rgba(0,0,0,.34);
+  --g-shadow-1:   0 22px 56px rgba(0,0,0,.35);
+  --g-shadow-2:   0 24px 70px rgba(0,0,0,.46);
+  color: #f6f9ff !important;
+}
+
+body.gds-dark-theme .g-dash-header {
+  background: linear-gradient(135deg, rgba(20, 35, 58, 0.95), rgba(9, 17, 31, 0.98)) !important;
+  border-color: rgba(91, 156, 255, 0.28) !important;
+  box-shadow: 0 18px 44px rgba(0,0,0,0.40) !important;
+}
+
+body.gds-dark-theme .g-dash-icon {
+  background: rgba(47, 140, 255, 0.18) !important;
+  border-color: rgba(91, 156, 255, 0.35) !important;
+  color: #8ec5ff !important;
+}
+
+body.gds-dark-theme .g-dash-title h1,
+body.gds-dark-theme .g-sec-title,
+body.gds-dark-theme .g-field label,
+body.gds-dark-theme .g-preload-text strong,
+body.gds-dark-theme .g-side-label,
+body.gds-dark-theme .g-submit-info span,
+body.gds-dark-theme .g-progress-label {
+  color: #f6f9ff !important;
+}
+
+body.gds-dark-theme .g-dash-title p,
+body.gds-dark-theme .g-sec-sub,
+body.gds-dark-theme .g-preload-text span,
+body.gds-dark-theme .g-helper,
+body.gds-dark-theme .g-side-item {
+  color: #a9bad3 !important;
+}
+
+body.gds-dark-theme .g-breadcrumb-chip {
+  background: rgba(47, 140, 255, 0.16) !important;
+  color: #8ec5ff !important;
+  border-color: rgba(91, 156, 255, 0.30) !important;
+}
+
+body.gds-dark-theme .g-btn-outline {
+  background: rgba(10, 22, 38, 0.8) !important;
+  color: #d9e8ff !important;
+  border-color: rgba(91, 156, 255, 0.28) !important;
+}
+body.gds-dark-theme .g-btn-outline:hover {
+  background: rgba(47, 140, 255, 0.22) !important;
+  border-color: rgba(142, 197, 255, 0.50) !important;
+  color: #ffffff !important;
+}
+
+body.gds-dark-theme .g-progress-pill {
+  background: rgba(10, 20, 36, 0.92) !important;
+  border-color: rgba(142, 197, 255, 0.28) !important;
+}
+body.gds-dark-theme .g-progress-ring .track {
+  stroke: rgba(142, 197, 255, 0.18) !important;
+}
+body.gds-dark-theme .g-progress-ring .fill {
+  stroke: #45a3ff !important;
+}
+
+body.gds-dark-theme .g-preload-banner {
+  background: linear-gradient(135deg, rgba(20, 38, 65, 0.85), rgba(11, 20, 35, 0.95)) !important;
+  border-color: rgba(91, 156, 255, 0.28) !important;
+}
+
+body.gds-dark-theme .g-preload-icon {
+  background: rgba(47, 140, 255, 0.18) !important;
+  border-color: rgba(91, 156, 255, 0.35) !important;
+  color: #8ec5ff !important;
+}
+
+body.gds-dark-theme .g-preload-select {
+  background: rgba(5, 12, 24, 0.85) !important;
+  border-color: rgba(142, 197, 255, 0.28) !important;
+  color: #f6f9ff !important;
+}
+
+body.gds-dark-theme .g-section {
+  background: linear-gradient(135deg, rgba(16, 28, 47, 0.95), rgba(8, 16, 30, 0.98)) !important;
+  border-color: rgba(91, 156, 255, 0.22) !important;
+  box-shadow: 0 18px 46px rgba(0,0,0,0.34) !important;
+}
+
+body.gds-dark-theme .g-sec-head {
+  background: linear-gradient(135deg, rgba(24, 42, 70, 0.90), rgba(11, 20, 35, 0.95)) !important;
+  border-bottom-color: rgba(91, 156, 255, 0.18) !important;
+}
+
+body.gds-dark-theme .g-sec-step {
+  background: linear-gradient(135deg, rgba(47, 140, 255, 0.25), rgba(18, 29, 49, 0.95)) !important;
+  border: 1px solid rgba(106, 174, 255, 0.42) !important;
+  color: #8ec5ff !important;
+}
+body.gds-dark-theme .g-sec-step.optional {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #a9bad3 !important;
+  border: 1px solid rgba(91, 156, 255, 0.18) !important;
+}
+
+body.gds-dark-theme .g-input,
+body.gds-dark-theme .g-select,
+body.gds-dark-theme .g-textarea,
+body.gds-dark-theme input,
+body.gds-dark-theme select,
+body.gds-dark-theme textarea {
+  background: rgba(5, 12, 24, 0.78) !important;
+  border-color: rgba(142, 197, 255, 0.26) !important;
+  color: #f6f9ff !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 10px 24px rgba(0,0,0,.20) !important;
+}
+
+body.gds-dark-theme .g-input::placeholder,
+body.gds-dark-theme .g-textarea::placeholder,
+body.gds-dark-theme input::placeholder,
+body.gds-dark-theme textarea::placeholder {
+  color: #7085a2 !important;
+  opacity: 1 !important;
+}
+
+body.gds-dark-theme .g-input:focus,
+body.gds-dark-theme .g-select:focus,
+body.gds-dark-theme .g-textarea:focus,
+body.gds-dark-theme input:focus,
+body.gds-dark-theme select:focus,
+body.gds-dark-theme textarea:focus {
+  border-color: rgba(142, 197, 255, 0.60) !important;
+  box-shadow: 0 0 0 4px rgba(47, 140, 255, 0.20), 0 16px 34px rgba(0, 0, 0, 0.30) !important;
+}
+
+body.gds-dark-theme select option {
+  background: #0b1423 !important;
+  color: #f6f9ff !important;
+}
+
+body.gds-dark-theme .g-day-row {
+  background: rgba(8, 17, 31, 0.70) !important;
+  border-color: rgba(91, 156, 255, 0.20) !important;
+}
+body.gds-dark-theme .g-day-head {
+  border-bottom-color: rgba(91, 156, 255, 0.16) !important;
+}
+
+body.gds-dark-theme .g-seg {
+  background: rgba(5, 12, 24, 0.85) !important;
+  border-color: rgba(91, 156, 255, 0.22) !important;
+}
+body.gds-dark-theme .g-seg-btn {
+  color: #a9bad3 !important;
+}
+body.gds-dark-theme .g-seg-btn.active {
+  background: linear-gradient(135deg, rgba(47, 140, 255, 0.30), rgba(33, 167, 255, 0.18)) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(142, 197, 255, 0.35) !important;
+}
+
+body.gds-dark-theme .g-gps-btn,
+body.gds-dark-theme .g-picker-btn,
+body.gds-dark-theme .g-photo-btn-outline,
+body.gds-dark-theme .g-ai-btn,
+body.gds-dark-theme .g-add-day-btn {
+  background: rgba(10, 22, 38, 0.80) !important;
+  border-color: rgba(91, 156, 255, 0.28) !important;
+  color: #d9e8ff !important;
+}
+body.gds-dark-theme .g-gps-btn:hover,
+body.gds-dark-theme .g-picker-btn:hover,
+body.gds-dark-theme .g-photo-btn-outline:hover,
+body.gds-dark-theme .g-ai-btn:hover,
+body.gds-dark-theme .g-add-day-btn:hover {
+  background: rgba(47, 140, 255, 0.20) !important;
+  border-color: rgba(142, 197, 255, 0.50) !important;
+  color: #ffffff !important;
+}
+
+body.gds-dark-theme .g-photo-btn-primary,
+body.gds-dark-theme .g-submit-btn {
+  background: linear-gradient(135deg, #2f7df1, #21a2e8) !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 16px 36px rgba(47, 140, 255, 0.35) !important;
+}
+
+body.gds-dark-theme .g-side-card {
+  background: linear-gradient(135deg, rgba(16, 28, 47, 0.95), rgba(8, 16, 30, 0.98)) !important;
+  border-color: rgba(91, 156, 255, 0.22) !important;
+  box-shadow: 0 18px 46px rgba(0,0,0,0.34) !important;
+}
+
+body.gds-dark-theme .g-side-item.active {
+  background: rgba(47, 140, 255, 0.20) !important;
+  color: #ffffff !important;
+}
+
+body.gds-dark-theme .g-side-dot {
+  border-color: currentColor;
+}
+body.gds-dark-theme .g-side-item.active .g-side-dot {
+  background: #2f8cff !important;
+  border-color: #8ec5ff !important;
+  color: #ffffff !important;
+}
+
+body.gds-dark-theme .g-submit-bar {
+  background: linear-gradient(135deg, rgba(16, 28, 47, 0.98), rgba(8, 16, 30, 0.98)) !important;
+  border-color: rgba(91, 156, 255, 0.28) !important;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.50) !important;
+}
+
+body.gds-dark-theme .g-empty-state,
+body.gds-dark-theme .material-item {
+  background: rgba(8, 17, 31, 0.70) !important;
+  border-color: rgba(91, 156, 255, 0.20) !important;
+  color: #f6f9ff !important;
+}
+
+body.gds-dark-theme .g-quote-import-panel {
+  background: linear-gradient(135deg, rgba(12, 27, 48, .92), rgba(8, 17, 31, .84)) !important;
+  border-color: rgba(91, 156, 255, .22) !important;
+}
+body.gds-dark-theme .g-quote-import-panel strong { color: #f6f9ff !important; }
+body.gds-dark-theme .g-quote-import-panel span { color: #a9bad3 !important; }
+body.gds-dark-theme .g-quote-import-btn {
+  background: rgba(47, 140, 255, .14) !important;
+  border-color: rgba(91, 156, 255, .34) !important;
+  color: #b7dcff !important;
+}
+body.gds-dark-theme .g-quote-import-btn:hover {
+  background: rgba(47, 140, 255, .22) !important;
+  border-color: rgba(142, 197, 255, .5) !important;
+}
+
+body.gds-dark-theme .g-chip-req {
+  background: rgba(47, 140, 255, 0.16) !important;
+  color: #8ec5ff !important;
+  border-color: rgba(91, 156, 255, 0.30) !important;
+}
+body.gds-dark-theme .g-chip-opt {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #a9bad3 !important;
+  border-color: rgba(91, 156, 255, 0.18) !important;
+}
+@media (max-width: 1024px) {
+  .report-command-hero {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    padding: 20px 22px;
+  }
+  .report-hero-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .g-layout { grid-template-columns: 1fr; }
+  .g-sidebar { display: none; }
+  .g-grid-2, .g-grid-3 { grid-template-columns: 1fr; }
+  .g-seg { flex-direction: column; width: 100%; }
+  .g-quote-import-panel { align-items: stretch; flex-direction: column; }
+  .g-quote-import-btn { width: 100%; }
+}
+@media (max-width: 760px) {
+  .g-dash-welcome {
+    gap: 14px;
+  }
+  .g-dash-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+  }
+  .g-dash-title h1 {
+    font-size: 20px;
+  }
+  .report-hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .report-hero-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    padding: 4px;
+  }
+  .report-hero-steps span {
+    justify-content: center;
+    padding: 6px 6px;
+    font-size: 11.5px;
+    gap: 4px;
+  }
+  .g-progress-pill {
+    width: 100%;
+    justify-content: center;
+  }
+  .g-preload-select {
+    max-width: 100%;
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   TIME STAMP BUTTONS (ESTILO SITE SURVEY PREMIUM)
+   ========================================================================== */
+.time-stamp-btn {
+  width: 100% !important;
+  min-height: 56px !important;
+  height: 56px !important;
+  border: 1px solid rgba(142, 197, 255, .28) !important;
+  border-radius: 16px !important;
+  padding: 8px 14px !important;
+  background: linear-gradient(135deg, rgba(15, 35, 62, .94), rgba(6, 16, 31, .96)) !important;
+  color: #dceaff !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  text-align: left !important;
+  cursor: pointer !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 8px 20px rgba(0, 0, 0, .16) !important;
+  transition: transform .16s ease, border-color .16s ease, background .16s ease, box-shadow .16s ease !important;
+  box-sizing: border-box !important;
+  font-family: inherit !important;
+}
+
+.time-stamp-btn:hover {
+  transform: translateY(-1px) !important;
+  border-color: rgba(105, 172, 255, .72) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 12px 28px rgba(47, 140, 255, .14) !important;
+}
+
+.time-stamp-icon {
+  width: 38px !important;
+  height: 38px !important;
+  flex: 0 0 38px !important;
+  border-radius: 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #8ec5ff !important;
+  background: rgba(47, 140, 255, .14) !important;
+  border: 1px solid rgba(142, 197, 255, .24) !important;
+}
+
+.time-stamp-copy {
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+}
+
+.time-stamp-copy strong {
+  color: #f8fbff !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.time-stamp-copy small {
+  color: #9fb2ce !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1.1 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.time-stamp-btn.is-marked {
+  border-color: rgba(34, 197, 94, .55) !important;
+  background: linear-gradient(135deg, rgba(11, 74, 54, .88), rgba(9, 28, 39, .96)) !important;
+}
+
+.time-stamp-btn.is-marked .time-stamp-icon {
+  color: #bbf7d0 !important;
+  background: rgba(34, 197, 94, .25) !important;
+  border-color: rgba(74, 222, 128, .45) !important;
+}
+
+.time-stamp-btn.is-marked .time-stamp-copy strong {
+  color: #dcfce7 !important;
+}
+
+.time-stamp-btn.is-marked .time-stamp-copy small {
+  color: #86efac !important;
+  font-size: 12px !important;
+}
+
+.time-stamp-btn.needs-review {
+  border-color: rgba(245, 158, 11, .54) !important;
+  background: linear-gradient(135deg, rgba(92, 58, 12, .74), rgba(9, 18, 32, .96)) !important;
+}
+
+.time-stamp-btn.needs-review .time-stamp-icon {
+  color: #fde68a !important;
+  background: rgba(245, 158, 11, .18) !important;
+  border-color: rgba(245, 158, 11, .42) !important;
+}
+
+/* Light theme overrides */
+body.gds-light-theme .time-stamp-btn,
+body:not(.gds-dark-theme) .time-stamp-btn {
+  background: #ffffff !important;
+  border: 1.5px solid #cbd5e1 !important;
+  border-radius: 16px !important;
+  color: #0f172a !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+}
+
+body.gds-light-theme .time-stamp-btn:hover,
+body:not(.gds-dark-theme) .time-stamp-btn:hover {
+  border-color: #1a73e8 !important;
+  background: #f8faff !important;
+}
+
+body.gds-light-theme .time-stamp-btn .time-stamp-icon,
+body:not(.gds-dark-theme) .time-stamp-btn .time-stamp-icon {
+  background: #e8f0fe !important;
+  border: 1px solid #c5d6f9 !important;
+  color: #1a73e8 !important;
+}
+
+body.gds-light-theme .time-stamp-btn .time-stamp-copy strong,
+body:not(.gds-dark-theme) .time-stamp-btn .time-stamp-copy strong {
+  color: #1e293b !important;
+}
+
+body.gds-light-theme .time-stamp-btn .time-stamp-copy small,
+body:not(.gds-dark-theme) .time-stamp-btn .time-stamp-copy small {
+  color: #64748b !important;
+}
+
+body.gds-light-theme .time-stamp-btn.is-marked,
+body:not(.gds-dark-theme) .time-stamp-btn.is-marked {
+  border-color: #22c55e !important;
+  background: #f0fdf4 !important;
+}
+
+body.gds-light-theme .time-stamp-btn.is-marked .time-stamp-icon,
+body:not(.gds-dark-theme) .time-stamp-btn.is-marked .time-stamp-icon {
+  background: #dcfce7 !important;
+  border-color: #86efac !important;
+  color: #16a34a !important;
+}
+
+body.gds-light-theme .time-stamp-btn.is-marked .time-stamp-copy strong,
+body:not(.gds-dark-theme) .time-stamp-btn.is-marked .time-stamp-copy strong {
+  color: #15803d !important;
+}
+
+body.gds-light-theme .time-stamp-btn.is-marked .time-stamp-copy small,
+body:not(.gds-dark-theme) .time-stamp-btn.is-marked .time-stamp-copy small {
+  color: #16a34a !important;
+}
+
+/* Modal for changing or updating time */
+.g-time-modal {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 99999 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 16px !important;
+  background: rgba(4, 9, 18, 0.78) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.2s ease !important;
+}
+
+.g-time-modal.is-open {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+.g-time-modal-dialog {
+  width: 100% !important;
+  max-width: 360px !important;
+  background: linear-gradient(135deg, rgba(16, 32, 54, 0.98), rgba(9, 18, 32, 0.98)) !important;
+  border: 1px solid rgba(142, 197, 255, 0.3) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  padding: 22px !important;
+  transform: translateY(12px) scale(0.97) !important;
+  transition: transform 0.2s ease !important;
+}
+
+.g-time-modal.is-open .g-time-modal-dialog {
+  transform: translateY(0) scale(1) !important;
+}
+
+.g-time-modal-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin-bottom: 16px !important;
+  padding-bottom: 12px !important;
+  border-bottom: 1px solid rgba(142, 197, 255, 0.15) !important;
+}
+
+.g-time-modal-head h3 {
+  margin: 0 !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #f7faff !important;
+}
+
+.g-time-modal-close {
+  background: transparent !important;
+  border: none !important;
+  color: #9fb2ce !important;
+  font-size: 22px !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  padding: 4px !important;
+  border-radius: 8px !important;
+}
+
+.g-time-modal-now-btn {
+  width: 100% !important;
+  min-height: 44px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  border-radius: 12px !important;
+  border: 1px solid rgba(74, 222, 128, 0.35) !important;
+  background: linear-gradient(135deg, rgba(16, 75, 48, 0.9), rgba(10, 36, 26, 0.95)) !important;
+  color: #bbf7d0 !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+  cursor: pointer !important;
+  transition: all 0.16s ease !important;
+}
+
+.g-time-modal-divider {
+  display: flex !important;
+  align-items: center !important;
+  margin: 14px 0 !important;
+  text-align: center !important;
+  color: #88a0bf !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+}
+
+.g-time-modal-divider::before,
+.g-time-modal-divider::after {
+  content: '' !important;
+  flex: 1 !important;
+  border-bottom: 1px solid rgba(142, 197, 255, 0.15) !important;
+}
+
+.g-time-modal-divider span {
+  padding: 0 10px !important;
+}
+
+.g-time-modal-manual-row {
+  display: flex !important;
+  gap: 8px !important;
+  align-items: center !important;
+}
+
+.g-time-modal-manual-input {
+  flex: 1 !important;
+  height: 42px !important;
+  padding: 0 12px !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(142, 197, 255, 0.3) !important;
+  background: rgba(3, 10, 20, 0.85) !important;
+  color: #f7faff !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color-scheme: dark !important;
+  text-align: center !important;
+}
+
+.g-time-modal-save-btn {
+  height: 42px !important;
+  padding: 0 16px !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(142, 197, 255, 0.35) !important;
+  background: linear-gradient(135deg, rgba(47, 140, 255, 0.9), rgba(10, 80, 180, 0.95)) !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+  cursor: pointer !important;
+}
+
+.g-time-modal-clear-btn {
+  display: block !important;
+  width: 100% !important;
+  margin-top: 12px !important;
+  padding: 6px !important;
+  background: transparent !important;
+  border: none !important;
+  color: #f87171 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  text-align: center !important;
+}
+
+</style>
+<link rel="stylesheet" href="{% static 'css/reportes-create-dark.css' %}?v=20261208-photo-card-spacing-v2">
+{% endblock %}
+
+{% block content %}
+<div class="shell g-shell report-create-shell">
+  <form id="formReporte" class="report-create-form" method="POST" action="{% url 'reportes.store' %}" enctype="multipart/form-data" autocomplete="off" novalidate>
+    {% csrf_token %}
+
+    {# ── DASHBOARD-STYLE COMMAND BAR HEADER ──────────────── #}
+    <div class="g-dash-header report-command-hero">
+      <div class="g-dash-welcome">
+        <div class="g-dash-icon">
+          <i data-lucide="file-plus-2" style="width:24px;height:24px;"></i>
+        </div>
+        <div class="g-dash-title">
+          <h1>Nuevo Reporte de Servicio</h1>
+          <p>
+            <span class="g-breadcrumb-chip">
+              <i data-lucide="file-text" style="width:11px;height:11px;"></i>
+              Servicios › Registro Técnico
+            </span>
+            &bull; Captura progresiva: cada persona completa su parte
+          </p>
+        </div>
+      </div>
+      <div class="g-dash-actions report-hero-actions">
+        <div class="report-hero-steps" aria-label="Flujo de captura">
+          <span><i data-lucide="scan-search" style="width:14px;height:14px;"></i> Precarga</span>
+          <span><i data-lucide="users" style="width:14px;height:14px;"></i> Equipo</span>
+          <span><i data-lucide="camera" style="width:14px;height:14px;"></i> Evidencia</span>
+        </div>
+        <div class="g-progress-pill">
+          <svg class="g-progress-ring" viewBox="0 0 36 36">
+            <circle class="track" cx="18" cy="18" r="15.9"/>
+            <circle class="fill" id="progressRing" cx="18" cy="18" r="15.9" stroke-dasharray="100 100"/>
+          </svg>
+          <span id="progressText" class="g-progress-label">0% completo</span>
+          <input type="hidden" id="progressFill">{# kept for JS compatibility #}
+        </div>
+      </div>
+    </div>
+
+    {# ── PRELOAD BANNER ──────────────────────────────────── #}
+    {# ── LIVE SERVICE CALLOUT BANNER ──────────────────────── #}
+    {% if user.role != 'admin' %}
+    <div class="g-live-start-banner" style="display:flex;align-items:center;justify-content:space-between;gap:16px;background:linear-gradient(135deg,rgba(37,99,235,0.06),rgba(239,68,68,0.06));border:1.5px dashed rgba(239,68,68,0.5);border-radius:16px;padding:16px 20px;margin-bottom:24px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(239,68,68,0.25);flex-shrink:0;">
+          <i data-lucide="radio" style="width:22px;height:22px;"></i>
+        </div>
+        <div>
+          <strong style="color:var(--g-text);font-size:14px;display:block;">¿Iniciando servicio en sitio ahora mismo?</strong>
+          <span style="color:var(--g-text-sub);font-size:12px;">Activa el monitoreo en vivo para que el administrador pueda supervisar tus fotos y avance en tiempo real.</span>
+        </div>
+      </div>
+      <button type="button" id="btnStartLive" class="btn btn-primary" style="border-radius:10px;padding:9px 18px;font-size:13px;display:flex;align-items:center;gap:8px;font-weight:700;background:linear-gradient(135deg,#ef4444,#dc2626);border:none;box-shadow:0 4px 12px rgba(239,68,68,0.25);cursor:pointer;color:#fff;">
+        <i data-lucide="play" style="width:15px;height:15px;"></i> Iniciar Servicio en Vivo
+      </button>
+    </div>
+    {% endif %}
+
+    <div class="g-preload-banner report-preload-card">
+      <div class="g-preload-icon"><i data-lucide="scan-search" style="width:20px;height:20px;"></i></div>
+      <div class="g-preload-text">
+        <strong>Precargar desde Site Survey</strong>
+        <span>Opcional: autocompleta cliente, dirección, GPS y personal cuando existe un levantamiento previo</span>
+      </div>
+      <select id="preloadSurveySelect" class="g-preload-select">
+        <option value="">— Crear reporte independiente, sin Site Survey —</option>
+        {% for ss in recent_surveys %}
+        <option value="{{ ss.id }}" {% if preloaded_survey and preloaded_survey.id == ss.id %}selected{% endif %}>
+          {{ ss.cliente_nombre|default:"Sin cliente" }} — {{ ss.titulo_proyecto|default:"Levantamiento" }}{% if ss.ciudad %} · {{ ss.ciudad }}{% endif %} ({{ ss.fecha|date:"d/m/Y" }})
+        </option>
+        {% endfor %}
+      </select>
+      <input type="hidden" name="site_survey_id" id="surveyIdHidden" value="{% if preloaded_survey %}{{ preloaded_survey.id }}{% endif %}">
+    </div>
+
+    {# ── MAIN LAYOUT ─────────────────────────────────────── #}
+    <div class="g-layout report-create-layout">
+
+      {# ── FORM COLUMN ───────────────────────────────────── #}
+      <div class="report-form-column">
+
+        {# ── SECTION 1: CLIENTE ────────────────────────── #}
+        <section class="g-section report-section" id="sec-cliente">
+          <div class="g-sec-head">
+            <div class="g-sec-head-left">
+              <div class="g-sec-step">1</div>
+              <div>
+                <p class="g-sec-title">Información del cliente</p>
+                <p class="g-sec-sub">Datos de contacto y ubicación del sitio de servicio</p>
+              </div>
+            </div>
+            <span class="g-chip g-chip-opt">Opcional</span>
+          </div>
+          <div class="g-sec-body">
+            <div class="g-field">
+              <label>Nombre o razón social</label>
+              <input name="cliente" class="g-input req" placeholder="Empresa u organización" value="{{ preloaded_survey.cliente_nombre|default:'' }}">
+            </div>
+            <div class="g-grid-2">
+              <div class="g-field">
+                <label>Dirección del sitio</label>
+                <input name="direccion" class="g-input req" placeholder="Calle, número, colonia" value="{{ preloaded_survey.cliente_direccion|default:'' }}">
+              </div>
+              <div class="g-field">
+              <label>Municipio / Ciudad</label>
+                <input name="ciudad" class="g-input req" placeholder="Xalapa, Ver" value="{{ preloaded_survey.ciudad|default:'' }}">
+              </div>
+            </div>
+            <div class="g-grid-2">
+              <div class="g-field" style="margin-bottom:0">
+                <label>Teléfono de contacto</label>
+                <input name="cliente_telefono" class="g-input" placeholder="+52 228 000-0000" value="{{ preloaded_survey.cliente_telefono|default:'' }}">
+              </div>
+              <div class="g-field" style="margin-bottom:0">
+                <label>Contacto</label>
+                <input name="cliente_contacto" class="g-input" placeholder="Nombre de contacto" value="{{ preloaded_survey.cliente_contacto|default:'' }}">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {# ── SECTION 2: VISITAS ────────────────────────── #}
+        <section class="g-section report-section" id="sec-tiempo">
+          <div class="g-sec-head">
+            <div class="g-sec-head-left">
+              <div class="g-sec-step">2</div>
+              <div>
+                <p class="g-sec-title">Registro de visitas</p>
+                <p class="g-sec-sub">Días de servicio y horarios de trabajo en sitio</p>
+              </div>
+            </div>
+            <span class="g-chip g-chip-opt">Opcional</span>
+          </div>
+          <div class="g-sec-body">
+            {% if user.role == 'admin' %}
+            <div id="visitasContainer">
+              <div class="g-day-row" data-index="1">
+                <div class="g-day-head">
+                  <i data-lucide="calendar" style="width:15px;height:15px;color:#5f6368;"></i>
+                  <span class="g-day-label"><span class="visita-num">Día 1 de visita</span></span>
+                </div>
+                <div class="g-grid-3">
+                  <div class="g-field" style="margin-bottom:0">
+                    <label>Fecha programada</label>
+                    <input type="date" name="visita_fecha" class="g-input req visita-fecha-input">
+                  </div>
+                  <div class="g-field" style="margin-bottom:0">
+                    <label>Inicio programado</label>
+                    <input type="time" name="visita_inicio" class="g-input req visita-inicio-input">
+                  </div>
+                  <div class="g-field" style="margin-bottom:0">
+                    <label>Fin programado</label>
+                    <input type="time" name="visita_fin" class="g-input req visita-fin-input">
+                  </div>
+                </div>
+                {% if user.role == 'admin' %}<div class="g-field visit-personnel-field" style="margin:14px 0 0;">
+                  <label>Personal de esta visita <span class="g-chip g-chip-opt" style="margin-left:6px;">Técnicos, proyectistas y soporte</span></label>
+                  <button type="button" class="g-picker-btn btn picker visit-personnel-picker" data-role="visita">
+                    <span>Seleccionar personal de la visita</span>
+                    <i data-lucide="users" style="width:16px;color:#5f6368;"></i>
+                  </button>
+                  <div class="chips visit-personnel-chips" style="margin-top:8px;"></div>
+                  <input type="hidden" name="visita_personal" class="visit-personnel-input">
+                </div>{% endif %}
+                <div class="g-field" style="margin:14px 0 0;">
+                  {% if user.role == 'admin' %}
+                  <label>Conductor de esta visita <span class="g-chip g-chip-opt" style="margin-left:6px;">Opcional</span></label>
+                  <select name="visita_conductor_id" class="g-input visit-driver-select">
+                    <option value="">Sin conductor asignado</option>
+                    {% for conductor in conductores %}
+                      <option value="{{ conductor.id }}">{{ conductor.name }} · {{ conductor.get_role_display }}</option>
+                    {% endfor %}
+                  </select>
+                  <p class="g-helper">Este identificador se comparte con Parque Vehicular para coordinar el traslado.</p>
+                </div>
+                <div class="g-field" style="margin:14px 0 0;">
+                  {% endif %}
+                  <label>Colaboradores externos de esta visita</label>
+                  <textarea name="visita_colaboradores_externos" class="g-textarea" style="min-height:80px;" placeholder="Nombre, empresa, contacto o función de apoyo"></textarea>
+                </div>
+              </div>
+            </div>
+            <button type="button" id="btnAddVisita" class="g-add-day-btn" style="margin-top:4px;">
+              <i data-lucide="plus" style="width:15px;height:15px;"></i> Agregar otro día de visita
+            </button>
+            {% else %}
+            <div class="g-empty-state">El administrador podrá programar las visitas y asignar el personal después de crear el reporte.</div>
+            {% endif %}
+          </div>
+        </section>
+
+        {# ── SECTION 3: GPS ─────────────────────────────── #}
+        <section class="g-section report-section" id="sec-gps">
+          <div class="g-sec-head">
+            <div class="g-sec-head-left">
+              <div class="g-sec-step optional">3</div>
+              <div>
+                <p class="g-sec-title">Ubicación GPS</p>
+                <p class="g-sec-sub">Coordenadas técnicas del sitio para mapas y seguimiento</p>
+              </div>
+            </div>
+            <span class="g-chip g-chip-opt">Opcional</span>
+          </div>
+          <div class="g-sec-body">
+            <div class="g-grid-2">
+              <div class="g-field"><label>Latitud</label><input type="text" name="lat" id="lat" class="g-input" placeholder="19.540000" value="{{ preloaded_survey.lat|default:'' }}"></div>
+              <div class="g-field"><label>Longitud</label><input type="text" name="lng" id="lng" class="g-input" placeholder="-96.920000" value="{{ preloaded_survey.lng|default:'' }}"></div>
+            </div>
+            <button type="button" id="btnGPS" class="g-gps-btn">
+              <i data-lucide="navigation" style="width:15px;height:15px;"></i> Capturar coordenadas GPS actuales
+            </button>
+            <p id="gpsStatus" class="g-helper"></p>
+          </div>
+        </section>
+
+        {# ── SECTION 4: PERSONAL ───────────────────────── #}
+        {% if user.role == 'admin' %}<section class="g-section report-section" id="sec-personal">
+          <div class="g-sec-head">
+            <div class="g-sec-head-left">
+              <div class="g-sec-step">4</div>
+              <div>
+                <p class="g-sec-title">Personal asignado</p>
+                <p class="g-sec-sub">Personal interno responsable del reporte técnico</p>
+              </div>
+            </div>
+            <span class="g-chip g-chip-opt">Opcional</span>
+          </div>
+          <div class="g-sec-body">
+            <div class="g-grid-2">
+              <div class="g-field">
+                <label>Técnicos en sitio <span class="badge" id="countTecnicos" style="margin-left:4px;">0</span></label>
+                <button type="button" class="g-picker-btn btn picker" data-role="tecnicos">
+                  <span>Seleccionar personas</span><i data-lucide="users" style="width:16px;color:#5f6368;"></i>
+                </button>
+                <div class="chips" id="chipsTecnicos" style="margin-top:8px;"></div>
+                <input type="hidden" name="tecnicos" id="tecnicosInput" value="{{ preloaded_survey.tecnico_nombre|default:'' }}">
+              </div>
+              <div class="g-field">
+                <label>Proyectista <span class="badge" id="countProyectista" style="margin-left:4px;">0</span></label>
+                <button type="button" class="g-picker-btn btn picker" data-role="proyectista">
+                  <span>Seleccionar</span><i data-lucide="user-check" style="width:16px;color:#5f6368;"></i>
+                </button>
+                <div class="chips" id="chipsProyectista" style="margin-top:8px;"></div>
+                <input type="hidden" name="proyectista" id="proyectistaInput" value="{{ preloaded_survey.proyectista|default:'' }}">
+              </div>
+            </div>
+            <div class="g-field" style="margin-top:16px;">
+              <label style="display:flex;align-items:center;gap:6px;">
+                <i data-lucide="clock" style="width:15px;height:15px;color:var(--g-primary);"></i>
+                Fecha y hora límite de entrega (SLA)
+                <span class="g-chip g-chip-opt" style="margin-left:4px;">Opcional</span>
+              </label>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <input type="datetime-local" name="fecha_limite_entrega" id="fechaLimiteEntrega" class="g-input" style="max-width:280px;">
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <button type="button" class="btn-preset-deadline" data-hours="12" style="padding:6px 10px;border-radius:8px;border:1px solid var(--g-border);background:var(--g-surface);font-size:11px;font-weight:700;cursor:pointer;color:var(--g-text);">+12h</button>
+                  <button type="button" class="btn-preset-deadline" data-hours="24" style="padding:6px 10px;border-radius:8px;border:1px solid var(--g-border);background:var(--g-surface);font-size:11px;font-weight:700;cursor:pointer;color:var(--g-text);">+24h</button>
+                  <button type="button" class="btn-preset-deadline" data-hours="48" style="padding:6px 10px;border-radius:8px;border:1px solid var(--g-border);background:var(--g-surface);font-size:11px;font-weight:700;cursor:pointer;color:var(--g-text);">+48h</button>
+                  <button type="button" class="btn-preset-deadline" data-hours="72" style="padding:6px 10px;border-radius:8px;border:1px solid var(--g-border);background:var(--g-surface);font-size:11px;font-weight:700;cursor:pointer;color:var(--g-text);">+72h</button>
+                </div>
+              </div>
+              <small style="color:var(--g-text-sub);font-size:11px;display:block;margin-top:4px;">
+                Si el técnico no completa el reporte antes de este plazo, se bloqueará la edición y requerirá desbloqueo administrativo.
+              </small>
+            </div>
+          </div>
+        </section>
+        {% endif %}
+
+        {# ── SECTION 5: TIPO SERVICIO ──────────────────── #}
+        <section class="g-section report-section" id="sec-tipo">
+          <div class="g-sec-head">
+            <div class="g-sec-head-left">
+              <div class="g-sec-step">5</div>
+              <div>
+                <p class="g-sec-title">Tipo de servicio y descripción</p>
+                <p class="g-sec-sub">Modalidad de trabajo y actividades ejecutadas</p>
+              </div>
+            </div>
+            <span class="g-chip g-chip-opt">Opcional</span>
+          </div>
+          <div class="g-sec-body">
+            <div class="g-field">
+              <label>Modalidad de servicio</label>
+              <div class="g-seg" id="tipoSegment">
+                <button type="button" class="g-seg-btn active" data-value="Programado" onclick="setTipo('Programado')">
+                  <i data-lucide="calendar-check" style="width:16px;"></i> Servicio Programado
+                </button>
+                <button type="button" class="g-seg-btn" data-value="Falla" onclick="setTipo('Falla')">
+                  <i data-lucide="alert-triangle" style="width:16px;"></i> Falla en Sitio
+                </button>
+              </div>
+              <input type="hidden" name="tipo_servicio" id="tipoHidden" value="Programado">
+            </div>
+
+            {# Box Programado #}
+            <div id="boxProgramado" class="conditional" style="margin-top:4px;">
+              <div class="g-grid-2">
+                <div class="g-field"><label>Cotización #</label><input name="cotizacion_numero" class="g-input" placeholder="Ej. Q2026-042"></div>
+                <div class="g-field"><label>Especificación técnica</label><input name="inst_especificacion" class="g-input" placeholder="Ref. de planos"></div>
+              </div>
+              <div class="g-field" style="margin-bottom:0">
+                <div class="g-field-head">
+                    <label style="margin:0;">Descripción de actividades realizadas</label>
+                  <div class="g-ai-actions">
+                    <button type="button" class="g-ai-btn" onclick="processAudioField('inst_descripcion')"><i data-lucide="mic" style="width:12px;"></i> Audio</button>
+                    <button type="button" class="g-ai-btn" onclick="refineField('inst_descripcion')"><i data-lucide="sparkles" style="width:12px;"></i> IA</button>
+                  </div>
+                </div>
+                <textarea name="inst_descripcion" id="inst_descripcion" class="g-textarea req" placeholder="Describa a detalle las tareas ejecutadas en sitio..."></textarea>
+              </div>
+            </div>
+
+            {# Box Falla #}
+            <div id="boxFalla" class="conditional" style="display:none;margin-top:4px;">
+              <div class="g-field">
+                  <label>Falla reportada</label>
+                <button type="button" class="g-picker-btn btn" id="btnFalla" style="width:100%;">
+                  <span id="fallaLabel">Seleccionar del catálogo de fallas...</span><i data-lucide="chevron-down" style="width:16px;color:#5f6368;"></i>
+                </button>
+                <input type="hidden" name="falla_comun" id="fallaHidden">
+              </div>
+              <div class="g-field" id="boxOtraFalla" style="display:none;">
+                <label>Especificar falla personalizada</label>
+                <input name="falla_otro" class="g-input" placeholder="Describa la falla si no aparece en el catálogo">
+              </div>
+              <div class="g-field" style="margin-bottom:0">
+                <div class="g-field-head">
+                  <label style="margin:0;">Solución aplicada</label>
+                  <div class="g-ai-actions">
+                    <button type="button" class="g-ai-btn" onclick="processAudioField('solucion')"><i data-lucide="mic" style="width:12px;"></i> Audio</button>
+                    <button type="button" class="g-ai-btn" onclick="refineField('solucion')"><i data-lucide="sparkles" style="width:12px;"></i> IA</button>
+                  </div>
+                </div>
+                <textarea name="solucion" id="solucion" class="g-textarea req" placeholder="¿Cómo se solucionó el problema?"></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {# ── SECTION 6: MATERIALES ─────────────────────── #}
+        <section class="g-section report-section" id="sec-materiales">
+          <div class="g-sec-head">
+            <div class="g-sec-head-left">
+              <div class="g-sec-step optional">6</div>
+              <div>
+                <p class="g-sec-title">Materiales e insumos</p>
+                <p class="g-sec-sub">Refacciones, herramientas consumidas y observaciones</p>
+              </div>
+            </div>
+            <span class="g-chip g-chip-opt">Opcional</span>
+          </div>
+          <div class="g-sec-body">
+            <div class="g-mat-row">
+              <input class="g-input" id="matSearch" placeholder="Escriba el nombre del material o refacción..." style="flex:1;">
+              <button type="button" class="g-submit-btn" id="matAdd" style="border-radius:4px;height:42px;padding:0 20px;font-size:13px;">
+                <i data-lucide="plus" style="width:14px;"></i> Agregar
+              </button>
+            </div>
+            <div class="g-quote-import-panel">
+              <div>
+                <strong>Materiales desde cotización</strong>
+                <span>Detecta materiales del PDF vinculado al Site Survey y revísalos antes de agregarlos.</span>
+              </div>
+              <button type="button" class="g-quote-import-btn" id="btnImportQuoteMaterials">
+                <i data-lucide="file-search" style="width:15px;"></i>
+                Importar desde cotización
+              </button>
+            </div>
+            <div id="matList" class="g-mat-list">
+              <div class="g-empty-state">No se han agregado materiales aún</div>
+            </div>
+            <div class="g-field" style="margin-top:18px;margin-bottom:0">
+              <label>Notas adicionales sobre insumos</label>
+              <textarea name="materiales_extras" class="g-textarea" style="min-height:70px;" placeholder="Herramientas especiales o consumibles no catalogados..."></textarea>
+            </div>
+          </div>
+        </section>
+
+        {# ── SECTION 7: FOTOS ──────────────────────────── #}
+        <section class="g-section report-section" id="sec-fotos">
+          <div class="g-sec-head">
+            <div class="g-sec-head-left">
+              <div class="g-sec-step optional">7</div>
+              <div>
+                <p class="g-sec-title">Evidencia fotográfica</p>
+                <p class="g-sec-sub">Capturas fotográficas del trabajo realizado y sitio</p>
+              </div>
+            </div>
+            <span class="g-chip g-chip-opt">Opcional</span>
+          </div>
+          <div class="g-sec-body">
+            <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
+            <input id="fotoInput" type="file" name="fotos" accept="image/*" multiple hidden>
+            <div class="g-photo-actions">
+              <button type="button" class="g-photo-btn g-photo-btn-primary" onclick="abrirCamara()">
+                <i data-lucide="camera" style="width:16px;"></i> Tomar foto
+              </button>
+              <button type="button" class="g-photo-btn g-photo-btn-outline" onclick="abrirGaleria()">
+                <i data-lucide="image" style="width:16px;"></i> Subir desde galería
+              </button>
+            </div>
+            <div id="photosPreview" class="photos">
+              <div class="g-empty-state">Las capturas de evidencia aparecerán aquí</div>
+            </div>
+            <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;">
+              <span class="g-helper">Capturas añadidas: <strong id="countFotos" style="color:var(--g-text);">0</strong></span>
+              <button type="button" onclick="limpiarFotos()" style="font-size:12px;font-family:inherit;color:var(--g-primary);background:none;border:none;cursor:pointer;font-weight:600;">Limpiar</button>
+            </div>
+          </div>
+        </section>
+
+        {# ── SECTION 8: CIERRE ─────────────────────────── #}
+        <section class="g-section report-section" id="sec-cierre">
+          <div class="g-sec-head">
+            <div class="g-sec-head-left">
+              <div class="g-sec-step">8</div>
+              <div>
+                <p class="g-sec-title">Cierre y logística</p>
+                <p class="g-sec-sub">Recepción por cliente, firma y notas</p>
+              </div>
+            </div>
+            <span class="g-chip g-chip-opt">Opcional</span>
+          </div>
+          <div class="g-sec-body">
+            {% if user.role == 'admin' or user.role == 'admin_ventas' or user.role == 'cotizadores' %}
+              <div class="g-grid-2">
+                <div class="g-field">
+                  <label>Forma de pago</label>
+                  <select name="forma_pago" class="g-select">
+                    <option value="Credito">Crédito</option>
+                    <option value="Contado">Contado</option>
+                    <option value="Cheque">Cheque</option>
+                    <option value="Transferencia">Transferencia</option>
+                  </select>
+                </div>
+              </div>
+            {% endif %}
+            <div class="g-grid-2">
+              <div class="g-field"><label>Validado en sitio por</label><input name="validado_por" class="g-input" placeholder="Nombre completo de quien recibe"></div>
+              <div class="g-field"><label>Referencia / Puesto</label><input name="validado_ref" class="g-input" placeholder="Ej. Gerente de Sucursal"></div>
+            </div>
+            <div class="g-field signature-field">
+              <label>Firma del cliente</label>
+              <div class="client-signature-preview" id="firmaClientePreviewBox" hidden>
+                <img id="firmaClientePreview" alt="Firma del cliente guardada">
+              </div>
+              <p class="client-signature-hint">Toque el botón para abrir el espacio de firma.</p>
+              <input type="hidden" name="firma_cliente" id="firmaClienteInput" value="">
+              <div class="client-signature-actions">
+                <button type="button" id="btnAbrirFirma" class="g-photo-btn g-photo-btn-outline">Firmar cliente</button>
+                <span id="firmaClienteEstado" class="client-signature-state">Sin firma registrada</span>
+              </div>
+            </div>
+            <div class="g-field" style="margin-bottom:0">
+              <label>Notas internas</label>
+              <textarea name="notas" class="g-textarea" style="min-height:80px;" placeholder="Observaciones privadas para administración o seguimiento..."></textarea>
+            </div>
+          </div>
+        </section>
+
+        <dialog id="firmaClienteDialog" class="client-signature-dialog" aria-labelledby="firmaClienteDialogTitle">
+          <div class="client-signature-dialog-inner">
+            <header class="client-signature-dialog-header">
+              <div>
+                <h2 id="firmaClienteDialogTitle">Firma del cliente</h2>
+                <p>Firme dentro del recuadro usando el dedo o un lápiz digital.</p>
+              </div>
+              <button type="button" id="btnCancelarFirma" class="client-signature-close" aria-label="Cancelar firma">×</button>
+            </header>
+            <div class="client-signature-dialog-pad">
+              <canvas id="firmaClienteCanvas" aria-label="Área para dibujar la firma del cliente"></canvas>
+            </div>
+            <div class="client-signature-dialog-toolbar">
+              <button type="button" id="btnDeshacerFirma" class="g-photo-btn g-photo-btn-outline" disabled>Deshacer trazo</button>
+              <button type="button" id="btnLimpiarFirma" class="g-photo-btn g-photo-btn-outline">Limpiar</button>
+              <span class="client-signature-dialog-spacer"></span>
+              <button type="button" id="btnCancelarFirmaSecundario" class="g-photo-btn g-photo-btn-outline">Cancelar</button>
+              <button type="button" id="btnGuardarFirma" class="g-submit-btn">Usar esta firma</button>
+            </div>
+          </div>
+        </dialog>
+
+        {# ── FLOATING SUBMIT BAR ────────────────────────── #}
+        <div class="g-submit-bar report-submit-bar">
+          <div class="g-submit-info">
+            <i data-lucide="shield-check" style="width:18px;height:18px;color:#188038;"></i>
+            {% if user.role == 'admin' %}
+            <span>Todos los campos son opcionales; cada persona completa su parte cuando corresponda.</span>
+            {% else %}
+            <span>Todos los campos son opcionales y pueden completarse posteriormente.</span>
+            {% endif %}
+          </div>
+          <button type="submit" class="g-submit-btn" formnovalidate>
+            <i data-lucide="save" style="width:16px;"></i>
+            {% if user.role == 'admin' %}Guardar asignación{% else %}Guardar reporte{% endif %}
+          </button>
+        </div>
+
+        <input type="file" id="audioInput" accept="audio/*,.mp3,.wav,.m4a,.ogg,.opus,.aac,.webm" style="display:none;">
+    </div>{# end form column #}
+
+    {# ── STICKY SIDEBAR ────────────────────────────────── #}
+    <aside class="g-sidebar report-sidebar">
+      <div class="g-side-card report-nav-card">
+        <span class="g-side-label">Secciones</span>
+        <ul class="g-side-list" id="scrollspyList">
+          <li class="g-side-item active" data-target="sec-cliente">
+            <span class="g-side-dot">1</span> Cliente
+          </li>
+          <li class="g-side-item" data-target="sec-tiempo">
+            <span class="g-side-dot">2</span> Visitas
+          </li>
+          <li class="g-side-item" data-target="sec-gps">
+            <span class="g-side-dot">3</span> GPS
+          </li>
+          {% if user.role == 'admin' or user.role == 'admin_ventas' %}<li class="g-side-item" data-target="sec-personal">
+            <span class="g-side-dot">4</span> Personal
+          </li>{% endif %}
+          <li class="g-side-item" data-target="sec-tipo">
+            <span class="g-side-dot">5</span> Servicio
+          </li>
+          <div class="g-side-divider"></div>
+          <li class="g-side-item" data-target="sec-materiales">
+            <span class="g-side-dot">6</span> Materiales
+          </li>
+          <li class="g-side-item" data-target="sec-fotos">
+            <span class="g-side-dot">7</span> Fotos
+          </li>
+          <li class="g-side-item" data-target="sec-cierre">
+            <span class="g-side-dot">8</span> Cierre
+          </li>
+        </ul>
+      </div>
+    </aside>
+
+    </div>{# end g-layout #}
+  </form>
+
+</div>
+
+{% include 'reportes/modals.html' %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+window.CURRENT_USER_NAME = "{{ user.name|default:user.username|escapejs }}";
+window.CAN_ASSIGN_VISIT_PERSONNEL = {% if user.role == 'admin' or user.role == 'proyectistas' or user.role == 'proyectista' or user.role == 'tecnicos' or user.role == 'tecnico' %}true{% else %}false{% endif %};
+</script>
+<script src="{% static 'js/reportes-create.js' %}?v=visit-driver-v1"></script>
+<script src="{% static 'js/firma-cliente.js' %}?v=20261029-popup3"></script>
+<script>
+  const CSRF_TOKEN    = '{{ csrf_token }}';
+  const AI_REFINE_URL = '{% url "ai.refine" %}';
+  const AI_AUDIO_URL  = '{% url "ai.process_audio" %}';
+  const PERSONNEL_URL = '{% url "api.personnel" %}';
+  window.GDS_PRELOADED_SURVEY = {{ preloaded_survey_payload|safe }};
+  window.CSRF_TOKEN = CSRF_TOKEN;
+  window.AI_REFINE_URL = AI_REFINE_URL;
+  window.AI_AUDIO_URL = AI_AUDIO_URL;
+  window.PERSONNEL_URL = PERSONNEL_URL;
+  window.QUOTE_MATERIALS_URL_TEMPLATE = '{% url "reportes.quote_materials" 0 %}';
+
+  document.querySelectorAll('.btn-preset-deadline').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const hours = parseInt(btn.dataset.hours, 10);
+      const target = new Date(Date.now() + hours * 60 * 60 * 1000);
+      const pad = n => String(n).padStart(2, '0');
+      const val = `${target.getFullYear()}-${pad(target.getMonth()+1)}-${pad(target.getDate())}T${pad(target.getHours())}:${pad(target.getMinutes())}`;
+      const inp = document.getElementById('fechaLimiteEntrega');
+      if (inp) inp.value = val;
+    });
+  });
+
+  // -- Timestamp buttons para visitas -----------------------------------------
+  (function setupVisitaTimeStamps() {
+    const formatTime = v => {
+      const clean = String(v || '').trim();
+      if (!clean) return '';
+      const m = clean.match(/^(\d{1,2}):(\d{2})/);
+      return m ? m[1].padStart(2,'0') + ':' + m[2] : clean;
+    };
+    const nowHHMM = () => {
+      const d = new Date();
+      return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+    };
+    const todayISO = () => {
+      const d = new Date();
+      const p = n => String(n).padStart(2,'0');
+      return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate());
+    };
+
+    const updateBtn = (btn, val) => {
+      const label  = btn.querySelector('[data-time-label]');
+      const helper = btn.querySelector('[data-time-helper]');
+      const time   = formatTime(val);
+      const empty  = btn.dataset.emptyLabel || 'Marcar hora';
+      const marked = empty.replace('Marcar','').trim();
+      const pretty = marked.charAt(0).toUpperCase() + marked.slice(1);
+      btn.classList.toggle('is-marked', Boolean(time));
+      if (label)  label.textContent  = time ? pretty + ': ' + time : empty;
+      if (helper) helper.textContent = time ? 'Clic para cambiar o actualizar' : 'Tomara la hora actual';
+    };
+
+    const validateRange = (container) => {
+      const startInput = container.querySelector('[name="visita_inicio"], [name="visita_inicio[]"]');
+      const endInput   = container.querySelector('[name="visita_fin"], [name="visita_fin[]"]');
+      const endBtn     = container.querySelector('[data-time-marker="visita_fin"]');
+      const endHelper  = endBtn && endBtn.querySelector('[data-time-helper]');
+      if (!startInput || !endInput || !endBtn) return;
+      const s = startInput.value, e = endInput.value;
+      const bad = s && e && e < s;
+      endBtn.classList.toggle('needs-review', bad);
+      if (bad && endHelper) endHelper.textContent = formatTime(e) + ' · ⚠️ anterior al inicio';
+    };
+
+    const initContainer = (container) => {
+      // Auto-fill fecha si esta vacia
+      const fechaInp = container.querySelector('[name="visita_fecha"], [name="visita_fecha[]"]');
+      if (fechaInp && !fechaInp.value) {
+        fechaInp.value = todayISO();
+        fechaInp.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+
+      // Init all stamp buttons inside this container
+      container.querySelectorAll('.visita-stamp-btn[data-time-marker]').forEach(btn => {
+        const fieldName = btn.dataset.timeMarker;
+        const hiddenInp = container.querySelector('[name="' + fieldName + '"], [name="' + fieldName + '[]"]');
+        if (!hiddenInp) return;
+
+        // Show current value if any
+        updateBtn(btn, hiddenInp.value);
+
+        btn.addEventListener('click', () => {
+          if (!hiddenInp.value) {
+            // Primera vez: tomar hora actual
+            hiddenInp.value = nowHHMM();
+            hiddenInp.dispatchEvent(new Event('input', { bubbles: true }));
+            hiddenInp.dispatchEvent(new Event('change', { bubbles: true }));
+            updateBtn(btn, hiddenInp.value);
+            validateRange(container);
+            if (window.lucide) lucide.createIcons();
+          } else {
+            // Ya tiene valor: abrir mini-modal para cambiar
+            openTimeModal(btn, hiddenInp, container);
+          }
+        });
+      });
+
+      validateRange(container);
+    };
+
+    // Mini-modal para cambiar hora ya registrada
+    const openTimeModal = (btn, hiddenInp, container) => {
+      const existing = document.getElementById('visitaTimeModal');
+      if (existing) existing.remove();
+
+      const modal = document.createElement('div');
+      modal.id = 'visitaTimeModal';
+      modal.className = 'g-time-modal';
+      const fieldName = btn.dataset.timeMarker;
+      const isInicio  = fieldName === 'visita_inicio';
+      modal.innerHTML = '<div class="g-time-modal-dialog">'
+        + '<div class="g-time-modal-head"><div>'
+        + '<h3 style="margin:0;font-size:15px;font-weight:600;color:#e8eaed">' + (isInicio ? 'Cambiar Hora de Inicio' : 'Cambiar Hora de Fin') + '</h3>'
+        + '<small style="color:#9fb2ce;font-size:12px;">Hora actual: ' + (formatTime(hiddenInp.value) || '--:--') + '</small>'
+        + '</div><button type="button" class="g-time-modal-close" id="vtmClose">&times;</button></div>'
+        + '<button type="button" class="g-time-modal-now-btn" id="vtmNow">'
+        + '<i data-lucide="refresh-cw" style="width:16px;height:16px;"></i>'
+        + '<span>Tomar hora actual (<strong id="vtmNowVal">--:--</strong>)</span></button>'
+        + '<div class="g-time-modal-divider"><span>O ingresar hora manual</span></div>'
+        + '<div class="g-time-modal-manual-row">'
+        + '<input type="time" id="vtmInput" class="g-time-modal-manual-input" value="' + (formatTime(hiddenInp.value) || '') + '">'
+        + '<button type="button" class="g-time-modal-save-btn" id="vtmSave">Guardar</button>'
+        + '</div>'
+        + '<button type="button" class="g-time-modal-clear-btn" id="vtmClear">Limpiar / Borrar hora</button>'
+        + '</div>';
+
+      document.body.appendChild(modal);
+      if (window.lucide) lucide.createIcons();
+
+      const nowValEl = modal.querySelector('#vtmNowVal');
+      const tick = () => { if (nowValEl) nowValEl.textContent = nowHHMM(); };
+      tick();
+      const ticker = setInterval(tick, 10000);
+
+      const close = () => { clearInterval(ticker); modal.remove(); };
+      const apply = val => {
+        hiddenInp.value = val;
+        hiddenInp.dispatchEvent(new Event('input', { bubbles: true }));
+        hiddenInp.dispatchEvent(new Event('change', { bubbles: true }));
+        updateBtn(btn, val);
+        validateRange(container);
+        if (window.lucide) lucide.createIcons();
+        close();
+      };
+
+      modal.querySelector('#vtmClose').onclick = close;
+      modal.querySelector('#vtmNow').onclick    = () => apply(nowHHMM());
+      modal.querySelector('#vtmSave').onclick   = () => { const v = modal.querySelector('#vtmInput').value; if (v) apply(v); };
+      modal.querySelector('#vtmClear').onclick  = () => apply('');
+      modal.addEventListener('click', e => { if (e.target === modal) close(); });
+      modal.classList.add('is-open');
+      if (window.lucide) lucide.createIcons();
+    };
+
+    // Init all existing rows on load
+    const initAll = () => {
+      document.querySelectorAll('#visitasContainer .g-day-row').forEach(initContainer);
+    };
+
+    // Hook into btnAddVisita to also init new rows
+    const hookAddBtn = () => {
+      const addBtn = document.getElementById('btnAddVisita');
+      if (!addBtn) return;
+      const observer = new MutationObserver(() => {
+        document.querySelectorAll('#visitasContainer .g-day-row:not([data-ts-init])').forEach(row => {
+          row.setAttribute('data-ts-init','1');
+          initContainer(row);
+        });
+      });
+      observer.observe(document.getElementById('visitasContainer') || document.body, { childList: true, subtree: true });
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => { initAll(); hookAddBtn(); });
+    } else {
+      initAll();
+      hookAddBtn();
+    }
+  })();
+
+  // -- DOMContentLoaded principal ---------------------------------------------
+  document.addEventListener('DOMContentLoaded', () => {
+    if (typeof window.setTipo === 'function') setTipo('Programado');
+
+    // Progress ring compatibility
+    const ringEl   = document.getElementById('progressRing');
+    const progText = document.getElementById('progressText');
+    if (ringEl && progText) {
+      const observer = new MutationObserver(() => {
+        const pct = parseInt(progText.textContent) || 0;
+        ringEl.style.strokeDashoffset = 100 - pct;
+      });
+      observer.observe(progText, { childList: true, characterData: true, subtree: true });
+    }
+
+    // Scrollspy
+    const sideItems = document.querySelectorAll('#scrollspyList .g-side-item');
+    const sections  = Array.from(sideItems)
+      .map(el => document.getElementById(el.getAttribute('data-target')))
+      .filter(Boolean);
+
+    sideItems.forEach(item => {
+      item.addEventListener('click', () => {
+        const sec = document.getElementById(item.getAttribute('data-target'));
+        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    window.addEventListener('scroll', () => {
+      const pos = window.scrollY + 130;
+      let cur = '';
+      sections.forEach(s => { if (pos >= s.offsetTop) cur = s.id; });
+      if (cur) sideItems.forEach(el => {
+        el.classList.toggle('active', el.getAttribute('data-target') === cur);
+      });
+    }, { passive: true });
+
+    // Iniciar servicio en vivo
+    const btnStartLive = document.getElementById('btnStartLive');
+    if (btnStartLive) {
+      btnStartLive.addEventListener('click', async function() {
+        btnStartLive.disabled = true;
+        btnStartLive.innerHTML = '<i data-lucide="loader-2"></i> Conectando...';
+
+        const clienteInput  = document.querySelector('input[name="cliente"]');
+        const surveySelect  = document.getElementById('preloadSurveySelect');
+        const tipoInput     = document.querySelector('input[name="tipo_servicio"]');
+        const vehicleSelect = document.querySelector('select[name="vehicle_id"]');
+
+        const payload = {
+          cliente:        clienteInput  ? clienteInput.value  : '',
+          site_survey_id: surveySelect  ? surveySelect.value  : '',
+          tipo_servicio:  tipoInput     ? tipoInput.value     : 'Servicio Tecnico',
+          vehicle_id:     vehicleSelect ? vehicleSelect.value : '',
+        };
+
+        try {
+          const res  = await fetch("{% url 'reportes.live_start' %}", {
+            method: 'POST',
+            headers: {
+              'Content-Type':    'application/json',
+              'X-CSRFToken':     '{{ csrf_token }}',
+              'X-Requested-With':'XMLHttpRequest'
+            },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (data.success && data.edit_url) {
+            window.location.href = data.edit_url;
+          } else {
+            alert(data.error || 'No se pudo iniciar el servicio en vivo.');
+            btnStartLive.disabled = false;
+            btnStartLive.innerHTML = '<i data-lucide="play"></i> Iniciar Servicio en Vivo';
+          }
+        } catch (err) {
+          alert('Error de conexion al iniciar el servicio.');
+          btnStartLive.disabled = false;
+          btnStartLive.innerHTML = '<i data-lucide="play"></i> Iniciar Servicio en Vivo';
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

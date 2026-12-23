@@ -1,0 +1,492 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+
+{% block title %}Mapa de Servicios | GDS{% endblock %}
+{% block header_title %}Mapa de Servicios{% endblock %}
+{% block header_subtitle %}Monitoreo Geográfico e interactivo de servicios en campo{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<link rel="stylesheet" href="{% static 'css/mapa-index-dark.css' %}?v=20261016-layoutfix1">
+{% endblock %}
+
+{% block content %}
+<div class="shell gps-shell">
+  
+  {# ── HEADER CARD ───────────────────────────── #}
+  <div class="gps-header-card animate-in">
+    <div class="gps-header-brand">
+      <div class="gps-header-icon">
+        <i data-lucide="map-pin"></i>
+      </div>
+      <div class="gps-header-titles">
+        <h1>
+          Explorador GPS
+          <span class="badge badge-accent" id="totalCountBadge">{{ mapLocations|length }} ubicaciones</span>
+        </h1>
+        <p>Monitoreo geográfico e interactivo de reportes y site surveys en campo</p>
+      </div>
+    </div>
+
+    {# Stats Pills #}
+    <div class="gps-stats-pills">
+      <div class="gps-stat-pill gps-stat-pill--reports">
+        <i data-lucide="file-text"></i> <span id="countReports">0</span> Reportes
+      </div>
+      <div class="gps-stat-pill gps-stat-pill--surveys">
+        <i data-lucide="clipboard-list"></i> <span id="countSurveys">0</span> Surveys
+      </div>
+      <div class="gps-stat-pill gps-stat-pill--total">
+        <i data-lucide="filter"></i> <span id="countVisible">0</span> En vista
+      </div>
+    </div>
+  </div>
+
+  {# ── MAIN GIS LAYOUT ───────────────────────── #}
+  <div class="gps-layout animate-in">
+    
+    {# ── LEFT SIDEBAR (SEARCH & CARDS FEED) ──── #}
+    <div class="gps-sidebar">
+      <div class="gps-sidebar-header">
+        <div class="gps-sidebar-title">
+          <h2><i data-lucide="sliders-horizontal"></i> Registros y Filtros</h2>
+          <button type="button" id="btnClearFilters" class="btn-clear-filters" title="Limpiar todos los filtros">
+            <i data-lucide="refresh-cw" style="width: 12px; height: 12px;"></i> Limpiar
+          </button>
+        </div>
+
+        {# Search Input #}
+        <div class="gps-search-wrap">
+          <i data-lucide="search" class="search-icon"></i>
+          <input type="text" id="filterSearch" placeholder="Buscar por cliente, dirección..." autocomplete="off">
+          <button type="button" id="btnClearSearch" class="btn-clear-search" title="Borrar búsqueda">
+            <i data-lucide="x" style="width: 14px; height: 14px;"></i>
+          </button>
+        </div>
+
+        {# Filter Selects #}
+        <div class="gps-filter-controls">
+          <select id="filterType" class="gps-filter-select" aria-label="Filtrar por tipo">
+            <option value="all">Todos los tipos</option>
+            <option value="reporte">Reportes Técnicos</option>
+            <option value="survey">Site Surveys</option>
+          </select>
+          <select id="filterDate" class="gps-filter-select" aria-label="Filtrar por fecha">
+            <option value="all">Cualquier fecha</option>
+            <option value="today">Hoy</option>
+            <option value="week">Últimos 7 días</option>
+            <option value="month">Último mes</option>
+          </select>
+        </div>
+      </div>
+
+      {# Scrollable Feed of Cards #}
+      <div class="gps-record-list" id="recordListContainer">
+        {# Dynamic cards rendered by JS #}
+      </div>
+    </div>
+
+    {# ── RIGHT MAP CONTAINER ─────────────────── #}
+    <div class="gps-map-card">
+      
+      {# Floating Layer Selector Toolbar #}
+      <div class="gps-map-toolbar">
+        <button type="button" class="gps-map-layer-btn active" data-layer="streets" title="Mapa de Calles">
+          <i data-lucide="map"></i> Calles
+        </button>
+        <button type="button" class="gps-map-layer-btn" data-layer="detail" title="Vista detallada por satélite">
+          <i data-lucide="scan-search"></i> Detalle
+        </button>
+        <button type="button" class="gps-map-layer-btn" data-layer="topo" title="Mapa topográfico del terreno">
+          <i data-lucide="mountain"></i> Terreno
+        </button>
+      </div>
+
+      {# Map Container #}
+      <div id="reportsMap" style="width: 100%; height: 100%; min-height: 580px; flex: 1 1 auto;"></div>
+
+      {# Floating Quick Actions #}
+      <div class="gps-map-quick-actions">
+        <button type="button" id="btnFitAll" class="gps-btn-recenter" title="Enfocar todos los marcadores visibles">
+          <i data-lucide="maximize-2" style="width: 14px; height: 14px;"></i> Centrar vista
+        </button>
+        <div class="gps-map-pill-badge">
+          <i data-lucide="navigation"></i> GPS Activo
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<script id="map-data" type="application/json">
+  {{ mapLocationsJson|safe }}
+</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // 1. Initial Leaflet setup
+    const defaultCenter = [19.54, -96.92]; // Predeterminado en caso de no haber datos
+    const map = L.map('reportsMap', { zoomControl: true }).setView(defaultCenter, 12);
+
+    // Tile Layers. Avoid direct OSM volunteer tile servers because they can block
+    // high-volume/browser apps with 403 responses.
+    const tileLayers = {
+      streets: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 19,
+        maxNativeZoom: 19
+      }),
+      detail: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 19,
+        maxNativeZoom: 19
+      }),
+      topo: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 19,
+        maxNativeZoom: 19
+      })
+    };
+
+    let currentTileLayer = tileLayers.streets;
+    currentTileLayer.addTo(map);
+
+    // Layer switching buttons
+    const layerButtons = document.querySelectorAll('.gps-map-layer-btn');
+    Object.values(tileLayers).forEach(layer => {
+      layer.on('tileerror', function() {
+        if (currentTileLayer !== tileLayers.streets) {
+          map.removeLayer(currentTileLayer);
+          currentTileLayer = tileLayers.streets;
+          currentTileLayer.addTo(map);
+          layerButtons.forEach(b => b.classList.toggle('active', b.getAttribute('data-layer') === 'streets'));
+        }
+      });
+    });
+
+    layerButtons.forEach(btn => {
+      btn.addEventListener('click', function() {
+        const layerKey = this.getAttribute('data-layer');
+        if (tileLayers[layerKey] && tileLayers[layerKey] !== currentTileLayer) {
+          map.removeLayer(currentTileLayer);
+          currentTileLayer = tileLayers[layerKey];
+          currentTileLayer.addTo(map);
+
+          layerButtons.forEach(b => b.classList.remove('active'));
+          this.classList.add('active');
+        }
+      });
+    });
+
+    // Data parsing
+    const locationsJsonText = document.getElementById('map-data').textContent;
+    let locations = [];
+    try {
+      locations = locationsJsonText ? JSON.parse(locationsJsonText) : [];
+    } catch(e) {
+      console.error("Error parsing map locations:", e);
+    }
+
+    const items = [];
+    const listContainer = document.getElementById('recordListContainer');
+
+    let totalReports = 0;
+    let totalSurveys = 0;
+
+    // Process location objects
+    locations.forEach(function(loc) {
+      if (loc.lat && loc.lng) {
+        const isSurvey = loc.type === 'survey';
+        if (isSurvey) totalSurveys++;
+        else totalReports++;
+
+        const color = isSurvey ? '#10b981' : '#2f8cff';
+        const iconName = isSurvey ? 'clipboard-list' : 'file-text';
+        const detailUrl = isSurvey ? `/site-survey/${loc.id}/edit/` : `/reportes/${loc.id}/edit/`;
+        const typeBadgeText = isSurvey ? 'Site Survey' : 'Reporte Técnico';
+
+        // Create Custom Leaflet Marker
+        const customIcon = L.divIcon({
+          className: 'custom-marker',
+          html: `
+            <div class="marker-pulse" style="--color: ${color}"></div>
+            <div class="marker-inner" style="--color: ${color}">
+              <i data-lucide="${iconName}"></i>
+            </div>
+          `,
+          iconSize: [44, 44],
+          iconAnchor: [22, 22]
+        });
+
+        const marker = L.marker([loc.lat, loc.lng], { icon: customIcon });
+
+        const popupContent = `
+          <div class="gps-popup-body">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span style="font-size:10px; text-transform:uppercase; font-weight:800; color:${color}; background:${color}22; padding:3px 10px; border-radius:99px; border:1px solid ${color}44; letter-spacing:0.5px;">
+                ${typeBadgeText}
+              </span>
+              <small style="font-weight:800; opacity: 0.75;">#${loc.id}</small>
+            </div>
+            <strong class="gps-popup-title">${loc.titulo || loc.cliente || 'Sin Cliente'}</strong>
+            <div class="gps-popup-meta"><strong>Fecha:</strong> ${loc.fecha || 'S/F'}</div>
+            <div class="gps-popup-address">${loc.direccion || 'Sin dirección'}</div>
+            
+            <div style="display:flex; gap:8px; margin-top:12px;">
+              <a href="${detailUrl}" style="flex:1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 12px; background: ${color}20; color: ${color}; border: 1px solid ${color}45; border-radius: 8px; text-decoration: none; font-size: 11.5px; font-weight: 700; transition: all 0.2s;">
+                <i data-lucide="edit-2" style="width:13px; height:13px;"></i> Ver / Editar Registro
+              </a>
+            </div>
+          </div>
+        `;
+
+        marker.bindPopup(popupContent, { maxWidth: 290 });
+        marker.addTo(map);
+
+        items.push({
+          data: loc,
+          marker: marker,
+          color: color,
+          iconName: iconName,
+          detailUrl: detailUrl,
+          typeBadgeText: typeBadgeText
+        });
+      }
+    });
+
+    // Set initial counter pills
+    const countReportsEl = document.getElementById('countReports');
+    const countSurveysEl = document.getElementById('countSurveys');
+    if (countReportsEl) countReportsEl.textContent = totalReports;
+    if (countSurveysEl) countSurveysEl.textContent = totalSurveys;
+
+    if (window.lucide) lucide.createIcons();
+
+    // DOM Elements
+    const searchInput = document.getElementById('filterSearch');
+    const btnClearSearch = document.getElementById('btnClearSearch');
+    const typeSelect = document.getElementById('filterType');
+    const dateSelect = document.getElementById('filterDate');
+    const countVisibleEl = document.getElementById('countVisible');
+    const totalCountBadgeEl = document.getElementById('totalCountBadge');
+
+    // Clear search button toggle
+    if (searchInput && btnClearSearch) {
+      searchInput.addEventListener('input', function() {
+        btnClearSearch.style.display = this.value ? 'block' : 'none';
+      });
+      btnClearSearch.addEventListener('click', function() {
+        searchInput.value = '';
+        this.style.display = 'none';
+        applyFilters();
+      });
+    }
+
+    let activeCardElement = null;
+
+    function applyFilters() {
+      const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+      const selectedType = typeSelect ? typeSelect.value : 'all';
+      const selectedDateRange = dateSelect ? dateSelect.value : 'all';
+
+      listContainer.innerHTML = '';
+      const visibleMarkers = [];
+      const now = new Date();
+
+      items.forEach(function(item) {
+        const loc = item.data;
+        const marker = item.marker;
+
+        let matchQuery = true;
+        let matchType = true;
+        let matchDate = true;
+
+        // 1. Text Query Search
+        if (query) {
+          const client = (loc.cliente || '').toLowerCase();
+          const address = (loc.direccion || '').toLowerCase();
+          const title = (loc.titulo || '').toLowerCase();
+          const idStr = String(loc.id || '').toLowerCase();
+          if (!client.includes(query) && !address.includes(query) && !title.includes(query) && !idStr.includes(query)) {
+            matchQuery = false;
+          }
+        }
+
+        // 2. Type Filter
+        if (selectedType !== 'all' && loc.type !== selectedType) {
+          matchType = false;
+        }
+
+        // 3. Date Filter
+        if (selectedDateRange !== 'all' && loc.fecha) {
+          const itemDate = new Date(loc.fecha);
+          if (!isNaN(itemDate.getTime())) {
+            const diffTime = Math.abs(now - itemDate);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            if (selectedDateRange === 'today' && now.toDateString() !== itemDate.toDateString()) {
+              matchDate = false;
+            } else if (selectedDateRange === 'week' && diffDays > 7) {
+              matchDate = false;
+            } else if (selectedDateRange === 'month' && diffDays > 30) {
+              matchDate = false;
+            }
+          }
+        }
+
+        if (matchQuery && matchType && matchDate) {
+          if (!map.hasLayer(marker)) map.addLayer(marker);
+          visibleMarkers.push(marker);
+
+          // Build list card HTML
+          const card = document.createElement('div');
+          card.className = 'gps-card animate-in';
+          card.setAttribute('data-id', loc.id);
+          card.setAttribute('data-type', loc.type);
+
+          const isSurvey = loc.type === 'survey';
+          const typeClass = isSurvey ? 'gps-type-badge--survey' : 'gps-type-badge--reporte';
+
+          card.innerHTML = `
+            <div class="gps-card-header">
+              <span class="gps-type-badge ${typeClass}">
+                <i data-lucide="${item.iconName}"></i> ${item.typeBadgeText}
+              </span>
+              <span class="gps-card-id">#${loc.id}</span>
+            </div>
+            <h3 class="gps-card-title">${loc.titulo || loc.cliente || 'Sin Cliente'}</h3>
+            <div class="gps-card-address">
+              <i data-lucide="map-pin"></i>
+              <span>${loc.direccion || 'Sin dirección registrada'}</span>
+            </div>
+            <div class="gps-card-footer">
+              <div class="gps-card-date">
+                <i data-lucide="calendar"></i> ${loc.fecha || 'Sin fecha'}
+              </div>
+              <div class="gps-card-actions">
+                <button type="button" class="gps-btn-action gps-btn-action--center" title="Centrar en mapa">
+                  <i data-lucide="crosshair" style="width: 12px; height: 12px;"></i> Ver en Mapa
+                </button>
+                <a href="${item.detailUrl}" class="gps-btn-action gps-btn-action--edit" title="Editar registro">
+                  <i data-lucide="edit-2" style="width: 12px; height: 12px;"></i>
+                </a>
+              </div>
+            </div>
+          `;
+
+          // Card Click Handler -> Fly to Marker and Open Popup
+          function selectRecord() {
+            if (activeCardElement) activeCardElement.classList.remove('active');
+            card.classList.add('active');
+            activeCardElement = card;
+
+            map.flyTo([loc.lat, loc.lng], 16, { animate: true, duration: 1.1 });
+            marker.openPopup();
+          }
+
+          card.addEventListener('click', function(e) {
+            if (e.target.closest('.gps-btn-action--edit')) return;
+            selectRecord();
+          });
+
+          // Hover Effect -> Highlight marker
+          card.addEventListener('mouseenter', function() {
+            if (marker._icon) marker._icon.classList.add('active-marker');
+          });
+          card.addEventListener('mouseleave', function() {
+            if (marker._icon && activeCardElement !== card) marker._icon.classList.remove('active-marker');
+          });
+
+          // Marker Click -> Scroll Card into View and Select
+          marker.on('click', function() {
+            if (activeCardElement) activeCardElement.classList.remove('active');
+            card.classList.add('active');
+            activeCardElement = card;
+            card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          });
+
+          listContainer.appendChild(card);
+        } else {
+          if (map.hasLayer(marker)) map.removeLayer(marker);
+        }
+      });
+
+      // Empty state handling
+      if (visibleMarkers.length === 0) {
+        listContainer.innerHTML = `
+          <div class="gps-empty-state">
+            <i data-lucide="map-pin-off"></i>
+            <p>No se encontraron registros con las coordenadas o filtros seleccionados.</p>
+          </div>
+        `;
+      }
+
+      // Update count labels
+      if (countVisibleEl) countVisibleEl.textContent = visibleMarkers.length;
+      if (totalCountBadgeEl) {
+        totalCountBadgeEl.textContent = visibleMarkers.length + (visibleMarkers.length === 1 ? ' ubicación' : ' ubicaciones');
+      }
+
+      if (window.lucide) lucide.createIcons();
+
+      // Fit bounds if markers present
+      if (visibleMarkers.length > 0) {
+        const group = new L.featureGroup(visibleMarkers);
+        map.fitBounds(group.getBounds(), { padding: [50, 50], maxZoom: 16 });
+      }
+    }
+
+    // Recenter / Fit All Button
+    const btnFitAll = document.getElementById('btnFitAll');
+    if (btnFitAll) {
+      btnFitAll.addEventListener('click', function() {
+        const activeMarkers = items.map(i => i.marker).filter(m => map.hasLayer(m));
+        if (activeMarkers.length > 0) {
+          const group = new L.featureGroup(activeMarkers);
+          map.fitBounds(group.getBounds(), { padding: [50, 50], maxZoom: 16 });
+        } else {
+          map.setView(defaultCenter, 12);
+        }
+      });
+    }
+
+    // Event Listeners for Filters
+    if (searchInput) searchInput.addEventListener('input', applyFilters);
+    if (typeSelect) typeSelect.addEventListener('change', applyFilters);
+    if (dateSelect) dateSelect.addEventListener('change', applyFilters);
+
+    const btnClearFilters = document.getElementById('btnClearFilters');
+    if (btnClearFilters) {
+      btnClearFilters.addEventListener('click', function() {
+        if (searchInput) {
+          searchInput.value = '';
+          if (btnClearSearch) btnClearSearch.style.display = 'none';
+        }
+        if (typeSelect) typeSelect.value = 'all';
+        if (dateSelect) dateSelect.value = 'all';
+        applyFilters();
+      });
+    }
+
+    // Initial Filter Execution
+    applyFilters();
+
+    // Map sizing handling & render refresh
+    map.invalidateSize();
+    setTimeout(() => map.invalidateSize(), 100);
+    setTimeout(() => map.invalidateSize(), 300);
+    setTimeout(() => map.invalidateSize(), 600);
+
+    window.addEventListener('resize', () => {
+      clearTimeout(window.__gdsMapResizeTimer);
+      window.__gdsMapResizeTimer = setTimeout(() => map.invalidateSize(), 150);
+    });
+  });
+</script>
+{% endblock %}

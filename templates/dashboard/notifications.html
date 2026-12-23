@@ -1,0 +1,214 @@
+{% extends "layouts/app.html" %}
+
+{% block header_title %}Centro de Notificaciones{% endblock %}
+{% block header_subtitle %}Historial detallado de movimientos y responsables{% endblock %}
+
+{% block content %}
+<style>
+  .notif-page {
+    max-width: 980px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .notif-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px;
+    border-radius: 14px;
+    background: var(--surface, rgba(255,255,255,0.04));
+    border: 1px solid var(--border, rgba(148,163,184,0.22));
+  }
+  .notif-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .notif-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    color: inherit;
+    border: 1px solid var(--border, rgba(148,163,184,0.25));
+    background: transparent;
+  }
+  .notif-chip.active {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #fff;
+  }
+  .notif-select {
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border, rgba(148,163,184,0.3));
+    background: var(--surface, transparent);
+    color: inherit;
+    font-size: 13px;
+  }
+  .notif-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .notif-card {
+    display: grid;
+    grid-template-columns: 12px 1fr auto;
+    gap: 12px;
+    align-items: start;
+    padding: 14px 16px;
+    border-radius: 14px;
+    text-decoration: none;
+    color: inherit;
+    background: var(--surface, rgba(255,255,255,0.03));
+    border: 1px solid var(--border, rgba(148,163,184,0.2));
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .notif-card:hover {
+    border-color: #3b82f6;
+    transform: translateY(-1px);
+  }
+  .notif-card.is-unread {
+    border-left: 4px solid #2563eb;
+    background: rgba(37,99,235,0.06);
+  }
+  .notif-dot {
+    width: 10px;
+    height: 10px;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: #3b82f6;
+  }
+  .notif-card--success .notif-dot { background: #22c55e; }
+  .notif-card--warning .notif-dot { background: #f59e0b; }
+  .notif-card--danger .notif-dot { background: #ef4444; }
+  .notif-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  .notif-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    background: rgba(59,130,246,0.14);
+    color: #2563eb;
+  }
+  .notif-actor {
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0.9;
+  }
+  .notif-title {
+    margin: 0 0 4px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .notif-body {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.45;
+    opacity: 0.88;
+    white-space: pre-line;
+  }
+  .notif-time {
+    font-size: 12px;
+    opacity: 0.72;
+    white-space: nowrap;
+    text-align: right;
+  }
+  .notif-empty {
+    text-align: center;
+    padding: 40px 20px;
+    border-radius: 14px;
+    border: 1px dashed var(--border, rgba(148,163,184,0.35));
+    opacity: 0.8;
+  }
+  @media (max-width: 640px) {
+    .notif-card {
+      grid-template-columns: 10px 1fr;
+    }
+    .notif-time {
+      grid-column: 2;
+      text-align: left;
+    }
+  }
+</style>
+
+<div class="notif-page">
+  <div class="notif-toolbar">
+    <div class="notif-filters">
+      <a href="?status=all{% if category_filter %}&category={{ category_filter }}{% endif %}" class="notif-chip {% if status_filter != 'unread' %}active{% endif %}">Pendientes ({{ unread_count }})</a>
+
+      <form method="GET" style="display:inline-flex; gap:6px; align-items:center;">
+        <input type="hidden" name="status" value="{{ status_filter }}">
+        <select name="category" class="notif-select" onchange="this.form.submit()">
+          <option value="">Todos los módulos</option>
+          {% for cat in categories %}
+            <option value="{{ cat.key }}" {% if category_filter == cat.key %}selected{% endif %}>{{ cat.label }}</option>
+          {% endfor %}
+        </select>
+      </form>
+    </div>
+
+    {% if unread_count %}
+      <form action="{% url 'notifications.readAll' %}" method="POST">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline">Marcar todas como leídas</button>
+      </form>
+    {% endif %}
+  </div>
+
+  <div class="notif-feed">
+    {% for entry in notification_items %}
+      {% with item=entry.obj %}
+        <a href="{{ entry.open_url }}" class="notif-card notif-card--{{ item.level }} {% if not item.is_read %}is-unread{% endif %}">
+          <span class="notif-dot"></span>
+          <div>
+            <div class="notif-meta">
+              <span class="notif-tag">{{ entry.category_label }}</span>
+              {% if entry.actor_name %}
+                <span class="notif-actor">
+                  {{ entry.actor_name }}{% if entry.actor_role %} · {{ entry.actor_role }}{% endif %}
+                </span>
+              {% endif %}
+              {% if item.target_id %}
+                <span style="font-size:12px; opacity:0.65;">#{{ item.target_id }}</span>
+              {% endif %}
+            </div>
+            <h3 class="notif-title">{{ item.title }}</h3>
+            {% if item.body %}
+              <p class="notif-body">{{ item.body }}</p>
+            {% endif %}
+          </div>
+          <div class="notif-time">
+            <div>{{ item.created_at|date:"d/m/Y H:i" }}</div>
+            <div style="margin-top:4px; font-weight:600;">
+              {% if item.is_read %}Leída{% else %}Nueva{% endif %}
+            </div>
+          </div>
+        </a>
+      {% endwith %}
+    {% empty %}
+      <div class="notif-empty">
+        <strong>Sin notificaciones pendientes</strong>
+        <p style="margin:6px 0 0; font-size:13px;">Las notificaciones se eliminan automáticamente al abrirlas o marcarlas como leídas.</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

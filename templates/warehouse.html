@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Almacén · GDS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081322;color:#f1f6ff;font:15px/1.45 system-ui,sans-serif;color-scheme:dark}
+main{max-width:960px;margin:auto;padding:0 16px 48px}
+header,nav,form,.line,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,nav,.line,footer{justify-content:space-between}
+header{padding:20px 0;border-bottom:1px solid #29405c}b{color:#83caff}header b{font-size:22px;letter-spacing:1px}
+h1{font-size:25px;margin:22px 0 4px}h2{font-size:18px;margin:0}p{margin:6px 0;color:#b5c8dd;overflow-wrap:anywhere}
+a,button,input,select{font:inherit;color:inherit;border-radius:10px;padding:10px 14px;border:1px solid #34506e;background:#0b192a;text-decoration:none;max-width:100%}
+button,a{cursor:pointer;font-weight:600}a{color:#99d5ff}button{border-color:#2375dc;background:#155ec1}
+form{margin:14px 0 0}input[type=search]{flex:1;min-width:180px}input[type=file]{flex:1;padding:7px;min-width:210px}
+article{margin:12px 0;padding:16px;border:1px solid #2a405c;border-radius:16px;background:#111f32}
+span{border-radius:20px;background:#3f311e;color:#ffd38a;padding:5px 11px;font-size:13px;font-weight:600}
+.done{color:#71e0ba;background:#133932}small{font-size:13px;color:#9cb4d1}footer{margin-top:16px}
+.notice{padding:10px;border-left:3px solid #52afff;background:#12304b;color:white}
+</style></head>
+<body><main>
+<header><b>GDS · Almacén</b><nav>{{ request.user.name }}
+{% if request.user.role != 'almacen' %}<a href="{% url 'dashboard' %}">Inicio</a>{% endif %}
+<a href="{% url 'logout' %}">Cerrar sesión</a></nav></header>
+{% block work %}
+<h1>Materiales por servicio</h1>
+<p>{% if state == 'closed' %}Completados con lista{% else %}Reportes asignados y en progreso{% endif %} · {{ count }} resultados</p>
+{% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}
+<form method="get"><input type="search" name="q" placeholder="Folio, cliente o técnico" aria-label="Buscar reporte" value="{{ q }}">
+<select name="state" aria-label="Estado de la lista"><option value="">Activos</option><option value="closed" {% if state == 'closed' %}selected{% endif %}>Completados</option>
+<option value="pending" {% if state == 'pending' %}selected{% endif %}>Sin lista</option>
+<option value="ready" {% if state == 'ready' %}selected{% endif %}>Con lista</option></select>
+<button>Filtrar</button><a href="{% url 'warehouse' %}">Limpiar</a></form>
+{% for row in items %}
+<article>
+<div class="line"><h2><b>#{{ row.id }}</b> · {{ row.client }}</h2>
+{% if row.ext %}<span class="done">Lista disponible · {{ row.ext|upper }}</span>{% else %}<span>Sin lista</span>{% endif %}</div>
+<p>{{ row.date|date:"d/m/Y"|default:"Sin fecha" }} · {{ row.status }} · {{ row.service }}</p>
+<p>Personal · {{ row.team|default:"Sin asignar" }}</p>
+{% if row.ext %}<div class="line"><small>Actualizada el {{ row.uploaded|date:"d/m/Y H:i" }}</small><a href="{% url 'warehouse_file' row.id %}">Descargar lista</a></div>{% endif %}
+{% if row.ext %}<a style="display:inline-block;margin-top:10px" href="{% url 'material_history' row.id %}">Recepción y devoluciones</a>{% endif %}
+{% if request.user.role == 'almacen' and state != 'closed' %}
+<form method="post" enctype="multipart/form-data" action="{% url 'warehouse_upload' row.id %}">{% csrf_token %}
+<input name="file" type="file" aria-label="Lista del reporte {{ row.id }}" accept=".jpg,.jpeg,.png,.pdf" required>
+<button>{% if row.ext %}Reemplazar lista{% else %}Subir lista{% endif %}</button></form>
+<small>PDF, JPG o PNG · Máximo 10 MB</small>
+{% endif %}
+</article>
+{% empty %}<article>Sin servicios para estos filtros.</article>{% endfor %}
+<footer>
+{% if page > 1 %}<a href="?page={{ page|add:'-1' }}&amp;q={{ q|urlencode }}&amp;state={{ state|urlencode }}">Anterior</a>{% endif %}
+Página {{ page }} de {{ pages }}
+{% if page < pages %}<a href="?page={{ page|add:'1' }}&amp;q={{ q|urlencode }}&amp;state={{ state|urlencode }}">Ver más</a>{% endif %}
+</footer>{% endblock %}</main></body></html>

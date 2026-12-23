@@ -1,0 +1,9 @@
+Django==5.2.20
+mysqlclient>=2.2.7,<3
+Pillow>=11,<14
+python-docx>=1.2,<2
+matplotlib>=3.9,<4
+numpy>=2,<3
+gunicorn>=23,<27
+python-dotenv>=1,<2
+tzdata

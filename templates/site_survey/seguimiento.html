@@ -1,0 +1,561 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+
+{% block title %}Seguimiento Site #{{ survey.id }} | GDS{% endblock %}
+{% block header_title %}Seguimiento Survey{% endblock %}
+{% block header_subtitle %}Site Survey #{{ survey.id }}{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{% static 'css/site-survey-seguimiento-dark.css' %}?v=20261214-mobilefix3">
+{% endblock %}
+
+{% block content %}
+<main class="site-track-page animate-in">
+  <div class="site-track-shell">
+    
+    {# ── 1. HERO BANNER ──────────────────────── #}
+    <header class="site-track-hero">
+      <div>
+        <span class="track-eyebrow">
+          <i data-lucide="radar"></i>
+          Seguimiento operativo / Site #{{ survey.id }}
+        </span>
+        <h1 class="track-title">{{ survey.titulo_proyecto|default:survey.cliente_nombre|default:"Gestión de Site" }}</h1>
+        <p class="track-subtitle">
+          {{ survey.cliente_nombre|default:"Cliente pendiente" }}{% if survey.ciudad %} en {{ survey.ciudad }}{% endif %}. Revisa avance, validaciones, cotizaciones y documentación desde una sola vista.
+        </p>
+        <div class="track-hero-meta">
+          <span class="track-chip track-chip--opcion"><i data-lucide="layers"></i>{{ survey.opcion_label }}</span>
+          <span class="track-chip"><i data-lucide="activity"></i>{{ survey.status_label }}</span>
+          <span class="track-chip"><i data-lucide="calendar-days"></i>{{ survey.fecha|date:"d/m/Y"|default:"Sin fecha" }}</span>
+          <span class="track-chip"><i data-lucide="shield-check"></i>{{ survey.support_status_label }}</span>
+        </div>
+      </div>
+      <div class="track-hero-actions">
+        {% if can_create_variant %}
+          <a href="{% url 'site_survey.createVariant' survey.id %}" class="track-btn primary" style="background:linear-gradient(135deg, #0284c7, #0ea5e9);">
+            <i data-lucide="plus"></i>
+            Crear Opción {{ next_option }}
+          </a>
+        {% endif %}
+        <a href="{% url 'site_survey.create' %}" class="track-btn">
+          <i data-lucide="plus-square"></i>
+          Nuevo Site
+        </a>
+        <a href="/" class="track-btn">
+          <i data-lucide="arrow-left"></i>
+          Mis Sites
+        </a>
+      </div>
+    </header>
+
+    {# ── OPCIONES DEL LEVANTAMIENTO (A / B / C) ── #}
+    <style>
+      /* ── Track Options Strip ───────────────────────────────── */
+      .track-options-strip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 24px;
+        padding: 12px 16px;
+        border-radius: 16px;
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        flex-wrap: wrap;
+        position: relative;
+        overflow: hidden;
+      }
+      .track-options-strip::before {
+        content: '';
+        position: absolute;
+        left: 0; top: 0; bottom: 0;
+        width: 3px;
+        border-radius: 3px 0 0 3px;
+      }
+      .track-options-label {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 10.5px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        white-space: nowrap;
+      }
+      .track-options-tabs {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .track-option-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 15px;
+        border-radius: 10px;
+        font-size: 12.5px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1.5px solid transparent;
+      }
+      .track-option-tab:hover { transform: translateY(-1px); }
+      .track-option-tab-letter {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 900;
+        flex-shrink: 0;
+      }
+      .track-option-tab-status {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 6px;
+      }
+      .track-create-variant-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border-radius: 10px;
+        font-size: 12.5px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.18s ease;
+        white-space: nowrap;
+      }
+
+      /* ── Dark Theme (body.gds-dark-theme) ─────────────────── */
+      body.gds-dark-theme .track-options-strip {
+        background: linear-gradient(135deg, rgba(14, 30, 54, 0.9), rgba(10, 20, 40, 0.95));
+        border: 1px solid rgba(47, 140, 255, 0.22);
+      }
+      body.gds-dark-theme .track-options-strip::before {
+        background: linear-gradient(180deg, #2f8cff, #38bdf8);
+      }
+      body.gds-dark-theme .track-options-label {
+        color: #7db8f7;
+      }
+      body.gds-dark-theme .track-option-tab.is-active {
+        background: linear-gradient(135deg, rgba(47,140,255,0.32), rgba(30,100,220,0.28));
+        color: #ffffff;
+        border-color: rgba(47,140,255,0.55);
+        box-shadow: 0 4px 16px rgba(47,140,255,0.28), 0 0 0 1px rgba(47,140,255,0.1) inset;
+      }
+      body.gds-dark-theme .track-option-tab.is-inactive {
+        background: rgba(255,255,255,0.04);
+        color: #94adc8;
+        border-color: rgba(142,197,255,0.14);
+      }
+      body.gds-dark-theme .track-option-tab.is-inactive:hover {
+        background: rgba(47,140,255,0.1);
+        border-color: rgba(47,140,255,0.3);
+        color: #c8dff5;
+      }
+      body.gds-dark-theme .track-option-tab.is-active .track-option-tab-letter {
+        background: rgba(255,255,255,0.18);
+        color: #ffffff;
+      }
+      body.gds-dark-theme .track-option-tab.is-inactive .track-option-tab-letter {
+        background: rgba(255,255,255,0.07);
+        color: #7db8f7;
+      }
+      body.gds-dark-theme .track-option-tab.is-active .track-option-tab-status {
+        background: rgba(255,255,255,0.15);
+        color: #bfdbfe;
+      }
+      body.gds-dark-theme .track-option-tab.is-inactive .track-option-tab-status {
+        background: rgba(255,255,255,0.06);
+        color: #64748b;
+      }
+      body.gds-dark-theme .track-create-variant-btn {
+        color: #38bdf8;
+        background: rgba(56,189,248,0.08);
+        border: 1.5px dashed rgba(56,189,248,0.45);
+      }
+      body.gds-dark-theme .track-create-variant-btn:hover {
+        background: rgba(56,189,248,0.16);
+        border-color: rgba(56,189,248,0.7);
+        border-style: solid;
+        box-shadow: 0 4px 14px rgba(56,189,248,0.2);
+        transform: translateY(-1px);
+        color: #7dd3fc;
+      }
+
+      /* ── Light Theme (body:not(.gds-dark-theme), body.gds-light-theme) ── */
+      body:not(.gds-dark-theme) .track-options-strip,
+      body.gds-light-theme .track-options-strip {
+        background: #ffffff !important;
+        border: 1px solid rgba(16, 32, 51, 0.08) !important;
+        box-shadow: 0 4px 18px rgba(16, 32, 51, 0.04) !important;
+      }
+      body:not(.gds-dark-theme) .track-options-strip::before,
+      body.gds-light-theme .track-options-strip::before {
+        background: linear-gradient(180deg, #2563eb, #38bdf8) !important;
+      }
+      body:not(.gds-dark-theme) .track-options-label,
+      body.gds-light-theme .track-options-label {
+        color: #2563eb !important;
+      }
+      body:not(.gds-dark-theme) .track-option-tab.is-active,
+      body.gds-light-theme .track-option-tab.is-active {
+        background: #2563eb !important;
+        color: #ffffff !important;
+        border-color: #2563eb !important;
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28) !important;
+      }
+      body:not(.gds-dark-theme) .track-option-tab.is-inactive,
+      body.gds-light-theme .track-option-tab.is-inactive {
+        background: #f1f5f9 !important;
+        color: #334155 !important;
+        border-color: rgba(16, 32, 51, 0.08) !important;
+      }
+      body:not(.gds-dark-theme) .track-option-tab.is-inactive:hover,
+      body.gds-light-theme .track-option-tab.is-inactive:hover {
+        background: #e2e8f0 !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+      }
+      body:not(.gds-dark-theme) .track-option-tab.is-active .track-option-tab-letter,
+      body.gds-light-theme .track-option-tab.is-active .track-option-tab-letter {
+        background: rgba(255, 255, 255, 0.22) !important;
+        color: #ffffff !important;
+      }
+      body:not(.gds-dark-theme) .track-option-tab.is-inactive .track-option-tab-letter,
+      body.gds-light-theme .track-option-tab.is-inactive .track-option-tab-letter {
+        background: #ffffff !important;
+        color: #2563eb !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      body:not(.gds-dark-theme) .track-option-tab.is-active .track-option-tab-status,
+      body.gds-light-theme .track-option-tab.is-active .track-option-tab-status {
+        background: rgba(255, 255, 255, 0.2) !important;
+        color: #ffffff !important;
+      }
+      body:not(.gds-dark-theme) .track-option-tab.is-inactive .track-option-tab-status,
+      body.gds-light-theme .track-option-tab.is-inactive .track-option-tab-status {
+        background: #e2e8f0 !important;
+        color: #64748b !important;
+      }
+      body:not(.gds-dark-theme) .track-create-variant-btn,
+      body.gds-light-theme .track-create-variant-btn {
+        color: #2563eb !important;
+        background: #eff6ff !important;
+        border: 1.5px dashed rgba(37, 99, 235, 0.45) !important;
+      }
+      body:not(.gds-dark-theme) .track-create-variant-btn:hover,
+      body.gds-light-theme .track-create-variant-btn:hover {
+        background: #dbeafe !important;
+        border-color: #2563eb !important;
+        border-style: solid !important;
+        color: #1d4ed8 !important;
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.16) !important;
+        transform: translateY(-1px) !important;
+      }
+      @media (max-width: 640px) {
+        .track-options-strip {
+          padding: 12px !important;
+          gap: 10px !important;
+        }
+        .track-options-tabs {
+          width: 100% !important;
+        }
+        .track-option-tab {
+          flex: 1 1 auto !important;
+          justify-content: space-between !important;
+        }
+        .track-create-variant-btn {
+          width: 100% !important;
+          justify-content: center !important;
+        }
+      }
+    </style>
+
+    <section class="track-options-strip animate-in" aria-label="Opciones de solución">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <span class="track-options-label">
+          <i data-lucide="layers" style="width:14px;height:14px;"></i>
+          Opciones de Solución
+        </span>
+        <div class="track-options-tabs" role="tablist">
+          {% for opt in sibling_options %}
+            <a href="{% url 'site_survey.seguimiento' opt.id %}"
+               class="track-option-tab {% if opt.id == survey.id %}is-active{% else %}is-inactive{% endif %}"
+               role="tab"
+               aria-selected="{% if opt.id == survey.id %}true{% else %}false{% endif %}"
+               title="{{ opt.opcion_label }} — {{ opt.status_label }}">
+              <span class="track-option-tab-letter">{{ opt.opcion }}</span>
+              <span>{{ opt.opcion_label }}</span>
+              <span class="track-option-tab-status">{{ opt.status_label }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% if can_create_variant %}
+        <a href="{% url 'site_survey.createVariant' survey.id %}" class="track-create-variant-btn">
+          <i data-lucide="plus" style="width:14px;height:14px;"></i>
+          Crear Opción {{ next_option }}
+        </a>
+      {% endif %}
+    </section>
+
+    {# ── 2. METRIC RESUME PILLS ───────────────── #}
+    <section class="track-metrics" aria-label="Resumen del seguimiento">
+      <article class="track-metric ok">
+        <span class="track-metric-icon"><i data-lucide="route"></i></span>
+        <div>
+          <small>Estado</small>
+          <strong>{{ survey.status_label }}</strong>
+          <span>Flujo actual del levantamiento</span>
+        </div>
+      </article>
+      <article class="track-metric work">
+        <span class="track-metric-icon"><i data-lucide="layers-3"></i></span>
+        <div>
+          <small>Elementos</small>
+          <strong>{{ elements_done }}/{{ elements_total }}</strong>
+          <span>Partes clave con actividad</span>
+        </div>
+      </article>
+      <article class="track-metric warn">
+        <span class="track-metric-icon"><i data-lucide="gauge"></i></span>
+        <div>
+          <small>Progreso</small>
+          <strong>{{ progress }}%</strong>
+          <span>Avance estimado del proceso</span>
+        </div>
+      </article>
+      <article class="track-metric time">
+        <span class="track-metric-icon"><i data-lucide="timer"></i></span>
+        <div>
+          <small>Tiempo</small>
+          <strong>{{ survey.created_at|timesince }}</strong>
+          <span>Transcurrido desde la creación</span>
+        </div>
+      </article>
+    </section>
+
+    {# ── 3. MAIN WORKFLOW & ACTIONS ──────────── #}
+    <section class="track-layout">
+      
+      {# LEFT: TIMELINE & SITE CARD #}
+      <article class="track-card">
+        <div class="track-card-head">
+          <div class="track-card-title">
+            <span class="track-icon"><i data-lucide="map-pin"></i></span>
+            <div>
+              <h2>{{ survey.titulo_proyecto|default:survey.cliente_nombre|default:"Site sin título" }}</h2>
+              <p>Mapa de avance y estado documental</p>
+            </div>
+          </div>
+          <span class="track-progress-pill">{{ progress }}%</span>
+        </div>
+        
+        <div class="track-card-body">
+          <div class="track-site-card">
+            <span class="track-site-avatar"><i data-lucide="building-2"></i></span>
+            <div>
+              <h3>{{ survey.cliente_nombre|default:"Cliente pendiente" }}</h3>
+              <p>{{ survey.cliente_direccion|default:"Dirección pendiente" }}</p>
+              <div class="track-site-meta">
+                <span class="track-chip"><i data-lucide="hash"></i>Site #{{ survey.id }}</span>
+                <span class="track-chip"><i data-lucide="calendar"></i>{{ survey.fecha|date:"d/m/Y"|default:"Sin fecha" }}</span>
+                <span class="track-chip"><i data-lucide="user-round"></i>{{ survey.proyectista|default:survey.elaboro_nombre|default:"Sin responsable" }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="track-timeline" aria-label="Estado del proceso">
+            <div class="track-step is-done">
+              <span class="track-step-mark"><i data-lucide="clipboard-check"></i></span>
+              <div>
+                <strong>Levantamiento creado</strong>
+                <span>La información base del site ya existe en el sistema.</span>
+              </div>
+              <span class="track-chip">Listo</span>
+            </div>
+
+            {% for item in validation_items %}
+              <div class="track-step{% if item.done %} is-done{% else %} is-{{ item.state }}{% endif %}">
+                <span class="track-step-mark">
+                  <i data-lucide="{{ item.icon }}"></i>
+                </span>
+                <div>
+                  <strong>{{ item.label }}</strong>
+                  <span>{{ item.description }}</span>
+                </div>
+                <span class="track-chip">{{ item.chip }}</span>
+              </div>
+            {% endfor %}
+
+            <div class="track-step{% if cotizaciones_count %} is-done{% endif %}">
+              <span class="track-step-mark">
+                <i data-lucide="{% if cotizaciones_count %}file-check-2{% else %}file-clock{% endif %}"></i>
+              </span>
+              <div>
+                <strong>Cotización vinculada</strong>
+                {% if cotizaciones_count %}
+                  <span>{{ cotizaciones_count }} propuesta{{ cotizaciones_count|pluralize:"s" }} económica{{ cotizaciones_count|pluralize:"s" }} registrada{{ cotizaciones_count|pluralize:"s" }}.</span>
+                {% elif survey.quote_pending_since %}
+                  <span>Sin cotización desde hace {{ survey.quote_pending_since|timesince }}.</span>
+                {% else %}
+                  <span>Pendiente hasta que el levantamiento quede apto para cotizar.</span>
+                {% endif %}
+              </div>
+              <span class="track-chip">{% if cotizaciones_count %}Listo{% else %}Pendiente{% endif %}</span>
+            </div>
+
+            <div class="track-step{% if reports_count %} is-done{% endif %}">
+              <span class="track-step-mark">
+                <i data-lucide="{% if reports_count %}file-check{% else %}file-text{% endif %}"></i>
+              </span>
+              <div>
+                <strong>Reporte técnico</strong>
+                <span>{% if latest_report %}Último reporte: #{{ latest_report.id }}.{% else %}Aún no hay reporte técnico asociado.{% endif %}</span>
+              </div>
+              <span class="track-chip">{% if reports_count %}Listo{% else %}Pendiente{% endif %}</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      {# RIGHT: QUICK ACTIONS & QUICK FACTS #}
+      <aside>
+        <article class="track-card">
+          <div class="track-card-head">
+            <div class="track-card-title">
+              <span class="track-icon"><i data-lucide="panel-right-open"></i></span>
+              <div>
+                <h2>Acciones Operativas</h2>
+                <p>Continúa el flujo sin perder contexto</p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="track-card-body">
+            <div class="track-action-grid">
+              <a href="{% url 'site_survey.edit' survey.id %}" class="track-action" title="Editar Site Survey">
+                <i data-lucide="settings-2"></i>
+                <span>
+                  <strong>Editar Site</strong>
+                  <span>Actualizar información y evidencias</span>
+                </span>
+              </a>
+
+              <a href="{% url 'site_survey.edit' survey.id %}#workflow" class="track-action" title="Ver Validaciones">
+                <i data-lucide="badge-check"></i>
+                <span>
+                  <strong>Validaciones</strong>
+                  <span>{{ validation_summary_label }}</span>
+                </span>
+              </a>
+
+              {% if latest_cotizacion %}
+                <a href="{% url 'cotizaciones.show' latest_cotizacion.id %}" class="track-action" title="Ver Cotización">
+                  <i data-lucide="file-check-2"></i>
+                  <span>
+                    <strong>Cotizaciones</strong>
+                    <span>Abrir cotización #{{ latest_cotizacion.id }}</span>
+                  </span>
+                </a>
+              {% else %}
+                <div class="track-action is-disabled" role="button" aria-disabled="true" tabindex="-1">
+                  <i data-lucide="file-spreadsheet"></i>
+                  <span>
+                    <strong>Cotizaciones</strong>
+                    <span>Pendiente de propuesta comercial</span>
+                  </span>
+                </div>
+              {% endif %}
+
+              {% if latest_report %}
+                <a href="{% url 'reportes.edit' latest_report.id %}" class="track-action" title="Ver Reporte Técnico">
+                  <i data-lucide="file-text"></i>
+                  <span>
+                    <strong>Reporte Técnico</strong>
+                    <span>Abrir reporte #{{ latest_report.id }}</span>
+                  </span>
+                </a>
+              {% elif user.role == 'proyectista' or user.role == 'proyectistas' %}
+                <div class="track-action is-disabled" role="button" aria-disabled="true" tabindex="-1">
+                  <i data-lucide="file-text"></i>
+                  <span>
+                    <strong>Reporte Técnico</strong>
+                    <span>Aún no hay reporte asociado</span>
+                  </span>
+                </div>
+              {% else %}
+                <a href="{% url 'reportes.create' %}?site_survey_id={{ survey.id }}" class="track-action" title="Crear Reporte Técnico">
+                  <i data-lucide="file-text"></i>
+                  <span>
+                    <strong>Reporte Técnico</strong>
+                    <span>Crear reporte desde este site</span>
+                  </span>
+                </a>
+              {% endif %}
+
+              <a href="{% url 'site_survey.export.word' survey.id %}" class="track-action" title="Exportar Documento Word">
+                <i data-lucide="file-down"></i>
+                <span>
+                  <strong>Word del Site</strong>
+                  <span>Descargar levantamiento técnico</span>
+                </span>
+              </a>
+
+              <a href="{% url 'site_survey.export.json' survey.id %}" class="track-action" title="Descargar JSON para importar en otro sistema">
+                <i data-lucide="braces"></i>
+                <span>
+                  <strong>JSON del Site</strong>
+                  <span>Archivo para importar en otro sistema</span>
+                </span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        {# QUICK FACTS #}
+        <article class="track-panel">
+          <h2>Datos Rápidos</h2>
+          <p>Contexto general para seguimiento</p>
+          <div class="track-mini-list">
+            <div class="track-mini-row"><span>Contacto</span><strong>{{ survey.cliente_contacto|default:"Pendiente" }}</strong></div>
+            <div class="track-mini-row"><span>Teléfono</span><strong>{{ survey.cliente_telefono|default:"Pendiente" }}</strong></div>
+            <div class="track-mini-row"><span>Cotizador</span><strong>{{ survey.cotizador_nombre|default:"Pendiente" }}</strong></div>
+            <div class="track-mini-row"><span>Tiempo total</span><strong>{{ survey.created_at|timesince }}</strong></div>
+            <div class="track-mini-row"><span>En estado actual</span><strong>{% if survey.status_updated_at %}{{ survey.status_updated_at|timesince }}{% else %}{{ survey.created_at|timesince }}{% endif %}</strong></div>
+            <div class="track-mini-row"><span>Estado equipos</span><strong>{{ survey.support_status_label }}</strong></div>
+            <div class="track-mini-row"><span>Validado por</span><strong>{% if support_reviewer_name %}{{ support_reviewer_name }}{% elif survey.support_review_required %}Pendiente{% else %}No requerido{% endif %}</strong></div>
+          </div>
+        </article>
+      </aside>
+    </section>
+
+    {# ── 4. FOOTER SUMMARY ───────────────────── #}
+    <footer class="track-footer">
+      <div>
+        <small>Responsable</small>
+        <strong>{{ survey.proyectista|default:survey.elaboro_nombre|default:user.name }}</strong>
+        <span>{{ survey.tecnico_nombre|default:"Sin técnicos asignados" }}</span>
+      </div>
+      <div>
+        <small>Última actualización</small>
+        <strong>{{ survey.updated_at|timesince }} atrás</strong>
+        <span>{{ survey.updated_at|date:"d/m/Y, H:i" }}</span>
+      </div>
+      <div>
+        <small>Siguiente paso</small>
+        <strong>{% if survey.status == 'apto' %}Cotización{% else %}Revisión{% endif %}</strong>
+        <span>{% if survey.status == 'borrador' %}Enviar a revisión{% elif survey.status == 'rechazado' %}Corregir cambios solicitados{% elif survey.status == 'apto' %}Esperando propuesta económica{% else %}Continuar seguimiento{% endif %}</span>
+      </div>
+    </footer>
+
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,830 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}GDS{% endblock %}</title>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="GDS">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="{% static 'manifest.webmanifest' %}">
+  <link rel="apple-touch-icon" href="{% static 'assets/img/logo2.jpeg' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="{% if user.is_authenticated %}#050b14{% else %}#f4f8fc{% endif %}">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  {% if user.is_authenticated %}
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+  {% endif %}
+  {% if user.is_authenticated and not hide_app_navigation %}
+    <meta name="vapid-public-key" content="BMeGfOd_cl8w8smI2UM4ejWQZY_ULJyOOjvipJlOd150QZ2vB2sjargMVr6OoKVqXQGto4N2tdd5oUmMTgc6z24">
+  {% endif %}
+  
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20260728-personnel-chip1">
+
+  <link rel="stylesheet" href="{% static 'css/gds-modern.css' %}?v=20260729-desktop-fixed-nav1">
+
+  {% block styles %}{% endblock %}
+
+  <link rel="stylesheet" href="{% static 'css/gds-mobile-final.css' %}?v=20261029-mobile-responsive9">
+  {% if user.is_authenticated and not hide_app_navigation %}
+    <link rel="stylesheet" href="{% static 'css/gds-dark.css' %}?v=20261214-mobile-zindex1">
+    <link rel="stylesheet" href="{% static 'css/gds-light.css' %}?v=20261209-pdf-diagrams1">
+    <link rel="stylesheet" href="{% static 'css/gds-responsive-final.css' %}?v=20261214-report-edit-tech-mobile1">
+  {% endif %}
+
+  <style>
+    /* ══════════════════════════════════════════════
+       THEME TOGGLE BUTTON (Dark / Light Mode)
+       ══════════════════════════════════════════════ */
+    .btn-theme-toggle {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 42px !important;
+      height: 42px !important;
+      border-radius: 14px !important;
+      cursor: pointer !important;
+      padding: 0 !important;
+      transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1) !important;
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03)) !important;
+      border: 1px solid rgba(91, 156, 255, .22) !important;
+      color: #f6f9ff !important;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25) !important;
+      flex-shrink: 0 !important;
+    }
+
+    body:not(.gds-dark-theme) .btn-theme-toggle,
+    body.gds-light-theme .btn-theme-toggle {
+      background: #ffffff !important;
+      border: 1px solid rgba(16, 32, 51, 0.12) !important;
+      color: #102033 !important;
+      box-shadow: 0 8px 20px rgba(16, 32, 51, 0.08) !important;
+    }
+
+    .btn-theme-toggle:hover {
+      transform: translateY(-2px) !important;
+    }
+
+    body.gds-dark-theme .btn-theme-toggle:hover {
+      border-color: rgba(251, 191, 36, 0.5) !important;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.35) !important;
+    }
+
+    body:not(.gds-dark-theme) .btn-theme-toggle:hover,
+    body.gds-light-theme .btn-theme-toggle:hover {
+      border-color: #2368d8 !important;
+      color: #2368d8 !important;
+      box-shadow: 0 8px 22px rgba(35, 104, 216, 0.18) !important;
+    }
+
+    .btn-theme-toggle i,
+    .btn-theme-toggle svg {
+      width: 20px !important;
+      height: 20px !important;
+      transition: transform 0.3s ease !important;
+    }
+
+    .theme-icon-sun {
+      color: #fbbf24 !important;
+    }
+
+    .theme-icon-moon {
+      color: #2368d8 !important;
+    }
+
+    /* Icon display logic */
+    body.gds-dark-theme .theme-icon-sun { display: block !important; }
+    body.gds-dark-theme .theme-icon-moon { display: none !important; }
+
+    body:not(.gds-dark-theme) .theme-icon-sun,
+    body.gds-light-theme .theme-icon-sun { display: none !important; }
+    body:not(.gds-dark-theme) .theme-icon-moon,
+    body.gds-light-theme .theme-icon-moon { display: block !important; }
+
+    .mobile-theme-btn {
+      width: 38px !important;
+      height: 38px !important;
+      border-radius: 12px !important;
+    }
+
+    .mobile-drawer-theme-btn {
+      display: flex !important;
+      align-items: center !important;
+      gap: 12px !important;
+      width: 100% !important;
+      padding: 12px 14px !important;
+      border-radius: 14px !important;
+      border: 1px solid var(--gds-line, rgba(255,255,255,0.1)) !important;
+      background: rgba(255, 255, 255, 0.05) !important;
+      color: inherit !important;
+      font-family: inherit !important;
+      font-size: 14px !important;
+      font-weight: 600 !important;
+      cursor: pointer !important;
+      text-align: left !important;
+      box-sizing: border-box !important;
+      margin-bottom: 10px !important;
+      transition: all 0.2s ease !important;
+    }
+
+    body:not(.gds-dark-theme) .mobile-drawer-theme-btn,
+    body.gds-light-theme .mobile-drawer-theme-btn {
+      background: #ffffff !important;
+      border-color: rgba(16, 32, 51, 0.12) !important;
+      color: #102033 !important;
+      box-shadow: 0 4px 12px rgba(16, 32, 51, 0.06) !important;
+    }
+  </style>
+
+  {% block extra_styles %}{% endblock %}
+
+</head>
+<body class="{% if user.is_authenticated %}gds-dark-theme{% endif %}">
+  <script>
+    (function() {
+      try {
+        var savedTheme = localStorage.getItem('gds_theme');
+        if (savedTheme === 'light') {
+          document.body.classList.remove('gds-dark-theme');
+          document.body.classList.add('gds-light-theme');
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', '#f4f8fc');
+        } else if (savedTheme === 'dark') {
+          document.body.classList.add('gds-dark-theme');
+          document.body.classList.remove('gds-light-theme');
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', '#050b14');
+        }
+      } catch(e) {}
+    })();
+  </script>
+
+  {% if user.is_authenticated and not hide_app_navigation %}
+    <!-- NATIVE MOBILE APP HEADER -->
+    <header class="mobile-app-header" aria-label="Barra móvil GDS">
+      <div class="mobile-app-brand">
+        {% if request.path != '/' %}
+          <a href="/" class="mobile-back-btn" title="Volver al inicio">
+            <i data-lucide="arrow-left"></i>
+          </a>
+        {% else %}
+          <div class="mobile-logo-circle">
+            <img src="{% static 'assets/img/logo2.jpeg' %}" alt="GDS">
+          </div>
+        {% endif %}
+        <div class="mobile-brand-meta">
+          <strong class="mobile-brand-name">GDS</strong>
+          <span class="mobile-user-name-sub">{{ user.name }}</span>
+        </div>
+      </div>
+      <div class="mobile-app-actions">
+        <button type="button" class="btn-theme-toggle mobile-theme-btn" onclick="toggleGdsTheme()" title="Cambiar tema (Claro / Oscuro)" aria-label="Cambiar tema">
+          <i data-lucide="sun" class="theme-icon-sun"></i>
+          <i data-lucide="moon" class="theme-icon-moon"></i>
+        </button>
+        <details class="gds-notification-menu mobile-notification-menu">
+          <summary class="gds-notification-trigger" title="Notificaciones">
+            <i data-lucide="bell"></i>
+            {% if gds_unread_notifications_count %}
+              <span class="gds-notification-badge">{{ gds_unread_notifications_count }}</span>
+            {% endif %}
+          </summary>
+          <div class="gds-notification-panel">
+            <div class="gds-notification-head">
+              <strong>Notificaciones</strong>
+              {% if gds_unread_notifications_count %}
+                <form action="{% url 'notifications.readAll' %}" method="POST">
+                  {% csrf_token %}
+                  <button type="submit">Marcar leídas</button>
+                </form>
+              {% endif %}
+            </div>
+            <div class="gds-notification-list">
+              {% for notification in gds_recent_notifications %}
+                <a href="{% url 'notifications.open' notification.id %}" class="gds-notification-item gds-notification-item--{{ notification.level }}">
+                  <span class="gds-notification-dot"></span>
+                  <span>
+                    <strong>{{ notification.title }}</strong>
+                    {% if notification.actor %}
+                      <small style="display:block;font-weight:600;opacity:.92;">{{ notification.actor.name }} · {{ notification.actor.get_role_display }}</small>
+                    {% endif %}
+                    {% if notification.body %}
+                      <small>{{ notification.body|truncatechars:220 }}</small>
+                    {% endif %}
+                    <em>{{ notification.created_at|date:"d/m/Y H:i" }}</em>
+                  </span>
+                </a>
+              {% empty %}
+                <div class="gds-notification-empty">
+                  <i data-lucide="check-circle-2"></i>
+                  <span>Sin pendientes</span>
+                </div>
+              {% endfor %}
+            </div>
+            <div style="padding:8px 12px;border-top:1px solid rgba(148,163,184,.2);text-align:center;">
+              <a href="{% url 'notifications.index' %}" style="font-size:12px;font-weight:600;text-decoration:none;">Ver historial completo</a>
+            </div>
+          </div>
+        </details>
+        <button type="button" class="mobile-avatar-btn" onclick="openMobileMenuDrawer()" title="Menú de perfil">
+          <span>{{ user.name|slice:":1"|upper }}</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- DESKTOP TOPBAR -->
+    <header class="topbar desktop-only">
+      <div class="topbar-inner">
+        <div class="brandline">
+          {% if request.path != '/' %}
+            <a href="/" class="btn btn-outline desktop-only header-back-btn">
+              <i data-lucide="arrow-left"></i>
+            </a>
+          {% endif %}
+          <div class="brand">
+            <img src="{% static 'assets/img/logo2.jpeg' %}" alt="GDS">
+          </div>
+          <div class="titlewrap">
+            <h1 class="h1">{% block header_title %}Sistema Integral GDS{% endblock %}</h1>
+            <div class="sub">
+              {% block header_subtitle %}Panel Principal{% endblock %}
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="topbar-actions">
+            <button type="button" class="btn-theme-toggle" id="desktopThemeToggleBtn" onclick="toggleGdsTheme()" title="Cambiar tema (Claro / Oscuro)" aria-label="Cambiar tema">
+              <i data-lucide="sun" class="theme-icon-sun"></i>
+              <i data-lucide="moon" class="theme-icon-moon"></i>
+            </button>
+            <details class="gds-notification-menu">
+              <summary class="gds-notification-trigger" title="Notificaciones">
+                <i data-lucide="bell"></i>
+                {% if gds_unread_notifications_count %}
+                  <span class="gds-notification-badge">{{ gds_unread_notifications_count }}</span>
+                {% endif %}
+              </summary>
+              <div class="gds-notification-panel">
+                <div class="gds-notification-head">
+                  <strong>Notificaciones</strong>
+                  {% if gds_unread_notifications_count %}
+                    <form action="{% url 'notifications.readAll' %}" method="POST">
+                      {% csrf_token %}
+                      <button type="submit">Marcar leídas</button>
+                    </form>
+                  {% endif %}
+                </div>
+                <div class="gds-notification-list">
+                  {% for notification in gds_recent_notifications %}
+                    <a href="{% url 'notifications.open' notification.id %}" class="gds-notification-item gds-notification-item--{{ notification.level }}">
+                      <span class="gds-notification-dot"></span>
+                      <span>
+                        <strong>{{ notification.title }}</strong>
+                        {% if notification.actor %}
+                          <small style="display:block;font-weight:600;opacity:.92;">{{ notification.actor.name }} · {{ notification.actor.get_role_display }}</small>
+                        {% endif %}
+                        {% if notification.body %}
+                          <small>{{ notification.body|truncatechars:220 }}</small>
+                        {% endif %}
+                        <em>{{ notification.created_at|date:"d/m/Y H:i" }}</em>
+                      </span>
+                    </a>
+                  {% empty %}
+                    <div class="gds-notification-empty">
+                      <i data-lucide="check-circle-2"></i>
+                      <span>Sin pendientes</span>
+                    </div>
+                  {% endfor %}
+                </div>
+                <div style="padding:8px 12px;border-top:1px solid rgba(148,163,184,.2);text-align:center;">
+                  <a href="{% url 'notifications.index' %}" style="font-size:12px;font-weight:600;text-decoration:none;">Ver historial completo</a>
+                </div>
+              </div>
+            </details>
+            <div class="profile-cluster">
+              <div id="connection-badge" class="status-pill">
+                <i data-lucide="wifi"></i>
+                <span>En Línea</span>
+              </div>
+              <div class="user-pill desktop-only">
+                <i data-lucide="user"></i>
+                <span>{{ user.name }}</span>
+              </div>
+            </div>
+
+            <form action="{% url 'logout' %}" method="POST" id="logout-form-top" class="u-hidden">
+              {% csrf_token %}
+            </form>
+            <button onclick="document.getElementById('logout-form-top').submit();" class="btn-logout" title="Cerrar Sesión">
+              <i data-lucide="log-out"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+  {% endif %}
+
+  <div class="main-container{% if hide_app_navigation %} main-container-no-nav{% endif %}">
+    {% if user.is_authenticated and not hide_app_navigation %}
+      <aside class="global-nav desktop-only">
+        <a href="/" class="nav-link {% if request.path == '/' %}active{% endif %}">
+          <i data-lucide="layout-dashboard"></i>
+          <span>{% if user.role == 'admin' %}Inicio / Dashboard{% elif user.role == 'proyectistas' or user.role == 'proyectista' %}Site Surveys{% else %}Inicio{% endif %}</span>
+        </a>
+        {% if user.role != 'proyectistas' and user.role != 'proyectista' %}
+        <a href="/site-survey/" class="nav-link {% if '/site-survey/' in request.path %}active{% endif %}">
+          <i data-lucide="clipboard-list"></i>
+          <span>Site Surveys</span>
+        </a>
+        {% endif %}
+        <a href="/cotizaciones/" class="nav-link {% if '/cotizaciones/' in request.path %}active{% endif %}">
+          <i data-lucide="file-spreadsheet"></i>
+          <span>Cotizaciones</span>
+        </a>
+        <a href="/reportes/" class="nav-link {% if '/reportes/' in request.path and '/reportes/en-vivo/' not in request.path %}active{% endif %}">
+          <i data-lucide="file-text"></i>
+          <span>Reportes Técnicos</span>
+        </a>
+        <a href="/reportes/en-vivo/" class="nav-link {% if '/reportes/en-vivo/' in request.path %}active{% endif %}" title="Monitoreo de cuadrillas en tiempo real">
+          <i data-lucide="radio" style="color:#ef4444;"></i>
+          <span>En Vivo</span>
+          <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#ef4444;box-shadow:0 0 6px #ef4444;margin-left:auto;"></span>
+        </a>
+        <a href="/mapa-servicios/" class="nav-link {% if '/mapa-servicios/' in request.path %}active{% endif %}">
+          <i data-lucide="map"></i>
+          <span>Mapa de Servicios</span>
+        </a>
+        {% if user.role == 'admin' %}
+          <a href="/usuarios/" class="nav-link {% if '/usuarios/' in request.path %}active{% endif %}">
+            <i data-lucide="users"></i>
+            <span>Usuarios</span>
+          </a>
+        {% endif %}
+      </aside>
+    {% endif %}
+
+    <div class="content-area{% if hide_app_navigation %} content-area-no-nav{% endif %}{% block content_area_class %}{% endblock %}">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+
+  {% if user.is_authenticated and not hide_app_navigation %}
+  <!-- NATIVE BOTTOM NAVIGATION (5 Clean Touch Targets) -->
+  <nav class="bottom-nav" aria-label="Navegación principal móvil">
+    <a href="/" class="nav-item {% if request.path == '/' %}active{% endif %}">
+      <i data-lucide="layout-dashboard"></i>
+      <span>{% if user.role == 'proyectistas' or user.role == 'proyectista' %}Surveys{% else %}Inicio{% endif %}</span>
+    </a>
+    {% if user.role != 'proyectistas' and user.role != 'proyectista' %}
+    <a href="/site-survey/" class="nav-item {% if '/site-survey/' in request.path %}active{% endif %}">
+      <i data-lucide="clipboard-list"></i>
+      <span>Surveys</span>
+    </a>
+    {% endif %}
+    <a href="/cotizaciones/" class="nav-item {% if '/cotizaciones/' in request.path %}active{% endif %}">
+      <i data-lucide="file-spreadsheet"></i>
+      <span>Cotiz.</span>
+    </a>
+    <a href="/reportes/" class="nav-item {% if '/reportes/' in request.path %}active{% endif %}">
+      <i data-lucide="file-text"></i>
+      <span>Reportes</span>
+    </a>
+    <button type="button" class="nav-item mobile-more-trigger" onclick="openMobileMenuDrawer()">
+      <i data-lucide="menu"></i>
+      <span>Más</span>
+    </button>
+  </nav>
+
+  <!-- NATIVE BOTTOM SHEET DRAWER MODAL -->
+  <div id="mobileDrawerOverlay" class="mobile-drawer-overlay" onclick="closeMobileMenuDrawer()">
+    <div class="mobile-drawer-sheet" onclick="event.stopPropagation()">
+      <div class="mobile-drawer-handle"></div>
+      
+      <div class="mobile-drawer-user">
+        <div class="mobile-drawer-avatar">{{ user.name|slice:":1"|upper }}</div>
+        <div>
+          <strong>{{ user.name }}</strong>
+          <span>{{ user.email }} &bull; <em style="text-transform:capitalize;">{{ user.role }}</em></span>
+        </div>
+      </div>
+
+      <div class="mobile-drawer-grid">
+        <a href="/" class="mobile-drawer-item">
+          <i data-lucide="layout-dashboard"></i>
+          <span>{% if user.role == 'admin' %}Dashboard{% elif user.role == 'proyectistas' or user.role == 'proyectista' %}Site Surveys{% else %}Inicio{% endif %}</span>
+        </a>
+        {% if user.role != 'proyectistas' and user.role != 'proyectista' %}
+        <a href="/site-survey/" class="mobile-drawer-item">
+          <i data-lucide="clipboard-list"></i>
+          <span>Site Surveys</span>
+        </a>
+        {% endif %}
+        <a href="/cotizaciones/" class="mobile-drawer-item">
+          <i data-lucide="file-spreadsheet"></i>
+          <span>Cotizaciones</span>
+        </a>
+        <a href="/reportes/" class="mobile-drawer-item">
+          <i data-lucide="file-text"></i>
+          <span>Reportes Técnicos</span>
+        </a>
+        <a href="/reportes/en-vivo/" class="mobile-drawer-item">
+          <i data-lucide="radio" style="color:#ef4444;"></i>
+          <span>En Vivo</span>
+          <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#ef4444;box-shadow:0 0 6px #ef4444;margin-left:auto;"></span>
+        </a>
+        <a href="/mapa-servicios/" class="mobile-drawer-item">
+          <i data-lucide="map"></i>
+          <span>Mapa de Servicios</span>
+        </a>
+        {% if user.role == 'admin' %}
+          <a href="/usuarios/" class="mobile-drawer-item">
+            <i data-lucide="users"></i>
+            <span>Usuarios</span>
+          </a>
+        {% endif %}
+      </div>
+
+      <div class="mobile-drawer-footer">
+        <button type="button" class="mobile-drawer-theme-btn" onclick="toggleGdsTheme()" aria-label="Cambiar tema">
+          <i data-lucide="sun" class="theme-icon-sun"></i>
+          <i data-lucide="moon" class="theme-icon-moon"></i>
+          <span class="theme-toggle-label">Modo Claro</span>
+        </button>
+        <button type="button" class="mobile-drawer-logout-btn" onclick="document.getElementById('logout-form-top').submit();">
+          <i data-lucide="log-out"></i>
+          <span>Cerrar Sesión</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openMobileMenuDrawer() {
+      const overlay = document.getElementById('mobileDrawerOverlay');
+      if (overlay) overlay.classList.add('active');
+    }
+    function closeMobileMenuDrawer() {
+      const overlay = document.getElementById('mobileDrawerOverlay');
+      if (overlay) overlay.classList.remove('active');
+    }
+  </script>
+  {% endif %}
+  <div class="app-version-badge">GDS v1.0.2</div>
+
+  {# ── GLOBAL TOAST NOTIFICATIONS ──────────────────────────────────────── #}
+  <div id="gds-toast-stack"></div>
+
+  <script>
+    (function() {
+      const toasts = [];
+      {% if messages %}
+        {% for message in messages %}
+          toasts.push({
+            type: "{% if message.tags == 'error' %}error{% elif message.tags == 'warning' %}warning{% elif message.tags == 'info' %}info{% else %}success{% endif %}",
+            msg: "{{ message|escapejs }}",
+            icon: "{% if message.tags == 'error' %}x-circle{% elif message.tags == 'warning' %}alert-triangle{% elif message.tags == 'info' %}info{% else %}check-circle{% endif %}"
+          });
+        {% endfor %}
+      {% endif %}
+
+      function showToast({ type, msg, icon }) {
+        const stack = document.getElementById('gds-toast-stack');
+        if (!stack) return;
+
+        const el = document.createElement('div');
+        el.className = `gds-toast toast-${type}`;
+        el.innerHTML = `
+          <i data-lucide="${icon}" class="gds-toast-icon"></i>
+          <span class="gds-toast-msg">${msg}</span>
+          <button class="gds-toast-close" aria-label="Cerrar">&times;</button>
+        `;
+
+        el.querySelector('.gds-toast-close').addEventListener('click', () => dismiss(el));
+        stack.appendChild(el);
+        if (window.lucide) lucide.createIcons({ nodes: [el] });
+
+        // Auto-dismiss after 5s
+        setTimeout(() => dismiss(el), 5000);
+      }
+
+      function dismiss(el) {
+        el.style.animation = 'toast-out 0.35s cubic-bezier(0.16,1,0.3,1) forwards';
+        el.style.overflow = 'hidden';
+        setTimeout(() => el.remove(), 350);
+      }
+
+      if (toasts.length > 0) {
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => toasts.forEach(showToast));
+        } else {
+          toasts.forEach(showToast);
+        }
+      }
+  </script>
+
+  {% if user.is_authenticated %}
+  <script>
+    (function() {
+      const FEED_URL = "{% url 'notifications.feed' %}";
+      const STORAGE_KEY = "gds_browser_notified_ids_v2";
+      const SW_URL = "{% url 'notifications.serviceWorker' %}?v=20261104-offline1";
+      const POLL_MS = 12000;
+      let knownIds = new Set();
+      let initialized = false;
+      let swRegistrationPromise = null;
+
+      try {
+        knownIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+      } catch (err) {
+        knownIds = new Set();
+      }
+
+      function persistKnownIds() {
+        const ids = Array.from(knownIds).slice(-80);
+        knownIds = new Set(ids);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
+      }
+
+      function browserNotificationsSupported() {
+        return "Notification" in window;
+      }
+
+      function serviceWorkerSupported() {
+        return "serviceWorker" in navigator && (window.isSecureContext || location.hostname === "localhost" || location.hostname === "127.0.0.1");
+      }
+
+      async function getNotificationRegistration() {
+        if (!serviceWorkerSupported()) return null;
+        if (!swRegistrationPromise) {
+          swRegistrationPromise = navigator.serviceWorker.register(SW_URL, { scope: "/" })
+            .then(() => navigator.serviceWorker.ready)
+            .catch(() => null);
+        }
+        return swRegistrationPromise;
+      }
+
+      async function requestBrowserNotificationPermission() {
+        if (!browserNotificationsSupported()) return "unsupported";
+        if (Notification.permission === "default") {
+          const result = await Notification.requestPermission();
+          if (result === "granted") await getNotificationRegistration();
+          updateBrowserNotificationStatus();
+          return result;
+        }
+        if (Notification.permission === "granted") await getNotificationRegistration();
+        return Notification.permission;
+      }
+
+      function updateBrowserNotificationStatus() {
+        const status = document.getElementById("diag-sub-active");
+        if (!status || !browserNotificationsSupported()) return;
+        const labels = {
+          granted: "Permitidas",
+          denied: "Bloqueadas",
+          default: "Pendientes"
+        };
+        status.textContent = labels[Notification.permission] || "No disponible";
+      }
+
+      function updateBellCount(count) {
+        document.querySelectorAll(".gds-notification-trigger").forEach(trigger => {
+          let badge = trigger.querySelector(".gds-notification-badge");
+          if (count > 0) {
+            if (!badge) {
+              badge = document.createElement("span");
+              badge.className = "gds-notification-badge";
+              trigger.appendChild(badge);
+            }
+            badge.textContent = count;
+          } else if (badge) {
+            badge.remove();
+          }
+        });
+      }
+
+      function escapeHtml(value) {
+        return String(value || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function renderNotificationPanel(items) {
+        const lists = document.querySelectorAll(".gds-notification-list");
+        if (!lists.length) return;
+
+        if (!items.length) {
+          const emptyHtml = `
+            <div class="gds-notification-empty">
+              <i data-lucide="check-circle-2"></i>
+              <span>Sin pendientes</span>
+            </div>
+          `;
+          lists.forEach(list => { list.innerHTML = emptyHtml; });
+          if (window.lucide) lucide.createIcons();
+          return;
+        }
+
+        const html = items.map(item => {
+          const actorText = item.actor && item.actor.name
+            ? `${item.actor.name}${item.actor.role_label ? " · " + item.actor.role_label : ""}`
+            : "";
+          const catText = item.category_label || "";
+          const metaLine = [catText, actorText].filter(Boolean).join(" — ");
+          return `
+          <a href="/notifications/${item.id}/open/" class="gds-notification-item gds-notification-item--${escapeHtml(item.level)}">
+            <span class="gds-notification-dot"></span>
+            <span>
+              <strong>${escapeHtml(item.title)}</strong>
+              ${metaLine ? `<small style="display:block;font-weight:600;opacity:.92;">${escapeHtml(metaLine)}</small>` : ""}
+              ${item.body ? `<small>${escapeHtml(item.body).slice(0, 220)}</small>` : ""}
+              <em>${new Date(item.created_at).toLocaleString()}</em>
+            </span>
+          </a>
+        `;
+        }).join("");
+        lists.forEach(list => { list.innerHTML = html; });
+      }
+
+      async function notifyInBrowser(item) {
+        if (!browserNotificationsSupported() || Notification.permission !== "granted") return;
+        if (knownIds.has(item.id)) return;
+
+        const url = "/notifications/" + item.id + "/open/";
+        const actorPrefix = item.actor && item.actor.name ? `${item.actor.name}: ` : "";
+        const browserBody = item.body || `${actorPrefix}Tienes un nuevo movimiento en el sistema.`;
+        const options = {
+          body: browserBody,
+          tag: "gds-notification-" + item.id,
+          icon: "{% static 'assets/img/logo2.jpeg' %}",
+          badge: "{% static 'assets/img/logo2.jpeg' %}",
+          data: { url },
+        };
+
+        try {
+          const registration = await getNotificationRegistration();
+          if (registration && registration.showNotification) {
+            await registration.showNotification(item.title || "Nueva notificacion GDS", options);
+          } else {
+            const notification = new Notification(item.title || "Nueva notificacion GDS", options);
+            notification.onclick = function() {
+              window.focus();
+              window.location.href = url;
+            };
+          }
+          knownIds.add(item.id);
+          persistKnownIds();
+        } catch (err) {
+          // If the browser blocks the notification, keep it unread and try again later.
+        }
+      }
+
+      async function pollBrowserNotifications() {
+        try {
+          const response = await fetch(FEED_URL, {
+            headers: { "X-Requested-With": "XMLHttpRequest" },
+            credentials: "same-origin",
+          });
+          if (!response.ok) return;
+          const data = await response.json();
+          updateBellCount(data.unread_count || 0);
+
+          const items = data.notifications || [];
+          renderNotificationPanel(items);
+          for (const item of items.slice().reverse()) {
+            await notifyInBrowser(item);
+          }
+          initialized = true;
+        } catch (err) {
+          // Silent by design: notification polling should never interrupt work.
+        }
+      }
+
+      window.GDSBrowserNotifications = {
+        requestPermission: requestBrowserNotificationPermission,
+        poll: pollBrowserNotifications,
+        status: updateBrowserNotificationStatus,
+      };
+
+      document.addEventListener("DOMContentLoaded", function() {
+        updateBrowserNotificationStatus();
+        document.querySelectorAll(".gds-notification-trigger").forEach(trigger => {
+          trigger.addEventListener("click", function() {
+            if (browserNotificationsSupported() && Notification.permission === "default") {
+              requestBrowserNotificationPermission().then(() => pollBrowserNotifications());
+            }
+          });
+        });
+        if (browserNotificationsSupported() && Notification.permission === "granted") {
+          getNotificationRegistration();
+        }
+        pollBrowserNotifications();
+        setInterval(pollBrowserNotifications, POLL_MS);
+      });
+    })();
+  </script>
+  {% endif %}
+
+  <script>
+    // Initialize Lucide Icons globally
+    lucide.createIcons();
+
+    // Connection Status handling
+    function updateConnectionStatus() {
+      const badge = document.getElementById('connection-badge');
+      if (!badge) return;
+      const text = badge.querySelector('span');
+      const icon = badge.querySelector('i');
+      
+      if (navigator.onLine) {
+        badge.style.background = 'rgba(34, 197, 94, 0.08)';
+        badge.style.color = '#22c55e';
+        text.textContent = 'En Línea';
+        if (icon) icon.setAttribute('data-lucide', 'wifi');
+      } else {
+        badge.style.background = 'rgba(239, 68, 68, 0.08)';
+        badge.style.color = '#ef4444';
+        text.textContent = 'Desconectado';
+        if (icon) icon.setAttribute('data-lucide', 'wifi-off');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    window.addEventListener('online', updateConnectionStatus);
+    window.addEventListener('offline', updateConnectionStatus);
+    updateConnectionStatus();
+
+    // ── Global Theme Toggle (Light / Dark) ──────────────────
+    function toggleGdsTheme() {
+      const isDark = document.body.classList.contains('gds-dark-theme');
+      const newTheme = isDark ? 'light' : 'dark';
+      
+      if (newTheme === 'light') {
+        document.body.classList.remove('gds-dark-theme');
+        document.body.classList.add('gds-light-theme');
+      } else {
+        document.body.classList.add('gds-dark-theme');
+        document.body.classList.remove('gds-light-theme');
+      }
+      
+      try {
+        localStorage.setItem('gds_theme', newTheme);
+      } catch(e) {}
+
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) {
+        meta.setAttribute('content', newTheme === 'light' ? '#f4f8fc' : '#050b14');
+      }
+
+      updateThemeToggleIcons(newTheme);
+      window.dispatchEvent(new CustomEvent('gds-theme-change', { detail: { theme: newTheme } }));
+    }
+
+    function updateThemeToggleIcons(theme) {
+      const isDark = (theme === 'dark') || document.body.classList.contains('gds-dark-theme');
+      document.querySelectorAll('.theme-icon-sun').forEach(el => {
+        el.style.display = isDark ? 'block' : 'none';
+      });
+      document.querySelectorAll('.theme-icon-moon').forEach(el => {
+        el.style.display = isDark ? 'none' : 'block';
+      });
+      document.querySelectorAll('.theme-toggle-label').forEach(el => {
+        el.textContent = isDark ? 'Cambiar a Modo Claro' : 'Cambiar a Modo Oscuro';
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const currentTheme = document.body.classList.contains('gds-dark-theme') ? 'dark' : 'light';
+      updateThemeToggleIcons(currentTheme);
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    });
+
+    // ── Prevenir restauración de sesión cerrada desde caché al dar Atrás (BFCache) ──
+    window.addEventListener('pageshow', function(event) {
+      const isBackForward = event.persisted || 
+        (window.performance && window.performance.navigation && window.performance.navigation.type === 2) ||
+        (window.performance && window.performance.getEntriesByType && window.performance.getEntriesByType("navigation")[0] && window.performance.getEntriesByType("navigation")[0].type === "back_forward");
+      if (isBackForward) {
+        window.location.reload();
+      }
+    });
+  </script>
+
+  {% block scripts %}{% endblock %}
+
+</body>
+</html>

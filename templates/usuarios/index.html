@@ -1,0 +1,1098 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+
+{% block title %}Usuarios | GDS{% endblock %}
+{% block header_title %}Gestión de Usuarios{% endblock %}
+{% block header_subtitle %}Administración de Personal{% endblock %}
+
+{% block styles %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════════════════════
+   GDS USUARIOS INDEX · GOOGLE / MATERIAL DESIGN 3
+══════════════════════════════════════════════════════════════ */
+
+
+
+
+.usuarios-shell {
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 24px 16px 80px;
+}
+
+/* ── Top Bar ─────────────────────────────────────────────── */
+.g-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.g-page-title h1 {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--g-text);
+  margin: 0 0 2px;
+  letter-spacing: -0.3px;
+}
+.g-page-title p {
+  font-size: 13px;
+  color: var(--g-text-sub);
+  margin: 0;
+}
+
+.g-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  background: var(--g-primary);
+  color: #ffffff !important;
+  border: none;
+  border-radius: 50px;
+  font-size: 13.5px;
+  font-weight: 600;
+  font-family: inherit;
+  text-decoration: none !important;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(26,115,232,.3);
+  transition: background .15s, box-shadow .15s;
+}
+.g-btn-primary:hover {
+  background: var(--g-primary-dk);
+  box-shadow: 0 2px 8px rgba(26,115,232,.4);
+}
+
+/* ── Notice Banner ───────────────────────────────────────── */
+.g-notice-card {
+  background: var(--g-purple-bg);
+  border: 1px solid #d8b4fe;
+  border-radius: var(--g-radius-md);
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #6d28d9;
+  font-size: 13px;
+  font-weight: 500;
+}
+.g-notice-card i { flex-shrink: 0; }
+
+/* ── Main Board Panel ────────────────────────────────────── */
+.users-board {
+  background: var(--g-surface) !important;
+  border: 1px solid var(--g-border) !important;
+  border-radius: var(--g-radius-lg) !important;
+  box-shadow: var(--g-shadow-1) !important;
+  overflow: hidden;
+}
+
+.users-board-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  border-bottom: 1px solid #f1f3f4;
+  background: var(--g-surface);
+  gap: 16px;
+}
+
+.users-board-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.users-board-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--g-purple-bg);
+  color: #7c3aed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.users-board-title h2 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--g-text);
+  margin: 0;
+}
+
+.users-board-title p {
+  font-size: 12px;
+  color: var(--g-text-sub);
+  margin: 2px 0 0;
+}
+
+.users-board-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 50px;
+  background: #f1f3f4;
+  color: var(--g-text-sub);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ── User Rows ───────────────────────────────────────────── */
+.user-row {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) auto auto;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 24px;
+  border-bottom: 1px solid #f1f3f4;
+  background: var(--g-surface);
+  transition: background .15s;
+}
+.user-row:last-child { border-bottom: none; }
+.user-row:hover { background: #f8f9fa; }
+
+.user-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--g-blue-bg);
+  color: var(--g-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.user-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.user-info-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--g-text);
+  margin: 0 0 2px;
+}
+.user-info-email {
+  font-size: 12px;
+  color: var(--g-text-sub);
+  margin: 0;
+}
+
+/* Role Badges */
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 50px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.role-badge.admin {
+  background: #fce8e6;
+  color: #b31412;
+}
+.role-badge.proyectistas {
+  background: var(--g-blue-bg);
+  color: #1a73e8;
+}
+.role-badge.cotizadores {
+  background: var(--g-green-bg);
+  color: #137333;
+}
+.role-badge.tecnicos {
+  background: #fff4e5;
+  color: #9a5b00;
+}
+.role-badge.default {
+  background: #f1f3f4;
+  color: var(--g-text-sub);
+}
+
+/* Action Buttons */
+.user-actions-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.act-btn-u {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--g-text-sub);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all .15s;
+  text-decoration: none !important;
+}
+.act-btn-u:hover { background: #f1f3f4; color: var(--g-primary); }
+.act-btn-u.del:hover { color: #d93025; background: var(--g-red-bg); }
+
+/* Empty State */
+.users-empty {
+  padding: 56px 20px;
+  text-align: center;
+  color: var(--g-text-sub);
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .usuarios-shell {
+    padding: 10px 14px calc(106px + env(safe-area-inset-bottom, 0px));
+    max-width: none;
+  }
+
+  .g-topbar {
+    position: relative;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 0 0 12px;
+    padding: 18px 16px;
+    border-radius: 24px;
+    border: 1px solid rgba(82, 112, 145, .14);
+    background:
+      linear-gradient(135deg, rgba(255,255,255,.98), rgba(240,247,255,.92));
+    box-shadow: 0 14px 32px rgba(16, 32, 51, .08);
+    overflow: hidden;
+  }
+
+  .g-topbar::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 4px;
+    background: linear-gradient(90deg, #1a73e8, #38bdf8);
+  }
+
+  .g-page-title {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+
+  .g-page-title h1 {
+    max-width: 10ch;
+    font-size: 27px;
+    line-height: .98;
+    letter-spacing: -0.02em;
+  }
+
+  .g-page-title p {
+    max-width: 25ch;
+    margin-top: 8px;
+    font-size: 12.5px;
+    line-height: 1.38;
+  }
+
+  .g-btn-primary {
+    width: auto;
+    min-height: 44px;
+    justify-content: center;
+    align-self: flex-end;
+    margin-left: auto;
+    padding: 0 16px;
+    border-radius: 15px;
+    font-size: 13px;
+    box-shadow: 0 12px 24px rgba(26, 115, 232, .18);
+  }
+
+  .g-notice-card {
+    margin-bottom: 10px;
+    padding: 11px 12px;
+    border-radius: 17px;
+    align-items: flex-start;
+    font-size: 11.5px;
+    line-height: 1.35;
+    background: #fff;
+    color: var(--g-text-sub);
+    border-color: rgba(82, 112, 145, .14);
+    box-shadow: 0 10px 24px rgba(16, 32, 51, .06);
+  }
+
+  .users-board {
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible;
+    background: transparent !important;
+  }
+
+  .users-board-head {
+    padding: 10px 0 12px;
+    border: none;
+    background: transparent;
+  }
+
+  .users-board-title {
+    gap: 10px;
+  }
+
+  .users-board-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: #fff;
+    border: 1px solid rgba(82, 112, 145, .14);
+    color: var(--g-primary);
+  }
+
+  .users-board-title h2 {
+    font-size: 15px;
+  }
+
+  .users-board-title p {
+    font-size: 11.5px;
+  }
+
+  .users-board-count {
+    padding: 7px 10px;
+    background: var(--g-blue-bg);
+    color: var(--g-primary);
+    border: 1px solid #c5d6f9;
+    border-radius: 14px;
+  }
+
+  .user-row {
+    position: relative;
+    grid-template-columns: 54px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "avatar info role"
+      "actions actions actions";
+    gap: 12px 11px;
+    padding: 14px 14px 12px;
+    margin: 0 0 10px;
+    border: 1px solid rgba(82, 112, 145, .14);
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 10px 24px rgba(16, 32, 51, .065);
+    overflow: hidden;
+  }
+
+  .user-row::after {
+    display: none;
+  }
+
+  .user-avatar {
+    grid-area: avatar;
+    width: 54px;
+    height: 54px;
+    border-radius: 18px;
+    font-size: 18px;
+    background: linear-gradient(135deg, #e8f0fe, #f5fbff);
+    border: 1px solid #c5d6f9;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.7);
+  }
+
+  .user-info {
+    grid-area: info;
+    align-self: center;
+    min-width: 0;
+  }
+
+  .user-info-name {
+    max-width: none;
+    font-size: 16px;
+    line-height: 1.12;
+    letter-spacing: -.01em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .user-info-email {
+    max-width: none;
+    margin-top: 5px;
+    font-size: 12px;
+    line-height: 1.25;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .role-badge {
+    grid-area: role;
+    align-self: start;
+    justify-content: center;
+    width: auto;
+    min-height: 30px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    max-width: 96px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .role-badge i {
+    width: 13px !important;
+    height: 13px !important;
+    flex: 0 0 auto;
+  }
+
+  .user-actions-wrap {
+    grid-area: actions;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid #eef2f6;
+  }
+
+  .user-actions-wrap form {
+    width: 100%;
+  }
+
+  .user-actions-wrap:not(:has(form)) {
+    grid-template-columns: 1fr;
+  }
+
+  .act-btn-u {
+    width: 100%;
+    height: 42px;
+    border-radius: 15px;
+    background: #f7faff;
+    border-color: rgba(82, 112, 145, .14);
+    color: #49617a;
+    gap: 7px;
+    font-size: 0;
+  }
+
+  .act-btn-u.del {
+    color: #d93025;
+    background: #fff7f7;
+    border-color: #f3c9c6;
+  }
+
+  .act-btn-u::after {
+    content: attr(aria-label);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .users-empty {
+    margin-top: 8px;
+    border-radius: 22px;
+    background: #fff;
+    border: 1px solid rgba(82, 112, 145, .14);
+    box-shadow: 0 12px 28px rgba(16, 32, 51, .075);
+  }
+
+  /* Final mobile card composition: cleaner, contact-like user list. */
+  .user-row {
+    grid-template-columns: 52px minmax(0, 1fr) 42px;
+    grid-template-areas:
+      "avatar info actions"
+      "avatar role actions";
+    gap: 7px 12px;
+    padding: 13px;
+    border-radius: 22px;
+    box-shadow: 0 8px 22px rgba(16, 32, 51, .06);
+  }
+
+  .user-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 17px;
+    align-self: center;
+  }
+
+  .user-info {
+    align-self: end;
+  }
+
+  .user-info-name {
+    font-size: 15.5px;
+  }
+
+  .user-info-email {
+    margin-top: 4px;
+    color: #6f8196;
+  }
+
+  .role-badge {
+    justify-self: start;
+    align-self: start;
+    max-width: 100%;
+    min-height: 26px;
+    padding: 0 9px;
+    font-size: 10.5px;
+  }
+
+  .user-actions-wrap {
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 0;
+    border-top: 0;
+  }
+
+  .user-actions-wrap form {
+    display: flex !important;
+  }
+
+  .act-btn-u {
+    width: 40px;
+    height: 38px;
+    border-radius: 14px;
+    background: #f8fbff;
+  }
+
+  .act-btn-u::after {
+    content: "";
+  }
+}
+
+@media (max-width: 380px) {
+  .usuarios-shell {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .users-board-head {
+    align-items: flex-start;
+  }
+
+  .users-board-count {
+    font-size: 0;
+    width: 34px;
+    height: 34px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .g-page-title h1 {
+    font-size: 24px;
+  }
+
+  .g-btn-primary {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .user-row {
+    grid-template-columns: 48px minmax(0, 1fr) 40px;
+    grid-template-areas:
+      "avatar info actions"
+      "avatar role actions";
+    gap: 6px 10px;
+    padding: 12px;
+  }
+
+  .user-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+  }
+
+  .role-badge {
+    max-width: none;
+    justify-self: start;
+  }
+
+  .act-btn-u {
+    width: 38px;
+    height: 36px;
+  }
+}
+
+/* 2026-07-31: polished users module visual layer */
+body:has(.usuarios-shell) .content-area {
+  background:
+    radial-gradient(680px 360px at 92% 0%, rgba(26,115,232,.10), transparent 62%),
+    linear-gradient(180deg, #f7faff 0%, #eef4fb 100%);
+}
+
+.usuarios-shell {
+  max-width: min(1440px, calc(100vw - 36px));
+  padding-top: 18px;
+}
+
+.g-topbar {
+  position: relative;
+  overflow: hidden;
+  min-height: 184px;
+  align-items: stretch;
+  padding: 26px 28px;
+  border-radius: 24px;
+  border: 1px solid var(--g-border);
+  background:
+    radial-gradient(420px 220px at 94% 0%, rgba(26,115,232,.14), transparent 65%),
+    var(--g-surface);
+  box-shadow: 0 18px 42px rgba(16,32,51,.085);
+}
+
+.g-topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5px;
+  background: linear-gradient(180deg, #1a73e8, #43a6df);
+}
+
+.g-page-title {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: center;
+  gap: 8px;
+}
+
+.g-page-title::before {
+  content: "Directorio operativo";
+  width: fit-content;
+  min-height: 30px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: #1a73e8;
+  background: #e8f0fe;
+  border: 1px solid #c5d6f9;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.g-page-title h1 {
+  font-size: clamp(30px, 4vw, 52px);
+  line-height: 1;
+  font-weight: 850;
+  letter-spacing: -.035em;
+}
+
+.g-page-title p {
+  max-width: 560px;
+  color: #61738a;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.g-btn-primary {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 16px;
+  font-weight: 800;
+  box-shadow: 0 14px 28px rgba(26,115,232,.20);
+}
+
+.g-notice-card {
+  margin-top: -6px;
+  border-radius: 18px;
+  background: var(--g-surface);
+  border-color: var(--g-border);
+  color: var(--g-text-sub);
+  box-shadow: 0 12px 30px rgba(16,32,51,.055);
+}
+
+.users-board {
+  border-radius: 24px !important;
+  border-color: rgba(82,112,145,.14) !important;
+  box-shadow: 0 18px 44px rgba(16,32,51,.075) !important;
+}
+
+.users-board-head {
+  padding: 20px 24px;
+  background: var(--g-surface);
+}
+
+.users-board-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: #e8f0fe;
+  color: #1a73e8;
+  border: 1px solid #c5d6f9;
+}
+
+.users-board-title h2 {
+  font-size: 18px;
+  font-weight: 850;
+  letter-spacing: -.01em;
+}
+
+.users-board-count {
+  min-height: 36px;
+  background: var(--g-blue-bg);
+  color: var(--g-primary);
+  border: 1px solid rgba(142,197,255,.30);
+  font-weight: 800;
+}
+
+.user-row {
+  grid-template-columns: 58px minmax(0, 1fr) minmax(148px, auto) 88px;
+  min-height: 82px;
+  padding: 16px 24px;
+}
+
+.user-row:hover {
+  background: #fbfdff;
+}
+
+.user-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 17px;
+  background: linear-gradient(135deg, #e8f0fe, #f6fbff);
+  border: 1px solid #c5d6f9;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.7);
+}
+
+.user-info-name {
+  font-size: 15px;
+  font-weight: 850;
+  letter-spacing: -.01em;
+}
+
+.user-info-email {
+  margin-top: 4px;
+  color: #6b7c93;
+  font-weight: 600;
+}
+
+.role-badge {
+  min-height: 32px;
+  justify-content: center;
+  border: 1px solid transparent;
+  font-weight: 800;
+}
+
+.role-badge.admin { border-color: #f6bdb8; }
+.role-badge.proyectistas { border-color: #c5d6f9; }
+.role-badge.cotizadores { border-color: #b7dfc2; }
+.role-badge.tecnicos { border-color: #ffd59a; }
+
+.act-btn-u {
+  width: 38px;
+  height: 38px;
+  border-radius: 14px;
+  background: #f8fbff;
+  border-color: rgba(82,112,145,.14);
+}
+
+.act-btn-u:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 18px rgba(16,32,51,.08);
+}
+
+@media (max-width: 640px) {
+  .usuarios-shell {
+    max-width: 100%;
+  }
+
+  .g-topbar {
+    min-height: 0;
+    padding: 18px 16px;
+  }
+
+  .g-page-title::before {
+    min-height: 26px;
+    font-size: 10px;
+  }
+
+  .g-page-title h1 {
+    max-width: none;
+    font-size: 28px;
+    line-height: 1.03;
+  }
+
+  .g-page-title p {
+    max-width: 28ch;
+    font-size: 12.5px;
+  }
+
+  .users-board {
+    box-shadow: none !important;
+  }
+
+  .user-row {
+    min-height: 0;
+    padding: 13px;
+  }
+}
+
+/* 2026-07-31: real card-based directory redesign */
+.usuarios-shell {
+  display: grid;
+  gap: 18px;
+}
+
+.g-topbar {
+  margin-bottom: 0;
+}
+
+.g-notice-card {
+  margin: 0;
+  min-height: 58px;
+}
+
+.users-board {
+  display: grid !important;
+  gap: 0 !important;
+  padding: 0 0 22px !important;
+  background: var(--g-surface) !important;
+  overflow: visible !important;
+}
+
+.users-board-head {
+  border-radius: 24px 24px 0 0;
+  border-bottom-color: rgba(82,112,145,.10);
+}
+
+.users-board::after {
+  content: "";
+  display: block;
+  height: 0;
+}
+
+.user-row {
+  position: relative;
+  display: grid !important;
+  grid-template-columns: 64px minmax(0, 1fr) auto !important;
+  grid-template-areas:
+    "avatar info role"
+    "avatar meta actions" !important;
+  gap: 14px 16px !important;
+  align-items: center !important;
+  min-height: 0 !important;
+  margin: 16px 20px 0 !important;
+  padding: 18px !important;
+  border: 1px solid var(--g-border) !important;
+  border-radius: 22px !important;
+  background:
+    radial-gradient(220px 110px at 100% 0%, rgba(47,140,255,.06), transparent 70%),
+    var(--g-surface) !important;
+  box-shadow: var(--g-shadow) !important;
+  overflow: hidden !important;
+  transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease !important;
+}
+
+.user-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: #1a73e8;
+  opacity: .85;
+}
+
+.user-row:has(.role-badge.admin)::before { background: #7c3aed; }
+.user-row:has(.role-badge.proyectistas)::before { background: #1a73e8; }
+.user-row:has(.role-badge.cotizadores)::before { background: #16a765; }
+.user-row:has(.role-badge.tecnicos)::before { background: #f29900; }
+
+.user-row:hover {
+  transform: translateY(-2px);
+  border-color: var(--g-primary) !important;
+  box-shadow: 0 18px 40px rgba(0,0,0,.18) !important;
+}
+
+.user-avatar {
+  grid-area: avatar;
+  width: 64px;
+  height: 64px;
+  border-radius: 22px;
+  font-size: 22px;
+}
+
+.user-info {
+  grid-area: info;
+  min-width: 0;
+}
+
+.user-info-name {
+  font-size: 17px;
+}
+
+.user-info-email {
+  max-width: 48ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-info::after {
+  content: "Cuenta activa en GDS";
+  grid-area: meta;
+  display: inline-flex;
+  width: fit-content;
+  margin-top: 8px;
+  min-height: 26px;
+  align-items: center;
+  padding: 0 10px;
+  border-radius: 999px;
+  color: var(--g-text-sub);
+  background: var(--g-blue-bg);
+  border: 1px solid var(--g-border);
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.role-badge {
+  grid-area: role;
+  justify-self: end;
+  min-width: 132px;
+}
+
+.user-actions-wrap {
+  grid-area: actions;
+  justify-self: end;
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+}
+
+.act-btn-u {
+  background: var(--g-surface);
+  border-color: var(--g-border);
+  color: var(--g-text-sub);
+}
+
+@media (min-width: 1180px) {
+  .users-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    column-gap: 0 !important;
+  }
+
+  .users-board-head,
+  .users-empty {
+    grid-column: 1 / -1;
+  }
+
+  .user-row {
+    margin: 16px 10px 0 20px !important;
+  }
+
+  .user-row:nth-of-type(2n + 1) {
+    margin-left: 10px !important;
+    margin-right: 20px !important;
+  }
+}
+
+</style>
+<link rel="stylesheet" href="{% static 'css/usuarios-index-dark.css' %}?v=20261026-mobile-fix2">
+{% endblock %}
+
+{% block content %}
+<div class="usuarios-shell">
+
+  {# ── TOP BAR ───────────────────────────────────────────── #}
+  <div class="g-topbar">
+    <div class="g-page-title">
+      <h1>Usuarios del Sistema</h1>
+      <p>Administración y gestión de acceso del personal</p>
+    </div>
+    <a href="{% url 'manage_updates' %}" class="g-btn-primary">Actualizaciones de GDS Móvil</a>
+    <a href="{% url 'usuarios.create' %}" class="g-btn-primary">
+      <i data-lucide="user-plus" style="width:16px;"></i> Nuevo Usuario
+    </a>
+  </div>
+
+  {# ── NOTICE CARD ───────────────────────────────────────── #}
+  <div class="g-notice-card">
+    <i data-lucide="shield-check" style="width:18px;height:18px;"></i>
+    <span>Gestiona los roles y permisos de cada miembro del equipo: administradores, proyectistas y cotizadores.</span>
+  </div>
+
+  {# ── MAIN USER BOARD ───────────────────────────────────── #}
+  <div class="users-board">
+    <div class="users-board-head">
+      <div class="users-board-title">
+        <div class="users-board-icon">
+          <i data-lucide="users" style="width:18px;height:18px;"></i>
+        </div>
+        <div>
+          <h2>Personal Registrado</h2>
+          <p>{{ usuarios|length }} usuario(s) en la plataforma</p>
+        </div>
+      </div>
+      <span class="users-board-count">
+        <i data-lucide="user" style="width:14px;height:14px;"></i>
+        {{ usuarios|length }} usuarios
+      </span>
+    </div>
+
+    {% for u in usuarios %}
+      <div class="user-row">
+        <div class="user-avatar">
+          {% if u.photo %}
+            <img src="/media/{{ u.photo }}" alt="{{ u.name }}">
+          {% else %}
+            {{ u.name|first|upper }}
+          {% endif %}
+        </div>
+
+        <div class="user-info">
+          <div class="user-info-name">{{ u.name }}</div>
+          <div class="user-info-email">{{ u.email|default:u.username }}</div>
+        </div>
+
+        <span class="role-badge {% if u.role == 'admin' %}admin{% elif u.role == 'admin_ventas' %}admin-ventas{% elif u.role == 'proyectistas' %}proyectistas{% elif u.role == 'cotizadores' %}cotizadores{% elif u.role == 'tecnicos' or u.role == 'soporte_tecnico' %}tecnicos{% else %}default{% endif %}">
+          {% if u.role == 'admin' %}
+            <i data-lucide="shield" style="width:12px;height:12px;"></i> Admin
+          {% elif u.role == 'admin_ventas' %}
+            <i data-lucide="briefcase-business" style="width:12px;height:12px;"></i> Admin ventas
+          {% elif u.role == 'proyectistas' %}
+            <i data-lucide="wrench" style="width:12px;height:12px;"></i> Proyectista
+          {% elif u.role == 'cotizadores' %}
+            <i data-lucide="file-spreadsheet" style="width:12px;height:12px;"></i> Cotizador
+          {% elif u.role == 'tecnicos' %}
+            <i data-lucide="hard-hat" style="width:12px;height:12px;"></i> Técnico
+          {% elif u.role == 'almacen' %}Almacén
+          {% elif u.role == 'soporte_tecnico' %}
+            <i data-lucide="shield-check" style="width:12px;height:12px;"></i> Soporte tecnico
+          {% else %}
+            {{ u.get_role_display|default:u.role }}
+          {% endif %}
+        </span>
+
+        <div class="user-actions-wrap">
+          <a href="{% url 'usuarios.edit' u.id %}" class="act-btn-u" title="Editar" aria-label="Editar">
+            <i data-lucide="pencil" style="width:16px;height:16px;"></i>
+          </a>
+          {% if u != request.user %}
+            <form method="POST" action="{% url 'usuarios.destroy' u.id %}" onsubmit="return confirm('¿Eliminar a {{ u.name }}?')" style="display:inline-flex;">
+              {% csrf_token %}
+              <button type="submit" class="act-btn-u del" title="Eliminar" aria-label="Eliminar">
+                <i data-lucide="trash-2" style="width:16px;height:16px;"></i>
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    {% empty %}
+      <div class="users-empty">
+        <i data-lucide="users" style="width:36px;height:36px;margin:0 auto 12px;opacity:.3;display:block;"></i>
+        <h3 style="font-size:15px;font-weight:700;color:var(--g-text);margin:0 0 4px;">Sin usuarios registrados</h3>
+        <p style="font-size:13px;color:var(--g-text-sub);margin:0 0 16px;">No hay usuarios en el sistema aún.</p>
+        <a href="{% url 'usuarios.create' %}" class="g-btn-primary">
+          <i data-lucide="user-plus" style="width:15px;"></i> Crear usuario
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

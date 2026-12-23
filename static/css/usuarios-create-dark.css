@@ -1,0 +1,639 @@
+body.gds-dark-theme:has(.user-create-shell) .content-area {
+  background: transparent !important;
+}
+
+body.gds-dark-theme .user-create-shell {
+  width: 100% !important;
+  max-width: min(1500px, calc(100vw - 48px)) !important;
+  padding: 34px 0 112px !important;
+  color: #f7fbff !important;
+}
+
+body.gds-dark-theme .user-create-shell::before {
+  display: none !important;
+  content: none !important;
+  background: none !important;
+  opacity: 0 !important;
+}
+
+body.gds-dark-theme .user-create-hero {
+  margin-bottom: 24px !important;
+  min-height: 170px !important;
+  padding: 34px 38px !important;
+  border-radius: 22px !important;
+  border: 1px solid rgba(125, 190, 255, .26) !important;
+  background:
+    radial-gradient(circle at 84% 12%, rgba(45, 155, 255, .22), transparent 34%),
+    linear-gradient(135deg, #08111f 0%, #0c182b 54%, #102f52 100%) !important;
+  box-shadow: 0 26px 72px rgba(0, 0, 0, .36) !important;
+}
+
+body.gds-dark-theme .user-create-hero::before {
+  width: 5px !important;
+  height: 100% !important;
+  background: linear-gradient(180deg, #2f8cff, #22b4ff) !important;
+}
+
+body.gds-dark-theme .user-hero-content {
+  align-items: center !important;
+}
+
+body.gds-dark-theme .user-hero-titlewrap {
+  gap: 20px !important;
+}
+
+body.gds-dark-theme .user-hero-icon,
+body.gds-dark-theme .user-section-title span,
+body.gds-dark-theme .user-side-icon {
+  color: #8ec5ff !important;
+  background: rgba(47, 140, 255, .14) !important;
+  border: 1px solid rgba(142, 197, 255, .38) !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.04) !important;
+}
+
+body.gds-dark-theme .user-hero-icon {
+  width: 62px !important;
+  height: 62px !important;
+  border-radius: 18px !important;
+}
+
+body.gds-dark-theme .user-create-title {
+  color: #ffffff !important;
+  font-size: clamp(34px, 4vw, 56px) !important;
+  line-height: .98 !important;
+  letter-spacing: 0 !important;
+  text-shadow: 0 18px 42px rgba(0,0,0,.26) !important;
+}
+
+body.gds-dark-theme .user-create-subtitle {
+  margin-top: 12px !important;
+  color: #b8c7db !important;
+  font-size: 15px !important;
+  font-weight: 650 !important;
+}
+
+body.gds-dark-theme .user-create-badge {
+  min-height: 42px !important;
+  padding: 0 18px !important;
+  border-radius: 14px !important;
+  color: #8ec5ff !important;
+  background: rgba(47, 140, 255, .16) !important;
+  border-color: rgba(142, 197, 255, .45) !important;
+}
+
+body.gds-dark-theme .user-create-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(330px, 410px) !important;
+  gap: 24px !important;
+}
+
+body.gds-dark-theme .user-form-card,
+body.gds-dark-theme .user-side-card {
+  border-radius: 22px !important;
+  border: 1px solid rgba(125, 190, 255, .22) !important;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.018)),
+    #0b1424 !important;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, .30) !important;
+  overflow: hidden !important;
+}
+
+body.gds-dark-theme .user-side-card {
+  top: 112px !important;
+  padding: 22px !important;
+}
+
+body.gds-dark-theme .user-form-section {
+  padding: 26px 28px !important;
+  border-bottom-color: rgba(142, 197, 255, .15) !important;
+  background:
+    radial-gradient(circle at 96% 0%, rgba(47,140,255,.08), transparent 32%),
+    transparent !important;
+}
+
+body.gds-dark-theme .user-section-title {
+  margin-bottom: 20px !important;
+  color: #f7fbff !important;
+  font-size: 13px !important;
+  font-weight: 900 !important;
+  letter-spacing: .08em !important;
+}
+
+body.gds-dark-theme .user-section-title span {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 14px !important;
+  color: #8ec5ff !important;
+}
+
+body.gds-dark-theme .user-grid-2 {
+  gap: 18px !important;
+}
+
+body.gds-dark-theme .user-field {
+  display: grid !important;
+  gap: 8px !important;
+}
+
+body.gds-dark-theme .user-field label {
+  color: #c7d8ef !important;
+  font-size: 12px !important;
+  font-weight: 850 !important;
+  letter-spacing: .08em !important;
+}
+
+body.gds-dark-theme .user-field small {
+  margin-top: 2px !important;
+  color: #8ea5c2 !important;
+  font-size: 12px !important;
+}
+
+body.gds-dark-theme .user-create-shell .input,
+body.gds-dark-theme .user-create-shell select,
+body.gds-dark-theme .user-create-shell input[type="file"] {
+  width: 100% !important;
+  min-height: 54px !important;
+  border-radius: 14px !important;
+  color: #f7fbff !important;
+  background: #07111f !important;
+  border: 1px solid rgba(142, 197, 255, .26) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035) !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color-scheme: dark !important;
+}
+
+body.gds-dark-theme .user-create-shell .input::placeholder {
+  color: #7288a7 !important;
+}
+
+body.gds-dark-theme .user-create-shell .input:focus,
+body.gds-dark-theme .user-create-shell select:focus,
+body.gds-dark-theme .user-create-shell input[type="file"]:focus {
+  border-color: #5fb0ff !important;
+  box-shadow: 0 0 0 4px rgba(47, 140, 255, .18), inset 0 1px 0 rgba(255,255,255,.04) !important;
+  outline: none !important;
+}
+
+body.gds-dark-theme .user-create-shell select option {
+  color: #f7fbff !important;
+  background: #07111f !important;
+}
+
+body.gds-dark-theme .user-create-shell input[type="file"]::file-selector-button {
+  min-height: 34px;
+  margin-right: 12px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 11px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #2477f2, #23a8e9);
+  font: inherit;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+body.gds-dark-theme .role-helper {
+  margin-top: 18px !important;
+  gap: 12px !important;
+}
+
+body.gds-dark-theme .role-chip {
+  min-height: 92px !important;
+  padding: 16px !important;
+  border-radius: 16px !important;
+  color: #a9bad3 !important;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.060), rgba(255,255,255,.026)),
+    rgba(6, 13, 25, .70) !important;
+  border: 1px solid rgba(142, 197, 255, .16) !important;
+  box-shadow: none !important;
+}
+
+body.gds-dark-theme .role-chip strong {
+  color: #ffffff !important;
+  font-size: 13px !important;
+}
+
+body.gds-dark-theme .user-photo-box {
+  grid-template-columns: 82px minmax(0, 1fr) !important;
+  gap: 18px !important;
+  padding: 20px !important;
+  border-radius: 18px !important;
+  background:
+    linear-gradient(135deg, rgba(47,140,255,.13), rgba(33,167,255,.06)),
+    rgba(8, 18, 32, .88) !important;
+  border: 1.5px dashed rgba(142, 197, 255, .34) !important;
+}
+
+body.gds-dark-theme .user-photo-box:hover {
+  border-color: #5fb0ff !important;
+  background:
+    linear-gradient(135deg, rgba(47,140,255,.18), rgba(33,167,255,.08)),
+    rgba(8, 18, 32, .92) !important;
+}
+
+body.gds-dark-theme .user-photo-icon {
+  width: 82px !important;
+  height: 82px !important;
+  border-radius: 20px !important;
+  color: #7dc2ff !important;
+  background: rgba(47,140,255,.14) !important;
+  border-color: rgba(142,197,255,.34) !important;
+}
+
+body.gds-dark-theme .user-photo-copy strong {
+  color: #ffffff !important;
+  font-size: 15px !important;
+}
+
+body.gds-dark-theme .user-photo-copy span {
+  color: #a9bad3 !important;
+}
+
+body.gds-dark-theme .user-photo-filename {
+  color: #8ec5ff !important;
+}
+
+body.gds-dark-theme .user-actions {
+  display: grid !important;
+  grid-template-columns: minmax(180px, .62fr) minmax(260px, 1.38fr) !important;
+  gap: 14px !important;
+  padding: 22px 28px !important;
+  background: rgba(7, 17, 31, .72) !important;
+  border-top: 1px solid rgba(142, 197, 255, .15) !important;
+}
+
+body.gds-dark-theme .user-actions .btn {
+  min-height: 54px !important;
+  border-radius: 16px !important;
+  font-size: 15px !important;
+  font-weight: 850 !important;
+}
+
+body.gds-dark-theme .user-actions .btn-outline {
+  color: #cfe0f4 !important;
+  background: rgba(255,255,255,.06) !important;
+  border: 1px solid rgba(142,197,255,.22) !important;
+}
+
+body.gds-dark-theme .user-actions .btn-outline:hover {
+  color: #ffffff !important;
+  background: rgba(255,255,255,.10) !important;
+}
+
+body.gds-dark-theme .user-actions .btn-primary {
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #2477f2, #23a8e9) !important;
+  border: 1px solid rgba(142,197,255,.24) !important;
+  box-shadow: 0 18px 36px rgba(36,119,242,.28) !important;
+}
+
+body.gds-dark-theme .user-side-head {
+  grid-template-columns: 52px minmax(0, 1fr) !important;
+  gap: 14px !important;
+  margin-bottom: 18px !important;
+  padding-bottom: 18px !important;
+  border-bottom-color: rgba(142, 197, 255, .16) !important;
+}
+
+body.gds-dark-theme .user-side-icon {
+  width: 52px !important;
+  height: 52px !important;
+  border-radius: 16px !important;
+}
+
+body.gds-dark-theme .user-side-head h3 {
+  color: #f8fbff !important;
+  font-size: 20px !important;
+}
+
+body.gds-dark-theme .user-side-head p {
+  color: #a9bad3 !important;
+  font-size: 13px !important;
+}
+
+body.gds-dark-theme .user-check-list {
+  gap: 10px !important;
+}
+
+body.gds-dark-theme .user-check-list li {
+  grid-template-columns: 24px minmax(0, 1fr) !important;
+  gap: 12px !important;
+  padding: 14px !important;
+  border-radius: 15px !important;
+  color: #cfe0f4 !important;
+  background: rgba(255,255,255,.06) !important;
+  border: 1px solid rgba(142, 197, 255, .16) !important;
+  font-size: 13px !important;
+}
+
+body.gds-dark-theme .user-check-list i {
+  width: 20px !important;
+  height: 20px !important;
+  color: #72e5a4 !important;
+}
+
+@media (max-width: 1080px) {
+  .user-create-layout,
+  body.gds-dark-theme .user-create-layout {
+    grid-template-columns: 1fr !important;
+  }
+
+  .user-side-card,
+  body.gds-dark-theme .user-side-card {
+    position: static !important;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Prevent horizontal overflow on parent container */
+  body:has(.user-create-shell) .content-area,
+  body.gds-dark-theme:has(.user-create-shell) .content-area {
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+  }
+
+  .user-create-shell,
+  body.gds-dark-theme .user-create-shell {
+    width: 100% !important;
+    max-width: 100vw !important;
+    padding: 12px 12px calc(115px + env(safe-area-inset-bottom, 0px)) !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    overflow-x: hidden !important;
+  }
+
+  /* Hero Banner */
+  .user-create-hero,
+  body.gds-dark-theme .user-create-hero {
+    min-height: 0 !important;
+    padding: 16px 14px !important;
+    margin-bottom: 12px !important;
+    border-radius: 20px !important;
+    box-sizing: border-box !important;
+  }
+
+  body:not(.gds-dark-theme) .user-create-hero {
+    background: linear-gradient(135deg, #ffffff 0%, #f0f7ff 100%) !important;
+    border: 1px solid rgba(82, 112, 145, 0.16) !important;
+    box-shadow: 0 10px 24px rgba(16, 32, 51, 0.06) !important;
+  }
+
+  .user-hero-content,
+  body.gds-dark-theme .user-hero-content {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+  }
+
+  .user-hero-titlewrap,
+  body.gds-dark-theme .user-hero-titlewrap {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+  }
+
+  .user-hero-icon,
+  body.gds-dark-theme .user-hero-icon {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 14px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .user-create-title,
+  body.gds-dark-theme .user-create-title {
+    font-size: 22px !important;
+    line-height: 1.2 !important;
+    margin: 0 !important;
+    font-weight: 800 !important;
+    word-break: break-word !important;
+  }
+
+  body:not(.gds-dark-theme) .user-create-title {
+    color: #102033 !important;
+  }
+
+  .user-create-subtitle,
+  body.gds-dark-theme .user-create-subtitle {
+    font-size: 12.5px !important;
+    line-height: 1.35 !important;
+    margin: 3px 0 0 0 !important;
+    max-width: 100% !important;
+  }
+
+  body:not(.gds-dark-theme) .user-create-subtitle {
+    color: #64748b !important;
+  }
+
+  .user-create-badge,
+  body.gds-dark-theme .user-create-badge {
+    align-self: flex-start !important;
+    min-height: 28px !important;
+    height: 28px !important;
+    padding: 0 10px !important;
+    font-size: 11px !important;
+    border-radius: 999px !important;
+  }
+
+  /* Layout single column */
+  .user-create-layout,
+  body.gds-dark-theme .user-create-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .user-form-card,
+  body.gds-dark-theme .user-form-card,
+  .user-side-card,
+  body.gds-dark-theme .user-side-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 20px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
+  .user-side-card,
+  body.gds-dark-theme .user-side-card {
+    position: static !important;
+    top: auto !important;
+  }
+
+  /* Form Sections & Fields */
+  .user-form-section,
+  body.gds-dark-theme .user-form-section {
+    padding: 16px 14px !important;
+    box-sizing: border-box !important;
+  }
+
+  .user-section-title,
+  body.gds-dark-theme .user-section-title {
+    font-size: 12.5px !important;
+    margin-bottom: 14px !important;
+    gap: 8px !important;
+  }
+
+  .user-grid-2,
+  body.gds-dark-theme .user-grid-2 {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+    width: 100% !important;
+  }
+
+  .user-create-shell .input,
+  .user-create-shell select,
+  body.gds-dark-theme .user-create-shell .input,
+  body.gds-dark-theme .user-create-shell select {
+    width: 100% !important;
+    min-height: 48px !important;
+    height: 48px !important;
+    border-radius: 12px !important;
+    font-size: 14px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Role Helper Chips */
+  .role-helper,
+  body.gds-dark-theme .role-helper {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .role-chip,
+  body.gds-dark-theme .role-chip {
+    padding: 8px 10px !important;
+    font-size: 11px !important;
+    line-height: 1.3 !important;
+    border-radius: 12px !important;
+    min-height: auto !important;
+  }
+
+  .role-chip strong,
+  body.gds-dark-theme .role-chip strong {
+    font-size: 11.5px !important;
+    margin-bottom: 2px !important;
+  }
+
+  /* Photo Box */
+  .user-photo-box,
+  body.gds-dark-theme .user-photo-box {
+    display: grid !important;
+    grid-template-columns: 56px minmax(0, 1fr) !important;
+    gap: 12px !important;
+    align-items: center !important;
+    padding: 12px 14px !important;
+    border-radius: 16px !important;
+    box-sizing: border-box !important;
+  }
+
+  .user-photo-icon,
+  body.gds-dark-theme .user-photo-icon {
+    width: 56px !important;
+    height: 56px !important;
+    border-radius: 14px !important;
+  }
+
+  .user-create-shell input[type="file"],
+  body.gds-dark-theme .user-create-shell input[type="file"] {
+    width: 100% !important;
+    min-height: 46px !important;
+    padding: 8px 10px !important;
+    font-size: 12.5px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Form Actions */
+  .user-actions,
+  body.gds-dark-theme .user-actions {
+    display: flex !important;
+    flex-direction: column-reverse !important;
+    gap: 10px !important;
+    padding: 16px 14px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .user-actions .btn,
+  body.gds-dark-theme .user-actions .btn {
+    width: 100% !important;
+    min-height: 48px !important;
+    height: 48px !important;
+    border-radius: 14px !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    text-decoration: none !important;
+  }
+
+  /* Checklist card on mobile */
+  .user-side-card,
+  body.gds-dark-theme .user-side-card {
+    padding: 16px 14px !important;
+  }
+
+  .user-side-head,
+  body.gds-dark-theme .user-side-head {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    margin-bottom: 14px !important;
+  }
+
+  .user-side-icon,
+  body.gds-dark-theme .user-side-icon {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 12px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .user-side-head h3,
+  body.gds-dark-theme .user-side-head h3 {
+    font-size: 16px !important;
+    margin: 0 !important;
+  }
+
+  .user-side-head p,
+  body.gds-dark-theme .user-side-head p {
+    font-size: 12px !important;
+    margin: 2px 0 0 !important;
+  }
+
+  .user-check-list,
+  body.gds-dark-theme .user-check-list {
+    gap: 8px !important;
+  }
+
+  .user-check-list li,
+  body.gds-dark-theme .user-check-list li {
+    grid-template-columns: 20px minmax(0, 1fr) !important;
+    gap: 10px !important;
+    padding: 10px 12px !important;
+    border-radius: 12px !important;
+    font-size: 12px !important;
+    line-height: 1.35 !important;
+  }
+
+  .user-check-list i,
+  body.gds-dark-theme .user-check-list i {
+    width: 18px !important;
+    height: 18px !important;
+  }
+}

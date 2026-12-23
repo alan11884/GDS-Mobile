@@ -1,0 +1,1802 @@
+/* Site Survey edit - keep cabling background visible */
+
+body.gds-dark-theme:has(#formSiteSurvey) .content-area {
+  background: transparent !important;
+}
+
+body.gds-dark-theme .shell:has(#formSiteSurvey),
+body.gds-dark-theme:has(#formSiteSurvey) .shell {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: #f7faff !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .card,
+body.gds-dark-theme:has(#formSiteSurvey) .hero-card,
+body.gds-dark-theme:has(#formSiteSurvey) .panel-card,
+body.gds-dark-theme:has(#formSiteSurvey) .premium-panel {
+  background:
+    linear-gradient(180deg, rgba(18, 30, 49, .96), rgba(8, 16, 30, .98)),
+    #0b1423 !important;
+  border-color: rgba(142, 197, 255, .22) !important;
+  color: #f7faff !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) h1,
+body.gds-dark-theme:has(#formSiteSurvey) h2,
+body.gds-dark-theme:has(#formSiteSurvey) h3,
+body.gds-dark-theme:has(#formSiteSurvey) label,
+body.gds-dark-theme:has(#formSiteSurvey) strong {
+  color: #f7faff !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) p,
+body.gds-dark-theme:has(#formSiteSurvey) small,
+body.gds-dark-theme:has(#formSiteSurvey) .muted,
+body.gds-dark-theme:has(#formSiteSurvey) .side-nav-item {
+  color: #a9bad3 !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) input,
+body.gds-dark-theme:has(#formSiteSurvey) select,
+body.gds-dark-theme:has(#formSiteSurvey) textarea,
+body.gds-dark-theme:has(#formSiteSurvey) .input {
+  background: rgba(5, 12, 24, .72) !important;
+  border-color: rgba(142, 197, 255, .24) !important;
+  color: #f7faff !important;
+}
+
+/* Full dark design pass for Site Survey edit */
+body.gds-dark-theme:has(#formSiteSurvey) {
+  background:
+    radial-gradient(900px 520px at 14% -8%, rgba(47, 140, 255, .18), transparent 62%),
+    radial-gradient(760px 460px at 100% 0%, rgba(33, 167, 255, .10), transparent 58%),
+    linear-gradient(180deg, #07111f 0%, #050b14 100%) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .content-area {
+  background:
+    radial-gradient(820px 520px at 12% 4%, rgba(47, 140, 255, .13), transparent 64%),
+    linear-gradient(180deg, rgba(8, 17, 31, .72), rgba(5, 11, 20, .92)) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .shell {
+  max-width: min(1500px, calc(100vw - 44px)) !important;
+  padding: 26px 0 118px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .back-link {
+  min-height: 38px !important;
+  padding: 0 15px !important;
+  margin-bottom: 18px !important;
+  border-radius: 999px !important;
+  color: #b9c9de !important;
+  background: rgba(9, 20, 36, .78) !important;
+  border: 1px solid rgba(142, 197, 255, .18) !important;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, .20) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .back-link:hover {
+  color: #ffffff !important;
+  border-color: rgba(142, 197, 255, .35) !important;
+  background: rgba(18, 43, 75, .88) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-hero-card {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 20px !important;
+  margin-bottom: 24px !important;
+  padding: clamp(22px, 3vw, 34px) !important;
+  border-radius: 24px !important;
+  color: #f7fbff !important;
+  background:
+    radial-gradient(circle at 88% 8%, rgba(45, 155, 255, .22), transparent 34%),
+    linear-gradient(135deg, #08111f 0%, #0c182b 54%, #102f52 100%) !important;
+  border: 1px solid rgba(125, 190, 255, .22) !important;
+  border-left: 4px solid #2f8cff !important;
+  box-shadow: 0 26px 70px rgba(0, 0, 0, .36), inset 0 1px 0 rgba(255, 255, 255, .04) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-hero-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 18px !important;
+  min-width: 0 !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-hero-icon,
+body.gds-dark-theme:has(#formSiteSurvey) .section-title::before {
+  display: grid !important;
+  place-items: center !important;
+  flex: 0 0 auto !important;
+  color: #8ec5ff !important;
+  background: rgba(47, 140, 255, .16) !important;
+  border: 1px solid rgba(142, 197, 255, .28) !important;
+  box-shadow: 0 14px 30px rgba(47, 140, 255, .16) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-hero-icon {
+  width: 58px !important;
+  height: 58px !important;
+  border-radius: 18px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-hero-title {
+  color: #ffffff !important;
+  font-size: clamp(28px, 3vw, 44px) !important;
+  line-height: 1.02 !important;
+  font-weight: 900 !important;
+  letter-spacing: 0 !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-hero-sub {
+  color: #b8c7dc !important;
+  font-size: 14px !important;
+  font-weight: 650 !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-hero-badge,
+body.gds-dark-theme:has(#formSiteSurvey) .badge {
+  min-height: 26px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 0 11px !important;
+  border-radius: 999px !important;
+  color: #8ee6b4 !important;
+  background: rgba(38, 208, 124, .12) !important;
+  border: 1px solid rgba(38, 208, 124, .28) !important;
+  font-size: 11px !important;
+  font-weight: 900 !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-hero-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-action-btn {
+  min-height: 42px !important;
+  padding: 0 16px !important;
+  border-radius: 14px !important;
+  color: #dbeafe !important;
+  background: rgba(255, 255, 255, .055) !important;
+  border: 1px solid rgba(142, 197, 255, .22) !important;
+  box-shadow: none !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-action-btn:hover {
+  color: #ffffff !important;
+  background: rgba(47, 140, 255, .16) !important;
+  border-color: rgba(142, 197, 255, .38) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px) !important;
+  gap: 24px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-layout > .app {
+  gap: 18px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .workflow-status-card,
+body.gds-dark-theme:has(#formSiteSurvey) .section,
+body.gds-dark-theme:has(#formSiteSurvey) .ss-sidebar .card,
+body.gds-dark-theme:has(#formSiteSurvey) #panel-validar .card,
+body.gds-dark-theme:has(#formSiteSurvey) #panel-rechazar .card {
+  overflow: hidden !important;
+  border-radius: 22px !important;
+  color: #f7fbff !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .018)),
+    #0b1424 !important;
+  border: 1px solid rgba(125, 190, 255, .22) !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, .28) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .workflow-status-card {
+  padding: clamp(16px, 2vw, 24px) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .workflow-step-strip {
+  gap: 10px !important;
+  padding-bottom: 18px !important;
+  margin-bottom: 18px !important;
+  border-bottom: 1px solid rgba(142, 197, 255, .16) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .workflow-step-strip > div[style*="flex:1"] {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .050), rgba(255, 255, 255, .024)),
+    rgba(6, 13, 25, .72) !important;
+  border: 1px solid rgba(142, 197, 255, .18) !important;
+  box-shadow: none !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .workflow-step-strip p:first-child {
+  color: #f8fbff !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .workflow-step-strip p:last-child,
+body.gds-dark-theme:has(#formSiteSurvey) .workflow-status-note {
+  color: #a9bad3 !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .workflow-step-strip div[style*="width:28px"] {
+  background: rgba(47, 140, 255, .16) !important;
+  color: #8ec5ff !important;
+  border: 1px solid rgba(142, 197, 255, .20) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .workflow-admin-notes {
+  background: rgba(251, 191, 36, .09) !important;
+  border: 1px solid rgba(251, 191, 36, .25) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .workflow-admin-notes p:first-child {
+  color: #fde68a !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .workflow-admin-notes p:last-child {
+  color: #f8fbff !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .section-title {
+  min-height: 76px !important;
+  padding: 18px 24px !important;
+  margin: 0 !important;
+  background:
+    radial-gradient(circle at 94% 0%, rgba(47, 140, 255, .14), transparent 34%),
+    linear-gradient(180deg, rgba(15, 31, 52, .96), rgba(10, 20, 36, .96)) !important;
+  border-bottom: 1px solid rgba(142, 197, 255, .16) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .section-title h2 {
+  color: #f8fbff !important;
+  font-size: 20px !important;
+  line-height: 1.12 !important;
+  font-weight: 900 !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .section-title::before {
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 15px !important;
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #2f8cff, #23a8ff) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) #sec-ss-gps .section-title::before,
+body.gds-dark-theme:has(#formSiteSurvey) #sec-ss-fotos .section-title::before {
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #2f8cff, #23a8ff) !important;
+  box-shadow: 0 14px 30px rgba(47, 140, 255, .16) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .section > .card,
+body.gds-dark-theme:has(#formSiteSurvey) .section > form > .card,
+body.gds-dark-theme:has(#formSiteSurvey) .section .card {
+  margin: 0 !important;
+  padding: clamp(18px, 2vw, 26px) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .grid-2,
+body.gds-dark-theme:has(#formSiteSurvey) .grid-3,
+body.gds-dark-theme:has(#formSiteSurvey) .proposals-grid {
+  gap: 16px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .field {
+  min-width: 0 !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .field label {
+  color: #b8c7dc !important;
+  font-size: 11px !important;
+  font-weight: 900 !important;
+  letter-spacing: .08em !important;
+  text-transform: uppercase !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .input,
+body.gds-dark-theme:has(#formSiteSurvey) select.input,
+body.gds-dark-theme:has(#formSiteSurvey) textarea.input,
+body.gds-dark-theme:has(#formSiteSurvey) input[type="file"] {
+  width: 100% !important;
+  min-height: 48px !important;
+  border-radius: 14px !important;
+  color: #f7fbff !important;
+  background: #07111f !important;
+  border: 1px solid rgba(142, 197, 255, .25) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) textarea.input {
+  min-height: 110px !important;
+  resize: vertical !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .input::placeholder,
+body.gds-dark-theme:has(#formSiteSurvey) textarea::placeholder {
+  color: #7488a3 !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .input:focus,
+body.gds-dark-theme:has(#formSiteSurvey) select.input:focus,
+body.gds-dark-theme:has(#formSiteSurvey) textarea.input:focus {
+  border-color: #5aa9ff !important;
+  box-shadow: 0 0 0 3px rgba(47, 140, 255, .20) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) select option {
+  color: #f7fbff !important;
+  background: #07111f !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .btn.btn-outline,
+body.gds-dark-theme:has(#formSiteSurvey) .picker {
+  color: #dbeafe !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .018)),
+    rgba(6, 13, 25, .72) !important;
+  border: 1px solid rgba(142, 197, 255, .22) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .btn.btn-outline:hover,
+body.gds-dark-theme:has(#formSiteSurvey) .picker:hover {
+  color: #ffffff !important;
+  background: rgba(47, 140, 255, .16) !important;
+  border-color: rgba(142, 197, 255, .38) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .btn.btn-primary,
+body.gds-dark-theme:has(#formSiteSurvey) .fabbar .btn.btn-primary {
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #2476f2, #25a8f7) !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 18px 36px rgba(47, 140, 255, .28) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .status-override {
+  background: rgba(47, 140, 255, .08) !important;
+  border: 1px solid rgba(142, 197, 255, .22) !important;
+  border-radius: 16px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .status-override-label {
+  color: #b8c7dc !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .status-override-select {
+  color: #f7fbff !important;
+  background: #07111f !important;
+  border-color: rgba(142, 197, 255, .25) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .status-override-btn {
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #2476f2, #25a8f7) !important;
+  border-color: transparent !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ai-checklists {
+  min-width: 0 !important;
+  background: rgba(5, 12, 24, .44) !important;
+  border: 1px solid rgba(142, 197, 255, .18) !important;
+  border-radius: 18px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ai-checklists > div {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .chips {
+  margin-top: 10px !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .chip {
+  min-height: 34px !important;
+  padding: 0 8px 0 12px !important;
+  border-radius: 999px !important;
+  color: #dbeafe !important;
+  background: rgba(47, 140, 255, .14) !important;
+  border: 1px solid rgba(142, 197, 255, .24) !important;
+  box-shadow: none !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .chip button,
+body.gds-dark-theme:has(#formSiteSurvey) .chip-remove {
+  color: #ffffff !important;
+  background: rgba(5, 12, 24, .50) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .existing-photos,
+body.gds-dark-theme:has(#formSiteSurvey) #ssPreview {
+  gap: 14px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .existing-photo-card,
+body.gds-dark-theme:has(#formSiteSurvey) .photo-card {
+  overflow: hidden !important;
+  border-radius: 18px !important;
+  color: #f7fbff !important;
+  background: rgba(6, 13, 25, .72) !important;
+  border: 1px solid rgba(142, 197, 255, .18) !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .22) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .existing-photo-card .desc,
+body.gds-dark-theme:has(#formSiteSurvey) .photo-card .desc {
+  background: rgba(5, 12, 24, .72) !important;
+  border-top: 1px solid rgba(142, 197, 255, .15) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .photo-badge {
+  color: #dbeafe !important;
+  background: rgba(5, 12, 24, .82) !important;
+  border-color: rgba(142, 197, 255, .24) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-sidebar {
+  top: 104px !important;
+  gap: 18px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-sidebar .card {
+  padding: 20px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .side-nav-title {
+  color: #b8c7dc !important;
+  border-bottom-color: rgba(142, 197, 255, .16) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .audit-timeline::before {
+  background: rgba(142, 197, 255, .16) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .audit-icon {
+  background: rgba(47, 140, 255, .16) !important;
+  border-color: rgba(142, 197, 255, .24) !important;
+  box-shadow: none !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .audit-content {
+  color: #a9bad3 !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .audit-content strong {
+  color: #f8fbff !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .audit-time,
+body.gds-dark-theme:has(#formSiteSurvey) .progress-label {
+  color: #8ea4c0 !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .side-nav-item {
+  min-height: 42px !important;
+  border-radius: 13px !important;
+  color: #a9bad3 !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .side-nav-item:hover {
+  color: #ffffff !important;
+  background: rgba(47, 140, 255, .16) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .progress-bar-wrap {
+  background: rgba(142, 197, 255, .14) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .progress-bar-fill {
+  background: linear-gradient(90deg, #2f8cff, #23a8ff) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .fabbar {
+  position: sticky !important;
+  bottom: 18px !important;
+  z-index: 25 !important;
+  max-width: 680px !important;
+  margin: 10px auto 0 !important;
+  padding: 10px !important;
+  border-radius: 20px !important;
+  background: rgba(5, 12, 24, .84) !important;
+  border: 1px solid rgba(142, 197, 255, .22) !important;
+  box-shadow: 0 24px 58px rgba(0, 0, 0, .38) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .fabbar .btn {
+  width: 100% !important;
+  min-height: 54px !important;
+  justify-content: center !important;
+}
+
+@media (max-width: 1180px) {
+  body.gds-dark-theme:has(#formSiteSurvey) .shell {
+    max-width: min(100%, calc(100vw - 24px)) !important;
+    padding: 18px 0 132px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-layout {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-sidebar {
+    display: none !important;
+  }
+}
+
+@media (max-width: 760px) {
+  body.gds-dark-theme:has(#formSiteSurvey) .shell {
+    max-width: 100% !important;
+    padding: 14px 12px 132px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .back-link {
+    display: none !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-hero-card {
+    align-items: stretch !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+    padding: 18px !important;
+    border-radius: 20px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-hero-left {
+    gap: 12px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-hero-icon {
+    width: 48px !important;
+    height: 48px !important;
+    border-radius: 16px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-hero-title {
+    font-size: 25px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-hero-sub {
+    font-size: 12px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-hero-actions {
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-action-btn {
+    justify-content: center !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .workflow-status-card,
+  body.gds-dark-theme:has(#formSiteSurvey) .section {
+    border-radius: 18px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .workflow-step-strip {
+    display: grid !important;
+    grid-auto-flow: column !important;
+    grid-auto-columns: minmax(154px, 1fr) !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding-bottom: 12px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .workflow-step-strip > div:not([style*="flex:1"]) {
+    display: none !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .workflow-admin-actions,
+  body.gds-dark-theme:has(#formSiteSurvey) .status-override,
+  body.gds-dark-theme:has(#formSiteSurvey) .workflow-review-actions {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    width: 100% !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .section-title {
+    min-height: 64px !important;
+    padding: 13px 14px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .section-title::before {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 13px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .section-title h2 {
+    font-size: 18px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .section > .card,
+  body.gds-dark-theme:has(#formSiteSurvey) .section > form > .card,
+  body.gds-dark-theme:has(#formSiteSurvey) .section .card {
+    padding: 14px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .grid-2,
+  body.gds-dark-theme:has(#formSiteSurvey) .grid-3,
+  body.gds-dark-theme:has(#formSiteSurvey) .proposals-grid,
+  body.gds-dark-theme:has(#formSiteSurvey) .ai-assistant-inner {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ai-checklists > div {
+    grid-template-columns: 1fr !important;
+    max-height: 260px !important;
+    overflow: auto !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .input,
+  body.gds-dark-theme:has(#formSiteSurvey) select.input,
+  body.gds-dark-theme:has(#formSiteSurvey) textarea.input {
+    min-height: 46px !important;
+    border-radius: 13px !important;
+    font-size: 13px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) textarea.input {
+    min-height: 96px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .existing-photos,
+  body.gds-dark-theme:has(#formSiteSurvey) #ssPreview {
+    grid-template-columns: 1fr !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .fabbar {
+    left: 12px !important;
+    right: 12px !important;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+    max-width: none !important;
+    border-radius: 18px !important;
+  }
+}
+
+/* Final edit alignment: same two-column rhythm and Word preview structure as create */
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-layout {
+  grid-template-columns: minmax(0, 1fr) 380px !important;
+  gap: 20px !important;
+  align-items: start !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-sidebar {
+  position: sticky !important;
+  top: 90px !important;
+  display: grid !important;
+  gap: 18px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-preview {
+  overflow: hidden !important;
+  width: 100% !important;
+  margin: 0 !important;
+  border-radius: 22px !important;
+  background:
+    linear-gradient(180deg, rgba(19, 31, 50, .96), rgba(9, 17, 31, .98)),
+    #0b1423 !important;
+  border: 1px solid rgba(142, 197, 255, .18) !important;
+  box-shadow: 0 22px 56px rgba(0, 0, 0, .30), inset 0 1px 0 rgba(255, 255, 255, .045) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-preview-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 14px 16px !important;
+  background: rgba(9, 18, 32, .88) !important;
+  border-bottom: 1px solid rgba(119, 168, 229, .16) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-preview-title {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-width: 0 !important;
+  color: #f7fbff !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-preview-title i {
+  width: 32px !important;
+  height: 32px !important;
+  padding: 7px !important;
+  flex: 0 0 auto !important;
+  color: #8ec5ff !important;
+  background: rgba(47, 140, 255, .16) !important;
+  border: 1px solid rgba(142, 197, 255, .28) !important;
+  border-radius: 10px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-preview-title strong {
+  display: block !important;
+  color: #f8fbff !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  line-height: 1.15 !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-preview-title small {
+  display: block !important;
+  margin-top: 2px !important;
+  color: #9fb2cc !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-preview-badge {
+  flex: 0 0 auto !important;
+  padding: 4px 9px !important;
+  color: #dceaff !important;
+  background: rgba(13, 25, 43, .9) !important;
+  border: 1px solid rgba(142, 197, 255, .25) !important;
+  border-radius: 999px !important;
+  font-size: 10px !important;
+  font-weight: 900 !important;
+  letter-spacing: .08em !important;
+  text-transform: uppercase !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-sheet-wrap {
+  max-height: calc(100vh - 250px) !important;
+  overflow: auto !important;
+  padding: 14px !important;
+  background:
+    radial-gradient(circle at top, rgba(47, 140, 255, .12), transparent 36%),
+    linear-gradient(180deg, rgba(5, 12, 24, .82), rgba(7, 16, 30, .92)) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-sheet {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 520px !important;
+  padding: 26px 22px 30px !important;
+  background: #ffffff !important;
+  border: 1px solid #dfe5ee !important;
+  box-shadow: 0 18px 38px rgba(0, 0, 0, .28) !important;
+  color: #1f2937 !important;
+  font-family: Arial, sans-serif !important;
+  font-size: 11px !important;
+  line-height: 1.45 !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-sheet *,
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-sheet section {
+  box-sizing: border-box !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-logo {
+  color: #111827 !important;
+  font-size: 26px !important;
+  font-weight: 900 !important;
+  letter-spacing: .08em !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-kicker {
+  margin: 14px 0 4px !important;
+  color: #4b5f78 !important;
+  font-size: 9px !important;
+  font-weight: 900 !important;
+  letter-spacing: .12em !important;
+  text-transform: uppercase !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-title {
+  margin: 0 0 10px !important;
+  color: #111827 !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  line-height: 1.25 !important;
+  letter-spacing: 0 !important;
+  text-transform: uppercase !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-meta {
+  display: grid !important;
+  gap: 4px !important;
+  margin: 0 0 14px !important;
+  color: #374151 !important;
+  font-size: 10px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-meta span,
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-section p,
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-list,
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-list li,
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-photo span {
+  color: #374151 !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-meta strong,
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-section strong,
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-sheet strong {
+  color: #111827 !important;
+  font-weight: 900 !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-section {
+  margin-top: 14px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-section h4 {
+  margin: 0 0 7px !important;
+  padding-bottom: 4px !important;
+  color: #111827 !important;
+  border-bottom: 1px solid #d8e2ee !important;
+  font-size: 10px !important;
+  font-weight: 900 !important;
+  letter-spacing: .07em !important;
+  text-transform: uppercase !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-section p {
+  margin: 0 !important;
+  white-space: pre-wrap !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-empty {
+  color: #8a96a8 !important;
+  font-style: italic !important;
+}
+
+/* Final mobile edit override: this must remain at the real end of the file. */
+@media (max-width: 760px) {
+  body.gds-dark-theme:has(#formSiteSurvey),
+  body.gds-dark-theme:has(#formSiteSurvey) .content-area,
+  body.gds-dark-theme:has(#formSiteSurvey) .main-content {
+    overflow-x: hidden !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    padding: 10px 10px calc(126px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .back-link,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-sidebar {
+    display: none !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-layout {
+    display: block !important;
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-hero-card {
+    min-height: 0 !important;
+    margin: 0 0 12px !important;
+    padding: 16px !important;
+    border-radius: 20px !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-hero-left {
+    align-items: flex-start !important;
+    gap: 12px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-hero-icon {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 15px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-hero-title {
+    font-size: clamp(24px, 7.5vw, 30px) !important;
+    line-height: 1.05 !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-hero-sub {
+    font-size: 12px !important;
+    line-height: 1.35 !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-hero-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-action-btn,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-hero-badge {
+    min-height: 40px !important;
+    justify-content: center !important;
+    text-align: center !important;
+    white-space: normal !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .workflow-status-card,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section {
+    margin-bottom: 12px !important;
+    border-radius: 18px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .workflow-status-card {
+    padding: 12px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .workflow-step-strip {
+    display: grid !important;
+    grid-auto-flow: column !important;
+    grid-auto-columns: minmax(136px, 1fr) !important;
+    gap: 8px !important;
+    overflow-x: auto !important;
+    padding-bottom: 10px !important;
+    margin-bottom: 12px !important;
+    -webkit-overflow-scrolling: touch !important;
+    scroll-snap-type: x mandatory !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .workflow-step-strip > div[style*="flex:1"] {
+    padding: 9px 10px !important;
+    border-radius: 14px !important;
+    scroll-snap-align: start !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .workflow-step-strip > div:not([style*="flex:1"]) {
+    display: none !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .workflow-admin-actions,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .workflow-review-actions,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .status-override {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    width: 100% !important;
+    gap: 10px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section-title {
+    min-height: 58px !important;
+    padding: 12px 14px !important;
+    gap: 10px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section-title::before {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 12px !important;
+    font-size: 13px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section-title h2 {
+    font-size: 16px !important;
+    line-height: 1.15 !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section-title p,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section-title small {
+    font-size: 11px !important;
+    line-height: 1.3 !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section > .card,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section > form > .card,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section .card {
+    padding: 14px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .grid-2,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .grid-3,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .proposals-grid,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ai-assistant-inner {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .input,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell select.input,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell textarea.input,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell input[type="file"] {
+    min-height: 44px !important;
+    border-radius: 13px !important;
+    font-size: 14px !important;
+    padding: 10px 12px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell textarea.input {
+    min-height: 92px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .btn,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .picker,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .status-override-btn {
+    min-height: 42px !important;
+    border-radius: 13px !important;
+    width: 100% !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .existing-photos,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell #ssPreview {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .fabbar {
+    position: fixed !important;
+    left: 10px !important;
+    right: 10px !important;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 90 !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 8px !important;
+    border-radius: 18px !important;
+  }
+}
+
+@media (max-width: 420px) {
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-hero-actions {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Mobile edit polish: compact, centered and form-first. Keep this at EOF. */
+@media (max-width: 760px) {
+  body.gds-dark-theme:has(#formSiteSurvey) {
+    overflow-x: hidden !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .content-area,
+  body.gds-dark-theme:has(#formSiteSurvey) .main-content {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    overflow-x: hidden !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    padding: 10px 10px calc(126px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .back-link {
+    display: none !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-layout {
+    display: block !important;
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-sidebar {
+    display: none !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-hero-card {
+    min-height: 0 !important;
+    margin: 0 0 12px !important;
+    padding: 16px !important;
+    border-radius: 20px !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-hero-left {
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+    min-width: 0 !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-hero-icon {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 15px !important;
+    flex: 0 0 auto !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-hero-title {
+    font-size: clamp(24px, 7.5vw, 30px) !important;
+    line-height: 1.05 !important;
+    word-break: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-hero-sub {
+    font-size: 12px !important;
+    line-height: 1.35 !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-hero-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-action-btn,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-hero-badge {
+    min-height: 40px !important;
+    padding: 0 12px !important;
+    justify-content: center !important;
+    white-space: normal !important;
+    text-align: center !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .workflow-status-card {
+    margin-bottom: 12px !important;
+    padding: 12px !important;
+    border-radius: 18px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .workflow-step-strip {
+    display: grid !important;
+    grid-auto-flow: column !important;
+    grid-auto-columns: minmax(136px, 1fr) !important;
+    justify-content: start !important;
+    gap: 8px !important;
+    margin-bottom: 12px !important;
+    padding-bottom: 10px !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    scroll-snap-type: x mandatory !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .workflow-step-strip > div[style*="flex:1"] {
+    min-width: 0 !important;
+    padding: 9px 10px !important;
+    border-radius: 14px !important;
+    scroll-snap-align: start !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .workflow-step-strip > div:not([style*="flex:1"]) {
+    display: none !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .workflow-status-note,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .workflow-status-card div[style*="background:rgba"] {
+    font-size: 12px !important;
+    line-height: 1.45 !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .workflow-admin-actions,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .workflow-review-actions,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .status-override {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    width: 100% !important;
+    gap: 10px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .status-override-field,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .status-override select {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section {
+    margin-bottom: 12px !important;
+    border-radius: 18px !important;
+    overflow: hidden !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section-title {
+    min-height: 58px !important;
+    padding: 12px 14px !important;
+    gap: 10px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section-title::before {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 12px !important;
+    font-size: 13px !important;
+    flex: 0 0 auto !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section-title h2 {
+    font-size: 16px !important;
+    line-height: 1.15 !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section-title p,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section-title small {
+    font-size: 11px !important;
+    line-height: 1.3 !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section > .card,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section > form > .card,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section .card {
+    padding: 14px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .grid-2,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .grid-3,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .proposals-grid,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ai-assistant-inner {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .field {
+    margin-bottom: 12px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .field label {
+    font-size: 10.5px !important;
+    line-height: 1.25 !important;
+    letter-spacing: .06em !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .input,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell select.input,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell textarea.input,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell input[type="file"] {
+    min-height: 44px !important;
+    border-radius: 13px !important;
+    font-size: 14px !important;
+    padding: 10px 12px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell textarea.input {
+    min-height: 92px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .btn,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .picker,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .status-override-btn {
+    min-height: 42px !important;
+    border-radius: 13px !important;
+    width: 100% !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell #sec-ss-soporte .card > div[style*="grid-template-columns"],
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell #sec-ss-soporte .card div[style*="justify-content:flex-end"],
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell #sec-ss-soporte .card div[style*="display:flex"] {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    justify-content: stretch !important;
+    gap: 10px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell #sec-ss-soporte .card form {
+    width: 100% !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .chips {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .chip {
+    width: 100% !important;
+    min-height: 42px !important;
+    justify-content: space-between !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .existing-photos,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell #ssPreview {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .existing-photo-card,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .photo-card {
+    border-radius: 16px !important;
+    overflow: hidden !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .existing-photo-card img,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .photo-card img {
+    width: 100% !important;
+    max-height: 220px !important;
+    object-fit: cover !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ai-checklists > div {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    max-height: 250px !important;
+    overflow: auto !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .fabbar {
+    position: fixed !important;
+    left: 10px !important;
+    right: 10px !important;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 90 !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 8px !important;
+    border-radius: 18px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .fabbar .btn {
+    min-height: 50px !important;
+    border-radius: 14px !important;
+  }
+}
+
+@media (max-width: 420px) {
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-hero-title {
+    font-size: 24px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-hero-actions {
+    grid-template-columns: 1fr !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .workflow-step-strip {
+    grid-auto-columns: minmax(126px, 1fr) !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section-title h2 {
+    font-size: 15px !important;
+  }
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-list {
+  margin: 0 !important;
+  padding-left: 16px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-list li {
+  margin-bottom: 3px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-photo-grid {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 8px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-photo {
+  display: grid !important;
+  gap: 4px !important;
+  padding: 0 !important;
+  background: #ffffff !important;
+  border: 0 !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-photo img {
+  width: 100% !important;
+  aspect-ratio: 4 / 3 !important;
+  object-fit: cover !important;
+  background: #f8fafc !important;
+  border: 1px solid #d8e2ee !important;
+}
+
+@media (max-width: 1280px) {
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-layout {
+    grid-template-columns: minmax(0, 1fr) 340px !important;
+  }
+}
+
+@media (max-width: 1024px) {
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-layout {
+    grid-template-columns: 1fr !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-sidebar {
+    display: block !important;
+    position: static !important;
+    order: -1 !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-sidebar .card {
+    display: none !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-sheet-wrap {
+    max-height: 420px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-preview-head {
+    padding: 12px 14px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-sheet-wrap {
+    max-height: 360px !important;
+    padding: 10px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-sheet {
+    min-height: 430px !important;
+    padding: 20px 16px !important;
+    font-size: 10px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-title {
+    font-size: 13px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-photo-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Match edit view to the current Site Survey capture system */
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell {
+  max-width: min(1560px, calc(100vw - 56px)) !important;
+  padding-top: 26px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .back-link {
+  display: inline-flex !important;
+  width: max-content !important;
+  margin: 0 0 14px !important;
+  min-height: 38px !important;
+  padding: 0 16px !important;
+  border-radius: 999px !important;
+  color: #d8e7f8 !important;
+  background: rgba(8, 18, 32, .82) !important;
+  border: 1px solid rgba(142, 197, 255, .22) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-hero-card {
+  min-height: 126px !important;
+  margin-bottom: 18px !important;
+  padding: 22px 28px !important;
+  border-radius: 24px !important;
+  background:
+    radial-gradient(circle at 92% 12%, rgba(36, 151, 255, .20), transparent 34%),
+    linear-gradient(135deg, #07111f 0%, #0b1628 58%, #0f2b4c 100%) !important;
+  border: 1px solid rgba(126, 190, 255, .24) !important;
+  border-left: 4px solid #2f8cff !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255, 255, 255, .05) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-hero-title {
+  color: #f8fbff !important;
+  font-size: clamp(30px, 4vw, 48px) !important;
+  line-height: .96 !important;
+  letter-spacing: 0 !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-hero-sub {
+  color: #b7c7dc !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  margin-top: 8px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-hero-badge,
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-action-btn {
+  border-radius: 999px !important;
+  background: rgba(47, 140, 255, .14) !important;
+  border: 1px solid rgba(142, 197, 255, .28) !important;
+  color: #dbeafe !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-layout {
+  grid-template-columns: minmax(0, 1fr) 300px !important;
+  gap: 24px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .workflow-status-card,
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section,
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-sidebar .card {
+  overflow: hidden !important;
+  border-radius: 22px !important;
+  background:
+    linear-gradient(180deg, rgba(18, 30, 49, .96), rgba(9, 17, 31, .98)) !important;
+  border: 1px solid rgba(142, 197, 255, .22) !important;
+  box-shadow: 0 22px 58px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .04) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .workflow-status-card,
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section {
+  margin-bottom: 18px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section-title {
+  min-height: 74px !important;
+  padding: 18px 24px !important;
+  background: linear-gradient(90deg, rgba(21, 46, 78, .72), rgba(13, 25, 43, .45)) !important;
+  border-bottom: 1px solid rgba(142, 197, 255, .16) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section-title::before {
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 15px !important;
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #237cf3, #2facff) !important;
+  border: 1px solid rgba(167, 210, 255, .46) !important;
+  box-shadow: 0 16px 34px rgba(47, 140, 255, .24) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section-title h2 {
+  color: #f8fbff !important;
+  font-size: 20px !important;
+  line-height: 1.08 !important;
+  letter-spacing: 0 !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section > .card,
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section > form > .card,
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section .card {
+  padding: 24px 26px !important;
+  background: rgba(7, 14, 26, .48) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .field label {
+  color: #b8c7dc !important;
+  font-size: 12px !important;
+  font-weight: 900 !important;
+  letter-spacing: .65px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .input,
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell select.input,
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell textarea.input {
+  min-height: 48px !important;
+  border-radius: 14px !important;
+  background: rgba(3, 10, 20, .82) !important;
+  border: 1px solid rgba(142, 197, 255, .26) !important;
+  color: #f8fbff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .input::placeholder,
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell textarea.input::placeholder {
+  color: #7890ad !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .btn.btn-outline,
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .picker {
+  min-height: 48px !important;
+  border-radius: 14px !important;
+  background: rgba(12, 27, 47, .76) !important;
+  border: 1px solid rgba(142, 197, 255, .24) !important;
+  color: #dcecff !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .btn.btn-primary,
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .fabbar .btn.btn-primary {
+  min-height: 52px !important;
+  border-radius: 16px !important;
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #237cf3, #26aaf6) !important;
+  box-shadow: 0 16px 36px rgba(35, 124, 243, .28) !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-sidebar {
+  top: 104px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .fabbar {
+  max-width: 760px !important;
+  border-radius: 22px !important;
+  background: rgba(4, 11, 22, .90) !important;
+}
+
+@media (max-width: 1180px) {
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-layout {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 760px) {
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell {
+    max-width: 100% !important;
+    padding: 14px 12px 132px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-hero-title {
+    font-size: 28px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section-title {
+    min-height: 64px !important;
+    padding: 14px 16px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section-title h2 {
+    font-size: 17px !important;
+  }
+
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section > .card,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section > form > .card,
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .section .card {
+    padding: 16px !important;
+  }
+}
+
+/* Definitive edit layout pass: must stay after legacy edit overrides. */
+@media (min-width: 1181px) {
+  body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-layout {
+    grid-template-columns: minmax(0, 1fr) 380px !important;
+    gap: 20px !important;
+    align-items: start !important;
+  }
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-sidebar {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-preview {
+  width: 100% !important;
+  overflow: hidden !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-preview-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 14px 16px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-preview-title {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-width: 0 !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-preview-title strong {
+  display: block !important;
+  color: #f8fbff !important;
+  font-size: 13px !important;
+  line-height: 1.15 !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-preview-title small {
+  display: block !important;
+  color: #9fb2cc !important;
+  font-size: 10.5px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-sheet-wrap {
+  max-height: calc(100vh - 250px) !important;
+  overflow: auto !important;
+  padding: 14px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-sheet {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 520px !important;
+  padding: 26px 22px 30px !important;
+  background: #ffffff !important;
+  color: #1f2937 !important;
+  font-family: Arial, sans-serif !important;
+  font-size: 11px !important;
+  line-height: 1.45 !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-logo {
+  color: #111827 !important;
+  font-size: 26px !important;
+  font-weight: 900 !important;
+  letter-spacing: .08em !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-kicker {
+  margin: 14px 0 4px !important;
+  color: #4b5f78 !important;
+  font-size: 9px !important;
+  font-weight: 900 !important;
+  letter-spacing: .12em !important;
+  text-transform: uppercase !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-title {
+  margin: 0 0 10px !important;
+  color: #111827 !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  line-height: 1.25 !important;
+  text-transform: uppercase !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-meta {
+  display: grid !important;
+  gap: 4px !important;
+  margin: 0 0 14px !important;
+  color: #374151 !important;
+  font-size: 10px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-meta span,
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-section p,
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-list,
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-list li {
+  color: #374151 !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-meta strong,
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-section h4,
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-sheet strong {
+  color: #111827 !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-section {
+  margin-top: 14px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-section h4 {
+  margin: 0 0 7px !important;
+  padding-bottom: 4px !important;
+  border-bottom: 1px solid #d8e2ee !important;
+  font-size: 10px !important;
+  font-weight: 900 !important;
+  letter-spacing: .07em !important;
+  text-transform: uppercase !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-section p {
+  margin: 0 !important;
+  white-space: pre-wrap !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-list {
+  margin: 0 !important;
+  padding-left: 16px !important;
+}
+
+body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .ss-word-empty {
+  color: #8a96a8 !important;
+  font-style: italic !important;
+}

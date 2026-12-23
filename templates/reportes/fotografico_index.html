@@ -1,0 +1,713 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+{% block title %}Reportes Fotográficos | GDS{% endblock %}
+{% block header_title %}Reportes Fotográficos{% endblock %}
+{% block header_subtitle %}Evidencia visual organizada por etapas del servicio{% endblock %}
+
+{% block styles %}
+<style>
+  /* ══════════════════════════════════════════════════════════════
+     REPORTES FOTOGRÁFICOS · ESTÉTICA INTEGRADA GDS PREMIUM
+  ══════════════════════════════════════════════════════════════ */
+  .project-home {
+    min-height: 100vh;
+    padding: clamp(18px, 3vw, 36px);
+    color: #f8fbff !important;
+    background:
+      radial-gradient(circle at 12% 0%, rgba(47, 140, 255, .12), transparent 30%),
+      linear-gradient(160deg, #070e1c 0%, #0a1525 60%, #0c1a2e 100%) !important;
+  }
+
+  .project-home-shell {
+    width: min(100%, 1260px);
+    margin: 0 auto;
+    display: grid;
+    gap: 16px;
+  }
+
+  .rf-top-breadcrumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #7a9cbd !important;
+    margin-bottom: 4px;
+    text-decoration: none;
+    transition: color .15s;
+  }
+  .rf-top-breadcrumb a {
+    color: #38bdf8 !important;
+    text-decoration: none !important;
+    font-weight: 600;
+  }
+  .rf-top-breadcrumb a:hover {
+    color: #7dd3fc !important;
+    text-decoration: underline !important;
+  }
+
+  .project-home-head {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 290px;
+    gap: 24px;
+    align-items: center;
+    min-height: 170px;
+    padding: clamp(20px, 3vw, 32px) clamp(20px, 3.5vw, 36px);
+    border-radius: 16px;
+    border: 1px solid rgba(142, 197, 255, .16);
+    background: linear-gradient(135deg, rgba(14, 32, 58, .98), rgba(8, 18, 34, .99));
+    box-shadow: 0 4px 24px rgba(0, 0, 0, .32);
+  }
+
+  .project-home-head::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background: linear-gradient(180deg, #38bdf8, #2563eb);
+    border-radius: 4px 0 0 4px;
+  }
+
+  .project-hero-copy,
+  .project-hero-side {
+    position: relative;
+    z-index: 1;
+  }
+
+  .project-home-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    width: fit-content;
+    min-height: 28px;
+    padding: 0 12px;
+    margin-bottom: 12px;
+    border-radius: 6px;
+    color: #7db8f7 !important;
+    background: rgba(47, 140, 255, .10);
+    border: 1px solid rgba(142, 197, 255, .20);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+  }
+
+  .project-home-title {
+    margin: 0;
+    color: #f0f6ff !important;
+    font-size: clamp(22px, 2.8vw, 34px);
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -.02em;
+  }
+
+  .project-home-subtitle {
+    max-width: 660px;
+    margin: 10px 0 0;
+    color: #94adc8 !important;
+    font-size: clamp(13px, 1.1vw, 14.5px);
+    line-height: 1.55;
+    font-weight: 500;
+  }
+
+  .project-hero-side {
+    display: grid;
+    gap: 10px;
+  }
+
+  .project-create-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 20px;
+    border-radius: 10px;
+    color: #ffffff !important;
+    text-decoration: none !important;
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    box-shadow: 0 2px 12px rgba(2, 132, 199, .35);
+    font-weight: 700;
+    font-size: 13.5px;
+    white-space: nowrap;
+    border: 1px solid rgba(56, 189, 248, .4);
+    transition: filter .15s, box-shadow .15s, transform .15s;
+  }
+  .project-create-btn:hover {
+    filter: brightness(1.1);
+    box-shadow: 0 4px 18px rgba(2, 132, 199, .45);
+    transform: translateY(-1px);
+    color: #ffffff !important;
+  }
+
+  .project-guide-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 18px;
+    border-radius: 10px;
+    color: #e0f2fe !important;
+    text-decoration: none !important;
+    background: linear-gradient(135deg, rgba(16, 42, 77, 0.95), rgba(9, 24, 46, 0.98));
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    font-weight: 700;
+    font-size: 13.5px;
+    white-space: nowrap;
+    transition: all .2s ease;
+  }
+  .project-guide-btn:hover {
+    background: linear-gradient(135deg, rgba(24, 60, 110, 0.98), rgba(14, 35, 68, 1));
+    border-color: rgba(56, 189, 248, 0.65);
+    box-shadow: 0 4px 18px rgba(56, 189, 248, 0.25);
+    color: #ffffff !important;
+    transform: translateY(-1px);
+  }
+
+  .project-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .project-summary-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+    min-height: 82px;
+    padding: 16px 18px;
+    border-radius: 12px;
+    background: rgba(10, 22, 42, .92);
+    border: 1px solid rgba(142, 197, 255, .16);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .14);
+  }
+
+  .project-summary-icon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    color: #38bdf8 !important;
+    background: rgba(56, 189, 248, .12);
+    border: 1px solid rgba(56, 189, 248, .22);
+  }
+  .project-summary-icon i {
+    width: 20px;
+    height: 20px;
+  }
+
+  .project-summary-card strong {
+    display: block;
+    color: #f0f6ff !important;
+    font-size: 26px;
+    line-height: 1;
+    font-weight: 800;
+  }
+
+  .project-summary-card span {
+    display: block;
+    margin-top: 4px;
+    color: #7a9cbd !important;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+  }
+
+  .project-list-panel {
+    overflow: hidden;
+    border-radius: 14px;
+    border: 1px solid rgba(142, 197, 255, .14);
+    background: rgba(9, 20, 37, .96);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, .22);
+  }
+
+  .project-list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 18px clamp(16px, 2.5vw, 24px);
+    border-bottom: 1px solid rgba(142, 197, 255, .10);
+    background: rgba(12, 26, 46, .65);
+    flex-wrap: wrap;
+  }
+
+  .project-list-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .project-list-title i {
+    width: 40px;
+    height: 40px;
+    padding: 10px;
+    border-radius: 10px;
+    color: #38bdf8 !important;
+    background: rgba(56, 189, 248, .12);
+    border: 1px solid rgba(56, 189, 248, .22);
+  }
+
+  .project-list-title h2 {
+    margin: 0;
+    color: #f0f6ff !important;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .project-list-title small {
+    color: #7a9cbd !important;
+    font-weight: 500;
+    font-size: 13px;
+  }
+
+  .rf-search-wrapper {
+    position: relative;
+    min-width: 280px;
+  }
+  .rf-search-wrapper input {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 9px 12px 9px 36px !important;
+    border-radius: 9px !important;
+    background: rgba(5, 14, 28, 0.85) !important;
+    border: 1px solid rgba(142, 197, 255, 0.25) !important;
+    color: #f0f6ff !important;
+    font-size: 13px !important;
+    outline: none !important;
+  }
+  .rf-search-wrapper input::placeholder {
+    color: #6482a4 !important;
+  }
+  .rf-search-wrapper input:focus {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25) !important;
+  }
+  .rf-search-wrapper i {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 15px;
+    height: 15px;
+    color: #6482a4;
+    pointer-events: none;
+  }
+
+  .project-count-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 0 12px;
+    border-radius: 6px;
+    color: #7db8f7 !important;
+    background: rgba(47, 140, 255, .10);
+    border: 1px solid rgba(142, 197, 255, .18);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    white-space: nowrap;
+  }
+
+  .project-survey-list {
+    display: grid;
+    gap: 1px;
+    padding: 0;
+  }
+
+  .rf-row-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px clamp(16px, 2.5vw, 24px);
+    border-bottom: 1px solid rgba(142, 197, 255, .08);
+    transition: background .12s;
+  }
+  .rf-row-container:last-child {
+    border-bottom: none;
+  }
+  .rf-row-container:hover {
+    background: rgba(47, 140, 255, .05);
+  }
+
+  .rf-row-link {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+    color: #e8f1fc !important;
+    text-decoration: none !important;
+  }
+
+  .project-survey-icon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    color: #7db8f7 !important;
+    background: rgba(47, 140, 255, .12);
+    border: 1px solid rgba(142, 197, 255, .18);
+    flex-shrink: 0;
+  }
+
+  .project-survey-main h3 {
+    margin: 0 0 5px;
+    color: #f0f6ff !important;
+    font-size: 15.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .rf-pill-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 4px;
+    background: rgba(56, 189, 248, 0.12);
+    color: #38bdf8 !important;
+    border: 1px solid rgba(56, 189, 248, 0.28);
+  }
+
+  .project-survey-meta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: #7a9cbd !important;
+    font-size: 12.5px;
+    font-weight: 500;
+    flex-wrap: wrap;
+  }
+  .project-survey-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .rf-actions-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .rf-icon-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(14, 32, 58, 0.85);
+    border: 1px solid rgba(142, 197, 255, 0.2);
+    color: #94adc8 !important;
+    text-decoration: none !important;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .rf-icon-action-btn:hover {
+    color: #38bdf8 !important;
+    border-color: rgba(56, 189, 248, 0.5);
+    background: rgba(56, 189, 248, 0.15);
+    transform: translateY(-1px);
+  }
+  .rf-icon-action-btn.btn-delete {
+    color: #f87171 !important;
+    border-color: rgba(239, 68, 68, 0.25);
+    background: rgba(239, 68, 68, 0.08);
+  }
+  .rf-icon-action-btn.btn-delete:hover {
+    background: #ef4444;
+    color: #ffffff !important;
+    border-color: #ef4444;
+  }
+
+  .rf-empty-container {
+    text-align: center;
+    padding: 56px 20px;
+  }
+  .rf-empty-icon-circle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: rgba(56, 189, 248, 0.1);
+    color: #38bdf8 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    border: 1px dashed rgba(56, 189, 248, 0.35);
+  }
+  .rf-empty-container h3 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #f0f6ff !important;
+  }
+  .rf-empty-container p {
+    margin: 0 auto 22px;
+    color: #94adc8 !important;
+    font-size: 13.5px;
+    max-width: 480px;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 900px) {
+    .project-home-head {
+      grid-template-columns: 1fr;
+    }
+    .project-summary-grid {
+      grid-template-columns: 1fr;
+    }
+    .rf-row-container {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .rf-actions-group {
+      width: 100%;
+      justify-content: flex-end;
+      border-top: 1px solid rgba(142, 197, 255, 0.08);
+      padding-top: 10px;
+    }
+    .rf-search-wrapper {
+      width: 100%;
+      min-width: 0;
+    }
+  }
+
+  /* Ajustes de lectura para el módulo fotográfico */
+  .project-home {
+    background:
+      radial-gradient(circle at 8% 0%, rgba(35, 126, 239, .11), transparent 28%),
+      linear-gradient(180deg, #07111f 0%, #091426 100%) !important;
+  }
+  .project-home-head {
+    min-height: 148px;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    border-radius: 14px;
+    padding: 24px 28px;
+  }
+  .project-home-title { font-size: clamp(24px, 3vw, 32px); }
+  .project-home-subtitle { max-width: 760px; }
+  .project-hero-side { align-items: stretch; }
+  .project-create-btn, .project-guide-btn { min-height: 40px; border-radius: 8px; }
+  .project-summary-card {
+    min-height: 74px;
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .project-summary-card strong { font-size: 24px; }
+  .project-list-panel { border-radius: 12px; }
+  .project-list-head { padding: 16px 20px; }
+  .project-list-title i { width: 36px; height: 36px; padding: 9px; border-radius: 9px; }
+  .project-list-title h2 { font-size: 16px; }
+  .project-list-title small { display: block; margin-top: 3px; }
+  .rf-row-container {
+    position: relative;
+    min-height: 78px;
+    padding: 16px 20px 16px 24px;
+    background: rgba(7, 17, 32, .62);
+  }
+  .rf-row-container::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: #2695ed;
+    opacity: .8;
+  }
+  .rf-row-link { grid-template-columns: 42px minmax(0, 1fr); gap: 13px; }
+  .project-survey-icon { width: 42px; height: 42px; border-radius: 9px; }
+  .project-survey-main h3 { font-size: 15px; margin-bottom: 7px; }
+  .project-survey-meta { gap: 6px 16px; font-size: 12px; }
+  .project-survey-meta span { white-space: nowrap; }
+  .rf-pill-tag { border-radius: 999px; padding: 2px 8px; }
+  .rf-actions-group { gap: 6px; }
+  .rf-icon-action-btn { width: 36px; height: 36px; border-radius: 9px; }
+
+  @media (max-width: 900px) {
+    .project-home-head { grid-template-columns: 1fr; gap: 16px; }
+    .project-hero-side { display: grid; grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 640px) {
+    .project-home { padding: 14px 10px 28px; }
+    .project-home-head { padding: 20px 18px; }
+    .project-hero-side { grid-template-columns: 1fr; }
+    .project-summary-grid { gap: 8px; }
+    .project-list-head { align-items: stretch; }
+    .project-list-head > div:last-child { width: 100%; }
+    .rf-search-wrapper { flex: 1; }
+    .rf-row-container { padding: 15px 14px 15px 18px; }
+    .rf-row-link { width: 100%; }
+    .project-survey-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 10px; }
+    .project-survey-meta span:last-child { grid-column: 1 / -1; }
+    .rf-actions-group { justify-content: flex-start; padding-left: 55px; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="project-home">
+  <div class="project-home-shell">
+
+    {# ── BREADCRUMB ── #}
+    <nav aria-label="Navegación">
+      <span class="rf-top-breadcrumb">
+        <a href="{% url 'reportes.index' %}"><i data-lucide="arrow-left" style="width:13px;height:13px;display:inline;vertical-align:middle;"></i> Volver a Mis Reportes</a>
+        <span>/</span>
+        <span style="color:#f0f6ff;">Reportes Fotográficos</span>
+      </span>
+    </nav>
+
+    {# ── BANNER HERO ── #}
+    <header class="project-home-head">
+      <div class="project-hero-copy">
+        <span class="project-home-kicker">
+          <i data-lucide="camera" style="width:15px;height:15px;"></i>
+          Evidencia Técnica Institucional
+        </span>
+        <h1 class="project-home-title">Reportes Fotográficos</h1>
+        <p class="project-home-subtitle">
+          Genera documentos oficiales en Word (.docx) con membrete de GDS, evidencias fotográficas organizadas por etapas del servicio (Antes, Durante y Después) y pies de foto técnicos.
+        </p>
+      </div>
+      <aside class="project-hero-side" aria-label="Acciones principales">
+        <a href="{% url 'reportes.fotografico.create' %}" class="project-create-btn">
+          <i data-lucide="plus" style="width:17px;height:17px;"></i>
+          Nuevo Reporte Fotográfico
+        </a>
+        <a href="{% url 'reportes.index' %}" class="project-guide-btn" title="Regresar al panel de reportes de campo">
+          <i data-lucide="file-text" style="width:16px;height:16px;"></i>
+          Historial de Reportes
+        </a>
+      </aside>
+    </header>
+
+    {# ── TARJETAS KPI RESUMEN ── #}
+    <section class="project-summary-grid" aria-label="Resumen de reportes fotográficos">
+      <article class="project-summary-card">
+        <span class="project-summary-icon"><i data-lucide="camera"></i></span>
+        <div>
+          <strong>{{ total_reportes }}</strong>
+          <span>Reporte{{ total_reportes|pluralize:"s" }} Fotográfico{{ total_reportes|pluralize:"s" }}</span>
+        </div>
+      </article>
+      <article class="project-summary-card">
+        <span class="project-summary-icon" style="color:#a5b4fc !important;background:rgba(129,140,248,.12);border-color:rgba(129,140,248,.25);">
+          <i data-lucide="images"></i>
+        </span>
+        <div>
+          <strong>{{ total_fotos }}</strong>
+          <span>Fotografía{{ total_fotos|pluralize:"s" }} Documentada{{ total_fotos|pluralize:"s" }}</span>
+        </div>
+      </article>
+      <article class="project-summary-card">
+        <span class="project-summary-icon" style="color:#34d399 !important;background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.25);">
+          <i data-lucide="file-check-2"></i>
+        </span>
+        <div>
+          <strong>Word .docx</strong>
+          <span>Formato Oficial GDS</span>
+        </div>
+      </article>
+    </section>
+
+    {# ── PANEL DE LISTA DE REPORTES FOTOGRÁFICOS ── #}
+    <section class="project-list-panel">
+      <div class="project-list-head">
+        <div class="project-list-title">
+          <i data-lucide="layers"></i>
+          <div>
+            <h2>Documentos Registrados</h2>
+            <small>Abre un reporte para editar fotos o descargar el documento institucional.</small>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div class="rf-search-wrapper">
+            <i data-lucide="search"></i>
+            <input type="text" id="rfSearchInput" placeholder="Buscar por cliente o servicio..." oninput="onSearchRf(this.value)">
+          </div>
+          <span class="project-count-pill">{{ reportes_fotograficos|length }} registro{{ reportes_fotograficos|length|pluralize:"s" }}</span>
+        </div>
+      </div>
+
+      <div class="project-survey-list" id="rfListContainer">
+        {% for reporte in reportes_fotograficos %}
+          <div class="rf-row-container" data-search="{{ reporte.cliente|default:''|lower }} {{ reporte.servicio|default:''|lower }}">
+            <a class="rf-row-link" href="{% url 'reportes.fotografico.edit' reporte.id %}" title="Editar reporte fotográfico">
+              <span class="project-survey-icon"><i data-lucide="camera"></i></span>
+              <div class="project-survey-main">
+                <h3>
+                  {{ reporte.cliente|default:'Reporte fotográfico sin cliente' }}
+                  {% if reporte.report %}
+                    <span class="rf-pill-tag">Reporte #{{ reporte.report.id }}</span>
+                  {% endif %}
+                  {% if reporte.site_survey %}
+                    <span class="rf-pill-tag" style="color:#a5b4fc !important;border-color:rgba(129,140,248,0.3);background:rgba(129,140,248,0.12);">Survey #{{ reporte.site_survey.id }}</span>
+                  {% endif %}
+                </h3>
+                <div class="project-survey-meta">
+                  <span><i data-lucide="calendar" style="width:13px;height:13px;"></i> {{ reporte.fecha|date:'d/m/Y'|default:'Sin fecha' }}</span>
+                  <span><i data-lucide="image" style="width:13px;height:13px;"></i> {{ reporte.fotos.count }} foto{{ reporte.fotos.count|pluralize:"s" }}</span>
+                  <span><i data-lucide="briefcase" style="width:13px;height:13px;"></i> {{ reporte.servicio|default:'Servicio general'|truncatechars:50 }}</span>
+                  <span><i data-lucide="clock" style="width:13px;height:13px;"></i> Actualizado {{ reporte.updated_at|date:'d/m/Y H:i' }}</span>
+                </div>
+              </div>
+            </a>
+            <div class="rf-actions-group">
+              <a href="{% url 'reportes.fotografico.export' reporte.id %}" class="rf-icon-action-btn" title="Descargar Word institucional (.docx)">
+                <i data-lucide="download" style="width:16px;height:16px;"></i>
+              </a>
+              <a href="{% url 'reportes.fotografico.edit' reporte.id %}" class="rf-icon-action-btn" title="Editar reporte fotográfico">
+                <i data-lucide="edit-3" style="width:16px;height:16px;"></i>
+              </a>
+              <form method="post" action="{% url 'reportes.fotografico.delete' reporte.id %}" onsubmit="return confirm('¿Seguro que deseas eliminar el reporte fotográfico #{{ reporte.id }} y todas sus fotos?');" style="margin:0;">
+                {% csrf_token %}
+                <button type="submit" class="rf-icon-action-btn btn-delete" title="Eliminar reporte">
+                  <i data-lucide="trash-2" style="width:16px;height:16px;"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+        {% empty %}
+          <div class="rf-empty-container">
+            <div class="rf-empty-icon-circle">
+              <i data-lucide="camera" style="width:28px;height:28px;"></i>
+            </div>
+            <h3>Aún no tienes reportes fotográficos</h3>
+            <p>Comienza creando un reporte fotográfico para documentar las evidencias del servicio en etapas y exportarlas en Word con el formato oficial de GDS.</p>
+            <a href="{% url 'reportes.fotografico.create' %}" class="project-create-btn" style="display:inline-flex;">
+              <i data-lucide="plus" style="width:17px;height:17px;"></i>
+              Crear Reporte Fotográfico
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script>
+  function onSearchRf(val) {
+    const q = (val || '').toLowerCase().trim();
+    const rows = document.querySelectorAll('#rfListContainer .rf-row-container');
+    rows.forEach(r => {
+      const searchData = r.getAttribute('data-search') || '';
+      r.style.display = searchData.includes(q) ? 'flex' : 'none';
+    });
+  }
+</script>
+{% endblock %}

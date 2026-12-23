@@ -1,0 +1,2082 @@
+/*
+  GDS dark corporate skin.
+  Loaded last and scoped to authenticated pages through body.gds-dark-theme.
+*/
+
+body.gds-dark-theme {
+  --gds-bg: #050b14;
+  --gds-bg-soft: #08111f;
+  --gds-surface: #0b1423;
+  --gds-surface-2: #101c2f;
+  --gds-surface-3: #162844;
+  --gds-text: #f6f9ff;
+  --gds-muted: #a9bad3;
+  --gds-line: rgba(91, 156, 255, .20);
+  --gds-line-strong: rgba(142, 197, 255, .32);
+  --gds-blue: #2f8cff;
+  --gds-blue-2: #21a7ff;
+  --gds-green: #26d07c;
+  --gds-amber: #fbbc04;
+  --gds-red: #ff6b7a;
+  --gds-purple: #9b8cff;
+  --gds-shadow: 0 18px 46px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.035);
+  --gds-shadow-strong: 0 24px 70px rgba(0,0,0,.46), inset 0 1px 0 rgba(255,255,255,.045);
+
+  --g-bg: #050b14;
+  --g-surface: #0b1423;
+  --g-border: rgba(91, 156, 255, .20);
+  --g-primary: #2f8cff;
+  --g-primary-dk: #1a6fe8;
+  --g-text: #f6f9ff;
+  --g-text-sub: #a9bad3;
+  --g-text-muted: #71849f;
+  --g-blue-bg: rgba(47, 140, 255, .16);
+  --g-green-bg: rgba(38, 208, 124, .14);
+  --g-yellow-bg: rgba(251, 188, 4, .16);
+  --g-red-bg: rgba(255, 107, 122, .14);
+  --g-shadow-1: var(--gds-shadow);
+  --g-shadow-2: var(--gds-shadow-strong);
+
+  --bg: #050b14;
+  --bg2: #08111f;
+  --surface: rgba(255,255,255,.055);
+  --surface2: rgba(255,255,255,.085);
+  --card: #0b1423;
+  --card2: #101c2f;
+  --border: rgba(91,156,255,.22);
+  --border2: rgba(142,197,255,.32);
+  --text: #f6f9ff;
+  --muted: #a9bad3;
+  --primary: #2f8cff;
+  --primary2: #21a7ff;
+  --accent: #2f8cff;
+  color-scheme: dark;
+
+  background-color: #050b14 !important;
+  background-image:
+    linear-gradient(180deg, rgba(5, 11, 20, 0.72) 0%, rgba(4, 9, 20, 0.86) 100%),
+    url('../img/bg-cabling.png') !important;
+  background-position: center, center !important;
+  background-size: cover, cover !important;
+  background-repeat: no-repeat, no-repeat !important;
+  background-attachment: fixed, fixed !important;
+  color: var(--gds-text) !important;
+}
+
+body.gds-dark-theme::before {
+  opacity: 1 !important;
+  background:
+    radial-gradient(900px 560px at 8% -10%, rgba(47,140,255,.10), transparent 64%),
+    radial-gradient(720px 480px at 98% 0%, rgba(33,167,255,.06), transparent 60%) !important;
+  mix-blend-mode: normal !important;
+}
+
+body.gds-dark-theme::after {
+  opacity: 0 !important;
+  background: none !important;
+}
+
+body.gds-dark-theme a {
+  color: #8ec5ff;
+}
+
+body.gds-dark-theme .topbar {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  height: 66px !important;
+  z-index: 99999 !important;
+  box-sizing: border-box !important;
+  background: rgba(5, 11, 20, .94) !important;
+  border-color: rgba(91,156,255,.16) !important;
+  box-shadow: 0 12px 34px rgba(0,0,0,.34) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+}
+
+body.gds-dark-theme .mobile-app-header {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  height: 60px !important;
+  z-index: 9980 !important;
+  box-sizing: border-box !important;
+  background: rgba(5, 11, 20, .94) !important;
+  border-color: rgba(91,156,255,.16) !important;
+  box-shadow: 0 12px 34px rgba(0,0,0,.34) !important;
+}
+
+body.gds-dark-theme .main-container {
+  padding-top: 66px !important;
+}
+
+body.gds-dark-theme .brand,
+body.gds-dark-theme .mobile-logo-circle,
+body.gds-dark-theme .mobile-back-btn,
+body.gds-dark-theme .mobile-avatar-btn,
+body.gds-dark-theme .gds-notification-trigger,
+body.gds-dark-theme .profile-cluster,
+body.gds-dark-theme .status-pill,
+body.gds-dark-theme .user-pill,
+body.gds-dark-theme .btn-logout {
+  background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.022)) !important;
+  border-color: rgba(91,156,255,.22) !important;
+  color: #dcecff !important;
+  box-shadow: 0 12px 28px rgba(0,0,0,.28) !important;
+}
+
+body.gds-dark-theme .status-pill,
+body.gds-dark-theme #connection-badge {
+  background: rgba(38,208,124,.12) !important;
+  color: #8ee6b8 !important;
+  border-color: rgba(38,208,124,.24) !important;
+}
+
+body.gds-dark-theme .btn-logout {
+  color: #ff9ca7 !important;
+}
+
+body.gds-dark-theme .h1,
+body.gds-dark-theme .titlewrap .h1,
+body.gds-dark-theme .mobile-brand-name {
+  color: #f6f9ff !important;
+}
+
+body.gds-dark-theme .sub,
+body.gds-dark-theme .titlewrap .sub,
+body.gds-dark-theme .mobile-user-name-sub {
+  color: #a9bad3 !important;
+}
+
+body.gds-dark-theme .global-nav {
+  position: fixed !important;
+  left: 0 !important;
+  top: 66px !important;
+  height: calc(100dvh - 66px) !important;
+  margin-top: 0 !important;
+  z-index: 99990 !important;
+  background: rgba(5, 11, 20, .72) !important;
+  border-color: rgba(91,156,255,.14) !important;
+  box-shadow: 18px 0 44px rgba(0,0,0,.24) !important;
+}
+
+body.gds-dark-theme .nav-link {
+  color: #9fb4d0 !important;
+}
+
+body.gds-dark-theme .nav-link:hover {
+  background: rgba(47,140,255,.12) !important;
+  border-color: rgba(91,156,255,.20) !important;
+  color: #eaf4ff !important;
+}
+
+body.gds-dark-theme .nav-link.active {
+  background: linear-gradient(135deg, rgba(47,140,255,.26), rgba(33,167,255,.15)) !important;
+  border-color: rgba(142,197,255,.34) !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 0 0 1px rgba(142,197,255,.12), 0 14px 32px rgba(0,0,0,.24) !important;
+}
+
+body.gds-dark-theme .content-area {
+  background: transparent !important;
+}
+
+/* Keep cabling background visible on all module CRUDs (create/edit). */
+body.gds-dark-theme:has(#formReporte),
+body.gds-dark-theme:has(#formSiteSurvey),
+body.gds-dark-theme:has(.user-create-shell),
+body.gds-dark-theme:has(.user-edit-shell),
+body.gds-dark-theme:has(.quote-create-shell),
+body.gds-dark-theme:has(.tm-shell),
+body.gds-dark-theme:has(.reports-shell),
+body.gds-dark-theme:has(.surveys-shell),
+body.gds-dark-theme:has(.quotes-shell),
+body.gds-dark-theme:has(.usuarios-shell),
+body.gds-dark-theme:has(.gps-shell) {
+  background-color: #050b14 !important;
+  background-image:
+    linear-gradient(180deg, rgba(5, 11, 20, 0.72) 0%, rgba(4, 9, 20, 0.86) 100%),
+    url('../img/bg-cabling.png') !important;
+  background-position: center, center !important;
+  background-size: cover, cover !important;
+  background-repeat: no-repeat, no-repeat !important;
+  background-attachment: fixed, fixed !important;
+}
+
+body.gds-dark-theme .g-shell,
+body.gds-dark-theme .user-create-shell,
+body.gds-dark-theme .user-edit-shell,
+body.gds-dark-theme .quote-create-shell,
+body.gds-dark-theme .reports-shell,
+body.gds-dark-theme .surveys-shell,
+body.gds-dark-theme .quotes-shell,
+body.gds-dark-theme .usuarios-shell,
+body.gds-dark-theme .gps-shell,
+body.gds-dark-theme .tm-shell,
+body.gds-dark-theme .shell:has(#formSiteSurvey),
+body.gds-dark-theme .shell:has(#formReporte) {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+body.gds-dark-theme .g-shell::before,
+body.gds-dark-theme .user-create-shell::before,
+body.gds-dark-theme .user-edit-shell::before,
+body.gds-dark-theme .reports-shell::before,
+body.gds-dark-theme .surveys-shell::before,
+body.gds-dark-theme .quotes-shell::before,
+body.gds-dark-theme .usuarios-shell::before,
+body.gds-dark-theme .gps-shell::before,
+body.gds-dark-theme .g-shell:has(#formReporte)::before,
+body.gds-dark-theme .g-shell:has(#formSiteSurvey)::before {
+  opacity: 0 !important;
+  background: none !important;
+}
+
+body.gds-dark-theme .shell,
+body.gds-dark-theme .dash-shell,
+body.gds-dark-theme .surveys-shell,
+body.gds-dark-theme .quotes-shell,
+body.gds-dark-theme .quote-create-shell,
+body.gds-dark-theme .gps-page,
+body.gds-dark-theme .gps-shell,
+body.gds-dark-theme .map-registry-v3,
+body.gds-dark-theme .tm-shell,
+body.gds-dark-theme .report-light-theme {
+  color: var(--gds-text) !important;
+}
+
+body.gds-dark-theme .card,
+body.gds-dark-theme .premium-panel,
+body.gds-dark-theme .premium-list-panel,
+body.gds-dark-theme .quote-list-panel,
+body.gds-dark-theme .quote-form-card,
+body.gds-dark-theme .quote-detail-card,
+body.gds-dark-theme .panel-card,
+body.gds-dark-theme .hero-card,
+body.gds-dark-theme .action-card,
+body.gds-dark-theme .service-card,
+body.gds-dark-theme .quotes-board,
+body.gds-dark-theme .quote-aging-board,
+body.gds-dark-theme .quote-aging-dashboard,
+body.gds-dark-theme .quote-metric,
+body.gds-dark-theme .stat-pill-card,
+body.gds-dark-theme .section,
+body.gds-dark-theme .workflow-status-card,
+body.gds-dark-theme .ss-hero-card,
+body.gds-dark-theme .g-notice-card,
+body.gds-dark-theme .tm-panel,
+body.gds-dark-theme .tm-card,
+body.gds-dark-theme .gps-card,
+body.gds-dark-theme .map-card,
+body.gds-dark-theme .filters-card,
+body.gds-dark-theme .users-card,
+body.gds-dark-theme .user-card,
+body.gds-dark-theme .list-panel {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.018)),
+    var(--gds-surface) !important;
+  border-color: var(--gds-line) !important;
+  color: var(--gds-text) !important;
+  box-shadow: var(--gds-shadow) !important;
+}
+
+body.gds-dark-theme .card:hover,
+body.gds-dark-theme .premium-panel:hover,
+body.gds-dark-theme .premium-list-panel:hover,
+body.gds-dark-theme .quote-list-panel:hover,
+body.gds-dark-theme .quote-form-card:hover,
+body.gds-dark-theme .quote-detail-card:hover,
+body.gds-dark-theme .panel-card:hover,
+body.gds-dark-theme .hero-card:hover,
+body.gds-dark-theme .action-card:hover,
+body.gds-dark-theme .service-card:hover {
+  border-color: rgba(142,197,255,.34) !important;
+  box-shadow: var(--gds-shadow-strong) !important;
+}
+
+body.gds-dark-theme .page-hero,
+body.gds-dark-theme .quote-hero,
+body.gds-dark-theme .corporate-hero,
+body.gds-dark-theme .g-surveys-topbar,
+body.gds-dark-theme .module-command-card,
+body.gds-dark-theme .mobile-command-card {
+  background:
+    radial-gradient(520px 260px at 98% 0%, rgba(33,167,255,.15), transparent 62%),
+    linear-gradient(135deg, rgba(47,140,255,.20), rgba(9,20,36,.96) 48%, rgba(5,11,20,.98)) !important;
+  border: 1px solid rgba(91,156,255,.22) !important;
+  color: var(--gds-text) !important;
+  box-shadow: var(--gds-shadow) !important;
+}
+
+body.gds-dark-theme .page-title,
+body.gds-dark-theme .quote-hero-title,
+body.gds-dark-theme .hero-card-title,
+body.gds-dark-theme .dash-title,
+body.gds-dark-theme .card h1,
+body.gds-dark-theme .card h2,
+body.gds-dark-theme .card h3,
+body.gds-dark-theme .panel-head-info h3,
+body.gds-dark-theme .quote-list-title h3,
+body.gds-dark-theme .section-panel-title,
+body.gds-dark-theme .section-title h2,
+body.gds-dark-theme .row-info-title,
+body.gds-dark-theme .quote-row-title,
+body.gds-dark-theme .empty-state h3,
+body.gds-dark-theme .g-quotes-title h1,
+body.gds-dark-theme .g-surveys-title h1,
+body.gds-dark-theme .panel-head-title h3,
+body.gds-dark-theme .panel-header-info h3,
+body.gds-dark-theme .quote-item-title,
+body.gds-dark-theme .row-title,
+body.gds-dark-theme .field label,
+body.gds-dark-theme label {
+  color: var(--gds-text) !important;
+  text-shadow: none !important;
+}
+
+body.gds-dark-theme .page-subtitle,
+body.gds-dark-theme .quote-hero-subtitle,
+body.gds-dark-theme .hero-card-subtitle,
+body.gds-dark-theme .panel-head-info p,
+body.gds-dark-theme .quote-list-title p,
+body.gds-dark-theme .g-quotes-title p,
+body.gds-dark-theme .g-surveys-title p,
+body.gds-dark-theme .panel-header-info p,
+body.gds-dark-theme .row-info-sub,
+body.gds-dark-theme .row-subtitle,
+body.gds-dark-theme .quote-item-meta,
+body.gds-dark-theme .quote-metric-label,
+body.gds-dark-theme .stat-pill-label,
+body.gds-dark-theme .empty-state p,
+body.gds-dark-theme small,
+body.gds-dark-theme .muted {
+  color: var(--gds-muted) !important;
+}
+
+body.gds-dark-theme .panel-head,
+body.gds-dark-theme .panel-header,
+body.gds-dark-theme .quotes-board-head,
+body.gds-dark-theme .quote-aging-head,
+body.gds-dark-theme .quote-aging-dashboard-head,
+body.gds-dark-theme .dashboard-list-footer,
+body.gds-dark-theme .premium-row,
+body.gds-dark-theme .quote-item,
+body.gds-dark-theme .survey-row,
+body.gds-dark-theme .table-row,
+body.gds-dark-theme tr {
+  background: transparent !important;
+  border-color: rgba(91,156,255,.13) !important;
+}
+
+body.gds-dark-theme .premium-row:hover,
+body.gds-dark-theme .quote-item:hover,
+body.gds-dark-theme .survey-row:hover,
+body.gds-dark-theme tr:hover {
+  background: rgba(47,140,255,.07) !important;
+}
+
+body.gds-dark-theme input,
+body.gds-dark-theme select,
+body.gds-dark-theme textarea,
+body.gds-dark-theme .input,
+body.gds-dark-theme .form-control,
+body.gds-dark-theme .form-select,
+body.gds-dark-theme .select,
+body.gds-dark-theme .status-override-select {
+  background: rgba(5, 12, 24, .72) !important;
+  border-color: rgba(142,197,255,.24) !important;
+  color: #f6f9ff !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.025), 0 12px 26px rgba(0,0,0,.16) !important;
+}
+
+body.gds-dark-theme input::placeholder,
+body.gds-dark-theme textarea::placeholder {
+  color: #7085a2 !important;
+}
+
+body.gds-dark-theme select option {
+  background: #0b1423 !important;
+  color: #f6f9ff !important;
+}
+
+body.gds-dark-theme input:focus,
+body.gds-dark-theme select:focus,
+body.gds-dark-theme textarea:focus,
+body.gds-dark-theme .input:focus {
+  border-color: rgba(142,197,255,.58) !important;
+  box-shadow: 0 0 0 4px rgba(47,140,255,.18), 0 12px 26px rgba(0,0,0,.22) !important;
+  outline: none !important;
+}
+
+body.gds-dark-theme .btn,
+body.gds-dark-theme .g-btn-primary,
+body.gds-dark-theme .mobile-primary-action,
+body.gds-dark-theme .status-override-btn {
+  background: linear-gradient(135deg, #256dff, #21a7ff) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 16px 32px rgba(47,140,255,.26) !important;
+}
+
+body.gds-dark-theme .btn:hover,
+body.gds-dark-theme .g-btn-primary:hover,
+body.gds-dark-theme .mobile-primary-action:hover {
+  background: linear-gradient(135deg, #1a6fe8, #1793df) !important;
+}
+
+body.gds-dark-theme .btn-outline,
+body.gds-dark-theme .g-btn-outline,
+body.gds-dark-theme .quote-aging-action,
+body.gds-dark-theme .dashboard-list-footer a,
+body.gds-dark-theme .dashboard-list-footer button,
+body.gds-dark-theme .act-btn,
+body.gds-dark-theme .quote-icon-btn,
+body.gds-dark-theme .action-btn {
+  background: rgba(10, 22, 38, .72) !important;
+  color: #d9e8ff !important;
+  border-color: rgba(91,156,255,.22) !important;
+}
+
+body.gds-dark-theme .btn-outline:hover,
+body.gds-dark-theme .g-btn-outline:hover,
+body.gds-dark-theme .quote-aging-action:hover,
+body.gds-dark-theme .act-btn:hover,
+body.gds-dark-theme .quote-icon-btn:hover,
+body.gds-dark-theme .action-btn:hover {
+  background: rgba(47,140,255,.16) !important;
+  color: #ffffff !important;
+}
+
+body.gds-dark-theme .panel-icon,
+body.gds-dark-theme .quotes-board-icon,
+body.gds-dark-theme .quote-metric-icon,
+body.gds-dark-theme .stat-pill-icon,
+body.gds-dark-theme .row-icon-wrap,
+body.gds-dark-theme .row-badge-icon,
+body.gds-dark-theme .quote-item-icon,
+body.gds-dark-theme .quote-aging-icon,
+body.gds-dark-theme .quote-aging-marker,
+body.gds-dark-theme .hero-card-icon,
+body.gds-dark-theme .ss-hero-icon,
+body.gds-dark-theme .mobile-command-avatar,
+body.gds-dark-theme .mobile-metric {
+  background: rgba(47,140,255,.14) !important;
+  color: #8ec5ff !important;
+  border-color: rgba(91,156,255,.30) !important;
+}
+
+body.gds-dark-theme .badge,
+body.gds-dark-theme .status-badge,
+body.gds-dark-theme .quote-status,
+body.gds-dark-theme .g-role-badge,
+body.gds-dark-theme .quotes-board-count,
+body.gds-dark-theme .status-pill,
+body.gds-dark-theme .mobile-online-pill,
+body.gds-dark-theme .tag-item {
+  background: rgba(47,140,255,.14) !important;
+  color: #cfe6ff !important;
+  border-color: rgba(91,156,255,.24) !important;
+}
+
+body.gds-dark-theme .status-badge.is-approved,
+body.gds-dark-theme .quote-status.is-approved,
+body.gds-dark-theme .cot-badge,
+body.gds-dark-theme .quote-aging-chip.is-green,
+body.gds-dark-theme .quote-aging-status.is-green,
+body.gds-dark-theme .survey-quote-alert.is-green {
+  background: rgba(38,208,124,.14) !important;
+  color: #8ee6b8 !important;
+  border-color: rgba(38,208,124,.28) !important;
+}
+
+body.gds-dark-theme .status-badge.is-pending,
+body.gds-dark-theme .quote-status.is-pending,
+body.gds-dark-theme .quote-aging-chip.is-yellow,
+body.gds-dark-theme .quote-aging-status.is-yellow,
+body.gds-dark-theme .survey-quote-alert.is-yellow {
+  background: rgba(251,188,4,.16) !important;
+  color: #ffd66b !important;
+  border-color: rgba(251,188,4,.28) !important;
+}
+
+body.gds-dark-theme .status-badge.is-rejected,
+body.gds-dark-theme .quote-status.is-rejected,
+body.gds-dark-theme .quote-aging-chip.is-red,
+body.gds-dark-theme .quote-aging-status.is-red,
+body.gds-dark-theme .survey-quote-alert.is-red {
+  background: rgba(255,107,122,.15) !important;
+  color: #ffb4bf !important;
+  border-color: rgba(255,107,122,.30) !important;
+}
+
+body.gds-dark-theme table,
+body.gds-dark-theme .table,
+body.gds-dark-theme .technical-table,
+body.gds-dark-theme .tm-table {
+  background: rgba(5, 12, 24, .52) !important;
+  color: var(--gds-text) !important;
+  border-color: rgba(91,156,255,.18) !important;
+}
+
+body.gds-dark-theme th,
+body.gds-dark-theme .table-head,
+body.gds-dark-theme .technical-table th {
+  background: rgba(47,140,255,.13) !important;
+  color: #dcecff !important;
+  border-color: rgba(91,156,255,.20) !important;
+}
+
+body.gds-dark-theme td,
+body.gds-dark-theme .technical-table td {
+  border-color: rgba(91,156,255,.14) !important;
+}
+
+body.gds-dark-theme .gds-notification-panel,
+body.gds-dark-theme .mobile-drawer-sheet {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.018)),
+    #0b1423 !important;
+  border-color: rgba(91,156,255,.22) !important;
+  color: var(--gds-text) !important;
+  box-shadow: 0 28px 70px rgba(0,0,0,.50) !important;
+}
+
+body.gds-dark-theme .gds-notification-head,
+body.gds-dark-theme .gds-notification-item,
+body.gds-dark-theme .mobile-drawer-user {
+  border-color: rgba(91,156,255,.14) !important;
+}
+
+body.gds-dark-theme .gds-notification-item:hover,
+body.gds-dark-theme .mobile-drawer-item:hover {
+  background: rgba(47,140,255,.10) !important;
+}
+
+body.gds-dark-theme .gds-notification-empty,
+body.gds-dark-theme .empty-state,
+body.gds-dark-theme .quotes-empty {
+  color: var(--gds-muted) !important;
+}
+
+body.gds-dark-theme .bottom-nav {
+  background: rgba(5, 11, 20, .92) !important;
+  border-color: rgba(91,156,255,.22) !important;
+  box-shadow: 0 22px 48px rgba(0,0,0,.46) !important;
+}
+
+body.gds-dark-theme .bottom-nav .nav-item {
+  color: #93a8c3 !important;
+}
+
+body.gds-dark-theme .bottom-nav .nav-item.active {
+  background: linear-gradient(135deg, rgba(47,140,255,.26), rgba(33,167,255,.14)) !important;
+  color: #ffffff !important;
+  border-color: rgba(142,197,255,.26) !important;
+}
+
+body.gds-dark-theme .mobile-drawer-overlay {
+  background: rgba(2, 6, 13, .62) !important;
+}
+
+body.gds-dark-theme .mobile-drawer-handle {
+  background: rgba(142,197,255,.26) !important;
+}
+
+body.gds-dark-theme .leaflet-container {
+  background: #08111f !important;
+}
+
+body.gds-dark-theme iframe,
+body.gds-dark-theme object,
+body.gds-dark-theme embed {
+  background: #0b1423 !important;
+  border-color: rgba(91,156,255,.18) !important;
+}
+
+body.gds-dark-theme .modal-card,
+body.gds-dark-theme .modal-content,
+body.gds-dark-theme .modal-dialog,
+body.gds-dark-theme .modal-head,
+body.gds-dark-theme .modal-header,
+body.gds-dark-theme .modal-body,
+body.gds-dark-theme .modal-foot,
+body.gds-dark-theme .modal-footer,
+body.gds-dark-theme .selection-modal,
+body.gds-dark-theme .personnel-modal,
+body.gds-dark-theme .g-personnel-modal,
+body.gds-dark-theme .g-picker-modal,
+body.gds-dark-theme .tm-table-builder,
+body.gds-dark-theme .tm-evidence-upload,
+body.gds-dark-theme .tm-evidence-card,
+body.gds-dark-theme .tm-custom-block,
+body.gds-dark-theme .tm-preview-panel,
+body.gds-dark-theme .tm-preview-frame,
+body.gds-dark-theme .quote-file-card,
+body.gds-dark-theme .quote-preview-card,
+body.gds-dark-theme .file-preview-card,
+body.gds-dark-theme .document-preview,
+body.gds-dark-theme .preview-card,
+body.gds-dark-theme .photo-card,
+body.gds-dark-theme .photo-item,
+body.gds-dark-theme .photo-box,
+body.gds-dark-theme .file-dropzone,
+body.gds-dark-theme .dropzone,
+body.gds-dark-theme .upload-zone,
+body.gds-dark-theme .evidence-card,
+body.gds-dark-theme .g-photo-card,
+body.gds-dark-theme .g-picker-card,
+body.gds-dark-theme .user-row,
+body.gds-dark-theme .user-list-card,
+body.gds-dark-theme .user-form-card,
+body.gds-dark-theme .field-card,
+body.gds-dark-theme .info-card,
+body.gds-dark-theme .detail-card,
+body.gds-dark-theme .summary-card,
+body.gds-dark-theme .stat-card,
+body.gds-dark-theme .metric-card {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.018)),
+    var(--gds-surface) !important;
+  border-color: rgba(91,156,255,.20) !important;
+  color: var(--gds-text) !important;
+  box-shadow: var(--gds-shadow) !important;
+}
+
+body.gds-dark-theme .tm-preview-page {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  border-color: rgba(255,255,255,.18) !important;
+}
+
+body.gds-dark-theme .tm-preview-page h1,
+body.gds-dark-theme .tm-preview-page h2,
+body.gds-dark-theme .tm-preview-page h3,
+body.gds-dark-theme .tm-preview-page p,
+body.gds-dark-theme .tm-preview-page li,
+body.gds-dark-theme .tm-preview-page td,
+body.gds-dark-theme .tm-preview-page th {
+  color: inherit !important;
+}
+
+body.gds-dark-theme .tm-preview-table,
+body.gds-dark-theme .tm-preview-table td {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+body.gds-dark-theme .tm-preview-table th {
+  background: #e8f0fe !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+body.gds-dark-theme .tm-table-row,
+body.gds-dark-theme .tm-table-row.is-head,
+body.gds-dark-theme .tm-table-grid,
+body.gds-dark-theme .tm-table-scroll {
+  background: rgba(5,12,24,.62) !important;
+  border-color: rgba(91,156,255,.18) !important;
+  color: var(--gds-text) !important;
+}
+
+body.gds-dark-theme .tm-table-row.is-head span,
+body.gds-dark-theme .tm-table-builder-title,
+body.gds-dark-theme .tm-evidence-control label,
+body.gds-dark-theme .tm-preview-head strong,
+body.gds-dark-theme .tm-panel h2,
+body.gds-dark-theme .tm-panel h3 {
+  color: var(--gds-text) !important;
+}
+
+body.gds-dark-theme .tm-table-count,
+body.gds-dark-theme .tm-table-builder-subtitle,
+body.gds-dark-theme .tm-preview-badge {
+  background: rgba(47,140,255,.14) !important;
+  color: #cfe6ff !important;
+  border-color: rgba(91,156,255,.24) !important;
+}
+
+body.gds-dark-theme .tm-row-delete,
+body.gds-dark-theme .btn-danger,
+body.gds-dark-theme .act-btn.del,
+body.gds-dark-theme .quote-icon-btn.is-danger {
+  background: rgba(255,107,122,.14) !important;
+  color: #ffb4bf !important;
+  border-color: rgba(255,107,122,.30) !important;
+}
+
+body.gds-dark-theme .ss-word-preview,
+body.gds-dark-theme .ss-word-preview-head,
+body.gds-dark-theme .ss-word-preview-page,
+body.gds-dark-theme .ss-word-section,
+body.gds-dark-theme .ss-word-photo {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.018)),
+    var(--gds-surface) !important;
+  border-color: rgba(91,156,255,.20) !important;
+  color: var(--gds-text) !important;
+}
+
+body.gds-dark-theme .ss-word-preview-page h1,
+body.gds-dark-theme .ss-word-preview-page h2,
+body.gds-dark-theme .ss-word-preview-page h3,
+body.gds-dark-theme .ss-word-preview-page strong {
+  color: var(--gds-text) !important;
+}
+
+body.gds-dark-theme .ss-word-preview-page p,
+body.gds-dark-theme .ss-word-preview-page small,
+body.gds-dark-theme .ss-word-photo span {
+  color: var(--gds-muted) !important;
+}
+
+body.gds-dark-theme .map-container,
+body.gds-dark-theme .gps-map-shell,
+body.gds-dark-theme #map {
+  background: #08111f !important;
+  border-color: rgba(91,156,255,.20) !important;
+  box-shadow: var(--gds-shadow) !important;
+}
+
+body.gds-dark-theme .leaflet-control,
+body.gds-dark-theme .leaflet-bar a,
+body.gds-dark-theme .leaflet-popup-content-wrapper,
+body.gds-dark-theme .leaflet-popup-tip {
+  background: #0b1423 !important;
+  color: var(--gds-text) !important;
+  border-color: rgba(91,156,255,.22) !important;
+}
+
+body.gds-dark-theme .leaflet-popup-content strong,
+body.gds-dark-theme .leaflet-popup-content span,
+body.gds-dark-theme .leaflet-popup-content p {
+  color: var(--gds-text) !important;
+}
+
+body.gds-dark-theme [style*="background: #ffffff"],
+body.gds-dark-theme [style*="background:#ffffff"],
+body.gds-dark-theme [style*="background: #fff"],
+body.gds-dark-theme [style*="background:#fff"],
+body.gds-dark-theme [style*="background-color: #ffffff"],
+body.gds-dark-theme [style*="background-color:#ffffff"],
+body.gds-dark-theme [style*="background-color: #fff"],
+body.gds-dark-theme [style*="background-color:#fff"],
+body.gds-dark-theme [style*="background: white"],
+body.gds-dark-theme [style*="background-color: white"] {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.018)),
+    var(--gds-surface) !important;
+}
+
+body.gds-dark-theme [style*="background:#f8fbff"],
+body.gds-dark-theme [style*="background: #f8fbff"],
+body.gds-dark-theme [style*="background:#f8fafc"],
+body.gds-dark-theme [style*="background: #f8fafc"],
+body.gds-dark-theme [style*="background:#f4f6fb"],
+body.gds-dark-theme [style*="background: #f4f6fb"],
+body.gds-dark-theme [style*="background:#eef4fa"],
+body.gds-dark-theme [style*="background: #eef4fa"] {
+  background: rgba(11,20,35,.86) !important;
+}
+
+body.gds-dark-theme [style*="color: #102033"],
+body.gds-dark-theme [style*="color:#102033"],
+body.gds-dark-theme [style*="color: #202124"],
+body.gds-dark-theme [style*="color:#202124"],
+body.gds-dark-theme [style*="color: #0f172a"],
+body.gds-dark-theme [style*="color:#0f172a"],
+body.gds-dark-theme [style*="color: black"],
+body.gds-dark-theme [style*="color:#000"],
+body.gds-dark-theme [style*="color: #000"] {
+  color: var(--gds-text) !important;
+}
+
+body.gds-dark-theme [style*="border: 1px solid #dadce0"],
+body.gds-dark-theme [style*="border-color: #dadce0"],
+body.gds-dark-theme [style*="border-color:#dadce0"] {
+  border-color: rgba(91,156,255,.22) !important;
+}
+
+body.gds-dark-theme .text-content,
+body.gds-dark-theme .brain-dump,
+body.gds-dark-theme .ai-panel,
+body.gds-dark-theme .knowledge-panel,
+body.gds-dark-theme .helper-panel,
+body.gds-dark-theme .suggestion-card,
+body.gds-dark-theme .recommended-card,
+body.gds-dark-theme .context-card {
+  background: rgba(5,12,24,.62) !important;
+  color: var(--gds-text) !important;
+  border-color: rgba(91,156,255,.20) !important;
+}
+
+body.gds-dark-theme .alert,
+body.gds-dark-theme .workflow-admin-notes {
+  background: rgba(251,188,4,.13) !important;
+  color: #ffd66b !important;
+  border-color: rgba(251,188,4,.28) !important;
+}
+
+body.gds-dark-theme .alert-danger,
+body.gds-dark-theme .errorlist,
+body.gds-dark-theme .workflow-status-card .is-danger {
+  background: rgba(255,107,122,.14) !important;
+  color: #ffb4bf !important;
+  border-color: rgba(255,107,122,.30) !important;
+}
+
+body.gds-dark-theme .tm-preview-page,
+body.gds-dark-theme .tm-preview-page[style*="background"],
+body.gds-dark-theme .tm-preview-page [style*="background: #ffffff"],
+body.gds-dark-theme .tm-preview-page [style*="background:#ffffff"],
+body.gds-dark-theme .tm-preview-page [style*="background: #fff"],
+body.gds-dark-theme .tm-preview-page [style*="background:#fff"] {
+  background: #f8fafc !important;
+}
+
+body.gds-dark-theme .tm-preview-page,
+body.gds-dark-theme .tm-preview-page [style*="color: #102033"],
+body.gds-dark-theme .tm-preview-page [style*="color:#102033"],
+body.gds-dark-theme .tm-preview-page [style*="color: #202124"],
+body.gds-dark-theme .tm-preview-page [style*="color:#202124"],
+body.gds-dark-theme .tm-preview-page [style*="color: #0f172a"],
+body.gds-dark-theme .tm-preview-page [style*="color:#0f172a"] {
+  color: #0f172a !important;
+}
+
+@media (max-width: 760px) {
+  body.gds-dark-theme:has(#formReporte),
+  body.gds-dark-theme:has(#formSiteSurvey),
+  body.gds-dark-theme:has(.user-create-shell),
+  body.gds-dark-theme:has(.user-edit-shell),
+  body.gds-dark-theme:has(.quote-create-shell),
+  body.gds-dark-theme:has(.tm-shell),
+  body.gds-dark-theme:has(.reports-shell),
+  body.gds-dark-theme:has(.surveys-shell),
+  body.gds-dark-theme:has(.quotes-shell),
+  body.gds-dark-theme:has(.usuarios-shell),
+  body.gds-dark-theme:has(.gps-shell) {
+    background-attachment: scroll, scroll !important;
+  }
+
+  body.gds-dark-theme {
+    background-color: #050b14 !important;
+    background-image:
+      linear-gradient(180deg, rgba(5, 11, 20, 0.78) 0%, rgba(4, 9, 20, 0.90) 100%),
+      url('../img/bg-cabling.png') !important;
+    background-position: center, center !important;
+    background-size: cover, cover !important;
+    background-repeat: no-repeat, no-repeat !important;
+    background-attachment: scroll, scroll !important;
+  }
+
+  body.gds-dark-theme .content-area {
+    background: transparent !important;
+  }
+
+  body.gds-dark-theme .mobile-app-header {
+    background: rgba(5, 11, 20, .94) !important;
+  }
+
+  body.gds-dark-theme .mobile-quick-card,
+  body.gds-dark-theme .mobile-home-hero,
+  body.gds-dark-theme .mobile-module-home .module-command-card,
+  body.gds-dark-theme .mobile-dashboard-home .mobile-command-card,
+  body.gds-dark-theme .mobile-card,
+  body.gds-dark-theme .mobile-list-card,
+  body.gds-dark-theme .mobile-user-card,
+  body.gds-dark-theme .mobile-module-card,
+  body.gds-dark-theme .mobile-section,
+  body.gds-dark-theme .mobile-report-card,
+  body.gds-dark-theme .mobile-survey-card,
+  body.gds-dark-theme .mobile-quote-card {
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.050), rgba(255,255,255,.020)),
+      var(--gds-surface) !important;
+    border-color: rgba(91,156,255,.22) !important;
+  }
+
+  body.gds-dark-theme .bottom-nav .nav-item,
+  body.gds-dark-theme .mobile-drawer-item,
+  body.gds-dark-theme .mobile-drawer-logout-btn {
+    color: #d9e8ff !important;
+  }
+}
+
+/* Specific Component Overrides from Dashboard Premium Dark Theme */
+body.gds-dark-theme .g-dash-header,
+body.gds-dark-theme .g-hero-card,
+body.gds-dark-theme .dash-stat-card,
+body.gds-dark-theme .premium-panel,
+body.gds-dark-theme .quote-aging-dashboard,
+body.gds-dark-theme .mobile-home-hero,
+body.gds-dark-theme .mobile-quick-card,
+body.gds-dark-theme .gds-fab-option {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.018)),
+    var(--g-surface) !important;
+  border-color: var(--g-border) !important;
+  box-shadow: var(--g-shadow) !important;
+}
+
+body.gds-dark-theme .g-dash-header {
+  background:
+    linear-gradient(135deg, rgba(47,140,255,.20), rgba(4,11,24,.30) 44%, rgba(4,11,24,.86)),
+    var(--g-surface) !important;
+}
+
+body.gds-dark-theme .g-dash-header::before,
+body.gds-dark-theme .g-hero-card::before,
+body.gds-dark-theme .dash-stat-card::before {
+  background: linear-gradient(90deg, #2f8cff, #38bdf8) !important;
+}
+
+body.gds-dark-theme .g-dash-avatar,
+body.gds-dark-theme .gds-fab-trigger {
+  background: linear-gradient(135deg, #256dff, #21a7ff) !important;
+  box-shadow: 0 16px 32px rgba(47,140,255,.30) !important;
+}
+
+body.gds-dark-theme .gds-fab-trigger:hover {
+  background: linear-gradient(135deg, #1a6fe8, #1793df) !important;
+}
+
+body.gds-dark-theme .dash-tabs-bar {
+  background: rgba(3, 8, 18, .82) !important;
+  border-color: var(--g-border) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 12px 34px rgba(0,0,0,.20);
+}
+
+body.gds-dark-theme .dash-tab-trigger {
+  color: var(--g-text-sub) !important;
+}
+
+body.gds-dark-theme .dash-tab-trigger:hover {
+  background: rgba(47,140,255,.11) !important;
+  color: #ffffff !important;
+}
+
+body.gds-dark-theme .dash-tab-trigger.active {
+  background: linear-gradient(135deg, rgba(47,140,255,.28), rgba(33,167,255,.18)) !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 0 0 1px rgba(142,197,255,.18), 0 12px 22px rgba(0,0,0,.22) !important;
+}
+
+body.gds-dark-theme .dash-tab-trigger .badge-count {
+  background: #8ec5ff !important;
+  color: #06101f !important;
+}
+
+/* ── Usuarios Module Dark Mode ────────────────────────────── */
+
+/* Override the body gradient for usuarios content area in dark mode */
+body.gds-dark-theme:has(.usuarios-shell) .content-area {
+  background: transparent !important;
+}
+
+/* Hero topbar card in usuarios */
+body.gds-dark-theme .g-topbar {
+  background:
+    radial-gradient(420px 220px at 94% 0%, rgba(47,140,255,.15), transparent 65%),
+    linear-gradient(135deg, rgba(47,140,255,.12), rgba(5,11,22,.80) 50%, var(--gds-surface)) !important;
+  border-color: var(--gds-line) !important;
+  box-shadow: var(--gds-shadow) !important;
+}
+
+body.gds-dark-theme .g-topbar::before {
+  background: linear-gradient(180deg, #2f8cff, #38bdf8) !important;
+}
+
+/* "Directorio operativo" pseudo-element label */
+body.gds-dark-theme .g-page-title::before {
+  background: rgba(47,140,255,.16) !important;
+  color: #8ec5ff !important;
+  border-color: rgba(91,156,255,.30) !important;
+}
+
+body.gds-dark-theme .g-page-title h1 {
+  color: var(--gds-text) !important;
+}
+
+body.gds-dark-theme .g-page-title p {
+  color: var(--gds-muted) !important;
+}
+
+/* Notice card */
+body.gds-dark-theme .g-notice-card {
+  background: rgba(47,140,255,.10) !important;
+  border-color: rgba(91,156,255,.22) !important;
+  color: #8ec5ff !important;
+  box-shadow: var(--gds-shadow) !important;
+}
+
+/* Users board panel */
+body.gds-dark-theme .users-board {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.018)),
+    var(--gds-surface) !important;
+  border-color: var(--gds-line) !important;
+  box-shadow: var(--gds-shadow) !important;
+}
+
+body.gds-dark-theme .users-board-head {
+  background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.008)) !important;
+  border-color: rgba(91,156,255,.13) !important;
+}
+
+body.gds-dark-theme .users-board-icon {
+  background: rgba(47,140,255,.14) !important;
+  color: #8ec5ff !important;
+  border-color: rgba(91,156,255,.30) !important;
+}
+
+body.gds-dark-theme .users-board-title h2 {
+  color: var(--gds-text) !important;
+}
+
+body.gds-dark-theme .users-board-title p {
+  color: var(--gds-muted) !important;
+}
+
+body.gds-dark-theme .users-board-count {
+  background: rgba(47,140,255,.14) !important;
+  color: #8ec5ff !important;
+  border-color: rgba(91,156,255,.28) !important;
+}
+
+/* User row cards */
+body.gds-dark-theme .user-row {
+  background:
+    radial-gradient(220px 110px at 100% 0%, rgba(47,140,255,.10), transparent 70%),
+    linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.018)),
+    var(--gds-surface) !important;
+  border-color: var(--gds-line) !important;
+  box-shadow: var(--gds-shadow) !important;
+}
+
+body.gds-dark-theme .user-row:hover {
+  border-color: rgba(142,197,255,.34) !important;
+  box-shadow: var(--gds-shadow-strong) !important;
+}
+
+/* Accent color stripe on the left */
+body.gds-dark-theme .user-row::before {
+  opacity: 1 !important;
+}
+
+body.gds-dark-theme .user-info-name {
+  color: var(--gds-text) !important;
+}
+
+body.gds-dark-theme .user-info-email {
+  color: var(--gds-muted) !important;
+}
+
+/* "Cuenta activa en GDS" pseudo-element tag */
+body.gds-dark-theme .user-info::after {
+  background: rgba(47,140,255,.12) !important;
+  color: #8ec5ff !important;
+  border-color: rgba(91,156,255,.24) !important;
+}
+
+/* Role badges */
+body.gds-dark-theme .role-badge.admin {
+  background: rgba(124,58,237,.16) !important;
+  color: #c4b5fd !important;
+  border-color: rgba(124,58,237,.30) !important;
+}
+body.gds-dark-theme .role-badge.proyectistas {
+  background: rgba(47,140,255,.14) !important;
+  color: #8ec5ff !important;
+  border-color: rgba(91,156,255,.28) !important;
+}
+body.gds-dark-theme .role-badge.cotizadores {
+  background: rgba(38,208,124,.14) !important;
+  color: #8ee6b8 !important;
+  border-color: rgba(38,208,124,.28) !important;
+}
+body.gds-dark-theme .role-badge.tecnicos {
+  background: rgba(251,188,4,.14) !important;
+  color: #ffd66b !important;
+  border-color: rgba(251,188,4,.26) !important;
+}
+body.gds-dark-theme .role-badge.default {
+  background: rgba(255,255,255,.08) !important;
+  color: var(--gds-muted) !important;
+  border-color: var(--gds-line) !important;
+}
+
+/* User avatar */
+body.gds-dark-theme .user-avatar {
+  background: rgba(47,140,255,.16) !important;
+  color: #8ec5ff !important;
+  border-color: rgba(91,156,255,.30) !important;
+}
+
+/* Action buttons */
+body.gds-dark-theme .act-btn-u {
+  background: rgba(10,22,38,.72) !important;
+  border-color: var(--gds-line) !important;
+  color: var(--gds-muted) !important;
+}
+
+body.gds-dark-theme .act-btn-u:hover {
+  background: rgba(47,140,255,.14) !important;
+  color: #8ec5ff !important;
+}
+
+body.gds-dark-theme .act-btn-u.del {
+  background: rgba(255,107,122,.12) !important;
+  color: #ffb4bf !important;
+  border-color: rgba(255,107,122,.26) !important;
+}
+
+body.gds-dark-theme .act-btn-u.del:hover {
+  background: rgba(255,107,122,.20) !important;
+}
+
+/* Mobile action separator */
+body.gds-dark-theme .user-actions-wrap {
+  border-color: rgba(91,156,255,.13) !important;
+}
+
+/* Empty state */
+body.gds-dark-theme .users-empty {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.018)),
+    var(--gds-surface) !important;
+  border-color: var(--gds-line) !important;
+  color: var(--gds-muted) !important;
+}
+
+/* ── Reportes Create Module Dark Mode ───────────────────── */
+
+/* Section cards */
+body.gds-dark-theme .g-section {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.018)),
+    var(--gds-surface) !important;
+  border-color: var(--gds-line) !important;
+  box-shadow: var(--gds-shadow) !important;
+}
+
+body.gds-dark-theme .g-sec-head {
+  border-color: rgba(91,156,255,.13) !important;
+  background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.008)) !important;
+}
+
+body.gds-dark-theme .g-sec-title {
+  color: var(--gds-text) !important;
+}
+
+body.gds-dark-theme .g-sec-sub,
+body.gds-dark-theme .g-helper,
+body.gds-dark-theme .g-field label {
+  color: var(--gds-muted) !important;
+}
+
+/* Step number circles */
+body.gds-dark-theme .g-sec-step {
+  background: linear-gradient(135deg, #256dff, #21a7ff) !important;
+  box-shadow: 0 4px 14px rgba(47,140,255,.30) !important;
+}
+
+body.gds-dark-theme .g-sec-step.optional {
+  background: rgba(255,255,255,.10) !important;
+  color: var(--gds-muted) !important;
+  box-shadow: none !important;
+}
+
+/* Chips */
+body.gds-dark-theme .g-chip-req {
+  background: rgba(47,140,255,.16) !important;
+  color: #8ec5ff !important;
+}
+
+body.gds-dark-theme .g-chip-opt {
+  background: rgba(255,255,255,.08) !important;
+  color: var(--gds-muted) !important;
+}
+
+/* Preload banner */
+body.gds-dark-theme .g-preload-banner {
+  background: rgba(47,140,255,.12) !important;
+  border-color: rgba(91,156,255,.26) !important;
+  color: var(--gds-text) !important;
+}
+
+body.gds-dark-theme .g-preload-text strong {
+  color: var(--gds-text) !important;
+}
+
+body.gds-dark-theme .g-preload-text span {
+  color: var(--gds-muted) !important;
+}
+
+body.gds-dark-theme .g-preload-select {
+  background: rgba(5,12,24,.72) !important;
+  border-color: rgba(142,197,255,.24) !important;
+  color: var(--gds-text) !important;
+}
+
+/* Progress pill */
+body.gds-dark-theme .g-progress-pill {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.018)),
+    var(--gds-surface) !important;
+  border-color: var(--gds-line) !important;
+}
+
+body.gds-dark-theme .g-progress-ring .track {
+  stroke: rgba(255,255,255,.12) !important;
+}
+
+body.gds-dark-theme .g-progress-label {
+  color: var(--gds-text) !important;
+}
+
+/* Topbar */
+body.gds-dark-theme .g-topbar-left h1 {
+  color: var(--gds-text) !important;
+}
+
+body.gds-dark-theme .g-topbar-left p {
+  color: var(--gds-muted) !important;
+}
+
+/* Visita (day) rows */
+body.gds-dark-theme .g-day-row {
+  background: rgba(255,255,255,.028) !important;
+  border-color: var(--gds-line) !important;
+}
+
+body.gds-dark-theme .g-day-head {
+  border-color: rgba(91,156,255,.13) !important;
+}
+
+body.gds-dark-theme .g-day-label {
+  color: var(--gds-muted) !important;
+}
+
+/* "Add day" dashed button */
+body.gds-dark-theme .g-add-day-btn {
+  border-color: rgba(91,156,255,.28) !important;
+  color: #8ec5ff !important;
+}
+
+body.gds-dark-theme .g-add-day-btn:hover {
+  background: rgba(47,140,255,.12) !important;
+  border-color: #2f8cff !important;
+}
+
+/* Segmented control (service type) */
+body.gds-dark-theme .g-seg {
+  background: rgba(3,8,18,.72) !important;
+  border: 1px solid var(--gds-line) !important;
+}
+
+body.gds-dark-theme .g-seg-btn {
+  color: var(--gds-muted) !important;
+}
+
+body.gds-dark-theme .g-seg-btn.active {
+  background: linear-gradient(135deg, rgba(47,140,255,.28), rgba(33,167,255,.18)) !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 0 0 1px rgba(142,197,255,.18), 0 6px 16px rgba(0,0,0,.22) !important;
+}
+
+/* GPS button */
+body.gds-dark-theme .g-gps-btn {
+  border-color: var(--gds-line) !important;
+  color: #8ec5ff !important;
+}
+
+body.gds-dark-theme .g-gps-btn:hover {
+  background: rgba(47,140,255,.12) !important;
+  border-color: #2f8cff !important;
+}
+
+/* AI action buttons */
+body.gds-dark-theme .g-ai-btn {
+  background: rgba(47,140,255,.14) !important;
+  border-color: rgba(91,156,255,.28) !important;
+  color: #8ec5ff !important;
+}
+
+body.gds-dark-theme .g-ai-btn:hover {
+  background: rgba(47,140,255,.22) !important;
+}
+
+/* Empty state */
+body.gds-dark-theme .g-empty-state {
+  border-color: rgba(91,156,255,.22) !important;
+  color: var(--gds-muted) !important;
+}
+
+/* Sidebar */
+body.gds-dark-theme .g-side-card {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.018)),
+    var(--gds-surface) !important;
+  border-color: var(--gds-line) !important;
+}
+
+body.gds-dark-theme .g-side-label {
+  color: var(--gds-muted) !important;
+}
+
+body.gds-dark-theme .g-side-item {
+  color: var(--gds-muted) !important;
+}
+
+body.gds-dark-theme .g-side-item:hover {
+  background: rgba(47,140,255,.10) !important;
+  color: var(--gds-text) !important;
+}
+
+body.gds-dark-theme .g-side-item.active {
+  background: linear-gradient(135deg, rgba(47,140,255,.26), rgba(33,167,255,.14)) !important;
+  color: #ffffff !important;
+}
+
+body.gds-dark-theme .g-side-item.active .g-side-dot {
+  background: #2f8cff !important;
+  border-color: #2f8cff !important;
+}
+
+body.gds-dark-theme .g-side-divider {
+  background: rgba(91,156,255,.13) !important;
+}
+
+/* Floating submit bar */
+body.gds-dark-theme .g-submit-bar {
+  background: rgba(11, 20, 35, 0.90) !important;
+  border-color: var(--gds-line) !important;
+  box-shadow: var(--gds-shadow-strong) !important;
+  backdrop-filter: blur(18px) !important;
+}
+
+body.gds-dark-theme .g-submit-info {
+  color: var(--gds-muted) !important;
+}
+
+/* Photo buttons */
+body.gds-dark-theme .g-photo-btn-outline {
+  background: transparent !important;
+  border-color: rgba(91,156,255,.38) !important;
+  color: #8ec5ff !important;
+}
+
+body.gds-dark-theme .g-photo-btn-outline:hover {
+  background: rgba(47,140,255,.12) !important;
+}
+
+/* Picker button */
+body.gds-dark-theme .g-picker-btn {
+  background: rgba(5,12,24,.72) !important;
+  border-color: rgba(142,197,255,.24) !important;
+  color: var(--gds-muted) !important;
+}
+
+body.gds-dark-theme .g-picker-btn:hover {
+  border-color: rgba(142,197,255,.46) !important;
+}
+
+/* Main desktop navigation contrast fix */
+body.gds-dark-theme .global-nav .nav-link.active,
+body.gds-dark-theme .global-nav .nav-link.active span,
+body.gds-dark-theme .global-nav .nav-link.active i,
+body.gds-dark-theme .global-nav .nav-link.active svg {
+  color: #f8fbff !important;
+  stroke: currentColor !important;
+}
+
+body.gds-dark-theme .global-nav .nav-link.active {
+  background:
+    linear-gradient(135deg, rgba(47, 140, 255, .34), rgba(35, 169, 239, .20)),
+    rgba(13, 31, 52, .92) !important;
+  border-color: rgba(142, 197, 255, .48) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .28) !important;
+}
+
+body.gds-dark-theme .global-nav .nav-link:not(.active) span,
+body.gds-dark-theme .global-nav .nav-link:not(.active) i,
+body.gds-dark-theme .global-nav .nav-link:not(.active) svg {
+  color: #b8c9df !important;
+  stroke: currentColor !important;
+}
+
+/* Mobile dark contrast fix. Keep layout, repair readability across mobile modules. */
+@media (max-width: 760px) {
+  body.gds-dark-theme {
+    --gds-mobile-text: #f5f9ff;
+    --gds-mobile-muted: #b8c7dc;
+    --gds-mobile-line: rgba(125, 173, 237, .22);
+  }
+
+  body.gds-dark-theme .content-area {
+    color: var(--gds-mobile-text) !important;
+  }
+
+  body.gds-dark-theme .mobile-dashboard-v2 .mobile-quick-card,
+  body.gds-dark-theme .mobile-module-home .mobile-quick-card,
+  body.gds-dark-theme .mobile-quick-card {
+    background:
+      linear-gradient(135deg, rgba(17, 34, 58, .98), rgba(8, 17, 31, .98)) !important;
+    border: 1px solid var(--gds-mobile-line) !important;
+    color: var(--gds-mobile-text) !important;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, .22) !important;
+  }
+
+  body.gds-dark-theme .mobile-dashboard-v2 .mobile-quick-card strong,
+  body.gds-dark-theme .mobile-module-home .mobile-quick-card strong,
+  body.gds-dark-theme .mobile-quick-card strong,
+  body.gds-dark-theme .mobile-quick-card .mobile-quick-label strong {
+    color: #ffffff !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  body.gds-dark-theme .mobile-dashboard-v2 .mobile-quick-card span,
+  body.gds-dark-theme .mobile-module-home .mobile-quick-card span,
+  body.gds-dark-theme .mobile-quick-card span,
+  body.gds-dark-theme .mobile-quick-card .mobile-quick-label span {
+    color: var(--gds-mobile-muted) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  body.gds-dark-theme .mobile-quick-icon.is-blue,
+  body.gds-dark-theme .mobile-quick-icon.is-green,
+  body.gds-dark-theme .mobile-quick-icon.is-amber {
+    border-color: rgba(147, 197, 253, .28) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16) !important;
+  }
+
+  body.gds-dark-theme .mobile-quick-icon.is-blue {
+    background: rgba(47, 140, 255, .18) !important;
+    color: #93c5fd !important;
+  }
+
+  body.gds-dark-theme .mobile-quick-icon.is-green {
+    background: rgba(34, 197, 94, .16) !important;
+    color: #86efac !important;
+  }
+
+  body.gds-dark-theme .mobile-quick-icon.is-amber {
+    background: rgba(245, 158, 11, .17) !important;
+    color: #fde68a !important;
+  }
+
+  body.gds-dark-theme .mobile-section-label {
+    color: #d9e8ff !important;
+    opacity: 1 !important;
+  }
+
+  body.gds-dark-theme .dash-tabs-bar {
+    background: rgba(7, 17, 31, .94) !important;
+    border: 1px solid var(--gds-mobile-line) !important;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, .24) !important;
+  }
+
+  body.gds-dark-theme .dash-tab-trigger {
+    color: #aebfd5 !important;
+    background: transparent !important;
+    border-color: transparent !important;
+  }
+
+  body.gds-dark-theme .dash-tab-trigger.active {
+    color: #ffffff !important;
+    background: rgba(47, 140, 255, .22) !important;
+    border-color: rgba(96, 165, 250, .34) !important;
+  }
+
+  body.gds-dark-theme .dash-tab-trigger .badge-count {
+    color: #dbeafe !important;
+    background: rgba(147, 197, 253, .12) !important;
+    border-color: rgba(147, 197, 253, .24) !important;
+  }
+
+  body.gds-dark-theme .premium-panel,
+  body.gds-dark-theme .premium-list-panel,
+  body.gds-dark-theme .reports-board,
+  body.gds-dark-theme .quotes-board {
+    background: #0b1627 !important;
+    border: 1px solid var(--gds-mobile-line) !important;
+    color: var(--gds-mobile-text) !important;
+    box-shadow: 0 16px 34px rgba(0, 0, 0, .24) !important;
+  }
+
+  body.gds-dark-theme .premium-panel .panel-header,
+  body.gds-dark-theme .premium-list-panel .panel-head,
+  body.gds-dark-theme .reports-board-head,
+  body.gds-dark-theme .quotes-board-head {
+    background: rgba(11, 22, 39, .98) !important;
+    border-color: var(--gds-mobile-line) !important;
+  }
+
+  body.gds-dark-theme .panel-header-info h3,
+  body.gds-dark-theme .panel-head-info h3,
+  body.gds-dark-theme .reports-board-title h3,
+  body.gds-dark-theme .quotes-board-title h3 {
+    color: #ffffff !important;
+  }
+
+  body.gds-dark-theme .panel-header-info p,
+  body.gds-dark-theme .panel-head-info p,
+  body.gds-dark-theme .reports-board-title p,
+  body.gds-dark-theme .quotes-board-title p {
+    color: var(--gds-mobile-muted) !important;
+  }
+
+  body.gds-dark-theme .premium-list,
+  body.gds-dark-theme .reports-list,
+  body.gds-dark-theme .quotes-list {
+    background: transparent !important;
+  }
+
+  body.gds-dark-theme .premium-row,
+  body.gds-dark-theme .survey-row,
+  body.gds-dark-theme .quote-item,
+  body.gds-dark-theme .report-item,
+  body.gds-dark-theme .report-row,
+  body.gds-dark-theme .user-row {
+    background:
+      linear-gradient(135deg, rgba(17, 34, 58, .96), rgba(8, 17, 31, .96)) !important;
+    border: 1px solid rgba(125, 173, 237, .18) !important;
+    color: var(--gds-mobile-text) !important;
+  }
+
+  body.gds-dark-theme .row-title,
+  body.gds-dark-theme .row-info-title,
+  body.gds-dark-theme .quote-item-title,
+  body.gds-dark-theme .report-item-title,
+  body.gds-dark-theme .user-info-name {
+    color: #ffffff !important;
+  }
+
+  body.gds-dark-theme .row-subtitle,
+  body.gds-dark-theme .row-info-sub,
+  body.gds-dark-theme .quote-item-meta,
+  body.gds-dark-theme .report-item-meta,
+  body.gds-dark-theme .user-info-email,
+  body.gds-dark-theme .tag-item {
+    color: var(--gds-mobile-muted) !important;
+  }
+
+  body.gds-dark-theme .dashboard-list-footer {
+    background: rgba(7, 17, 31, .65) !important;
+    border-color: var(--gds-mobile-line) !important;
+  }
+
+  body.gds-dark-theme .dashboard-list-footer a,
+  body.gds-dark-theme .dashboard-list-footer button,
+  body.gds-dark-theme .g-btn-outline {
+    color: #dbeafe !important;
+    background: rgba(15, 31, 52, .95) !important;
+    border-color: rgba(125, 173, 237, .24) !important;
+  }
+
+  body.gds-dark-theme .empty-state,
+  body.gds-dark-theme .quotes-empty {
+    color: var(--gds-mobile-muted) !important;
+  }
+
+  body.gds-dark-theme .empty-state h3,
+  body.gds-dark-theme .quotes-empty h3 {
+    color: #ffffff !important;
+  }
+
+  body.gds-dark-theme .row-terminal .action-btn,
+  body.gds-dark-theme .row-actions-wrap .act-btn,
+  body.gds-dark-theme .action-btn,
+  body.gds-dark-theme .quote-icon-btn,
+  body.gds-dark-theme .report-icon-btn {
+    color: #dbeafe !important;
+    background: rgba(15, 31, 52, .96) !important;
+    border-color: rgba(125, 173, 237, .22) !important;
+  }
+}
+
+/* Mobile module parity. Match the dashboard treatment on the rest of the app. */
+@media (max-width: 760px) {
+  body.gds-dark-theme .surveys-shell,
+  body.gds-dark-theme .reports-shell,
+  body.gds-dark-theme .quotes-shell,
+  body.gds-dark-theme .usuarios-shell,
+  body.gds-dark-theme .gps-shell {
+    width: 100% !important;
+    max-width: none !important;
+    padding: 12px 12px calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+    gap: 12px !important;
+    color: var(--gds-mobile-text) !important;
+  }
+
+  body.gds-dark-theme .surveys-shell::before,
+  body.gds-dark-theme .reports-shell::before,
+  body.gds-dark-theme .quotes-shell::before,
+  body.gds-dark-theme .usuarios-shell::before {
+    opacity: .24 !important;
+  }
+
+  body.gds-dark-theme .quotes-shell > .g-quotes-topbar,
+  body.gds-dark-theme .quotes-shell > .g-notice-card,
+  body.gds-dark-theme .quotes-shell > .quotes-summary {
+    display: none !important;
+  }
+
+  body.gds-dark-theme .surveys-shell .g-surveys-topbar,
+  body.gds-dark-theme .reports-shell .g-reports-topbar,
+  body.gds-dark-theme .usuarios-shell .g-topbar,
+  body.gds-dark-theme .gps-shell .gps-header-card {
+    min-height: auto !important;
+    padding: 20px !important;
+    border-radius: 24px !important;
+    background:
+      linear-gradient(145deg, rgba(23, 47, 79, .98), rgba(8, 17, 31, .98)) !important;
+    border: 1px solid rgba(142, 197, 255, .22) !important;
+    border-top: 4px solid rgba(47, 140, 255, .96) !important;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, .28) !important;
+    overflow: hidden !important;
+  }
+
+  body.gds-dark-theme .surveys-shell .g-surveys-topbar,
+  body.gds-dark-theme .reports-shell .g-reports-topbar,
+  body.gds-dark-theme .usuarios-shell .g-topbar {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    align-items: stretch !important;
+    gap: 14px !important;
+  }
+
+  body.gds-dark-theme .surveys-shell .g-surveys-title h1,
+  body.gds-dark-theme .reports-shell .g-reports-title h1,
+  body.gds-dark-theme .usuarios-shell .g-page-title h1,
+  body.gds-dark-theme .gps-shell .gps-header-titles h1 {
+    color: #ffffff !important;
+    font-size: clamp(28px, 10vw, 42px) !important;
+    line-height: .98 !important;
+    letter-spacing: 0 !important;
+    opacity: 1 !important;
+  }
+
+  body.gds-dark-theme .surveys-shell .g-surveys-title p,
+  body.gds-dark-theme .reports-shell .g-reports-title p,
+  body.gds-dark-theme .usuarios-shell .g-page-title p,
+  body.gds-dark-theme .gps-shell .gps-header-titles p {
+    color: var(--gds-mobile-muted) !important;
+    opacity: 1 !important;
+  }
+
+  body.gds-dark-theme .surveys-shell .g-btn-primary,
+  body.gds-dark-theme .reports-shell .g-btn-primary,
+  body.gds-dark-theme .usuarios-shell .g-btn-primary {
+    width: 100% !important;
+    min-height: 54px !important;
+    justify-content: center !important;
+    border-radius: 18px !important;
+    color: #ffffff !important;
+    background: linear-gradient(135deg, #2f7cff, #22a9f2) !important;
+    border: 1px solid rgba(142, 197, 255, .34) !important;
+    box-shadow: 0 14px 26px rgba(47, 140, 255, .22) !important;
+  }
+
+  body.gds-dark-theme .surveys-shell .g-notice-card,
+  body.gds-dark-theme .reports-shell .g-notice-card,
+  body.gds-dark-theme .usuarios-shell .g-notice-card {
+    padding: 14px !important;
+    border-radius: 18px !important;
+    color: #dbeafe !important;
+    background: rgba(19, 45, 77, .78) !important;
+    border: 1px solid rgba(96, 165, 250, .28) !important;
+  }
+
+  body.gds-dark-theme .surveys-shell .stat-strip,
+  body.gds-dark-theme .reports-shell .reports-summary,
+  body.gds-dark-theme .gps-shell .gps-stats-pills {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  body.gds-dark-theme .surveys-shell .stat-pill-card,
+  body.gds-dark-theme .reports-shell .report-metric,
+  body.gds-dark-theme .gps-shell .gps-stat-pill {
+    min-height: 94px !important;
+    padding: 14px !important;
+    border-radius: 20px !important;
+    color: var(--gds-mobile-text) !important;
+    background:
+      linear-gradient(135deg, rgba(17, 34, 58, .98), rgba(9, 19, 35, .98)) !important;
+    border: 1px solid rgba(125, 173, 237, .2) !important;
+    box-shadow: 0 12px 26px rgba(0, 0, 0, .18) !important;
+  }
+
+  body.gds-dark-theme .surveys-shell .stat-pill-value,
+  body.gds-dark-theme .reports-shell .report-metric-value {
+    color: #ffffff !important;
+  }
+
+  body.gds-dark-theme .surveys-shell .stat-pill-label,
+  body.gds-dark-theme .reports-shell .report-metric-label {
+    color: #b8c7dc !important;
+  }
+
+  body.gds-dark-theme .surveys-shell .premium-list-panel,
+  body.gds-dark-theme .reports-shell .reports-board,
+  body.gds-dark-theme .quotes-shell .quotes-board,
+  body.gds-dark-theme .usuarios-shell .users-board,
+  body.gds-dark-theme .gps-shell .gps-sidebar,
+  body.gds-dark-theme .gps-shell .gps-map-card {
+    border-radius: 22px !important;
+    background: rgba(9, 19, 35, .98) !important;
+    border: 1px solid rgba(125, 173, 237, .2) !important;
+    box-shadow: 0 16px 34px rgba(0, 0, 0, .24) !important;
+    overflow: hidden !important;
+  }
+
+  body.gds-dark-theme .surveys-shell .panel-head,
+  body.gds-dark-theme .reports-shell .reports-board-head,
+  body.gds-dark-theme .quotes-shell .quotes-board-head,
+  body.gds-dark-theme .usuarios-shell .users-board-head,
+  body.gds-dark-theme .gps-shell .gps-sidebar-header {
+    padding: 16px !important;
+    background: rgba(13, 28, 49, .96) !important;
+    border-bottom: 1px solid rgba(125, 173, 237, .16) !important;
+  }
+
+  body.gds-dark-theme .surveys-shell .panel-icon,
+  body.gds-dark-theme .surveys-shell .row-icon-wrap,
+  body.gds-dark-theme .reports-shell .reports-board-icon,
+  body.gds-dark-theme .reports-shell .report-item-icon,
+  body.gds-dark-theme .quotes-shell .quotes-board-icon,
+  body.gds-dark-theme .quotes-shell .quote-item-icon,
+  body.gds-dark-theme .usuarios-shell .users-board-icon,
+  body.gds-dark-theme .usuarios-shell .user-avatar,
+  body.gds-dark-theme .gps-shell .gps-header-icon {
+    background: rgba(47, 140, 255, .16) !important;
+    border: 1px solid rgba(147, 197, 253, .3) !important;
+    color: #93c5fd !important;
+  }
+
+  body.gds-dark-theme .surveys-shell .survey-row,
+  body.gds-dark-theme .reports-shell .report-item,
+  body.gds-dark-theme .quotes-shell .quote-item,
+  body.gds-dark-theme .usuarios-shell .user-row,
+  body.gds-dark-theme .gps-shell .gps-card {
+    margin: 10px !important;
+    padding: 14px !important;
+    border-radius: 20px !important;
+    background:
+      linear-gradient(135deg, rgba(17, 34, 58, .98), rgba(8, 17, 31, .98)) !important;
+    border: 1px solid rgba(125, 173, 237, .18) !important;
+    box-shadow: none !important;
+  }
+
+  body.gds-dark-theme .surveys-shell .row-info-title,
+  body.gds-dark-theme .reports-shell .report-item-title,
+  body.gds-dark-theme .quotes-shell .quote-item-title,
+  body.gds-dark-theme .usuarios-shell .user-info-name,
+  body.gds-dark-theme .gps-shell .gps-card-title,
+  body.gds-dark-theme .gps-shell .gps-sidebar-title h2 {
+    color: #ffffff !important;
+    opacity: 1 !important;
+  }
+
+  body.gds-dark-theme .surveys-shell .row-info-sub,
+  body.gds-dark-theme .reports-shell .report-item-meta,
+  body.gds-dark-theme .quotes-shell .quote-item-meta,
+  body.gds-dark-theme .usuarios-shell .user-info-email,
+  body.gds-dark-theme .gps-shell .gps-card-address,
+  body.gds-dark-theme .gps-shell .gps-card-date {
+    color: var(--gds-mobile-muted) !important;
+    opacity: 1 !important;
+  }
+
+  body.gds-dark-theme .surveys-shell .row-actions-wrap,
+  body.gds-dark-theme .reports-shell .report-actions,
+  body.gds-dark-theme .quotes-shell .quote-actions,
+  body.gds-dark-theme .usuarios-shell .user-actions-wrap {
+    gap: 8px !important;
+  }
+
+  body.gds-dark-theme .surveys-shell .act-btn,
+  body.gds-dark-theme .reports-shell .report-icon-btn,
+  body.gds-dark-theme .quotes-shell .quote-icon-btn,
+  body.gds-dark-theme .usuarios-shell .act-btn-u,
+  body.gds-dark-theme .gps-shell .gps-btn-action,
+  body.gds-dark-theme .gps-shell .gps-map-layer-btn,
+  body.gds-dark-theme .gps-shell .gps-btn-recenter {
+    color: #dbeafe !important;
+    background: rgba(15, 31, 52, .96) !important;
+    border: 1px solid rgba(125, 173, 237, .22) !important;
+  }
+
+  body.gds-dark-theme .gps-shell .gps-layout {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  body.gds-dark-theme .gps-shell .gps-record-list {
+    max-height: 300px !important;
+    padding: 0 0 6px !important;
+  }
+
+  body.gds-dark-theme .gps-shell .gps-map-card {
+    min-height: 420px !important;
+  }
+
+  body.gds-dark-theme .gps-shell .gps-map-toolbar {
+    top: 10px !important;
+    right: 10px !important;
+    left: 10px !important;
+    justify-content: center !important;
+    max-width: none !important;
+  }
+}
+
+@media (max-width: 390px) {
+  body.gds-dark-theme .surveys-shell .stat-strip,
+  body.gds-dark-theme .reports-shell .reports-summary,
+  body.gds-dark-theme .gps-shell .gps-stats-pills {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+body.gds-dark-theme.role-proyectista-no-nav .main-container {
+  display: block !important;
+  grid-template-columns: 1fr !important;
+  padding-top: 84px !important;
+}
+
+body.gds-dark-theme.role-proyectista-no-nav .content-area {
+  width: 100% !important;
+  margin-left: 0 !important;
+  padding-left: clamp(18px, 3vw, 48px) !important;
+  padding-right: clamp(18px, 3vw, 48px) !important;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PREMIUM MOBILE NAVIGATION DRAWER & BOTTOM NAV (DARK NAVY THEME)
+══════════════════════════════════════════════════════════════ */
+.mobile-drawer-overlay,
+body.gds-dark-theme .mobile-drawer-overlay {
+  background: rgba(4, 10, 20, 0.82) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+}
+
+.mobile-drawer-sheet,
+body.gds-dark-theme .mobile-drawer-sheet {
+  background: linear-gradient(180deg, #09172a 0%, #060e1a 100%) !important;
+  border: 1px solid rgba(142, 197, 255, 0.22) !important;
+  border-bottom: none !important;
+  border-radius: 32px 32px 0 0 !important;
+  box-shadow: 0 -24px 70px rgba(0, 0, 0, 0.65) !important;
+  padding: 14px 18px max(24px, env(safe-area-inset-bottom, 18px)) !important;
+  color: #f8fbff !important;
+}
+
+.mobile-drawer-handle,
+body.gds-dark-theme .mobile-drawer-handle {
+  background: rgba(142, 197, 255, 0.35) !important;
+  width: 44px !important;
+  height: 5px !important;
+  border-radius: 999px !important;
+  margin: 0 auto 16px !important;
+}
+
+.mobile-drawer-user,
+body.gds-dark-theme .mobile-drawer-user {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(47, 140, 255, 0.08)), rgba(10, 24, 42, 0.95) !important;
+  border: 1px solid rgba(142, 197, 255, 0.24) !important;
+  border-radius: 22px !important;
+  padding: 14px 16px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
+}
+
+.mobile-drawer-avatar,
+body.gds-dark-theme .mobile-drawer-avatar {
+  background: linear-gradient(135deg, #2f8cff 0%, #1f6fd1 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(142, 197, 255, 0.40) !important;
+  box-shadow: 0 8px 20px rgba(47, 140, 255, 0.35) !important;
+  font-weight: 900 !important;
+  width: 46px !important;
+  height: 46px !important;
+  border-radius: 14px !important;
+  display: grid !important;
+  place-items: center !important;
+  font-size: 18px !important;
+  flex-shrink: 0 !important;
+}
+
+.mobile-drawer-user strong,
+body.gds-dark-theme .mobile-drawer-user strong {
+  color: #ffffff !important;
+  font-size: 15px !important;
+  font-weight: 850 !important;
+  display: block !important;
+  line-height: 1.2 !important;
+}
+
+.mobile-drawer-user span,
+body.gds-dark-theme .mobile-drawer-user span {
+  color: #9eb5ce !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+  margin-top: 2px !important;
+  display: block !important;
+}
+
+.mobile-drawer-grid,
+body.gds-dark-theme .mobile-drawer-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  margin-top: 14px !important;
+}
+
+.mobile-drawer-item,
+body.gds-dark-theme .mobile-drawer-item {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-height: 54px !important;
+  padding: 12px 14px !important;
+  border-radius: 18px !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.04), rgba(47, 140, 255, 0.06)), rgba(12, 28, 48, 0.90) !important;
+  border: 1px solid rgba(142, 197, 255, 0.18) !important;
+  color: #f8fbff !important;
+  text-decoration: none !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18) !important;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease !important;
+}
+
+.mobile-drawer-item:hover,
+.mobile-drawer-item:active,
+body.gds-dark-theme .mobile-drawer-item:hover,
+body.gds-dark-theme .mobile-drawer-item:active {
+  background: linear-gradient(135deg, rgba(47, 140, 255, 0.22), rgba(35, 168, 255, 0.12)), rgba(16, 38, 64, 0.95) !important;
+  border-color: rgba(142, 197, 255, 0.38) !important;
+  transform: translateY(-1px) !important;
+}
+
+.mobile-drawer-item i,
+.mobile-drawer-item svg,
+body.gds-dark-theme .mobile-drawer-item i,
+body.gds-dark-theme .mobile-drawer-item svg {
+  width: 20px !important;
+  height: 20px !important;
+  color: #8ec5ff !important;
+  flex-shrink: 0 !important;
+}
+
+.mobile-drawer-item span,
+body.gds-dark-theme .mobile-drawer-item span {
+  color: #ffffff !important;
+  font-size: 13.5px !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+}
+
+.mobile-drawer-footer,
+body.gds-dark-theme .mobile-drawer-footer {
+  margin-top: 14px !important;
+  padding-top: 10px !important;
+  border-top: 1px solid rgba(142, 197, 255, 0.12) !important;
+}
+
+.mobile-drawer-logout-btn,
+body.gds-dark-theme .mobile-drawer-logout-btn {
+  width: 100% !important;
+  min-height: 52px !important;
+  border-radius: 18px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  background: linear-gradient(135deg, rgba(255, 94, 106, 0.15), rgba(255, 60, 80, 0.08)), rgba(32, 14, 20, 0.90) !important;
+  border: 1px solid rgba(255, 118, 128, 0.28) !important;
+  color: #ff9aa3 !important;
+  font-size: 14px !important;
+  font-weight: 850 !important;
+  cursor: pointer !important;
+  transition: background 0.18s ease, border-color 0.18s ease !important;
+}
+
+.mobile-drawer-logout-btn:hover,
+.mobile-drawer-logout-btn:active,
+body.gds-dark-theme .mobile-drawer-logout-btn:hover,
+body.gds-dark-theme .mobile-drawer-logout-btn:active {
+  background: rgba(255, 94, 106, 0.25) !important;
+  border-color: rgba(255, 118, 128, 0.45) !important;
+  color: #ffd3d8 !important;
+}
+
+.mobile-drawer-logout-btn i,
+.mobile-drawer-logout-btn svg,
+body.gds-dark-theme .mobile-drawer-logout-btn i,
+body.gds-dark-theme .mobile-drawer-logout-btn svg {
+  width: 18px !important;
+  height: 18px !important;
+  color: #ff9aa3 !important;
+}
+
+/* ── BARRA DE NAVEGACIÓN INFERIOR (BOTTOM NAV) ── */
+.bottom-nav,
+body.gds-dark-theme .bottom-nav {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-around !important;
+  background: rgba(6, 15, 27, 0.94) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border-top: 1px solid rgba(142, 197, 255, 0.20) !important;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45) !important;
+}
+
+.bottom-nav .nav-item,
+body.gds-dark-theme .bottom-nav .nav-item {
+  flex: 1 1 0px !important;
+  width: auto !important;
+  max-width: 100% !important;
+  color: #8da9cb !important;
+}
+
+.bottom-nav .nav-item i,
+.bottom-nav .nav-item svg,
+body.gds-dark-theme .bottom-nav .nav-item i,
+body.gds-dark-theme .bottom-nav .nav-item svg {
+  color: #8ec5ff !important;
+}
+
+.bottom-nav .nav-item.active,
+body.gds-dark-theme .bottom-nav .nav-item.active {
+  color: #ffffff !important;
+  background: linear-gradient(135deg, rgba(47, 140, 255, 0.26), rgba(33, 167, 255, 0.14)) !important;
+  border-color: rgba(142, 197, 255, 0.26) !important;
+}
+
+@media (min-width: 761px) {
+  .mobile-app-header,
+  .bottom-nav,
+  .mobile-drawer-overlay,
+  body.gds-dark-theme .mobile-app-header,
+  body.gds-dark-theme .bottom-nav,
+  body.gds-dark-theme .mobile-drawer-overlay {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+}

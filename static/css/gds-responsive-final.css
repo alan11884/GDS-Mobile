@@ -1,0 +1,1150 @@
+/*
+  Final responsive layout layer.
+  It intentionally contains no theme colors so light and dark mode keep their identity.
+*/
+
+/* The filter disclosure behaves like a normal toolbar on desktop. */
+.report-filter-disclosure {
+  display: contents;
+}
+
+.report-filter-disclosure > summary {
+  display: none;
+}
+
+.report-filter-disclosure:not([open]) > .report-filter-bar {
+  display: grid;
+}
+
+@media (max-width: 760px) {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip !important;
+  }
+
+  body {
+    min-height: 100dvh;
+    overscroll-behavior-x: none;
+  }
+
+  img,
+  video,
+  canvas,
+  iframe {
+    max-width: 100%;
+  }
+
+  .main-container,
+  .content-area,
+  .content-area:not(.gds-cmd-content-area) {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+
+  .content-area:not(.gds-cmd-content-area) {
+    padding: 10px 10px calc(100px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .shell,
+  .g-shell,
+  .dash-shell,
+  .project-home-shell,
+  .role-home-shell,
+  .usuarios-shell,
+  .user-create-shell,
+  .user-edit-shell,
+  .quote-create-shell,
+  .quote-detail-shell,
+  .reports-shell,
+  .surveys-shell,
+  .gps-shell,
+  .tm-shell,
+  .expense-shell,
+  .live-shell,
+  .live-dash-shell,
+  .rf-shell,
+  .ss-edit-shell,
+  .gds-cmd-wrapper,
+  .gds-cmd-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  .mobile-app-header {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding-left: max(10px, env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(10px, env(safe-area-inset-right, 0px)) !important;
+  }
+
+  .mobile-app-brand,
+  .mobile-brand-meta,
+  .mobile-app-actions {
+    min-width: 0 !important;
+  }
+
+  .mobile-app-actions {
+    gap: 6px !important;
+    flex: 0 0 auto !important;
+  }
+
+  .mobile-theme-btn,
+  .mobile-avatar-btn,
+  .mobile-notification-menu .gds-notification-trigger,
+  .mobile-back-btn,
+  .mobile-logo-circle {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
+  }
+
+  .mobile-user-name-sub {
+    max-width: 34vw !important;
+  }
+
+  .bottom-nav {
+    max-width: calc(100vw - 20px) !important;
+    left: 10px !important;
+    right: 10px !important;
+    bottom: max(8px, env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Shared page headers and command surfaces */
+  .cmd-hero,
+  .role-hero,
+  .g-dash-header,
+  .report-command-hero,
+  .quote-command-hero,
+  .quote-detail-hero,
+  .user-create-hero,
+  .user-edit-hero,
+  .ss-hero-card,
+  .gps-header-card,
+  .live-hero-banner,
+  .live-header {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+    padding: 14px !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  .cmd-hero-content,
+  .cmd-hero-actions,
+  .role-hero-copy,
+  .role-hero-side,
+  .project-hero-copy,
+  .project-hero-side,
+  .g-dash-title,
+  .g-dash-actions,
+  .report-hero-actions,
+  .quote-command-actions,
+  .quote-detail-hero-main,
+  .quote-detail-hero-actions,
+  .user-hero-content,
+  .ss-hero-inner,
+  .ss-hero-left,
+  .ss-hero-actions,
+  .live-hero-title,
+  .live-header-actions {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .cmd-hero-actions,
+  .g-dash-actions,
+  .report-hero-actions,
+  .quote-command-actions,
+  .quote-detail-hero-actions,
+  .ss-hero-actions,
+  .live-header-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .cmd-hero-actions > *,
+  .g-dash-actions > *,
+  .report-hero-actions > *,
+  .quote-command-actions > *,
+  .quote-detail-hero-actions > *,
+  .ss-hero-actions > *,
+  .live-header-actions > * {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  h1,
+  .page-title,
+  .project-hero-copy h1,
+  .g-dash-title h1,
+  .report-hero-title,
+  .quote-command-title,
+  .quote-detail-title,
+  .ss-hero-title,
+  .user-hero-titlewrap h1,
+  .live-hero-title h1 {
+    max-width: 100% !important;
+    font-size: 25px !important;
+    line-height: 1.12 !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  /* Grids become predictable and never force horizontal page scrolling. */
+  .g-layout,
+  .ss-layout,
+  .report-create-layout,
+  .quote-create-layout,
+  .quote-detail-grid-layout,
+  .user-create-layout,
+  .user-edit-layout,
+  .role-content-grid,
+  .workspace-grid,
+  .cockpit-grid,
+  .expense-grid,
+  .live-grid,
+  .gps-layout,
+  .tm-layout,
+  .rf-grid-4,
+  .quote-field-grid,
+  .quote-survey-brief-grid,
+  .diagram-upload-grid,
+  .knowledge-grid,
+  .material-sheet-grid {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+  }
+
+  .g-grid-2,
+  .g-grid-3,
+  .grid-2,
+  .grid-3,
+  .grid-4,
+  .user-grid-2,
+  .rf-grid-2,
+  .quote-info-grid,
+  .ext-sync-filters,
+  .workflow-admin-actions,
+  .workflow-review-actions {
+    width: 100% !important;
+    min-width: 0 !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  .cockpit-side-stack,
+  .cockpit-footer-telemetry,
+  .role-quick-grid,
+  .rf-photo-grid,
+  .photo-stream-grid,
+  .diagram-preview-grid,
+  .diagram-existing-grid,
+  .g-photo-grid,
+  .tm-evidence-grid {
+    width: 100% !important;
+    min-width: 0 !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .cockpit-main-row,
+  .pipeline-header,
+  .feed-controls,
+  .project-list-head,
+  .users-board-head,
+  .expense-panel-head,
+  .rf-panel-head,
+  .quote-panel-head,
+  .g-sec-head,
+  .ss-section-head,
+  .live-section-head {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+  }
+
+  .cockpit-big-stat,
+  .cockpit-breakdown,
+  .feed-tabs-container,
+  .feed-search-wrap,
+  .project-list-title,
+  .project-list-actions,
+  .users-board-title,
+  .quote-panel-title,
+  .g-sec-head-left,
+  .panel-header-title,
+  .panel-header-info {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .pipeline-flow {
+    width: 100% !important;
+    max-width: 100% !important;
+    display: flex !important;
+    gap: 8px !important;
+    overflow-x: auto !important;
+    scroll-snap-type: x proximity;
+    padding-bottom: 5px !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pipeline-step {
+    flex: 0 0 150px !important;
+    min-width: 150px !important;
+    scroll-snap-align: start;
+  }
+
+  /* Panels and forms */
+  .card,
+  .panel,
+  .premium-panel,
+  .project-list-panel,
+  .users-board,
+  .user-form-card,
+  .quote-panel,
+  .quote-form-card,
+  .g-section,
+  .ss-section,
+  .expense-panel,
+  .rf-panel-card,
+  .role-panel,
+  .feed-data-card,
+  .radar-card,
+  .cockpit-hero-card,
+  .cockpit-sm-card,
+  .tm-section,
+  .tm-panel {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .g-sec-body,
+  .ss-section-body,
+  .quote-panel-body,
+  .expense-panel-body,
+  .rf-panel-body,
+  .user-form-section,
+  .role-panel-body {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    font-size: 16px !important;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  button,
+  .btn,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  .user-actions,
+  .quote-form-actions,
+  .expense-form-actions,
+  .rf-footer-actions,
+  .material-sheet-actions,
+  .g-photo-actions,
+  .g-ai-actions,
+  .knowledge-actions,
+  .client-signature-actions {
+    width: 100% !important;
+    max-width: 100% !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .user-actions > *,
+  .quote-form-actions > *,
+  .expense-form-actions > *,
+  .rf-footer-actions > *,
+  .material-sheet-actions > *,
+  .g-photo-actions > *,
+  .g-ai-actions > *,
+  .knowledge-actions > *,
+  .client-signature-actions > * {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  /* Compact list rows keep actions reachable without squeezing the title. */
+  .feed-item-row,
+  .project-survey-row,
+  .user-row,
+  .quote-pending-row,
+  .rf-report-row,
+  .live-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .feed-item-row {
+    display: grid !important;
+    grid-template-columns: 42px minmax(0, 1fr) auto !important;
+    gap: 9px !important;
+    align-items: center !important;
+    padding: 11px !important;
+  }
+
+  .feed-item-info,
+  .feed-item-top,
+  .feed-item-meta,
+  .site-card-main,
+  .site-card-copy,
+  .user-main,
+  .user-info {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .feed-item-actions,
+  .user-actions-wrap,
+  .site-actions-strip,
+  .rf-actions-group,
+  .expense-actions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-end !important;
+    gap: 6px !important;
+  }
+
+  /* Tables scroll inside their own region, never the whole page. */
+  .table-wrap,
+  .table-responsive,
+  .tm-table-scroll,
+  .materials-table-wrap,
+  .expense-table-wrap,
+  .quote-table-wrap,
+  .material-sheet-table-wrap,
+  .rf-table-wrap {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .materials-table,
+  .expense-table,
+  .quote-table,
+  .material-sheet-table {
+    min-width: 620px;
+  }
+
+  /* Dialogs fit above the fixed bottom navigation. */
+  .modal,
+  .modal-overlay,
+  .tm-modal-backdrop,
+  .address-map-modal {
+    padding: 10px 10px calc(86px + env(safe-area-inset-bottom, 0px)) !important;
+    align-items: flex-start !important;
+    overflow-y: auto !important;
+  }
+
+  .modal-card,
+  .modal-content,
+  .tm-modal-card,
+  .address-map-dialog,
+  .client-signature-dialog {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    max-height: calc(100dvh - 108px) !important;
+    margin: 0 auto !important;
+    overflow: auto !important;
+  }
+
+  .modal-head,
+  .modal-body,
+  .modal-foot,
+  .tm-modal-head,
+  .tm-modal-body,
+  .tm-modal-foot {
+    max-width: 100% !important;
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+
+  .modal-foot,
+  .tm-modal-foot {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .modal-foot > *,
+  .tm-modal-foot > * {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  /* Maps and live monitoring retain useful working height. */
+  .gps-map-shell,
+  #map,
+  .leaflet-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 58dvh !important;
+  }
+
+  .gps-map-toolbar,
+  .gps-map-quick-actions {
+    max-width: calc(100% - 20px) !important;
+    flex-wrap: wrap !important;
+  }
+
+  .photo-stream-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  /* Sticky submit bars remain above bottom navigation and safe area. */
+  .g-submit-bar,
+  .fabbar,
+  .tm-actions,
+  .sticky-actions {
+    left: 10px !important;
+    right: 10px !important;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+    width: auto !important;
+    max-width: calc(100vw - 20px) !important;
+  }
+
+  /* Report history: purpose-built mobile cards instead of compressed desktop rows. */
+  .mobile-module-reports {
+    margin-bottom: 10px !important;
+  }
+
+  .mobile-module-reports .module-command-card {
+    display: grid !important;
+    gap: 10px !important;
+    padding: 12px !important;
+    border-radius: 16px !important;
+  }
+
+  .mobile-module-reports .mobile-command-top {
+    align-items: center !important;
+  }
+
+  .mobile-module-reports .mobile-online-pill {
+    margin-bottom: 4px !important;
+    padding: 4px 8px !important;
+    font-size: 9px !important;
+  }
+
+  .mobile-module-reports .mobile-command-copy h2 {
+    max-width: none !important;
+    font-size: 21px !important;
+    line-height: 1.08 !important;
+  }
+
+  .mobile-module-reports .mobile-command-copy p {
+    display: none !important;
+  }
+
+  .mobile-module-reports .mobile-command-avatar {
+    width: 42px !important;
+    height: 42px !important;
+    border-radius: 12px !important;
+    font-size: 16px !important;
+  }
+
+  .mobile-module-reports .mobile-actions-stack {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+  }
+
+  .mobile-module-reports .mobile-primary-action {
+    min-width: 0 !important;
+    min-height: 48px !important;
+    margin: 0 !important;
+    padding: 8px 9px !important;
+    gap: 7px !important;
+    border-radius: 11px !important;
+  }
+
+  .mobile-module-reports .mobile-primary-action span {
+    min-width: 0 !important;
+  }
+
+  .mobile-module-reports .mobile-primary-action strong {
+    display: -webkit-box !important;
+    overflow: hidden !important;
+    font-size: 11px !important;
+    line-height: 1.16 !important;
+    white-space: normal !important;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .mobile-module-reports .mobile-primary-action small {
+    display: none !important;
+  }
+
+  .mobile-module-reports .mobile-primary-action > i,
+  .mobile-module-reports .mobile-primary-action > svg {
+    width: 17px !important;
+    height: 17px !important;
+    flex: 0 0 17px !important;
+  }
+
+  .mobile-module-reports .mobile-metrics-strip {
+    display: none !important;
+  }
+
+  .report-history-panel {
+    overflow: visible !important;
+    border-radius: 15px !important;
+  }
+
+  .report-history-panel .project-list-head {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 13px 12px !important;
+    gap: 10px !important;
+  }
+
+  .report-history-panel .project-list-title {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  .report-history-panel .project-list-title h2 {
+    margin: 0 !important;
+    font-size: 17px !important;
+    line-height: 1.2 !important;
+    white-space: normal !important;
+  }
+
+  .report-history-panel .project-list-title small,
+  .report-history-panel .project-list-title > i,
+  .report-history-panel .project-list-title > svg {
+    display: none !important;
+  }
+
+  .report-history-panel .project-count-pill {
+    flex: 0 0 auto !important;
+    max-width: 42% !important;
+    text-align: center !important;
+    white-space: normal !important;
+  }
+
+  .report-history-panel .report-filter-disclosure {
+    display: block !important;
+    margin: 0 10px 10px !important;
+    border: 1px solid color-mix(in srgb, currentColor 14%, transparent) !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+  }
+
+  .report-history-panel .report-filter-disclosure > summary {
+    display: flex !important;
+    align-items: center !important;
+    min-height: 44px !important;
+    padding: 0 12px !important;
+    gap: 8px !important;
+    cursor: pointer !important;
+    list-style: none !important;
+    font-size: 12px !important;
+    font-weight: 850 !important;
+  }
+
+  .report-history-panel .report-filter-disclosure > summary::-webkit-details-marker {
+    display: none !important;
+  }
+
+  .report-history-panel .report-filter-summary-label {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    min-width: 0 !important;
+  }
+
+  .report-history-panel .report-filter-summary-label > i,
+  .report-history-panel .report-filter-summary-label > svg,
+  .report-history-panel .report-filter-summary-chevron {
+    width: 16px !important;
+    height: 16px !important;
+  }
+
+  .report-history-panel .report-filter-active-label {
+    margin-left: auto !important;
+    padding: 3px 7px !important;
+    border-radius: 999px !important;
+    color: #2563eb !important;
+    background: rgba(37, 99, 235, .10) !important;
+    font-size: 9px !important;
+    text-transform: uppercase !important;
+  }
+
+  .report-history-panel .report-filter-summary-chevron {
+    margin-left: auto !important;
+    transition: transform .18s ease !important;
+  }
+
+  .report-history-panel .report-filter-active-label + .report-filter-summary-chevron {
+    margin-left: 0 !important;
+  }
+
+  .report-history-panel .report-filter-disclosure[open] .report-filter-summary-chevron {
+    transform: rotate(180deg) !important;
+  }
+
+  .report-history-panel .report-filter-disclosure:not([open]) > .report-filter-bar {
+    display: none !important;
+  }
+
+  .report-history-panel .report-filter-bar {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 10px !important;
+    border: 0 !important;
+    border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent) !important;
+    border-radius: 0 !important;
+  }
+
+  .report-history-panel .report-filter-field {
+    min-width: 0 !important;
+  }
+
+  .report-history-panel .report-filter-field:first-child {
+    grid-column: 1 / -1 !important;
+  }
+
+  .report-history-panel .report-filter-control,
+  .report-history-panel .report-filter-control input,
+  .report-history-panel .report-filter-control select {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .report-history-panel .report-filter-control {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    min-height: 44px !important;
+  }
+
+  .report-history-panel .report-filter-control > i,
+  .report-history-panel .report-filter-control > svg {
+    position: absolute !important;
+    z-index: 2 !important;
+    left: 12px !important;
+    top: 50% !important;
+    width: 17px !important;
+    height: 17px !important;
+    margin: 0 !important;
+    transform: translateY(-50%) !important;
+    pointer-events: none !important;
+  }
+
+  .report-history-panel .report-filter-control input,
+  .report-history-panel .report-filter-control select {
+    height: 44px !important;
+    margin: 0 !important;
+    padding: 0 34px 0 39px !important;
+  }
+
+  .report-history-panel .report-filter-submit,
+  .report-history-panel .report-filter-clear {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 42px !important;
+  }
+
+  .report-history-panel .report-filter-submit.is-wide {
+    grid-column: 1 / -1 !important;
+  }
+
+  .report-history-list {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 8px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    padding: 0 10px 10px !important;
+    overflow: visible !important;
+  }
+
+  .report-history-list .report-list-item {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    border-radius: 12px !important;
+    box-shadow: 0 3px 10px rgba(16, 32, 51, .08) !important;
+  }
+
+  .report-history-list .report-list-item .project-survey-row {
+    display: grid !important;
+    grid-template-columns: 36px minmax(0, 1fr) 26px !important;
+    align-items: start !important;
+    gap: 9px 11px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 11px 10px 9px !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .report-history-list .project-survey-icon {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 36px !important;
+    height: 36px !important;
+    padding: 8px !important;
+    margin: 0 !important;
+  }
+
+  .report-history-list .project-survey-main {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    min-width: 0 !important;
+  }
+
+  .report-history-list .report-card-open-hint {
+    grid-column: 3 !important;
+    grid-row: 1 !important;
+    align-self: center !important;
+    justify-self: end !important;
+    width: 26px !important;
+    height: 26px !important;
+    margin: 0 !important;
+    justify-content: center !important;
+  }
+
+  .report-history-list .project-survey-main h3 {
+    display: -webkit-box !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    margin: 0 0 5px !important;
+    overflow: hidden !important;
+    font-size: 14px !important;
+    line-height: 1.25 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .report-history-list .project-survey-meta {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 5px 8px !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+    white-space: normal !important;
+    line-height: 1.25 !important;
+  }
+
+  .report-history-list .project-survey-meta span {
+    display: inline-flex !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  .report-history-list .report-card-footer {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 7px 10px 9px !important;
+    gap: 8px !important;
+    border-top: 1px solid currentColor !important;
+    border-top-color: color-mix(in srgb, currentColor 13%, transparent) !important;
+  }
+
+  .report-history-list .report-card-statuses {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    width: auto !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 5px !important;
+    border: 0 !important;
+  }
+
+  .report-history-list .report-state-chip,
+  .report-history-list .report-alert-chip {
+    min-height: 26px !important;
+    padding: 4px 9px !important;
+    font-size: 10px !important;
+  }
+
+  .report-history-list .report-export-actions {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    gap: 6px !important;
+    width: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+  }
+
+  .report-history-list .report-export-btn {
+    width: auto !important;
+    min-width: 70px !important;
+    min-height: 34px !important;
+    height: 34px !important;
+    padding: 0 8px !important;
+    font-size: 10px !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .content-area:not(.gds-cmd-content-area) {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  .cmd-hero-actions,
+  .g-dash-actions,
+  .report-hero-actions,
+  .quote-command-actions,
+  .quote-detail-hero-actions,
+  .ss-hero-actions,
+  .live-header-actions,
+  .user-actions,
+  .quote-form-actions,
+  .expense-form-actions,
+  .rf-footer-actions,
+  .material-sheet-actions,
+  .g-photo-actions,
+  .g-ai-actions,
+  .knowledge-actions,
+  .client-signature-actions,
+  .modal-foot,
+  .tm-modal-foot,
+  .cockpit-side-stack,
+  .cockpit-footer-telemetry,
+  .role-quick-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .rf-photo-grid,
+  .photo-stream-grid,
+  .diagram-preview-grid,
+  .diagram-existing-grid,
+  .g-photo-grid,
+  .tm-evidence-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .mobile-user-name-sub {
+    max-width: 27vw !important;
+  }
+
+  .feed-item-row {
+    grid-template-columns: 38px minmax(0, 1fr) !important;
+  }
+
+  .feed-item-actions {
+    grid-column: 1 / -1 !important;
+    justify-content: stretch !important;
+  }
+
+  .feed-item-actions > * {
+    flex: 1 1 auto !important;
+  }
+}
+
+@media (max-width: 760px) {
+  #formReporte .g-live-start-banner,
+  #formReporte #assignedLiveBanner,
+  #formReporte #liveSyncBanner {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 0 14px !important;
+    padding: 16px !important;
+    border-radius: 18px !important;
+  }
+
+  #formReporte .g-live-start-banner > div:first-child,
+  #formReporte #assignedLiveBanner > div:first-child,
+  #formReporte #liveSyncBanner > div:first-child {
+    align-items: flex-start !important;
+    min-width: 0 !important;
+    gap: 12px !important;
+  }
+
+  #formReporte .g-live-start-banner > div:first-child > div:last-child,
+  #formReporte #assignedLiveBanner > div:first-child > div,
+  #formReporte #liveSyncBanner > div:first-child > div {
+    min-width: 0 !important;
+  }
+
+  #formReporte .g-live-start-banner strong,
+  #formReporte #assignedLiveBanner strong,
+  #formReporte #liveSyncBanner strong {
+    font-size: 14px !important;
+    line-height: 1.35 !important;
+  }
+
+  #formReporte .g-live-start-banner span,
+  #formReporte #assignedLiveBanner small,
+  #formReporte #liveSyncBanner small {
+    line-height: 1.5 !important;
+  }
+
+  #formReporte .g-live-start-banner > button,
+  #formReporte #assignedLiveBanner > button,
+  #formReporte #btnFinishLiveBanner {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 48px !important;
+    justify-content: center !important;
+    padding: 12px 14px !important;
+    white-space: normal !important;
+    text-align: center !important;
+    line-height: 1.25 !important;
+  }
+}
+
+@media (max-width: 760px) {
+  #formReporte .g-sec-head {
+    flex-wrap: wrap !important;
+  }
+
+  #formReporte .g-sec-head-left {
+    flex: 1 1 180px !important;
+  }
+
+  #formReporte .g-day-row,
+  #formReporte .g-day-head {
+    min-width: 0 !important;
+  }
+
+  #formReporte .g-day-head {
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+  }
+
+  #formReporte .g-day-head > .g-chip {
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    white-space: normal !important;
+    text-align: center;
+  }
+
+  #formReporte .g-day-head > a.g-chip {
+    flex: 1 1 96px !important;
+    justify-content: center !important;
+  }
+
+  #formReporte .g-photo-meta {
+    flex-wrap: wrap !important;
+  }
+
+  #formReporte .live-photo-caption-input {
+    min-height: 44px !important;
+    padding: 10px 12px !important;
+    font-size: 16px !important;
+  }
+
+  #formReporte .g-submit-bar {
+    padding: 8px !important;
+  }
+
+  #formReporte .g-submit-bar > div:last-child,
+  body.gds-dark-theme .g-shell #formReporte .g-submit-bar > div:last-child {
+    display: grid !important;
+    grid-template-columns: minmax(74px, .65fr) minmax(0, 1.35fr) !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  #formReporte .g-submit-bar > div:last-child > a,
+  #formReporte .g-submit-bar > div:last-child > button,
+  #formReporte .g-submit-bar > div:last-child > span,
+  body.gds-dark-theme .g-shell #formReporte .g-submit-bar > div:last-child > a,
+  body.gds-dark-theme .g-shell #formReporte .g-submit-bar > div:last-child > button,
+  body.gds-dark-theme .g-shell #formReporte .g-submit-bar > div:last-child > span {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    min-height: 48px !important;
+    justify-content: center !important;
+    padding: 8px 6px !important;
+    white-space: normal !important;
+    text-align: center !important;
+    line-height: 1.2 !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  #formReporte .g-submit-bar .g-submit-btn,
+  body.gds-dark-theme .g-shell #formReporte .g-submit-bar .g-submit-btn {
+    flex: initial !important;
+    font-size: 13px !important;
+  }
+}

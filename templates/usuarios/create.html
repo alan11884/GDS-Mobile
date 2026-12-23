@@ -1,0 +1,1041 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+
+{% block title %}Nuevo Usuario | GDS{% endblock %}
+{% block header_title %}Nuevo Usuario{% endblock %}
+{% block header_subtitle %}Administración de accesos{% endblock %}
+
+{% block styles %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════════════════════
+   GDS CREAR USUARIO · GOOGLE / MATERIAL DESIGN 3
+══════════════════════════════════════════════════════════════ */
+
+
+
+
+/* ── Shell ─────────────────────────────────────────────────── */
+.user-create-shell {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px 80px;
+}
+
+/* ── Hero ──────────────────────────────────────────────────── */
+.user-create-hero {
+  position: relative;
+  overflow: hidden;
+  margin: 0 0 18px;
+  padding: 22px 26px;
+  border-radius: 16px;
+  border: 1px solid var(--g-border);
+  background: var(--g-surface);
+  box-shadow: var(--g-shadow-1);
+}
+
+.user-create-hero::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0;
+  width: 4px; height: 100%;
+  background: linear-gradient(180deg, var(--g-primary), #43a6df);
+}
+
+.user-hero-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  position: relative;
+  z-index: 1;
+}
+
+.user-hero-titlewrap {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.user-hero-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--g-blue-bg);
+  border: 1px solid #c5d6f9;
+  color: var(--g-primary);
+  flex: 0 0 auto;
+}
+
+.user-hero-icon i { width: 22px; height: 22px; }
+
+.user-create-title {
+  margin: 0;
+  color: var(--g-text);
+  font-size: clamp(20px, 2.2vw, 26px);
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.user-create-subtitle {
+  margin: 5px 0 0;
+  color: var(--g-text-sub);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.user-create-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 50px;
+  color: var(--g-primary);
+  background: var(--g-blue-bg);
+  border: 1px solid #c5d6f9;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  white-space: nowrap;
+}
+
+/* ── Layout ─────────────────────────────────────────────────── */
+.user-create-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 18px;
+  align-items: start;
+}
+
+/* ── Cards ──────────────────────────────────────────────────── */
+.user-form-card,
+.user-side-card {
+  border-radius: 16px;
+  border: 1px solid var(--g-border);
+  background: var(--g-surface);
+  box-shadow: var(--g-shadow-1);
+  overflow: hidden;
+}
+
+.user-side-card {
+  position: sticky;
+  top: 96px;
+  overflow: visible;
+}
+
+/* ── Form Sections ──────────────────────────────────────────── */
+.user-form-section {
+  padding: 20px;
+  border-bottom: 1px solid #f1f3f4;
+}
+.user-form-section:last-child { border-bottom: none; }
+
+.user-section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  color: var(--g-text);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.user-section-title span {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: inline-grid;
+  place-items: center;
+  color: var(--g-primary);
+  background: var(--g-blue-bg);
+  border: 1px solid #c5d6f9;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* ── Fields ─────────────────────────────────────────────────── */
+.user-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.user-field { min-width: 0; }
+
+.user-field label {
+  display: block;
+  margin: 0 0 6px;
+  color: var(--g-text-sub);
+  font-size: 11px;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.user-field small {
+  display: block;
+  margin-top: 6px;
+  color: var(--g-text-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+/* ── Inputs ─────────────────────────────────────────────────── */
+.user-create-shell .input,
+.user-create-shell select,
+.user-create-shell input[type="file"] {
+  min-height: 46px !important;
+  padding: 0 14px !important;
+  border-radius: 12px !important;
+  background: var(--g-surface) !important;
+  border: 1.5px solid var(--g-border) !important;
+  color: var(--g-text) !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  font-family: inherit !important;
+  box-shadow: none !important;
+  transition: border-color .15s, box-shadow .15s !important;
+  color-scheme: light !important;
+}
+
+.user-create-shell input[type="file"] {
+  padding: 10px 14px !important;
+  cursor: pointer;
+}
+
+.user-create-shell .input:focus,
+.user-create-shell select:focus {
+  outline: none !important;
+  border-color: var(--g-primary) !important;
+  box-shadow: 0 0 0 3px rgba(26,115,232,.12) !important;
+}
+
+/* ── Role Helper Chips ───────────────────────────────────────── */
+.role-select-wrap { position: relative; }
+
+.role-helper {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.role-chip {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f8f9fa;
+  border: 1px solid var(--g-border);
+  color: var(--g-text-sub);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.role-chip strong {
+  display: block;
+  color: var(--g-text);
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+/* ── Photo Upload Box ────────────────────────────────────────── */
+.user-photo-box {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--g-blue-bg);
+  border: 1.5px dashed #c5d6f9;
+  transition: background .15s, border-color .15s;
+}
+
+.user-photo-box:hover {
+  background: #dbe8fd;
+  border-color: var(--g-primary);
+}
+
+.user-photo-box.has-preview {
+  border-style: solid;
+  border-color: #c5d6f9;
+}
+
+.user-photo-icon {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--g-surface);
+  border: 1px solid #c5d6f9;
+  color: var(--g-primary);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.user-photo-icon i { width: 22px; height: 22px; }
+
+.user-photo-icon img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+}
+
+.user-photo-box.has-preview .user-photo-icon img {
+  display: block;
+}
+
+.user-photo-box.has-preview .user-photo-icon i {
+  display: none;
+}
+
+.user-photo-copy strong {
+  display: block;
+  color: var(--g-text);
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+
+.user-photo-copy span {
+  display: block;
+  color: var(--g-text-sub);
+  font-size: 12px;
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+
+.user-photo-filename {
+  display: none;
+  margin-top: 6px;
+  color: var(--g-primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.user-photo-box.has-preview .user-photo-filename {
+  display: block;
+}
+
+.user-form-alerts {
+  display: grid;
+  gap: 10px;
+  padding: 16px 20px 0;
+}
+
+.user-form-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  color: #f8fbff;
+  background: rgba(239, 68, 68, .14);
+  border: 1px solid rgba(248, 113, 113, .34);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.user-form-alert i {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  color: #fca5a5;
+}
+
+/* ── Form Actions ────────────────────────────────────────────── */
+.user-actions {
+  display: flex;
+  gap: 10px;
+  padding: 16px 20px;
+  border-top: 1px solid #f1f3f4;
+  background: var(--g-surface);
+}
+
+.user-actions .btn {
+  min-height: 44px !important;
+  border-radius: 50px !important;
+  justify-content: center !important;
+  font-weight: 600 !important;
+  font-family: inherit !important;
+}
+
+.user-actions .btn-outline {
+  flex: 1;
+  background: var(--g-surface) !important;
+  border: 1.5px solid var(--g-border) !important;
+  color: var(--g-text-sub) !important;
+}
+
+.user-actions .btn-primary {
+  flex: 2;
+  background: var(--g-primary) !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 1px 3px rgba(26,115,232,.3) !important;
+}
+
+.user-actions .btn-primary:hover {
+  background: var(--g-primary-dk) !important;
+}
+
+/* ── Sidebar ─────────────────────────────────────────────────── */
+.user-side-card {
+  padding: 18px;
+}
+
+.user-side-head {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #f1f3f4;
+}
+
+.user-side-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--g-blue-bg);
+  border: 1px solid #c5d6f9;
+  color: var(--g-primary);
+}
+
+.user-side-icon i { width: 18px; height: 18px; }
+
+.user-side-head h3 {
+  margin: 0;
+  color: var(--g-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.user-side-head p {
+  margin: 3px 0 0;
+  color: var(--g-text-sub);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* ── Checklist ──────────────────────────────────────────────── */
+.user-check-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.user-check-list li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f8f9fa;
+  border: 1px solid var(--g-border);
+  color: var(--g-text-sub);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.user-check-list i {
+  width: 18px;
+  height: 18px;
+  color: #137333;
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 980px) {
+  .user-create-layout { grid-template-columns: 1fr; }
+  .user-side-card { position: static; }
+}
+
+@media (max-width: 680px) {
+  .user-create-shell {
+    padding: 10px 14px calc(104px + env(safe-area-inset-bottom, 0px));
+    max-width: none;
+  }
+
+  .user-create-hero {
+    padding: 14px;
+    margin-bottom: 12px;
+    border-radius: 22px;
+    border-color: rgba(82, 112, 145, .14);
+    box-shadow: 0 12px 28px rgba(16, 32, 51, .075);
+  }
+
+  .user-create-hero::before {
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, var(--g-primary), #43a6df);
+  }
+
+  .user-hero-content {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .user-hero-titlewrap {
+    gap: 10px;
+    flex: 1;
+  }
+
+  .user-hero-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+  }
+
+  .user-create-title {
+    font-size: 21px;
+    line-height: 1.05;
+  }
+
+  .user-create-subtitle {
+    margin-top: 4px;
+    max-width: 24ch;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .user-create-badge {
+    padding: 0;
+    width: 38px;
+    height: 38px;
+    justify-content: center;
+    border-radius: 14px;
+    font-size: 0;
+    flex: 0 0 auto;
+  }
+
+  .user-create-badge i {
+    width: 16px !important;
+    height: 16px !important;
+  }
+
+  .user-create-layout {
+    display: grid;
+    gap: 12px;
+  }
+
+  .user-form-card,
+  .user-side-card {
+    border-radius: 22px;
+    border-color: rgba(82, 112, 145, .14);
+    box-shadow: 0 12px 28px rgba(16, 32, 51, .075);
+  }
+
+  .user-form-section {
+    padding: 16px 14px;
+  }
+
+  .user-section-title {
+    margin-bottom: 12px;
+    gap: 8px;
+    font-size: 12px;
+    letter-spacing: .035em;
+  }
+
+  .user-section-title span {
+    width: 28px;
+    height: 28px;
+    border-radius: 10px;
+  }
+
+  .user-grid-2 {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .user-field label {
+    font-size: 10.5px;
+    margin-bottom: 5px;
+  }
+
+  .user-field small {
+    margin-top: 5px;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .user-create-shell .input,
+  .user-create-shell select,
+  .user-create-shell input[type="file"] {
+    min-height: 44px !important;
+    border-radius: 14px !important;
+    font-size: 14px !important;
+  }
+
+  .role-helper {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .role-chip {
+    padding: 9px 10px;
+    border-radius: 14px;
+    font-size: 10.5px;
+  }
+
+  .role-chip strong {
+    font-size: 11.5px;
+  }
+
+  .user-photo-box {
+    grid-template-columns: 54px minmax(0, 1fr);
+    gap: 10px;
+    padding: 12px;
+    border-radius: 18px;
+  }
+
+  .user-photo-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+  }
+
+  .user-photo-copy strong {
+    font-size: 13px;
+  }
+
+  .user-photo-copy span {
+    margin-bottom: 8px;
+    font-size: 11.5px;
+    line-height: 1.3;
+  }
+
+  .user-actions {
+    position: static;
+    z-index: auto;
+    flex-direction: row;
+    gap: 8px;
+    padding: 12px 14px 14px;
+    border-top: 1px solid rgba(82, 112, 145, .12);
+    background: #fff;
+    backdrop-filter: none;
+  }
+
+  .user-actions .btn {
+    flex: 1 !important;
+    width: auto;
+    min-height: 46px !important;
+    border-radius: 16px !important;
+    font-size: 13px !important;
+  }
+
+  .user-side-card {
+    padding: 12px;
+    background: #fff;
+  }
+
+  .user-side-head {
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+  }
+
+  .user-side-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 12px;
+  }
+
+  .user-check-list {
+    gap: 6px;
+  }
+
+  .user-check-list li {
+    grid-template-columns: 18px minmax(0, 1fr);
+    padding: 8px 10px;
+    border-radius: 14px;
+    font-size: 11.5px;
+  }
+}
+
+@media (max-width: 380px) {
+  .user-create-shell {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .role-helper {
+    grid-template-columns: 1fr;
+  }
+
+  .user-actions .btn {
+    font-size: 12px !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+}
+
+/* 2026-07-31: polished user creation workspace */
+body:not(.gds-dark-theme):has(.user-create-shell) .content-area {
+  background:
+    radial-gradient(720px 380px at 100% 0%, rgba(26,115,232,.10), transparent 64%),
+    linear-gradient(180deg, #f7faff 0%, #eef4fb 100%) !important;
+}
+
+.user-create-shell {
+  max-width: min(1260px, calc(100vw - 36px));
+  padding-top: 18px;
+}
+
+.user-create-hero {
+  border-radius: 24px;
+  border-color: rgba(197,214,249,.9);
+  background:
+    radial-gradient(380px 190px at 96% 0%, rgba(26,115,232,.14), transparent 64%),
+    linear-gradient(135deg, #ffffff 0%, #f5f9ff 100%);
+  box-shadow: 0 18px 42px rgba(16,32,51,.085);
+}
+
+.user-create-hero::before {
+  width: 5px;
+}
+
+.user-hero-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.65);
+}
+
+.user-create-title {
+  font-size: clamp(28px, 3vw, 42px);
+  font-weight: 850;
+  letter-spacing: -.035em;
+}
+
+.user-create-subtitle {
+  color: #61738a;
+  font-weight: 650;
+}
+
+.user-create-badge {
+  min-height: 36px;
+  padding-inline: 14px;
+  border-radius: 14px;
+  font-weight: 850;
+}
+
+@media (min-width: 1081px) {
+  .user-create-layout {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+}
+
+.user-form-card,
+.user-side-card {
+  border-radius: 24px;
+  border-color: rgba(82,112,145,.14);
+  box-shadow: 0 18px 44px rgba(16,32,51,.075);
+}
+
+.user-form-section {
+  padding: 24px;
+}
+
+.user-section-title {
+  font-size: 12px;
+  font-weight: 850;
+  color: #304964;
+}
+
+.user-section-title span {
+  width: 34px;
+  height: 34px;
+  border-radius: 13px;
+}
+
+.user-create-shell .input,
+.user-create-shell select,
+.user-create-shell input[type="file"] {
+  min-height: 50px !important;
+  border-radius: 15px !important;
+  border-color: rgba(82,112,145,.18) !important;
+  background: #fbfdff !important;
+  font-weight: 650 !important;
+}
+
+.role-helper {
+  gap: 10px;
+}
+
+.role-chip {
+  min-height: 82px;
+  padding: 13px;
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+  border-color: rgba(82,112,145,.14);
+  box-shadow: 0 8px 18px rgba(16,32,51,.045);
+}
+
+.role-chip strong {
+  color: #17324d;
+  font-size: 12.5px;
+}
+
+.user-photo-box {
+  border-radius: 18px;
+  background:
+    linear-gradient(135deg, #f8fbff 0%, #eef5ff 100%);
+  border-color: #c5d6f9;
+}
+
+.user-photo-icon {
+  border-radius: 18px;
+}
+
+.user-actions {
+  padding: 18px 24px;
+  background: linear-gradient(180deg, #ffffff, #f8fbff);
+}
+
+.user-actions .btn {
+  min-height: 50px !important;
+  border-radius: 16px !important;
+  font-weight: 850 !important;
+}
+
+.user-side-card {
+  padding: 20px;
+}
+
+.user-side-head {
+  grid-template-columns: 46px minmax(0, 1fr);
+}
+
+.user-side-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 16px;
+}
+
+.user-check-list li {
+  border-radius: 15px;
+  background: #fbfdff;
+  border-color: rgba(82,112,145,.14);
+  font-weight: 650;
+}
+
+</style>
+<link rel="stylesheet" href="{% static 'css/usuarios-create-dark.css' %}?v=20261026-mobile-fix2">
+{% endblock %}
+
+{% block content %}
+<div class="shell user-create-shell">
+
+  {# ── Hero ───────────────────────────────────────────────── #}
+  <section class="user-create-hero animate-in">
+    <div class="user-hero-content">
+      <div class="user-hero-titlewrap">
+        <div class="user-hero-icon">
+          <i data-lucide="user-plus"></i>
+        </div>
+        <div>
+          <h1 class="user-create-title">Crear Usuario</h1>
+          <p class="user-create-subtitle">Alta de personal, permisos y acceso al sistema GDS</p>
+        </div>
+      </div>
+      <span class="user-create-badge">
+        <i data-lucide="shield-check" style="width:13px;height:13px;"></i>
+        Solo admin
+      </span>
+    </div>
+  </section>
+
+  {# ── Layout ─────────────────────────────────────────────── #}
+  <div class="user-create-layout">
+
+    {# ── Form Card ──────────────────────────────────────── #}
+    <form class="user-form-card animate-in" method="POST" action="{% url 'usuarios.store' %}" enctype="multipart/form-data" autocomplete="off">
+      {% csrf_token %}
+
+      {% if messages %}
+        <div class="user-form-alerts" role="alert" aria-live="polite">
+          {% for message in messages %}
+            {% if message.tags == 'error' %}
+              <div class="user-form-alert">
+                <i data-lucide="alert-circle"></i>
+                <span>{{ message }}</span>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {# Sección 1: Identidad #}
+      <section class="user-form-section">
+        <h2 class="user-section-title"><span>01</span> Identidad</h2>
+        <div class="user-grid-2">
+          <div class="user-field">
+            <label>Nombre completo *</label>
+            <input name="name" class="input" required placeholder="Ej. Juan Pérez" value="{{ old.name|default:'' }}">
+          </div>
+          <div class="user-field">
+            <label>Usuario de acceso *</label>
+            <input name="username" class="input" required placeholder="sin espacios" value="{{ old.username|default:'' }}">
+            <small>Se usará para iniciar sesión.</small>
+          </div>
+        </div>
+        <div class="user-field" style="margin-top:14px;">
+          <label>Correo electrónico *</label>
+          <input type="email" name="email" class="input" required placeholder="correo@empresa.com" value="{{ old.email|default:'' }}">
+        </div>
+      </section>
+
+      {# Sección 2: Acceso y permisos #}
+      <section class="user-form-section">
+        <h2 class="user-section-title"><span>02</span> Acceso y permisos</h2>
+        <div class="user-grid-2">
+          <div class="user-field role-select-wrap">
+            <label>Rol *</label>
+            <select name="role" class="input" required>
+              <option value="proyectistas" {% if old.role == 'proyectistas' or not old.role %}selected{% endif %}>Proyectista</option>
+              <option value="almacen" {% if old.role == 'almacen' %}selected{% endif %}>Almacén</option>
+              <option value="admin_ventas" {% if old.role == 'admin_ventas' %}selected{% endif %}>Administrador de ventas</option>
+              <option value="cotizadores" {% if old.role == 'cotizadores' %}selected{% endif %}>Cotizador</option>
+              <option value="tecnicos" {% if old.role == 'tecnicos' %}selected{% endif %}>Técnico</option>
+              <option value="soporte_tecnico" {% if old.role == 'soporte_tecnico' %}selected{% endif %}>Soporte tecnico</option>
+              <option value="admin" {% if old.role == 'admin' %}selected{% endif %}>Administrador</option>
+            </select>
+          </div>
+          <div class="user-field">
+            <label>Contraseña *</label>
+            <input type="password" name="password" class="input" required minlength="8" placeholder="Mínimo 8 caracteres">
+            <small>Comparte la contraseña por un canal seguro.</small>
+          </div>
+        </div>
+
+        <div class="role-helper" aria-label="Descripción de roles">
+          <div class="role-chip"><strong>Proyectista</strong>Site surveys y seguimiento técnico.</div>
+          <div class="role-chip"><strong>Cotizador</strong>Propuestas y costos.</div>
+          <div class="role-chip"><strong>Técnico</strong>Reportes de campo.</div>
+          <div class="role-chip"><strong>Soporte tecnico</strong>Validacion de equipos.</div>
+          <div class="role-chip"><strong>Admin</strong>Control total.</div>
+        </div>
+      </section>
+
+      {# Sección 3: Perfil / Foto #}
+      <section class="user-form-section">
+        <h2 class="user-section-title"><span>03</span> Perfil</h2>
+        <div class="user-photo-box" id="user-photo-box">
+          <div class="user-photo-icon">
+            <i data-lucide="image-plus"></i>
+            <img id="user-photo-preview" alt="Vista previa de la foto de perfil">
+          </div>
+          <div class="user-photo-copy">
+            <strong>Foto de perfil</strong>
+            <span>Opcional. Ayuda a identificar al personal en reportes y asignaciones.</span>
+            <input type="file" name="photo" id="user-photo-input" class="input" accept="image/*" style="cursor:pointer;">
+            <span class="user-photo-filename" id="user-photo-filename"></span>
+          </div>
+        </div>
+      </section>
+
+      {# Acciones #}
+      <div class="user-actions">
+        <a href="{% url 'usuarios.index' %}" class="btn btn-outline">Cancelar</a>
+        <button type="submit" class="btn btn-primary">
+          <i data-lucide="save" style="width:16px;height:16px;"></i>
+          Crear Usuario
+        </button>
+      </div>
+    </form>
+
+    {# ── Sidebar / Checklist ─────────────────────────────── #}
+    <aside class="user-side-card animate-in">
+      <div class="user-side-head">
+        <div class="user-side-icon">
+          <i data-lucide="list-checks"></i>
+        </div>
+        <div>
+          <h3>Checklist</h3>
+          <p>Antes de crear la cuenta</p>
+        </div>
+      </div>
+      <ul class="user-check-list">
+        <li>
+          <i data-lucide="check-circle-2"></i>
+          <span>Confirma que el rol corresponde a sus funciones reales.</span>
+        </li>
+        <li>
+          <i data-lucide="check-circle-2"></i>
+          <span>Usa un usuario corto, claro y sin espacios.</span>
+        </li>
+        <li>
+          <i data-lucide="check-circle-2"></i>
+          <span>Registra un correo único; se usa para iniciar sesión y recibir avisos.</span>
+        </li>
+        <li>
+          <i data-lucide="check-circle-2"></i>
+          <span>Evita compartir claves por chats públicos o capturas.</span>
+        </li>
+      </ul>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var box = document.getElementById('user-photo-box');
+  var input = document.getElementById('user-photo-input');
+  var preview = document.getElementById('user-photo-preview');
+  var filename = document.getElementById('user-photo-filename');
+  var objectUrl = null;
+
+  if (!box || !input || !preview) return;
+
+  input.addEventListener('change', function () {
+    if (objectUrl) {
+      URL.revokeObjectURL(objectUrl);
+      objectUrl = null;
+    }
+
+    var file = input.files && input.files[0];
+    if (!file || !file.type.startsWith('image/')) {
+      box.classList.remove('has-preview');
+      preview.removeAttribute('src');
+      if (filename) filename.textContent = '';
+      return;
+    }
+
+    objectUrl = URL.createObjectURL(file);
+    preview.src = objectUrl;
+    box.classList.add('has-preview');
+    if (filename) filename.textContent = file.name;
+  });
+})();
+</script>
+{% endblock %}

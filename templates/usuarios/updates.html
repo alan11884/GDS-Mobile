@@ -1,0 +1,54 @@
+{% extends 'layouts/app.html' %}
+{% block title %}Actualizaciones | GDS Móvil{% endblock %}
+{% block header_title %}GDS Móvil{% endblock %}
+{% block header_subtitle %}Actualizaciones de Android{% endblock %}
+{% block styles %}
+<style>
+.releases{max-width:970px;margin:auto;padding:22px 12px 80px;font:15px/1.5 system-ui}
+.releases section,.releases form{background:#102039;color:#ecf5ff;border:1px solid #304866;border-radius:16px;padding:20px;margin:14px 0}
+.releases h2{font-size:19px;margin:0 0 10px;color:#fff}
+.releases p{color:#bdd1eb;margin:8px 0}
+.releases a{color:#409fec}
+.releases label{display:block;margin:10px 0;font-weight:600}
+.releases input:not([type=checkbox]),.releases textarea{display:block;width:100%;box-sizing:border-box;color:white;background:#081628;padding:10px;border:1px solid #496480;border-radius:9px;margin-top:5px}
+.releases button{background:#1365cf;color:white;border:none;border-radius:10px;font-weight:bold;padding:12px 18px;cursor:pointer}
+.releases .row-gds{display:flex;gap:15px;align-items:center;flex-wrap:wrap}
+.releases .errorlist{color:#ffafad}
+</style>
+{% endblock %}
+{% block content %}
+<main class="releases">
+<a href="{% url 'usuarios.index' %}">← Usuarios</a>
+<section><h2>Versión disponible · {{ latest|default:"Sin publicar" }}</h2>
+<p>Se ofrece la versión publicada con mayor código. Una versión obligatoria anterior sigue exigiendo actualizar a quienes estén por debajo de ella.</p>
+<p>Desmarca Publicada y guarda para retirar una versión. Los teléfonos que ya la instalaron conservarán esa versión.</p></section>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+<h2>Registrar versión de Android</h2>
+<p>Usa los valores exactos del APK firmado. El archivo y su código quedan fijos al guardar.</p>
+{% for field, errors in form.errors.items %}{% for error in errors %}<p class="errorlist">{{ field }} · {{ error }}</p>{% endfor %}{% endfor %}
+<div class="row-gds">
+<label>Código (versionCode)<input required type="number" min="1" name="code" value="{{ form.code.value|default:'' }}"></label>
+<label>Versión (versionName)<input required maxlength="40" name="version" placeholder="1.0.1" value="{{ form.version.value|default:'' }}"></label>
+</div>
+<label>Novedades<textarea name="notes" rows="3" maxlength="1500">{{ form.notes.value|default:'' }}</textarea></label>
+<label>APK firmado · hasta 100 MB<input required type="file" name="apk" accept=".apk"></label>
+<div class="row-gds">
+<label><input type="checkbox" name="mandatory" {% if form.mandatory.value %}checked{% endif %}> Obligatoria</label>
+<label><input type="checkbox" name="published" {% if form.published.value %}checked{% endif %}> Publicada</label>
+<button type="submit">Guardar versión</button></div>
+<p>Si dejas Obligatoria sin marcar, el usuario podrá elegir «Más tarde» cuando cumpla el mínimo vigente.</p>
+</form>
+{% for item in releases %}
+<form method="post">{% csrf_token %}
+<input type="hidden" name="release_id" value="{{ item.pk }}">
+<h2>{{ item }} · {{ item.size|filesizeformat }}</h2>
+<p>{{ item.notes|linebreaksbr }}</p>
+<div class="row-gds">
+<label><input type="checkbox" name="mandatory" {% if item.mandatory %}checked{% endif %}> Obligatoria</label>
+<label><input type="checkbox" name="published" {% if item.published %}checked{% endif %}> Publicada</label>
+<button type="submit">Guardar cambios</button>
+</div></form>
+{% endfor %}
+</main>
+{% endblock %}
+

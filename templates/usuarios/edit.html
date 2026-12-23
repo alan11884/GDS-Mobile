@@ -1,0 +1,379 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+{% block title %}Editar Usuario | GDS{% endblock %}
+{% block header_title %}Editar Usuario{% endblock %}
+{% block header_subtitle %}Administración de accesos{% endblock %}
+
+{% block styles %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* User Edit Shell */
+.user-edit-shell {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 32px 20px 80px;
+}
+
+/* User Edit Card */
+.user-edit-card {
+  border-radius: 24px;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  background: #ffffff;
+  box-shadow: 0 14px 38px -6px rgba(16, 24, 40, 0.08), 0 4px 12px -2px rgba(16, 24, 40, 0.04);
+  overflow: hidden;
+  transition: box-shadow 0.2s ease;
+}
+
+/* Header */
+.user-edit-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 28px 36px;
+  border-bottom: 1px solid #edf2f7;
+  background: linear-gradient(135deg, #ffffff 0%, #f8faff 100%);
+}
+
+.user-edit-head::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5px;
+  background: linear-gradient(180deg, #2563eb, #38bdf8);
+}
+
+.user-edit-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: rgba(37, 99, 235, 0.08);
+  border: 1px solid rgba(37, 99, 235, 0.2);
+  color: #2563eb;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12);
+}
+
+.user-edit-head h2 {
+  margin: 0;
+  color: #0f172a;
+  font-size: clamp(22px, 2.4vw, 26px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.user-edit-head p {
+  margin: 4px 0 0;
+  color: #64748b;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+/* Form Body */
+.user-edit-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 24px;
+  padding: 32px 36px 36px;
+  background: #ffffff;
+}
+
+/* Field Group */
+.user-edit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Grid Spanning */
+.user-edit-field.full-width,
+.user-edit-field:nth-of-type(1),
+.user-edit-field:nth-of-type(4),
+.user-edit-field:nth-of-type(5),
+.user-edit-actions {
+  grid-column: 1 / -1;
+}
+
+.user-edit-field label {
+  color: #334155 !important;
+  font-size: 11.5px !important;
+  font-weight: 750 !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+  margin: 0 !important;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.user-edit-field label .label-req {
+  color: #ef4444;
+  font-weight: 800;
+}
+
+.user-edit-field label .label-hint {
+  text-transform: none;
+  font-weight: 500;
+  color: #64748b;
+  font-size: 11.5px;
+  letter-spacing: normal;
+}
+
+/* Form Controls */
+.user-edit-shell .input,
+.user-edit-shell select {
+  width: 100% !important;
+  height: 48px !important;
+  border-radius: 12px !important;
+  border: 1.5px solid #e2e8f0 !important;
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  font-size: 14.5px !important;
+  font-weight: 500 !important;
+  font-family: inherit !important;
+  padding: 0 16px !important;
+  box-shadow: none !important;
+  transition: all 0.2s ease !important;
+}
+
+.user-edit-shell .input::placeholder {
+  color: #94a3b8 !important;
+  font-weight: 400 !important;
+}
+
+.user-edit-shell .input:hover,
+.user-edit-shell select:hover {
+  border-color: #cbd5e1 !important;
+  background: #ffffff !important;
+}
+
+.user-edit-shell .input:focus,
+.user-edit-shell select:focus {
+  border-color: #2563eb !important;
+  background: #ffffff !important;
+  box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.12) !important;
+  outline: none !important;
+}
+
+.user-edit-shell select {
+  cursor: pointer;
+}
+
+/* Photo & File Upload */
+.user-photo-upload-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.user-photo-preview {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+}
+
+.user-photo-preview img {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.user-photo-preview-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.user-photo-preview-info strong {
+  color: #0f172a;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.user-photo-preview-info span {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.user-edit-shell input[type="file"] {
+  width: 100% !important;
+  min-height: 48px !important;
+  border-radius: 12px !important;
+  border: 1.5px dashed #cbd5e1 !important;
+  background: #f8fafc !important;
+  color: #475569 !important;
+  font-size: 13.5px !important;
+  font-family: inherit !important;
+  padding: 8px 14px !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  box-shadow: none !important;
+}
+
+.user-edit-shell input[type="file"]:hover {
+  border-color: #2563eb !important;
+  background: rgba(37, 99, 235, 0.02) !important;
+}
+
+.user-edit-shell input[type="file"]::file-selector-button {
+  min-height: 32px;
+  margin-right: 14px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: #2563eb;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.user-edit-shell input[type="file"]::file-selector-button:hover {
+  background: #1d4ed8;
+}
+
+/* Actions Footer */
+.user-edit-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  margin-top: 8px;
+  padding-top: 24px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.user-edit-actions .btn {
+  min-height: 46px !important;
+  border-radius: 12px !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  font-family: inherit !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  padding: 0 24px !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.user-edit-actions .btn-outline {
+  background: #f8fafc !important;
+  color: #475569 !important;
+  border: 1.5px solid #e2e8f0 !important;
+}
+
+.user-edit-actions .btn-outline:hover {
+  background: #edf2f7 !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+.user-edit-actions .btn-primary {
+  background: #2563eb !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28) !important;
+}
+
+.user-edit-actions .btn-primary:hover {
+  background: #1d4ed8 !important;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.38) !important;
+  transform: translateY(-1px);
+}
+
+.user-edit-actions .btn-primary:active {
+  transform: translateY(0);
+}
+
+</style>
+<link rel="stylesheet" href="{% static 'css/usuarios-edit-dark.css' %}?v=20261026-mobile-fix2">
+{% endblock %}
+
+{% block content %}
+<div class="shell user-edit-shell">
+  <div class="user-edit-card animate-in">
+    <div class="user-edit-head">
+      <div class="user-edit-icon">
+        <i data-lucide="user-cog" style="width:24px;height:24px;"></i>
+      </div>
+      <div>
+        <h2>Editar: {{ usuario.name }}</h2>
+        <p>Modifica los datos del usuario y sus permisos de acceso</p>
+      </div>
+    </div>
+
+    <form method="POST" action="{% url 'usuarios.update' usuario.id %}" enctype="multipart/form-data" autocomplete="off" class="user-edit-body">
+      {% csrf_token %}
+
+      <div class="user-edit-field full-width">
+        <label>Nombre Completo <span class="label-req">*</span></label>
+        <input name="name" class="input" required value="{{ usuario.name }}" placeholder="Ingresa el nombre completo">
+      </div>
+
+      <div class="user-edit-field">
+        <label>Correo electrónico <span class="label-req">*</span></label>
+        <input type="email" name="email" class="input" required value="{{ usuario.email|default:'' }}" placeholder="correo@empresa.com">
+      </div>
+
+      <div class="user-edit-field">
+        <label>Rol <span class="label-req">*</span></label>
+        <select name="role" class="input">
+          <option value="proyectistas" {% if usuario.role == 'proyectistas' %}selected{% endif %}>Proyectista</option>
+          <option value="almacen" {% if usuario.role == 'almacen' %}selected{% endif %}>Almacén</option>
+              <option value="admin_ventas" {% if usuario.role == 'admin_ventas' %}selected{% endif %}>Administrador de ventas</option>
+          <option value="cotizadores" {% if usuario.role == 'cotizadores' %}selected{% endif %}>Cotizador</option>
+          <option value="tecnicos" {% if usuario.role == 'tecnicos' %}selected{% endif %}>Técnico</option>
+          <option value="soporte_tecnico" {% if usuario.role == 'soporte_tecnico' %}selected{% endif %}>Soporte técnico</option>
+          <option value="admin" {% if usuario.role == 'admin' %}selected{% endif %}>Administrador</option>
+        </select>
+      </div>
+
+      <div class="user-edit-field full-width">
+        <label>Nueva Contraseña <span class="label-hint">(dejar vacío para no cambiar)</span></label>
+        <input type="password" name="password" class="input" placeholder="Ingresa una nueva contraseña si deseas cambiarla">
+      </div>
+
+      <div class="user-edit-field full-width">
+        <label>Foto de Perfil</label>
+        <div class="user-photo-upload-wrap">
+          {% if usuario.photo %}
+          <div class="user-photo-preview">
+            <img src="/media/{{ usuario.photo }}" alt="{{ usuario.name }}">
+            <div class="user-photo-preview-info">
+              <strong>Foto de perfil actual</strong>
+              <span>Selecciona un nuevo archivo si deseas reemplazarla</span>
+            </div>
+          </div>
+          {% endif %}
+          <input type="file" name="photo" class="input" accept="image/*">
+        </div>
+      </div>
+
+      <div class="user-edit-actions">
+        <a href="{% url 'usuarios.index' %}" class="btn btn-outline">Cancelar</a>
+        <button type="submit" class="btn btn-primary">
+          <i data-lucide="save" style="width:16px;height:16px;"></i>
+          Guardar Cambios
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

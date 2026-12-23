@@ -1,0 +1,5691 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+
+{% block title %}{% if report.id %}Memoria Técnica Reporte #{{ report.id }}{% else %}Memoria Técnica Independiente #{{ memory.id }}{% endif %} | GDS{% endblock %}
+{% block header_title %}Ficha Tecnica{% endblock %}
+{% block header_subtitle %}Memoria tecnica para servicios mayores{% endblock %}
+
+{% block styles %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════════════════════
+   GDS FICHA / MEMORIA TÉCNICA · GOOGLE / MATERIAL DESIGN 3
+══════════════════════════════════════════════════════════════ */
+
+
+
+
+.tm-shell {
+  width: 100%;
+  max-width: min(1540px, calc(100vw - 32px));
+  margin: 0 auto;
+  padding: 16px 0 104px;
+}
+
+/* ── Back Link ────────────────────────────────────────────── */
+.tm-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin-bottom: 16px;
+  padding: 0 16px;
+  border-radius: 50px;
+  color: var(--g-text-sub);
+  background: var(--g-surface);
+  border: 1px solid var(--g-border);
+  box-shadow: var(--g-shadow-1);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none !important;
+  transition: background .15s, color .15s;
+}
+.tm-back:hover {
+  background: #f1f3f4;
+  color: var(--g-primary);
+}
+
+/* ── Hero Banner ─────────────────────────────────────────── */
+.tm-hero {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 18px;
+  border-radius: var(--g-radius-lg);
+  background: var(--g-surface);
+  border: 1px solid var(--g-border);
+  box-shadow: var(--g-shadow-1);
+}
+
+.tm-hero::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0;
+  width: 4px; height: 100%;
+  background: linear-gradient(180deg, var(--g-primary), #43a6df);
+}
+
+.tm-hero-inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 22px;
+  align-items: center;
+  padding: 24px 28px;
+}
+
+.tm-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 50px;
+  color: var(--g-primary);
+  background: var(--g-blue-bg);
+  border: 1px solid #c5d6f9;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.tm-title {
+  max-width: 760px;
+  margin: 10px 0 6px;
+  color: var(--g-text);
+  font-size: clamp(22px, 2.5vw, 32px);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.tm-subtitle {
+  max-width: 760px;
+  margin: 0;
+  color: var(--g-text-sub);
+  font-size: 13.5px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+.tm-client-card {
+  width: 280px;
+  padding: 16px;
+  border-radius: var(--g-radius-md);
+  background: var(--g-blue-bg);
+  border: 1px solid #c5d6f9;
+  color: var(--g-text);
+}
+
+.tm-client-card small {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--g-primary);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.tm-client-card strong {
+  display: block;
+  color: var(--g-text);
+  font-size: 15px;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.tm-client-meta {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #c5d6f9;
+  color: var(--g-text-sub);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* ── Command Bar ─────────────────────────────────────────── */
+.tm-command-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  margin: 0 0 18px;
+  padding: 12px 16px;
+  border-radius: var(--g-radius-lg);
+  background: var(--g-surface);
+  border: 1px solid var(--g-border);
+  box-shadow: var(--g-shadow-1);
+}
+
+.tm-command-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tm-command-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  color: var(--g-text-sub);
+  background: #f8f9fa;
+  border: 1px solid var(--g-border);
+  text-decoration: none !important;
+  transition: all 0.2s ease;
+  min-width: 0;
+}
+
+.tm-command-step:hover {
+  background: #ffffff;
+  border-color: #93c5fd;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.08);
+  transform: translateY(-1px);
+}
+
+.tm-command-step span {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  color: var(--g-primary);
+  background: var(--g-blue-bg);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.tm-command-step strong {
+  display: block;
+  color: var(--g-text);
+  font-size: 11.5px;
+  line-height: 1.2;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tm-command-step small {
+  display: block;
+  margin-top: 1px;
+  color: var(--g-text-sub);
+  font-size: 9.5px;
+  line-height: 1.2;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tm-command-actions {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  min-width: 170px;
+}
+
+.tm-command-actions .btn {
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-family: inherit;
+  white-space: nowrap;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+/* Guided automation workspace */
+.tm-smart-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 22px;
+  margin: 0 0 20px;
+  padding: 22px 24px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #ffffff 0%, #f8faff 100%);
+  border: 1.5px solid #e2e8f0;
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+  align-items: center;
+}
+
+.tm-smart-copy {
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.tm-smart-icon {
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  color: #2563eb;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.12), rgba(59, 130, 246, 0.04));
+  border: 1px solid rgba(37, 99, 235, 0.2);
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.08);
+  flex-shrink: 0;
+}
+.tm-smart-icon i {
+  width: 24px;
+  height: 24px;
+  stroke: #2563eb;
+}
+
+.tm-smart-kicker {
+  margin: 0 0 5px;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.tm-smart-title {
+  margin: 0;
+  color: #0f172a;
+  font-size: 18px;
+  line-height: 1.25;
+  font-weight: 800;
+}
+
+.tm-smart-text {
+  margin: 7px 0 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 450;
+}
+.tm-smart-text strong {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.tm-smart-progress {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.tm-smart-progress-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.tm-smart-progress-top #tmProgressPct {
+  color: #2563eb;
+  font-weight: 800;
+}
+
+.tm-smart-progress-bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #e2e8f0;
+  border: none;
+}
+
+.tm-smart-progress-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #2563eb, #38bdf8);
+  transition: width .25s ease;
+}
+
+.tm-smart-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tm-smart-action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 66px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid #e2e8f0;
+  background: #ffffff;
+  color: #0f172a;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.tm-smart-action:hover {
+  transform: translateY(-2px);
+  border-color: #93c5fd;
+  background: #f8faff;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
+}
+.tm-smart-action i {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  color: #2563eb;
+  stroke: #2563eb;
+  transition: transform 0.2s ease;
+}
+.tm-smart-action:hover i {
+  transform: scale(1.1);
+}
+.tm-smart-action strong {
+  display: block;
+  font-size: 13px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: #0f172a;
+}
+.tm-smart-action small {
+  display: block;
+  margin-top: 3px;
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.25;
+  font-weight: 500;
+}
+
+/* Primary Action - High Contrast & Polished Gradient */
+.tm-smart-action.is-primary {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+  border: 1.5px solid #1d4ed8 !important;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28) !important;
+  color: #ffffff !important;
+}
+.tm-smart-action.is-primary:hover {
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%) !important;
+  border-color: #1e40af !important;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.38) !important;
+  transform: translateY(-2px) !important;
+}
+.tm-smart-action.is-primary i {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+.tm-smart-action.is-primary strong {
+  color: #ffffff !important;
+  font-weight: 750 !important;
+}
+.tm-smart-action.is-primary small {
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+
+.tm-smart-toast {
+  display: none;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: var(--g-radius-md);
+  color: #155724;
+  background: #e6f4ea;
+  border: 1px solid #b7dfc2;
+  font-size: 12px;
+  font-weight: 650;
+}
+.tm-smart-toast.is-visible { display: flex; }
+
+/* ── Dynamic Index & Modules Bar ── */
+.tm-modules-bar {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: none;
+}
+
+.tm-modules-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.tm-modules-title-wrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.tm-modules-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  color: #2563eb;
+  text-transform: uppercase;
+}
+
+.tm-modules-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 750;
+  color: #0f172a;
+}
+
+.tm-modules-desc {
+  margin: 1px 0 0;
+  font-size: 11px;
+  color: #64748b;
+}
+
+.tm-modules-actions {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 6px;
+}
+
+.tm-modules-actions .btn {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  box-shadow: none;
+}
+
+.tm-modules-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.tm-module-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  gap: 6px;
+  padding: 4px 7px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid #e2e8f0;
+  transition: all 0.15s ease;
+  user-select: none;
+  background: #ffffff;
+  color: #334155;
+  box-shadow: none;
+}
+
+.tm-module-chip:hover {
+  border-color: #94a3b8;
+}
+
+.tm-module-chip.is-active {
+  background: rgba(37, 99, 235, 0.08);
+  border-color: #93c5fd;
+  color: #1d4ed8;
+  font-weight: 650;
+}
+
+.tm-module-chip.is-active:hover {
+  background: rgba(37, 99, 235, 0.14);
+  border-color: #2563eb;
+}
+
+.tm-module-chip.is-inactive {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  color: #94a3b8;
+  opacity: 0.68;
+}
+
+.tm-module-chip.is-inactive:hover {
+  opacity: 1;
+  border-color: #cbd5e1;
+  color: #64748b;
+}
+
+.tm-module-chip.is-required {
+  cursor: default;
+}
+
+.tm-chip-num {
+  display: grid;
+  place-items: center;
+  width: auto;
+  height: auto;
+  min-width: 16px;
+  border-radius: 0;
+  font-size: 9px;
+  font-weight: 800;
+  background: transparent;
+  color: #94a3b8;
+}
+
+.tm-module-chip.is-active .tm-chip-num {
+  background: transparent;
+  color: #2563eb;
+}
+
+.tm-chip-badge {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 20px;
+  background: #e2e8f0;
+  color: #475569;
+  text-transform: uppercase;
+}
+
+.tm-chip-check {
+  font-size: 11px;
+  font-weight: 800;
+  color: #2563eb;
+}
+
+.tm-chip-plus {
+  font-size: 13px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.tm-chip-del {
+  margin-left: 1px;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  cursor: pointer;
+  line-height: 1;
+  transition: all 0.15s;
+}
+
+.tm-chip-del:hover {
+  background: rgba(239, 68, 68, 0.09);
+  color: #dc2626;
+}
+
+/* Custom (user-added) module chip accent */
+.tm-module-chip.tm-chip-custom {
+  border-color: #d9a906;
+  color: #92400e;
+}
+.tm-module-chip.tm-chip-custom.is-active {
+  background: #fffbeb;
+  border-color: #f59e0b;
+  color: #92400e;
+}
+.tm-module-chip.tm-chip-custom .tm-chip-icon { color: #d97706; }
+
+/* Invalid input field highlight */
+.tm-input.is-invalid {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 0 3px rgba(239,68,68,.15) !important;
+}
+
+/* Quick remove button in section header */
+.tm-section-remove-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  background: transparent;
+  border: 1px solid #e2e8f0;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.tm-section-remove-btn:hover {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #dc2626;
+}
+
+/* Custom section inputs */
+.tm-custom-section .tm-input-title {
+  width: 100%;
+  font-size: 16px;
+  font-weight: 750;
+  color: #0f172a;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 2px 6px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.tm-custom-section .tm-input-title:focus,
+.tm-custom-section .tm-input-title:hover {
+  border-color: #cbd5e1;
+  background: #ffffff;
+}
+
+.tm-custom-section .tm-input-subtitle {
+  width: 100%;
+  font-size: 12px;
+  color: #64748b;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 2px 6px;
+  outline: none;
+  margin-top: 2px;
+  transition: border-color 0.15s;
+}
+
+.tm-custom-section .tm-input-subtitle:focus,
+.tm-custom-section .tm-input-subtitle:hover {
+  border-color: #cbd5e1;
+  background: #ffffff;
+}
+
+.tm-custom-type-select {
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1.5px solid #cbd5e1;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #334155;
+  background: #ffffff;
+  outline: none;
+}
+
+/* Modal for adding custom modules */
+.tm-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(4px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.tm-modal-card {
+  background: #ffffff;
+  border-radius: 20px;
+  max-width: 480px;
+  width: 100%;
+  box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.25);
+  border: 1.5px solid #e2e8f0;
+  overflow: hidden;
+  animation: tmModalFade 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes tmModalFade {
+  from { opacity: 0; transform: scale(0.96) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.tm-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.tm-modal-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: rgba(37, 99, 235, 0.08);
+  border: 1px solid rgba(37, 99, 235, 0.2);
+  color: #2563eb;
+  display: grid;
+  place-items: center;
+}
+
+.tm-modal-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 750;
+  color: #0f172a;
+}
+
+.tm-modal-sub {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+.tm-modal-close {
+  background: transparent;
+  border: none;
+  font-size: 24px;
+  line-height: 1;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 8px;
+}
+.tm-modal-close:hover { color: #0f172a; }
+
+.tm-modal-body {
+  padding: 20px 22px;
+  display: grid;
+  gap: 14px;
+}
+
+.tm-modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 22px;
+  background: #f8fafc;
+  border-top: 1px solid #f1f5f9;
+}
+
+/* ── Main Layout ─────────────────────────────────────────── */
+.tm-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 18px;
+  align-items: start;
+}
+
+.tm-side {
+  position: sticky;
+  top: 86px;
+  display: grid;
+  gap: 14px;
+}
+
+/* El editor ya no reserva una columna para la vista previa. */
+.tm-layout.tm-layout-wide {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.tm-layout-wide .tm-preview-panel {
+  display: none !important;
+}
+
+.tm-layout-wide .tm-side {
+  position: static !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  align-items: stretch;
+}
+
+.tm-layout-wide .tm-side > .tm-panel {
+  min-width: 0;
+  margin: 0;
+}
+
+@media (max-width: 1180px) {
+  .tm-layout-wide .tm-side {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 680px) {
+  .tm-layout-wide .tm-side {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+.tm-panel,
+.tm-section {
+  border-radius: var(--g-radius-lg);
+  background: var(--g-surface);
+  border: 1px solid var(--g-border);
+  box-shadow: var(--g-shadow-1);
+}
+
+.tm-panel { padding: 16px; }
+
+.tm-section {
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.tm-section:last-child { margin-bottom: 0; }
+
+.tm-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #f1f3f4;
+  background: var(--g-surface);
+}
+
+.tm-section-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.tm-section-index {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  color: var(--g-primary);
+  background: var(--g-blue-bg);
+  border: 1px solid #c5d6f9;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tm-section-title {
+  margin: 0;
+  color: var(--g-text);
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.tm-section-copy {
+  margin: 2px 0 0;
+  color: var(--g-text-sub);
+  font-size: 12.5px;
+  font-weight: 400;
+}
+
+.tm-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--g-blue-bg);
+  border: 1px solid #c5d6f9;
+  color: var(--g-primary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tm-section-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  color: var(--g-primary);
+  background: var(--g-blue-bg);
+  border: 1px solid #c5d6f9;
+}
+
+.tm-section-body {
+  padding: 20px;
+}
+
+.tm-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.tm-field.full { grid-column: 1 / -1; }
+
+.tm-field label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+  color: var(--g-text-sub);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.tm-field label span {
+  color: var(--g-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.tm-input,
+.tm-textarea {
+  width: 100%;
+  border: 1.5px solid var(--g-border);
+  border-radius: var(--g-radius-md);
+  background: var(--g-surface);
+  color: var(--g-text);
+  outline: none;
+  font-size: 13.5px;
+  font-weight: 500;
+  font-family: inherit;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+.tm-input {
+  min-height: 44px;
+  padding: 0 14px;
+}
+
+.tm-textarea {
+  min-height: 110px;
+  padding: 12px 14px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.tm-textarea.is-table {
+  min-height: 100px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.tm-input:focus,
+.tm-textarea:focus {
+  border-color: var(--g-primary);
+  box-shadow: 0 0 0 3px rgba(26,115,232,.12);
+}
+
+/* ── Service Checkboxes ──────────────────────────────────── */
+.tm-service-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+.tm-service {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: var(--g-radius-md);
+  color: var(--g-text);
+  background: var(--g-surface);
+  border: 1px solid var(--g-border);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background .15s, border-color .15s;
+}
+
+.tm-service input[type="checkbox"] {
+  position: static !important;
+  width: 18px !important;
+  height: 18px !important;
+  flex: 0 0 18px !important;
+  margin: 0 !important;
+  accent-color: var(--g-primary);
+  cursor: pointer;
+}
+
+.tm-service i, .tm-service svg {
+  width: 18px !important;
+  height: 18px !important;
+  flex: 0 0 18px !important;
+  margin: 0 !important;
+}
+
+.tm-service:has(input:checked) {
+  color: var(--g-primary);
+  background: var(--g-blue-bg);
+  border-color: #c5d6f9;
+}
+
+.tm-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: var(--g-radius-md);
+  background: var(--g-blue-bg);
+  border: 1px solid #c5d6f9;
+  color: #185abc;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.tm-note i { width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px; color: var(--g-primary); }
+
+/* ── Sidebar Navigation ──────────────────────────────────── */
+.tm-nav-title,
+.tm-side-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: var(--g-text);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.tm-nav-list {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tm-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 12px 0 8px;
+  border-radius: 50px;
+  border: 1px solid var(--g-border);
+  background: var(--g-surface);
+  color: var(--g-text-sub);
+  text-decoration: none !important;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all .15s;
+}
+
+.tm-nav-link span {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: var(--g-primary);
+  background: var(--g-blue-bg);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.tm-nav-link:hover {
+  color: var(--g-primary);
+  background: var(--g-blue-bg);
+  border-color: #c5d6f9;
+}
+
+.tm-summary { display: grid; gap: 10px; }
+.tm-summary-item {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f1f3f4;
+}
+.tm-summary-item:last-child { padding-bottom: 0; border-bottom: none; }
+.tm-summary-item small {
+  display: block !important;
+  margin-bottom: 3px !important;
+  color: var(--g-text-muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.tm-summary-item strong {
+  display: block !important;
+  color: var(--g-text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.tm-status-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--g-radius-md);
+  background: #f8f9fa;
+  border: 1px solid var(--g-border);
+}
+.tm-status-card i { width: 16px; height: 16px; color: var(--g-primary); }
+.tm-status-card strong { display: block; color: var(--g-text); font-size: 12px; font-weight: 600; }
+.tm-status-card span { display: block; margin-top: 1px; color: var(--g-text-sub); font-size: 11px; }
+
+.tm-actions { display: grid; gap: 8px; }
+.tm-actions .btn {
+  width: 100%;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 50px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+}
+
+/* ── Buttons ─────────────────────────────────────────────── */
+.btn-primary {
+  background: var(--g-primary) !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 1px 3px rgba(26,115,232,.3) !important;
+}
+.btn-primary:hover {
+  background: var(--g-primary-dk) !important;
+}
+
+/* ── Table Builder ────────────────────────────────────────── */
+/* Advanced content blocks */
+.tm-block-builder {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--g-radius-md);
+  background:
+    linear-gradient(135deg, rgba(26,115,232,.045), rgba(255,255,255,.98) 46%),
+    var(--g-surface);
+  border: 1px solid rgba(197,214,249,.82);
+  box-shadow: 0 14px 34px rgba(16,32,51,.055);
+}
+
+.tm-block-toolbar {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tm-block-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 10px;
+  border: 1px solid rgba(82,112,145,.16);
+  border-radius: 14px;
+  color: var(--g-text);
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 8px 18px rgba(16,32,51,.045);
+  font-size: 11.5px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform .15s, border-color .15s, box-shadow .15s, background .15s;
+  white-space: nowrap;
+}
+
+.tm-block-toolbar button:hover {
+  transform: translateY(-1px);
+  border-color: rgba(26,115,232,.34);
+  background: #f8fbff;
+  box-shadow: 0 12px 22px rgba(16,32,51,.075);
+}
+
+.tm-block-toolbar button i {
+  width: 14px;
+  height: 14px;
+  color: var(--g-primary);
+  flex: 0 0 auto;
+}
+
+.tm-block-list {
+  display: grid;
+  gap: 10px;
+}
+
+.tm-block-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 74px;
+  padding: 18px;
+  border-radius: 16px;
+  color: var(--g-text-sub);
+  background: rgba(255,255,255,.70);
+  border: 1.5px dashed rgba(82,112,145,.22);
+  font-size: 12.5px;
+  font-weight: 650;
+  text-align: center;
+}
+
+.tm-block-card {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 16px;
+  background: rgba(255,255,255,.92);
+  border: 1px solid rgba(82,112,145,.14);
+  box-shadow: 0 8px 20px rgba(16,32,51,.045);
+}
+
+.tm-block-head {
+  display: grid;
+  grid-template-columns: 76px minmax(150px, .7fr) minmax(180px, 1fr) 42px;
+  gap: 8px;
+  align-items: center;
+}
+
+.tm-block-head input,
+.tm-block-head select,
+.tm-block-extra input,
+.tm-block-extra select,
+.tm-block-extra textarea,
+.tm-block-card > textarea {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(82,112,145,.16);
+  background: #fff;
+  color: var(--g-text);
+  font-size: 12.5px;
+  font-weight: 650;
+  font-family: inherit;
+  outline: none;
+}
+
+.tm-block-extra textarea,
+.tm-block-card > textarea {
+  min-height: 96px;
+  padding-top: 10px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.tm-block-head button {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #f5c6c4;
+  border-radius: 12px;
+  color: #d93025;
+  background: var(--g-red-bg);
+  font-size: 0;
+  cursor: pointer;
+}
+
+.tm-block-head button::before {
+  content: "X";
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.tm-block-extra {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tm-block-extra textarea {
+  grid-column: 1 / -1;
+}
+
+.tm-table-builder {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 14px;
+  padding: 16px;
+  border-radius: var(--g-radius-md);
+  background:
+    linear-gradient(135deg, rgba(26,115,232,.055), rgba(255,255,255,.96) 42%),
+    var(--g-surface);
+  border: 1px solid rgba(197,214,249,.86);
+  box-shadow: 0 14px 34px rgba(16,32,51,.055);
+}
+
+.tm-table-builder-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, auto);
+  align-items: start;
+  gap: 14px;
+}
+
+.tm-table-builder-copy {
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.tm-table-builder-title {
+  margin: 0;
+  color: var(--g-text);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.tm-table-builder-subtitle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  color: var(--g-text-sub);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.tm-table-builder-subtitle > span:last-child {
+  min-width: 180px;
+  flex: 1 1 220px;
+}
+
+.tm-table-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 24px;
+  padding: 0 9px;
+  border-radius: 50px;
+  color: var(--g-primary);
+  background: var(--g-blue-bg);
+  border: 1px solid #c5d6f9;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tm-table-builder-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  justify-self: end;
+  width: min(100%, 380px);
+}
+
+.tm-table-builder-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 11px;
+  border: 1px solid rgba(82,112,145,.18);
+  border-radius: 14px;
+  color: var(--g-text-sub);
+  background: var(--g-surface);
+  font-size: 11.5px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all .15s;
+  box-shadow: 0 8px 18px rgba(16,32,51,.045);
+  white-space: nowrap;
+}
+
+.tm-table-builder-actions button i {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  pointer-events: none;
+}
+
+.tm-table-builder-actions button:hover {
+  transform: translateY(-1px);
+  border-color: rgba(26,115,232,.32);
+  box-shadow: 0 12px 22px rgba(16,32,51,.075);
+}
+
+.tm-table-builder-actions button[data-action="suggest"] {
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--g-primary), var(--g-primary-dk));
+  border: none;
+}
+
+.tm-table-builder-actions button[data-action="add"] {
+  color: var(--g-primary);
+  background: var(--g-blue-bg);
+  border-color: #c5d6f9;
+}
+
+.tm-table-scroll {
+  overflow-x: auto;
+  padding: 0;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid rgba(82,112,145,.16);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
+}
+.tm-table-grid {
+  min-width: 740px;
+  display: grid;
+  gap: 0;
+  overflow: hidden;
+  border-radius: 15px;
+  background: #ffffff;
+}
+.tm-table-row {
+  display: grid;
+  gap: 0;
+  align-items: stretch;
+  min-height: 42px;
+}
+.tm-table-row.is-head span {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 0;
+  color: #31425a;
+  background: linear-gradient(180deg, #edf4ff 0%, #e5eefc 100%);
+  border: 0;
+  border-right: 1px solid rgba(149,171,199,.42);
+  border-bottom: 1px solid rgba(149,171,199,.48);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.tm-table-row.is-head span:last-child {
+  border-right: 0;
+}
+.tm-table-row input {
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 0;
+  border: 0;
+  border-right: 1px solid rgba(82,112,145,.16);
+  border-bottom: 1px solid rgba(82,112,145,.14);
+  background: #ffffff;
+  color: var(--g-text);
+  font-size: 12.5px;
+  font-weight: 500;
+  outline: none;
+}
+.tm-table-row:not(.is-head):nth-child(odd) input {
+  background: #fbfdff;
+}
+.tm-table-row input:focus {
+  position: relative;
+  z-index: 2;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 2px rgba(26,115,232,.48), 0 0 0 2px rgba(26,115,232,.10);
+}
+.tm-row-delete {
+  display: inline-grid;
+  place-items: center;
+  height: 42px;
+  border: 0;
+  border-bottom: 1px solid rgba(82,112,145,.14);
+  border-radius: 0;
+  color: #d93025;
+  background: #fff8f7;
+  font-size: 0;
+  font-weight: 800;
+  cursor: pointer;
+}
+.tm-table-row:not(.is-head):nth-child(odd) .tm-row-delete {
+  background: #fff4f2;
+}
+.tm-row-delete:hover {
+  color: #a50e0e;
+  background: #fce8e6;
+}
+
+.tm-row-delete::before {
+  content: "X";
+  font-size: 12px;
+  line-height: 1;
+}
+
+.tm-table-empty {
+  display: block;
+  padding: 28px 16px;
+  border-radius: var(--g-radius-md);
+  color: var(--g-text-sub);
+  background: #f8f9fa;
+  border: 1.5px dashed var(--g-border);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: center;
+  line-height: 1.6;
+}
+.tm-table-empty strong {
+  display: inline;
+  margin: 0 0.25em;
+}
+
+/* ── Evidences ────────────────────────────────────────────── */
+.tm-evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 14px;
+}
+
+.tm-evidence-card {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--g-radius-md);
+  background: var(--g-surface);
+  border: 1px solid var(--g-border);
+}
+
+.tm-evidence-thumb {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--g-radius-sm);
+  background: var(--g-blue-bg);
+  border: 1px solid #c5d6f9;
+}
+.tm-evidence-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.tm-evidence-chip {
+  position: absolute; left: 8px; top: 8px;
+  padding: 2px 8px; border-radius: 50px;
+  color: var(--g-text); background: rgba(255,255,255,.9);
+  border: 1px solid var(--g-border);
+  font-size: 10px; font-weight: 700;
+}
+
+.tm-evidence-controls { display: grid; grid-template-columns: 1fr 70px; gap: 8px; }
+.tm-evidence-control select,
+.tm-evidence-control input[type="number"],
+.tm-evidence-caption {
+  width: 100%;
+  min-height: 38px;
+  border-radius: var(--g-radius-sm);
+  border: 1px solid var(--g-border);
+  background: var(--g-surface);
+  color: var(--g-text);
+  padding: 0 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  outline: none;
+}
+
+.tm-evidence-flags { display: flex; gap: 8px; flex-wrap: wrap; }
+.tm-evidence-check {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 50px;
+  background: #f1f3f4;
+  border: 1px solid var(--g-border);
+  color: var(--g-text-sub) !important;
+  font-size: 11px !important;
+}
+.tm-evidence-check input { width: 15px; height: 15px; accent-color: var(--g-primary); }
+
+.tm-evidence-empty {
+  display: grid;
+  place-items: center;
+  min-height: 150px;
+  padding: 20px;
+  border-radius: var(--g-radius-md);
+  color: var(--g-text-sub);
+  background: #f8f9fa;
+  border: 1.5px dashed var(--g-border);
+  font-size: 13px; font-weight: 500; text-align: center;
+}
+
+.tm-evidence-upload {
+  display: grid; gap: 10px; margin-bottom: 14px;
+  padding: 14px; border-radius: var(--g-radius-md);
+  background: var(--g-surface); border: 1px solid var(--g-border);
+}
+.tm-evidence-upload-icon {
+  width: 42px; height: 42px; display: grid; place-items: center;
+  border-radius: var(--g-radius-sm); color: var(--g-primary);
+  background: var(--g-blue-bg); border: 1px solid #c5d6f9;
+}
+.tm-evidence-upload-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tm-evidence-file,
+.tm-evidence-upload-fields input {
+  width: 100%; min-height: 40px; border-radius: var(--g-radius-sm);
+  border: 1px solid var(--g-border); background: #f8f9fa;
+  color: var(--g-text); padding: 8px 10px; font-size: 12.5px;
+}
+.tm-table-scroll {
+  overflow-x: auto;
+  padding: 0;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid rgba(82,112,145,.16);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
+}
+.tm-table-grid {
+  min-width: 740px;
+  display: grid;
+  gap: 0;
+  overflow: hidden;
+  border-radius: 15px;
+  background: #ffffff;
+}
+.tm-table-row {
+  display: grid;
+  gap: 0;
+  align-items: stretch;
+  min-height: 42px;
+}
+.tm-table-row.is-head span {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 0;
+  color: #31425a;
+  background: linear-gradient(180deg, #edf4ff 0%, #e5eefc 100%);
+  border: 0;
+  border-right: 1px solid rgba(149,171,199,.42);
+  border-bottom: 1px solid rgba(149,171,199,.48);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.tm-table-row.is-head span:last-child {
+  border-right: 0;
+}
+.tm-table-row input {
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 0;
+  border: 0;
+  border-right: 1px solid rgba(82,112,145,.16);
+  border-bottom: 1px solid rgba(82,112,145,.14);
+  background: #ffffff;
+  color: var(--g-text);
+  font-size: 12.5px;
+  font-weight: 500;
+  outline: none;
+}
+.tm-table-row:not(.is-head):nth-child(odd) input {
+  background: #fbfdff;
+}
+.tm-table-row input:focus {
+  position: relative;
+  z-index: 2;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 2px rgba(26,115,232,.48), 0 0 0 2px rgba(26,115,232,.10);
+}
+.tm-row-delete {
+  display: inline-grid;
+  place-items: center;
+  height: 42px;
+  border: 0;
+  border-bottom: 1px solid rgba(82,112,145,.14);
+  border-radius: 0;
+  color: #d93025;
+  background: #fff8f7;
+  font-size: 0;
+  font-weight: 800;
+  cursor: pointer;
+}
+.tm-table-row:not(.is-head):nth-child(odd) .tm-row-delete {
+  background: #fff4f2;
+}
+.tm-row-delete:hover {
+  color: #a50e0e;
+  background: #fce8e6;
+}
+
+.tm-row-delete::before {
+  content: "X";
+  font-size: 12px;
+  line-height: 1;
+}
+
+.tm-table-empty {
+  display: block;
+  padding: 28px 16px;
+  border-radius: var(--g-radius-md);
+  color: var(--g-text-sub);
+  background: #f8f9fa;
+  border: 1.5px dashed var(--g-border);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: center;
+  line-height: 1.6;
+}
+.tm-table-empty strong {
+  display: inline;
+  margin: 0 0.25em;
+}
+
+/* ── Evidences ────────────────────────────────────────────── */
+.tm-evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 14px;
+}
+
+.tm-evidence-card {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--g-radius-md);
+  background: var(--g-surface);
+  border: 1px solid var(--g-border);
+}
+
+.tm-evidence-thumb {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--g-radius-sm);
+  background: var(--g-blue-bg);
+  border: 1px solid #c5d6f9;
+}
+.tm-evidence-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.tm-evidence-chip {
+  position: absolute; left: 8px; top: 8px;
+  padding: 2px 8px; border-radius: 50px;
+  color: var(--g-text); background: rgba(255,255,255,.9);
+  border: 1px solid var(--g-border);
+  font-size: 10px; font-weight: 700;
+}
+
+.tm-evidence-controls { display: grid; grid-template-columns: 1fr 70px; gap: 8px; }
+.tm-evidence-control select,
+.tm-evidence-control input[type="number"],
+.tm-evidence-caption {
+  width: 100%;
+  min-height: 38px;
+  border-radius: var(--g-radius-sm);
+  border: 1px solid var(--g-border);
+  background: var(--g-surface);
+  color: var(--g-text);
+  padding: 0 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  outline: none;
+}
+
+.tm-evidence-flags { display: flex; gap: 8px; flex-wrap: wrap; }
+.tm-evidence-check {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 50px;
+  background: #f1f3f4;
+  border: 1px solid var(--g-border);
+  color: var(--g-text-sub) !important;
+  font-size: 11px !important;
+}
+.tm-evidence-check input { width: 15px; height: 15px; accent-color: var(--g-primary); }
+
+.tm-evidence-empty {
+  display: grid;
+  place-items: center;
+  min-height: 150px;
+  padding: 20px;
+  border-radius: var(--g-radius-md);
+  color: var(--g-text-sub);
+  background: #f8f9fa;
+  border: 1.5px dashed var(--g-border);
+  font-size: 13px; font-weight: 500; text-align: center;
+}
+
+.tm-evidence-upload {
+  display: grid; gap: 10px; margin-bottom: 14px;
+  padding: 14px; border-radius: var(--g-radius-md);
+  background: var(--g-surface); border: 1px solid var(--g-border);
+}
+.tm-evidence-upload-icon {
+  width: 42px; height: 42px; display: grid; place-items: center;
+  border-radius: var(--g-radius-sm); color: var(--g-primary);
+  background: var(--g-blue-bg); border: 1px solid #c5d6f9;
+}
+.tm-evidence-upload-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tm-evidence-file,
+.tm-evidence-upload-fields input {
+  width: 100%; min-height: 40px; border-radius: var(--g-radius-sm);
+  border: 1px solid var(--g-border); background: #f8f9fa;
+  color: var(--g-text); padding: 8px 10px; font-size: 12.5px;
+}
+
+/* ── Live Document Preview Frame ─────────────────────────── */
+.tm-preview-panel {
+  padding: 0 !important;
+  overflow: hidden;
+  border-top: 4px solid #102033 !important;
+}
+
+.tm-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(16,32,51,.09);
+  background: linear-gradient(180deg, #ffffff, #f8fbff);
+}
+
+.tm-preview-head h2 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #102033;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+.tm-preview-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  color: #2368d8;
+  background: #edf7ff;
+  border: 1px solid rgba(35,104,216,.15);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.tm-preview-frame {
+  max-height: 640px;
+  overflow: auto;
+  padding: 14px;
+  background: #dce5ef;
+  /* No rgba opacity to avoid sub-pixel bleed onto page content */
+}
+
+.tm-preview-page {
+  width: 100%;
+  min-height: 560px;
+  padding: 34px 28px;
+  margin: 0 auto;
+  background: #ffffff;
+  color: #111827;
+  border: 1px solid rgba(16,32,51,.10);
+  box-shadow: 0 6px 24px rgba(16,32,51,.18);
+  font-family: Arial, sans-serif;
+  /* Force crisp pixel-level text rendering */
+  -webkit-font-smoothing: subpixel-antialiased;
+  -moz-osx-font-smoothing: auto;
+  text-rendering: geometricPrecision;
+}
+
+.tm-preview-cover {
+  min-height: 310px;
+  display: grid;
+  align-content: center;
+  text-align: center;
+  border-bottom: 1px solid #d8dee6;
+  margin-bottom: 24px;
+  padding-bottom: 24px;
+}
+
+.tm-preview-doc-title {
+  margin: 0 0 14px;
+  color: #000;
+  font-size: 24px;
+  line-height: 1.05;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.tm-preview-client {
+  margin: 0;
+  color: #000;
+  font-size: 20px;
+  line-height: 1.12;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.tm-preview-project {
+  margin: 8px 0 16px;
+  color: #111827;
+  font-size: 15px;
+  line-height: 1.2;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.tm-preview-meta {
+  color: #5c6672;
+  font-size: 11px;
+  line-height: 1.45;
+  font-weight: 500;
+}
+
+.tm-preview-index { margin-bottom: 22px; }
+
+.tm-preview-index h3,
+.tm-preview-section h3 {
+  margin: 0 0 10px;
+  color: #000;
+  font-size: 14px;
+  line-height: 1.2;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.tm-preview-index ol {
+  margin: 0;
+  padding-left: 22px;
+  color: #111827;
+  font-size: 11px;
+  line-height: 1.65;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.tm-preview-section { margin-top: 18px; }
+
+.tm-preview-section p {
+  margin: 0 0 9px;
+  color: #1e293b;
+  font-size: 11.5px;
+  line-height: 1.5;
+  text-align: justify;
+}
+
+.tm-preview-note {
+  padding: 8px 10px;
+  border-left: 3px solid #1a73e8;
+  background: #f6f9ff;
+  color: #27364a !important;
+}
+
+.tm-preview-section ul {
+}
+
+.tm-preview-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 10px 0 16px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+}
+
+.tm-preview-table {
+  width: 100%;
+  min-width: 480px;
+  border-collapse: collapse;
+  font-size: 10px;
+  line-height: 1.35;
+  margin: 0;
+  table-layout: auto;
+}
+
+.tm-preview-table caption {
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: left;
+  background: #1f1f1f;
+  color: #ffffff;
+  letter-spacing: .02em;
+}
+
+.tm-preview-table th,
+.tm-preview-table td {
+  border: 1px solid #8a8a8a;
+  padding: 6px 8px;
+  color: #111827;
+  vertical-align: middle;
+  word-break: normal;
+  overflow-wrap: normal;
+  text-align: left;
+}
+
+.tm-preview-table th {
+  color: #fff;
+  background: #3b3b3b;
+  text-transform: uppercase;
+  font-weight: 800;
+  font-size: 9.5px;
+  letter-spacing: .03em;
+  white-space: nowrap;
+}
+
+.tm-preview-table td {
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.tm-preview-table td:last-child {
+  white-space: normal;
+  min-width: 90px;
+}
+
+.tm-preview-table tbody tr:nth-child(odd) td {
+  background: #f2f2f2;
+}
+
+.tm-preview-foot {
+  margin-top: 20px;
+  padding-top: 8px;
+  border-top: 1px solid #d8dee6;
+  color: #667085;
+  font-size: 8.5px;
+  text-align: center;
+}
+
+.tm-preview-images {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0 14px;
+}
+
+.tm-preview-image { display: grid; gap: 4px; }
+
+.tm-preview-image img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1px solid #aeb8c3;
+}
+
+.tm-preview-image span {
+  color: #26313d;
+  font-size: 8px;
+  line-height: 1.25;
+  font-weight: 700;
+  text-align: center;
+}
+
+
+
+/* ── Responsive ─────────────────────────────────────────── */
+@media (max-width: 1180px) {
+  .tm-layout { grid-template-columns: minmax(0, 1fr) 360px !important; }
+  .tm-command-bar { grid-template-columns: 1fr; }
+  .tm-command-actions { justify-content: flex-start; }
+  .tm-smart-panel { grid-template-columns: 1fr; }
+  .tm-block-toolbar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tm-table-builder-head { grid-template-columns: 1fr; }
+  .tm-table-builder-actions {
+    justify-self: stretch;
+    width: 100%;
+  }
+}
+
+@media (max-width: 920px) {
+  .tm-layout { grid-template-columns: 1fr !important; }
+  .tm-command-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tm-side { position: static; }
+  .tm-smart-actions { grid-template-columns: 1fr 1fr; }
+  .tm-block-head {
+    grid-template-columns: 70px minmax(0, 1fr) 42px;
+  }
+  .tm-block-head input[data-block-field="title"] {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 680px) {
+  .tm-hero-inner { padding: 18px !important; }
+  .tm-command-steps { grid-template-columns: 1fr; }
+  .tm-fields, .tm-wide-fields, .tm-service-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+  .tm-shell {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 8px 0 calc(132px + env(safe-area-inset-bottom, 0px)) !important;
+    display: grid !important;
+    gap: 12px !important;
+    overflow-x: hidden !important;
+  }
+
+  .tm-back {
+    width: fit-content !important;
+    min-height: 38px !important;
+    margin: 0 0 2px !important;
+    padding: 0 12px !important;
+    border-radius: 14px !important;
+    font-size: 12px !important;
+  }
+
+  .tm-smart-panel {
+    margin: 0 !important;
+    padding: 14px !important;
+    border-radius: 22px !important;
+    gap: 14px !important;
+  }
+
+  .tm-smart-copy {
+    grid-template-columns: 38px minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  .tm-smart-icon {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 12px !important;
+  }
+
+  .tm-smart-title {
+    font-size: 15px !important;
+  }
+
+  .tm-smart-text {
+    font-size: 11.5px !important;
+    line-height: 1.42 !important;
+  }
+
+  .tm-smart-actions {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+
+  .tm-smart-action {
+    min-height: 54px !important;
+    padding: 9px 10px !important;
+    border-radius: 16px !important;
+  }
+
+  .tm-table-builder-head,
+  .tm-block-head {
+    grid-template-columns: 1fr !important;
+  }
+
+  .tm-table-builder-subtitle {
+    display: grid !important;
+    gap: 6px !important;
+  }
+
+  .tm-table-builder-subtitle > span:last-child {
+    min-width: 0 !important;
+  }
+
+  .tm-table-builder-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  .tm-table-builder-actions button {
+    min-height: 36px !important;
+    padding: 0 7px !important;
+    font-size: 10.5px !important;
+  }
+
+  .tm-block-toolbar button {
+    justify-content: flex-start !important;
+  }
+
+  .tm-block-head button {
+    width: 100% !important;
+  }
+
+  .tm-hero {
+    margin: 0 !important;
+    border-radius: 24px !important;
+    background:
+      radial-gradient(circle at 92% 10%, rgba(255,255,255,.24), transparent 30%),
+      linear-gradient(145deg, #17466f 0%, #1f70ad 58%, #249ad5 100%) !important;
+    border: 1px solid rgba(255,255,255,.18) !important;
+    box-shadow: 0 18px 36px rgba(16,32,51,.16) !important;
+  }
+
+  .tm-hero::before {
+    display: none !important;
+  }
+
+  .tm-hero-inner {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+    padding: 16px !important;
+  }
+
+  .tm-kicker {
+    min-height: 28px !important;
+    padding: 0 10px !important;
+    color: #e7f4ff !important;
+    background: rgba(255,255,255,.16) !important;
+    border: 1px solid rgba(255,255,255,.22) !important;
+    font-size: 10px !important;
+  }
+
+  .tm-title {
+    margin: 10px 0 6px !important;
+    color: #ffffff !important;
+    font-size: 29px !important;
+    line-height: 1 !important;
+    font-weight: 950 !important;
+    letter-spacing: 0 !important;
+  }
+
+  .tm-subtitle {
+    color: rgba(255,255,255,.80) !important;
+    font-size: 12.5px !important;
+    line-height: 1.38 !important;
+  }
+
+  .tm-client-card {
+    width: 100% !important;
+    padding: 13px !important;
+    border-radius: 20px !important;
+    background: rgba(255,255,255,.16) !important;
+    border: 1px solid rgba(255,255,255,.24) !important;
+    color: #ffffff !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.14) !important;
+  }
+
+  .tm-client-card small,
+  .tm-client-card strong,
+  .tm-client-meta {
+    color: #ffffff !important;
+  }
+
+  .tm-client-meta {
+    border-top-color: rgba(255,255,255,.20) !important;
+    opacity: .82 !important;
+  }
+
+  .tm-command-steps {
+    display: flex !important;
+    overflow-x: auto !important;
+    gap: 8px !important;
+    padding-bottom: 2px !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tm-command-step {
+    flex: 0 0 auto !important;
+    min-width: 148px !important;
+  }
+
+  .tm-command-bar {
+    position: sticky !important;
+    top: 66px !important;
+    z-index: 20 !important;
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+    margin: 0 !important;
+    padding: 10px !important;
+    border-radius: 22px !important;
+    background: rgba(255,255,255,.95) !important;
+    border: 1px solid rgba(82,112,145,.14) !important;
+    box-shadow: 0 10px 24px rgba(16,32,51,.09) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+  }
+
+  .tm-command-steps {
+    display: flex !important;
+    gap: 8px !important;
+    overflow-x: auto !important;
+    padding-bottom: 2px !important;
+    scroll-snap-type: x mandatory !important;
+  }
+
+  .tm-command-step {
+    min-width: 132px !important;
+    min-height: 48px !important;
+    padding: 8px 10px !important;
+    scroll-snap-align: start !important;
+  }
+
+  .tm-command-step span {
+    width: 26px !important;
+    height: 26px !important;
+    border-radius: 9px !important;
+  }
+
+  .tm-command-step strong {
+    font-size: 11.5px !important;
+  }
+
+  .tm-command-step small {
+    display: none !important;
+  }
+
+  .tm-command-actions {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+  }
+
+  .tm-command-actions .btn {
+    min-width: 0 !important;
+    min-height: 42px !important;
+    padding: 0 10px !important;
+    border-radius: 15px !important;
+    font-size: 11.5px !important;
+    white-space: normal !important;
+  }
+
+  .tm-layout {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .tm-layout main {
+    min-width: 0 !important;
+    display: grid !important;
+    gap: 12px !important;
+  }
+
+  .tm-section,
+  .tm-panel {
+    border-radius: 22px !important;
+    border: 1px solid rgba(82,112,145,.14) !important;
+    box-shadow: 0 10px 24px rgba(16,32,51,.065) !important;
+  }
+
+  .tm-section {
+    margin-bottom: 0 !important;
+  }
+
+  .tm-section-head {
+    align-items: flex-start !important;
+    padding: 14px !important;
+    gap: 10px !important;
+  }
+
+  .tm-section-label {
+    align-items: flex-start !important;
+    gap: 10px !important;
+  }
+
+  .tm-section-index {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 14px !important;
+  }
+
+  .tm-section-title {
+    font-size: 17px !important;
+    line-height: 1.1 !important;
+  }
+
+  .tm-section-copy {
+    margin-top: 4px !important;
+    font-size: 12px !important;
+    line-height: 1.3 !important;
+  }
+
+  .tm-section-icon {
+    display: none !important;
+  }
+
+  .tm-note {
+    margin-bottom: 12px !important;
+    padding: 11px 12px !important;
+    border-radius: 16px !important;
+    font-size: 12px !important;
+  }
+
+  .tm-fields,
+  .tm-wide-fields,
+  .tm-service-grid,
+  .tm-evidence-upload-fields,
+  .tm-evidence-controls {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  .tm-field,
+  .tm-field.full,
+  .tm-field.span-2 {
+    grid-column: auto !important;
+    min-width: 0 !important;
+  }
+
+  .tm-field label {
+    align-items: flex-start !important;
+    font-size: 10.5px !important;
+    line-height: 1.2 !important;
+  }
+
+  .tm-input {
+    min-height: 46px !important;
+    border-radius: 15px !important;
+    font-size: 14px !important;
+  }
+
+  .tm-textarea {
+    min-height: 116px !important;
+    border-radius: 15px !important;
+    font-size: 14px !important;
+  }
+
+  .tm-major-textarea {
+    min-height: 150px !important;
+  }
+
+  .tm-compact-textarea {
+    min-height: 108px !important;
+  }
+
+  .tm-service {
+    min-height: 48px !important;
+    padding: 10px 12px !important;
+    border-radius: 16px !important;
+    font-size: 12.5px !important;
+  }
+
+  .tm-block-builder,
+  .tm-table-builder,
+  .tm-evidence-upload {
+    padding: 12px !important;
+    border-radius: 18px !important;
+  }
+
+  .tm-block-toolbar,
+  .tm-table-builder-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .tm-block-toolbar button,
+  .tm-table-builder-actions button {
+    width: 100% !important;
+    min-height: 38px !important;
+    padding: 0 8px !important;
+    border-radius: 14px !important;
+    font-size: 11px !important;
+  }
+
+  .tm-block-card,
+  .tm-evidence-card {
+    border-radius: 18px !important;
+  }
+
+  .tm-block-head {
+    gap: 8px !important;
+  }
+
+  .tm-block-head input,
+  .tm-block-head select,
+  .tm-block-extra input,
+  .tm-block-extra select,
+  .tm-block-extra textarea {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .tm-table-scroll {
+    margin-left: -2px !important;
+    margin-right: -2px !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  .tm-table-grid {
+    min-width: 680px !important;
+  }
+
+  .tm-evidence-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .tm-evidence-thumb {
+    border-radius: 16px !important;
+  }
+
+  .tm-evidence-flags {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+
+  .tm-evidence-check {
+    min-height: 38px !important;
+    justify-content: flex-start !important;
+    border-radius: 14px !important;
+  }
+
+  .tm-side {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    position: static !important;
+  }
+
+  .tm-preview-panel {
+    order: -1 !important;
+    border-top-width: 0 !important;
+  }
+
+  .tm-layout main {
+    min-width: 0 !important;
+    display: grid !important;
+    gap: 12px !important;
+  }
+
+  .tm-section,
+  .tm-panel {
+    border-radius: 22px !important;
+    border: 1px solid rgba(82,112,145,.14) !important;
+    box-shadow: 0 10px 24px rgba(16,32,51,.065) !important;
+  }
+
+  .tm-section {
+    margin-bottom: 0 !important;
+  }
+
+  .tm-section-head {
+    align-items: flex-start !important;
+    padding: 14px !important;
+    gap: 10px !important;
+  }
+
+  .tm-section-label {
+    align-items: flex-start !important;
+    gap: 10px !important;
+  }
+
+  .tm-section-index {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 14px !important;
+  }
+
+  .tm-section-title {
+    font-size: 17px !important;
+    line-height: 1.1 !important;
+  }
+
+  .tm-section-copy {
+    margin-top: 4px !important;
+    font-size: 12px !important;
+    line-height: 1.3 !important;
+  }
+
+  .tm-section-icon {
+    display: none !important;
+  }
+
+  .tm-note {
+    margin-bottom: 12px !important;
+    padding: 11px 12px !important;
+    border-radius: 16px !important;
+    font-size: 12px !important;
+  }
+
+  .tm-fields,
+  .tm-wide-fields,
+  .tm-service-grid,
+  .tm-evidence-upload-fields,
+  .tm-evidence-controls {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  .tm-field,
+  .tm-field.full,
+  .tm-field.span-2 {
+    grid-column: auto !important;
+    min-width: 0 !important;
+  }
+
+  .tm-field label {
+    align-items: flex-start !important;
+    font-size: 10.5px !important;
+    line-height: 1.2 !important;
+  }
+
+  .tm-input {
+    min-height: 46px !important;
+    border-radius: 15px !important;
+    font-size: 14px !important;
+  }
+
+  .tm-textarea {
+    min-height: 116px !important;
+    border-radius: 15px !important;
+    font-size: 14px !important;
+  }
+
+  .tm-major-textarea {
+    min-height: 150px !important;
+  }
+
+  .tm-compact-textarea {
+    min-height: 108px !important;
+  }
+
+  .tm-service {
+    min-height: 48px !important;
+    padding: 10px 12px !important;
+    border-radius: 16px !important;
+    font-size: 12.5px !important;
+  }
+
+  .tm-block-builder,
+  .tm-table-builder,
+  .tm-evidence-upload {
+    padding: 12px !important;
+    border-radius: 18px !important;
+  }
+
+  .tm-block-toolbar,
+  .tm-table-builder-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .tm-block-toolbar button,
+  .tm-table-builder-actions button {
+    width: 100% !important;
+    min-height: 38px !important;
+    padding: 0 8px !important;
+    border-radius: 14px !important;
+    font-size: 11px !important;
+  }
+
+  .tm-block-card,
+  .tm-evidence-card {
+    border-radius: 18px !important;
+  }
+
+  .tm-block-head {
+    gap: 8px !important;
+  }
+
+  .tm-block-head input,
+  .tm-block-head select,
+  .tm-block-extra input,
+  .tm-block-extra select,
+  .tm-block-extra textarea {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .tm-table-scroll {
+    margin-left: -2px !important;
+    margin-right: -2px !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  .tm-table-grid {
+    min-width: 680px !important;
+  }
+
+  .tm-evidence-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .tm-evidence-thumb {
+    border-radius: 16px !important;
+  }
+
+  .tm-evidence-flags {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+
+  .tm-evidence-check {
+    min-height: 38px !important;
+    justify-content: flex-start !important;
+    border-radius: 14px !important;
+  }
+
+  .tm-side {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    position: static !important;
+  }
+
+  .tm-preview-panel {
+    order: -1 !important;
+    border-top-width: 0 !important;
+  }
+
+  .tm-preview-head {
+    padding: 12px 14px !important;
+  }
+
+  .tm-preview-frame {
+    max-height: 48vh !important;
+    padding: 10px !important;
+    overflow: auto !important;
+  }
+
+  .tm-preview-page {
+    min-height: 0 !important;
+    padding: 22px 18px !important;
+    box-shadow: 0 8px 22px rgba(16,32,51,.12) !important;
+  }
+
+  .tm-preview-cover {
+    min-height: 210px !important;
+    margin-bottom: 18px !important;
+    padding-bottom: 18px !important;
+  }
+
+  .tm-preview-doc-title {
+    font-size: 20px !important;
+  }
+
+  .tm-preview-client {
+    font-size: 16px !important;
+  }
+
+  .tm-preview-images {
+    grid-template-columns: 1fr !important;
+  }
+
+  .tm-panel:not(.tm-preview-panel):not(.tm-actions) {
+    padding: 14px !important;
+  }
+
+  .tm-automation {
+    display: grid !important;
+    gap: 8px !important;
+  }
+
+  .tm-automation .btn,
+  .tm-actions .btn {
+    min-height: 44px !important;
+    border-radius: 15px !important;
+    font-size: 12.5px !important;
+  }
+
+  .tm-actions {
+    position: sticky !important;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 30 !important;
+    padding: 10px !important;
+    border-radius: 20px !important;
+    background: rgba(255,255,255,.96) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+  }
+}
+
+@media (max-width: 390px) {
+  .tm-title {
+    font-size: 26px !important;
+  }
+
+  .tm-command-actions {
+    grid-template-columns: 1fr !important;
+  }
+
+  .tm-block-toolbar,
+  .tm-table-builder-actions {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ── Collapsible Sections ────────────────────────────────── */
+.tm-section.is-collapsible {
+  overflow: hidden;
+}
+
+.tm-section.is-collapsible .tm-section-body {
+  overflow: hidden;
+  transition: max-height .32s cubic-bezier(.4,0,.2,1), opacity .25s ease;
+  max-height: 4000px;
+  opacity: 1;
+}
+.tm-section.is-collapsible.is-collapsed .tm-section-body {
+  max-height: 0;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.tm-section-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 50px;
+  border: 1.5px solid var(--g-border);
+  background: var(--g-surface);
+  color: var(--g-text-sub);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s;
+  white-space: nowrap;
+}
+.tm-section-toggle:hover {
+  background: var(--g-blue-bg);
+  border-color: #c5d6f9;
+  color: var(--g-primary);
+}
+.tm-section-toggle .tm-toggle-icon {
+  width: 14px; height: 14px;
+  flex-shrink: 0;
+  transition: transform .25s;
+}
+.is-collapsed .tm-section-toggle .tm-toggle-icon {
+  transform: rotate(-90deg);
+}
+.tm-section-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #cbd5e1;
+  flex-shrink: 0;
+  transition: background .2s;
+}
+.tm-section.has-data .tm-section-dot {
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34,197,94,.18);
+}
+/* Optional sections banner */
+.tm-optional-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 8px 0 4px;
+}
+.tm-optional-divider hr {
+  flex: 1;
+  border: none;
+  border-top: 1.5px dashed var(--g-border);
+  margin: 0;
+}
+.tm-optional-divider span {
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--g-text-muted);
+  padding: 0 4px;
+}
+.tm-optional-expand-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 12px;
+  border-radius: 50px;
+  border: 1.5px solid var(--g-border);
+  background: transparent;
+  color: var(--g-text-sub);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.tm-optional-expand-all:hover {
+  background: var(--g-blue-bg);
+  border-color: #c5d6f9;
+  color: var(--g-primary);
+}
+</style>
+<link rel="stylesheet" href="{% static 'css/memoria-tecnica-dark.css' %}?v=20261030-tm-index-minimal">
+{% endblock %}
+{% block content %}
+<div class="tm-shell">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+    {% if report.id %}
+      <a href="{% url 'reportes.edit' report.id %}" class="tm-back" style="margin-bottom:0;">
+        <i data-lucide="arrow-left" style="width:14px;height:14px;"></i> Volver al reporte #{{ report.id }}
+      </a>
+    {% else %}
+      <a href="{% url 'reportes.index' %}" class="tm-back" style="margin-bottom:0;">
+        <i data-lucide="arrow-left" style="width:14px;height:14px;"></i> Volver a memorias técnicas
+      </a>
+    {% endif %}
+    {% if available_reports|length > 1 %}
+      <div style="display:inline-flex;align-items:center;gap:8px;background:var(--g-surface,#102238);border:1px solid var(--g-border,rgba(142,197,255,.2));border-radius:50px;padding:5px 16px;box-shadow:0 2px 8px rgba(0,0,0,.15);">
+        <i data-lucide="repeat" style="width:14px;height:14px;color:#38bdf8;"></i>
+        <label for="tmReportSwitcherSelect" style="font-size:12px;font-weight:600;color:var(--g-text-sub,#94adc8);margin:0;">Cambiar reporte:</label>
+        <select id="tmReportSwitcherSelect" onchange="if(this.value) window.location.href=this.value;" style="background:transparent;border:none;color:var(--g-text,#f0f6ff);font-size:12.5px;font-weight:700;outline:none;cursor:pointer;padding:2px 4px;">
+          {% for r in available_reports %}
+            <option value="{% url 'reportes.memoria_tecnica' r.id %}" {% if r.id == report.id %}selected{% endif %} style="background:var(--surface, #ffffff);color:var(--text, #0f172a);">
+              #{{ r.id|stringformat:"05d" }} — {{ r.cliente|default:"Sin cliente"|truncatechars:35 }} ({{ r.fecha|date:"d/m/Y"|default:"Sin fecha" }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- ── Hero Banner ── -->
+  <div class="tm-hero">
+    <div class="tm-hero-inner">
+      <div>
+        <span class="tm-kicker">
+          <i data-lucide="file-text" style="width:13px;height:13px;"></i>
+          {% if report.id %}Memoria Técnica · Reporte #{{ report.id|stringformat:"05d" }}{% else %}Memoria Técnica independiente{% endif %}
+        </span>
+        <h1 class="tm-title">{{ report.cliente|default:"Cliente sin especificar" }}</h1>
+        <p class="tm-subtitle">{{ report.tipo_servicio|default:"Servicio técnico" }} &mdash; {{ report.fecha|date:"d/m/Y"|default:"Fecha pendiente" }}</p>
+      </div>
+      <div class="tm-client-card">
+        <small>Dirección</small>
+        <strong>{{ report.direccion|default:"Sin dirección" }}</strong>
+        <div class="tm-client-meta">
+          <span>{{ report.tecnicos|default:"Sin técnico asignado" }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Dynamic Modules & Index Controller ── -->
+  <div class="tm-modules-bar" id="tmModulesBar">
+    <div class="tm-modules-header">
+      <div class="tm-modules-title-wrap">
+        <span class="tm-modules-badge"><i data-lucide="layers" style="width:12px;height:12px;"></i> ESTRUCTURA</span>
+        <h3 class="tm-modules-title">Estructura del documento</h3>
+        <p class="tm-modules-desc">Selecciona las secciones que incluirá el documento final.</p>
+      </div>
+      <div class="tm-modules-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="btnToggleAllModules" title="Marcar o desmarcar todos los módulos opcionales">
+          <i data-lucide="check-check" style="width:14px;height:14px;"></i> Todos
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnAddCustomModuleBtn">
+          <i data-lucide="plus" style="width:14px;height:14px;"></i> Nuevo módulo
+        </button>
+      </div>
+    </div>
+    <div class="tm-modules-chips" id="tmModulesChips">
+      <!-- Chips generados dinámicamente -->
+    </div>
+  </div>
+
+  <!-- ── Modal Agregar Módulo Personalizado ── -->
+  <div id="tmAddModuleModal" class="tm-modal-backdrop" style="display:none;">
+    <div class="tm-modal-card">
+      <div class="tm-modal-head">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="tm-modal-icon"><i data-lucide="folder-plus"></i></div>
+          <div>
+            <h3 class="tm-modal-title">Agregar nuevo módulo</h3>
+            <p class="tm-modal-sub">Crea una sección personalizada para esta memoria técnica</p>
+          </div>
+        </div>
+        <button type="button" class="tm-modal-close" id="btnCloseAddModuleModal">&times;</button>
+      </div>
+      <div class="tm-modal-body">
+        <div class="tm-field full">
+          <label>Título del módulo <span style="color:#ef4444;">*</span></label>
+          <input type="text" id="newModuleTitle" class="tm-input" placeholder="Ej. Pruebas de Certificación, Diagrama de Red, Entregables...">
+        </div>
+        <div class="tm-field full">
+          <label>Subtítulo o alcance breve</label>
+          <input type="text" id="newModuleSubtitle" class="tm-input" placeholder="Ej. Mediciones de reflectometría OTDR y atenuación">
+        </div>
+        <div class="tm-field full">
+          <label>Tipo de contenido inicial</label>
+          <select id="newModuleType" class="tm-input">
+            <option value="paragraph">Párrafo narrativo</option>
+            <option value="bullets">Lista técnica con viñetas</option>
+            <option value="note">Nota técnica destacada</option>
+            <option value="image">Con fotografía / evidencia adjunta</option>
+            <option value="table">Con tabla técnica</option>
+          </select>
+        </div>
+      </div>
+      <div class="tm-modal-foot">
+        <button type="button" class="btn btn-outline" id="btnCancelAddModule">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmAddModule">
+          <i data-lucide="check" style="width:14px;height:14px;"></i> Agregar al índice
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Command Bar / Steps ── -->
+  <div class="tm-command-bar" id="tmCommandBar">
+    <div class="tm-command-steps" id="tmCommandSteps">
+      <a href="#portada"   class="tm-command-step"><span>01</span><strong>Portada</strong><small>Nombre del proyecto</small></a>
+      <a href="#intro"     class="tm-command-step"><span>02</span><strong>Introducción</strong><small>Contexto y objetivo</small></a>
+      <a href="#servicio"  class="tm-command-step"><span>03</span><strong>Servicio</strong><small>Categorías técnicas</small></a>
+      <a href="#solucion"  class="tm-command-step"><span>04</span><strong>Solución</strong><small>Arquitectura y red</small></a>
+      <a href="#seguridad" class="tm-command-step"><span>05</span><strong>Seguridad</strong><small>Accesos y notas</small></a>
+      <a href="#modulos"   class="tm-command-step"><span>06</span><strong>Módulos</strong><small>Bloques personalizados</small></a>
+      <a href="#tablas"    class="tm-command-step"><span>07</span><strong>Tablas</strong><small>Datos estructurados</small></a>
+      <a href="#evidencia" class="tm-command-step"><span>08</span><strong>Evidencia</strong><small>Fotos y anotaciones</small></a>
+      <a href="#cierre"    class="tm-command-step"><span>09</span><strong>Cierre</strong><small>Inventario y anexos</small></a>
+    </div>
+    <div class="tm-command-actions">
+      <button type="button" id="btnGenerateFullDraftTop" class="btn btn-primary" data-trigger-full-draft>
+        <i data-lucide="bot" style="width:15px;height:15px;"></i> Borrador rápido
+      </button>
+      <button type="submit" form="tmMemoriaForm" name="action" value="download" class="btn btn-outline">
+        <i data-lucide="file-down" style="width:15px;height:15px;"></i> Guardar y Word
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Smart Panel ── -->
+  <div class="tm-smart-panel">
+    <div class="tm-smart-copy">
+      <div class="tm-smart-icon"><i data-lucide="wand-sparkles"></i></div>
+      <div>
+        <p class="tm-smart-kicker">Asistente de documentación</p>
+        <h2 class="tm-smart-title">Genera tu memoria técnica desde el reporte</h2>
+        <p class="tm-smart-text">
+          Presiona <strong>Borrador completo</strong> para pre-llenar los campos con datos del reporte y plantillas técnicas según las categorías detectadas.
+        </p>
+        <div class="tm-smart-progress">
+          <div class="tm-smart-progress-top">
+            <span>Completitud del documento</span>
+            <span id="tmProgressPct">0%</span>
+          </div>
+          <div class="tm-smart-progress-bar">
+            <div class="tm-smart-progress-fill" id="tmProgressFill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="tm-smart-actions">
+      <button type="button" id="btnSmartFullDraft" class="tm-smart-action is-primary">
+        <i data-lucide="bot"></i>
+        <div><strong>Borrador completo</strong><small>Datos + plantillas + tablas</small></div>
+      </button>
+      <button type="button" id="btnSmartFillEmpty" class="tm-smart-action">
+        <i data-lucide="clipboard-plus"></i>
+        <div><strong>Solo campos vacíos</strong><small>Sin reemplazar lo escrito</small></div>
+      </button>
+      <button type="button" id="btnSmartPolish" class="tm-smart-action">
+        <i data-lucide="sparkles"></i>
+        <div><strong>Mejorar redacción</strong><small>Textos más profesionales</small></div>
+      </button>
+      <button type="button" id="btnSmartEvidence" class="tm-smart-action">
+        <i data-lucide="image"></i>
+        <div><strong>Organizar evidencia</strong><small>Incluir y ordenar fotos</small></div>
+      </button>
+      <div id="tmSmartToast" class="tm-smart-toast">
+        <i data-lucide="check-circle-2" style="width:16px;height:16px;"></i>
+        <span>Acción completada.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Main Form Layout ── -->
+  <form id="tmMemoriaForm" method="post" enctype="multipart/form-data" data-save-annotation-url="{% if report.id %}{% url 'reportes.memoria_tecnica.save_annotation' report.id %}{% else %}{% url 'reportes.memoria_tecnica.standalone_save_annotation' memory.id %}{% endif %}">
+    {% csrf_token %}
+    <div class="tm-layout tm-layout-wide">
+      <main>
+        <input type="hidden" name="active_sections" id="tmActiveSectionsInput" value="">
+        <input type="hidden" name="content_blocks_json" id="contentBlocksJson" value="">
+
+        <!-- ── 01 Portada ── -->
+        <section id="portada" class="tm-section" data-section-id="portada">
+          <div class="tm-section-head">
+            <div class="tm-section-label">
+              <span class="tm-section-index">01</span>
+              <div>
+                <h2 class="tm-section-title">Portada del documento</h2>
+                <p class="tm-section-copy">Nombre del proyecto, preparado por, revisado por.</p>
+              </div>
+            </div>
+            <div class="tm-section-icon"><i data-lucide="file-text"></i></div>
+          </div>
+          <div class="tm-section-body">
+            <div class="tm-fields">
+              <div class="tm-field full">
+                <label>Nombre del proyecto / documento
+                  <span class="tm-badge">Portada</span>
+                </label>
+                <input class="tm-input" type="text" name="project_name"
+                  value="{{ memory.project_name|default:'' }}"
+                  placeholder="Ej. Memoria Técnica – Red de Datos – {{ report.cliente|default:'Cliente' }}">
+              </div>
+              <div class="tm-field">
+                <label>Cliente</label>
+                <input class="tm-input" type="text" name="client_name" value="{{ memory.client_name|default:report.cliente|default:'' }}" placeholder="Nombre del cliente">
+              </div>
+              <div class="tm-field">
+                <label>Tipo de servicio</label>
+                <input class="tm-input" type="text" name="service_type" value="{{ memory.service_type|default:report.tipo_servicio|default:'' }}" placeholder="Servicio documentado">
+              </div>
+              <div class="tm-field full">
+                <label>Dirección</label>
+                <input class="tm-input" type="text" name="client_address" value="{{ memory.client_address|default:report.direccion|default:'' }}" placeholder="Dirección del sitio">
+              </div>
+              <div class="tm-field">
+                <label>Ciudad</label>
+                <input class="tm-input" type="text" name="client_city" value="{{ memory.client_city|default:report.ciudad|default:'' }}" placeholder="Ciudad">
+              </div>
+              <div class="tm-field">
+                <label>Fecha del servicio</label>
+                <input class="tm-input" type="date" name="service_date" value="{% if memory.service_date %}{{ memory.service_date|date:'Y-m-d' }}{% else %}{{ report.fecha|date:'Y-m-d' }}{% endif %}">
+              </div>
+              <div class="tm-field">
+                <label>Teléfono</label>
+                <input class="tm-input" type="text" name="client_phone" value="{{ memory.client_phone|default:report.cliente_telefono|default:'' }}" placeholder="Teléfono del cliente">
+              </div>
+              <div class="tm-field">
+                <label>Contacto</label>
+                <input class="tm-input" type="text" name="client_contact" value="{{ memory.client_contact|default:report.cliente_contacto|default:'' }}" placeholder="Persona de contacto">
+              </div>
+              <div class="tm-field">
+                <label>Elaboró</label>
+                <input class="tm-input" type="text" name="prepared_by"
+                  value="{{ memory.prepared_by|default:request.user.name }}"
+                  placeholder="Nombre del técnico responsable">
+              </div>
+              <div class="tm-field">
+                <label>Revisó / Autorizó</label>
+                <input class="tm-input" type="text" name="reviewed_by"
+                  value="{{ memory.reviewed_by|default:'' }}"
+                  placeholder="Nombre del supervisor o responsable del cliente">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── Optional sections divider ── -->
+        <div class="tm-optional-divider">
+          <hr>
+          <span>Secciones opcionales</span>
+          <hr>
+          <button type="button" class="tm-optional-expand-all" id="btnExpandAll">
+            <i data-lucide="chevrons-down" style="width:13px;height:13px;"></i>
+            Expandir todas
+          </button>
+        </div>
+
+        <!-- ── 02 Introducción ── -->
+        <section id="intro" class="tm-section is-collapsible{% if not memory.client_context and not memory.objective and not memory.audience and not memory.limitations %} is-collapsed{% endif %}{% if memory.client_context or memory.objective or memory.audience or memory.limitations %} has-data{% endif %}" data-section-id="intro">
+          <div class="tm-section-head" style="cursor:pointer;" onclick="tmToggleSection(this.closest('.tm-section'))">
+            <div class="tm-section-label">
+              <span class="tm-section-index">02</span>
+              <div>
+                <h2 class="tm-section-title">Introducción y contexto</h2>
+                <p class="tm-section-copy">Contexto del cliente, objetivo, audiencia y limitantes.</p>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <button type="button" class="tm-section-remove-btn" data-toggle-section="intro" title="Ocultar este módulo de la memoria">
+                <i data-lucide="eye-off" style="width:13px;height:13px;"></i> Ocultar
+              </button>
+              <span class="tm-section-dot"></span>
+              <button type="button" class="tm-section-toggle" onclick="event.stopPropagation();tmToggleSection(this.closest('.tm-section'))">
+                <svg class="tm-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                <span class="tm-toggle-label">Abrir</span>
+              </button>
+            </div>
+          </div>
+          <div class="tm-section-body">
+            <div class="tm-note">
+              <i data-lucide="info"></i>
+              <span>Esta sección establece el propósito del documento y quién lo debe consultar. Se recomienda usar el botón <strong>Borrador completo</strong> para pre-llenar con textos base.</span>
+            </div>
+            <div class="tm-fields">
+              <div class="tm-field full">
+                <label>Contexto del cliente / introducción
+                  <span class="tm-badge">Introducción</span>
+                </label>
+                <textarea class="tm-textarea tm-major-textarea" name="client_context"
+                  placeholder="Describe el contexto general del cliente, el sitio, la necesidad y el alcance del trabajo realizado.">{{ memory.client_context|default:'' }}</textarea>
+              </div>
+              <div class="tm-field full">
+                <label>Objetivo de la memoria técnica</label>
+                <textarea class="tm-textarea" name="objective"
+                  placeholder="¿Qué documenta este archivo y para qué sirve?">{{ memory.objective|default:'' }}</textarea>
+              </div>
+              <div class="tm-field">
+                <label>Audiencia destinataria</label>
+                <textarea class="tm-textarea tm-compact-textarea" name="audience"
+                  placeholder="¿Quién debe leer y usar este documento? Personal de TI, administradores, soporte...">{{ memory.audience|default:'' }}</textarea>
+              </div>
+              <div class="tm-field">
+                <label>Limitantes y alcance</label>
+                <textarea class="tm-textarea tm-compact-textarea" name="limitations"
+                  placeholder="¿Qué NO cubre este documento? Qué debe quedar claro que está fuera del alcance.">{{ memory.limitations|default:'' }}</textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── 03 Tipo de servicio ── -->
+        <section id="servicio" class="tm-section" data-section-id="servicio">
+          <div class="tm-section-head">
+            <div class="tm-section-label">
+              <span class="tm-section-index">03</span>
+              <div>
+                <h2 class="tm-section-title">Tipo de servicio</h2>
+                <p class="tm-section-copy">Selecciona las categorías técnicas para aplicar plantillas automáticas.</p>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <button type="button" class="tm-section-remove-btn" data-toggle-section="servicio" title="Ocultar este módulo de la memoria">
+                <i data-lucide="eye-off" style="width:13px;height:13px;"></i> Ocultar
+              </button>
+              <div class="tm-section-icon"><i data-lucide="tag"></i></div>
+            </div>
+          </div>
+          <div class="tm-section-body">
+            <div class="tm-note">
+              <i data-lucide="lightbulb"></i>
+              <span>Las categorías seleccionadas determinan qué plantillas de texto técnico se aplican. Puedes seleccionar varias.</span>
+            </div>
+            <div class="tm-service-grid">
+              {% for value, label in service_options %}
+              <label class="tm-service {% if value in selected_services %}is-selected{% endif %}">
+                <input type="checkbox" name="service_categories" value="{{ value }}"
+                  {% if value in selected_services %}checked{% endif %}>
+                <i data-lucide="{% if value == 'networking' %}network{% elif value == 'wireless' %}wifi{% elif value == 'cctv' %}video{% elif value == 'firewall' %}shield{% elif value == 'telefonia' %}phone{% elif value == 'cableado' %}cable{% elif value == 'energia' %}zap{% elif value == 'control_acceso' %}lock{% elif value == 'voceo' %}volume-2{% else %}wrench{% endif %}"></i>
+                {{ label }}
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+        </section>
+
+        <!-- ── 04 Solución y arquitectura ── -->
+        <section id="solucion" class="tm-section is-collapsible{% if not memory.solution_overview and not memory.architecture and not memory.physical_connectivity and not memory.technologies and not memory.network_services %} is-collapsed{% endif %}{% if memory.solution_overview or memory.architecture or memory.physical_connectivity or memory.technologies or memory.network_services %} has-data{% endif %}" data-section-id="solucion">
+          <div class="tm-section-head" style="cursor:pointer;" onclick="tmToggleSection(this.closest('.tm-section'))">
+            <div class="tm-section-label">
+              <span class="tm-section-index">04</span>
+              <div>
+                <h2 class="tm-section-title">Solución y arquitectura</h2>
+                <p class="tm-section-copy">Descripción técnica, arquitectura, conectividad y tecnologías implementadas.</p>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <button type="button" class="tm-section-remove-btn" data-toggle-section="solucion" title="Ocultar este módulo de la memoria">
+                <i data-lucide="eye-off" style="width:13px;height:13px;"></i> Ocultar
+              </button>
+              <span class="tm-section-dot"></span>
+              <button type="button" class="tm-section-toggle" onclick="event.stopPropagation();tmToggleSection(this.closest('.tm-section'))">
+                <svg class="tm-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                <span class="tm-toggle-label">Abrir</span>
+              </button>
+            </div>
+          </div>
+          <div class="tm-section-body">
+            <div class="tm-fields">
+              <div class="tm-field full">
+                <label>Resumen de la solución implementada
+                  <span class="tm-badge">Solución</span>
+                </label>
+                <textarea class="tm-textarea tm-major-textarea" name="solution_overview"
+                  placeholder="Describe en términos generales lo que se realizó: instalación, configuración, integración, entrega.">{{ memory.solution_overview|default:'' }}</textarea>
+              </div>
+              <div class="tm-field full">
+                <label>Arquitectura de la solución</label>
+                <textarea class="tm-textarea tm-major-textarea" name="architecture"
+                  placeholder="Topología general: jerarquía de equipos, zonas/segmentos, relación entre componentes, criterios de diseño.">{{ memory.architecture|default:'' }}</textarea>
+              </div>
+              <div class="tm-field">
+                <label>Conectividad física</label>
+                <textarea class="tm-textarea" name="physical_connectivity"
+                  placeholder="Medios físicos, rutas de cableado, racks, IDF/MDF, fibra/cobre, canalizaciones, etiquetado.">{{ memory.physical_connectivity|default:'' }}</textarea>
+              </div>
+              <div class="tm-field">
+                <label>Tecnologías implementadas</label>
+                <textarea class="tm-textarea" name="technologies"
+                  placeholder="VLANs, switching, routing, PoE, wireless, CCTV, firewall, telefonía IP, autenticación, monitoreo.">{{ memory.technologies|default:'' }}</textarea>
+              </div>
+              <div class="tm-field full">
+                <label>Servicios y parámetros de red</label>
+                <textarea class="tm-textarea" name="network_services"
+                  placeholder="Direccionamiento IP, VLANs, DHCP, DNS, rutas, SSIDs, puertos troncales, credenciales de administración (referencia).">{{ memory.network_services|default:'' }}</textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── 05 Seguridad y administración ── -->
+        <section id="seguridad" class="tm-section is-collapsible{% if not memory.security_notes %} is-collapsed{% endif %}{% if memory.security_notes %} has-data{% endif %}" data-section-id="seguridad">
+          <div class="tm-section-head" style="cursor:pointer;" onclick="tmToggleSection(this.closest('.tm-section'))">
+            <div class="tm-section-label">
+              <span class="tm-section-index">05</span>
+              <div>
+                <h2 class="tm-section-title">Seguridad y administración</h2>
+                <p class="tm-section-copy">Notas de acceso, controles de seguridad y recomendaciones.</p>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <button type="button" class="tm-section-remove-btn" data-toggle-section="seguridad" title="Ocultar este módulo de la memoria">
+                <i data-lucide="eye-off" style="width:13px;height:13px;"></i> Ocultar
+              </button>
+              <span class="tm-section-dot"></span>
+              <button type="button" class="tm-section-toggle" onclick="event.stopPropagation();tmToggleSection(this.closest('.tm-section'))">
+                <svg class="tm-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                <span class="tm-toggle-label">Abrir</span>
+              </button>
+            </div>
+          </div>
+          <div class="tm-section-body">
+            <div class="tm-fields">
+              <div class="tm-field full">
+                <label>Notas de seguridad y administración</label>
+                <textarea class="tm-textarea" name="security_notes"
+                  placeholder="Usuarios administrativos, responsables de resguardo de accesos, recomendaciones de seguridad, respaldos de configuración.">{{ memory.security_notes|default:'' }}</textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── Módulos y apartados personalizados ── -->
+        <section id="modulos" class="tm-section is-collapsible{% if not memory_content_blocks %} is-collapsed{% endif %}{% if memory_content_blocks %} has-data{% endif %}" data-section-id="modulos">
+          <div class="tm-section-head" style="cursor:pointer;" onclick="tmToggleSection(this.closest('.tm-section'))">
+            <div class="tm-section-label">
+              <span class="tm-section-index"><i data-lucide="layers" style="width:14px;height:14px;"></i></span>
+              <div>
+                <h2 class="tm-section-title">Módulos y apartados personalizados</h2>
+                <p class="tm-section-copy">Crea bloques de subtítulo, párrafos narrativos, listas técnicas, imágenes o tablas complementarias.</p>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="tm-section-dot"></span>
+              <button type="button" class="tm-section-toggle" onclick="event.stopPropagation();tmToggleSection(this.closest('.tm-section'))">
+                <svg class="tm-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                <span class="tm-toggle-label">Abrir</span>
+              </button>
+            </div>
+          </div>
+          <div class="tm-section-body">
+            <div class="tm-block-builder">
+              <div class="tm-block-toolbar">
+                <button type="button" data-add-block="heading"><i data-lucide="heading"></i> + Subtítulo</button>
+                <button type="button" data-add-block="paragraph"><i data-lucide="pilcrow"></i> + Párrafo</button>
+                <button type="button" data-add-block="bullets"><i data-lucide="list"></i> + Lista</button>
+                <button type="button" data-add-block="image"><i data-lucide="image"></i> + Imagen</button>
+                <button type="button" data-add-block="table"><i data-lucide="table"></i> + Tabla</button>
+                <button type="button" data-add-block="note"><i data-lucide="alert-circle"></i> + Nota</button>
+              </div>
+              <div class="tm-block-list" id="contentBlockList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── 06 Tablas técnicas ── -->
+        <section id="tablas" class="tm-section is-collapsible{% if not technical_tables %} is-collapsed{% endif %}{% if technical_tables %} has-data{% endif %}" data-section-id="tablas">
+          <div class="tm-section-head" style="cursor:pointer;" onclick="tmToggleSection(this.closest('.tm-section'))">
+            <div class="tm-section-label">
+              <span class="tm-section-index">06</span>
+              <div>
+                <h2 class="tm-section-title">Tablas técnicas</h2>
+                <p class="tm-section-copy">VLANs, equipos, wireless, cámaras, teléfonos, enlaces.</p>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="tm-section-dot"></span>
+              <button type="button" class="tm-section-toggle" onclick="event.stopPropagation();tmToggleSection(this.closest('.tm-section'))">
+                <svg class="tm-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                <span class="tm-toggle-label">Abrir</span>
+              </button>
+            </div>
+          </div>
+          <div class="tm-section-body">
+
+            <!-- VLAN Table -->
+            <div class="tm-table-builder" id="tbVlan">
+              <div class="tm-table-builder-head">
+                <div class="tm-table-builder-subtitle">
+                  <strong>VLANs / Segmentos IP</strong>
+                  <span class="tm-table-builder-badge">5 columnas</span>
+                </div>
+                <div class="tm-table-builder-actions">
+                  <button type="button" data-action="suggest" data-table="vlan_table"><i data-lucide="wand-sparkles"></i> Sugerir</button>
+                  <button type="button" data-action="add"    data-table="vlan_table"><i data-lucide="plus"></i> Fila</button>
+                  <button type="button" data-action="clear"  data-table="vlan_table"><i data-lucide="trash-2"></i> Limpiar</button>
+                </div>
+              </div>
+              <div class="tm-table-scroll" id="tgVlan">
+                <div class="tm-table-empty"><span>Sin filas. Presiona <strong>Sugerir</strong> o <strong>Fila</strong> para comenzar.</span></div>
+              </div>
+              <textarea name="vlan_table" class="tm-hidden-table" data-columns="VLAN | Área | Red | Prefijo | Asignación" data-table-title="VLANs / Segmentos IP" style="display:none;">{{ technical_tables.vlan_table|default:'' }}</textarea>
+            </div>
+
+            <!-- Equipment Table -->
+            <div class="tm-table-builder" id="tbEquip">
+              <div class="tm-table-builder-head">
+                <div class="tm-table-builder-subtitle">
+                  <strong>Equipos de red / Inventario</strong>
+                  <span class="tm-table-builder-badge">5 columnas</span>
+                </div>
+                <div class="tm-table-builder-actions">
+                  <button type="button" data-action="suggest" data-table="equipment_table"><i data-lucide="wand-sparkles"></i> Sugerir</button>
+                  <button type="button" data-action="add"    data-table="equipment_table"><i data-lucide="plus"></i> Fila</button>
+                  <button type="button" data-action="clear"  data-table="equipment_table"><i data-lucide="trash-2"></i> Limpiar</button>
+                </div>
+              </div>
+              <div class="tm-table-scroll" id="tgEquip">
+                <div class="tm-table-empty"><span>Sin filas. Presiona <strong>Sugerir</strong> o <strong>Fila</strong> para comenzar.</span></div>
+              </div>
+              <textarea name="equipment_table" class="tm-hidden-table" data-columns="Equipo | Hostname | IP gestión | Usuario | Notas" data-table-title="Equipos de red / Inventario" style="display:none;">{{ technical_tables.equipment_table|default:'' }}</textarea>
+            </div>
+
+            <!-- Wireless Table -->
+            <div class="tm-table-builder" id="tbWireless">
+              <div class="tm-table-builder-head">
+                <div class="tm-table-builder-subtitle">
+                  <strong>Wireless / SSIDs</strong>
+                  <span class="tm-table-builder-badge">5 columnas</span>
+                </div>
+                <div class="tm-table-builder-actions">
+                  <button type="button" data-action="suggest" data-table="wireless_table"><i data-lucide="wand-sparkles"></i> Sugerir</button>
+                  <button type="button" data-action="add"    data-table="wireless_table"><i data-lucide="plus"></i> Fila</button>
+                  <button type="button" data-action="clear"  data-table="wireless_table"><i data-lucide="trash-2"></i> Limpiar</button>
+                </div>
+              </div>
+              <div class="tm-table-scroll" id="tgWireless">
+                <div class="tm-table-empty"><span>Sin filas. Presiona <strong>Sugerir</strong> o <strong>Fila</strong> para comenzar.</span></div>
+              </div>
+              <textarea name="wireless_table" class="tm-hidden-table" data-columns="VLAN | Red | SSID | Seguridad | Control de tráfico" data-table-title="Wireless / SSIDs" style="display:none;">{{ technical_tables.wireless_table|default:'' }}</textarea>
+            </div>
+
+            <!-- Camera Table -->
+            <div class="tm-table-builder" id="tbCamera">
+              <div class="tm-table-builder-head">
+                <div class="tm-table-builder-subtitle">
+                  <strong>Cámaras instaladas</strong>
+                  <span class="tm-table-builder-badge">6 columnas</span>
+                </div>
+                <div class="tm-table-builder-actions">
+                  <button type="button" data-action="suggest" data-table="camera_table"><i data-lucide="wand-sparkles"></i> Sugerir</button>
+                  <button type="button" data-action="add"    data-table="camera_table"><i data-lucide="plus"></i> Fila</button>
+                  <button type="button" data-action="clear"  data-table="camera_table"><i data-lucide="trash-2"></i> Limpiar</button>
+                </div>
+              </div>
+              <div class="tm-table-scroll" id="tgCamera">
+                <div class="tm-table-empty"><span>Sin filas. Presiona <strong>Sugerir</strong> o <strong>Fila</strong> para comenzar.</span></div>
+              </div>
+              <textarea name="camera_table" class="tm-hidden-table" data-columns="Cámara | IP | Usuario | Serie | Modelo | Ubicación" data-table-title="Cámaras instaladas" style="display:none;">{{ technical_tables.camera_table|default:'' }}</textarea>
+            </div>
+
+            <!-- Phone Table -->
+            <div class="tm-table-builder" id="tbPhone">
+              <div class="tm-table-builder-head">
+                <div class="tm-table-builder-subtitle">
+                  <strong>Telefonía / Extensiones</strong>
+                  <span class="tm-table-builder-badge">6 columnas</span>
+                </div>
+                <div class="tm-table-builder-actions">
+                  <button type="button" data-action="suggest" data-table="phone_table"><i data-lucide="wand-sparkles"></i> Sugerir</button>
+                  <button type="button" data-action="add"    data-table="phone_table"><i data-lucide="plus"></i> Fila</button>
+                  <button type="button" data-action="clear"  data-table="phone_table"><i data-lucide="trash-2"></i> Limpiar</button>
+                </div>
+              </div>
+              <div class="tm-table-scroll" id="tgPhone">
+                <div class="tm-table-empty"><span>Sin filas. Presiona <strong>Sugerir</strong> o <strong>Fila</strong> para comenzar.</span></div>
+              </div>
+              <textarea name="phone_table" class="tm-hidden-table" data-columns="Extensión | IP | Usuario | Serie | Modelo | Ubicación" data-table-title="Telefonía / Extensiones" style="display:none;">{{ technical_tables.phone_table|default:'' }}</textarea>
+            </div>
+
+            <!-- Links Table -->
+            <div class="tm-table-builder" id="tbLinks">
+              <div class="tm-table-builder-head">
+                <div class="tm-table-builder-subtitle">
+                  <strong>Enlaces / Puertos / Fibra</strong>
+                  <span class="tm-table-builder-badge">6 columnas</span>
+                </div>
+                <div class="tm-table-builder-actions">
+                  <button type="button" data-action="suggest" data-table="links_table"><i data-lucide="wand-sparkles"></i> Sugerir</button>
+                  <button type="button" data-action="add"    data-table="links_table"><i data-lucide="plus"></i> Fila</button>
+                  <button type="button" data-action="clear"  data-table="links_table"><i data-lucide="trash-2"></i> Limpiar</button>
+                </div>
+              </div>
+              <div class="tm-table-scroll" id="tgLinks">
+                <div class="tm-table-empty"><span>Sin filas. Presiona <strong>Sugerir</strong> o <strong>Fila</strong> para comenzar.</span></div>
+              </div>
+              <textarea name="links_table" class="tm-hidden-table" data-columns="Origen | Equipo origen | Puerto origen | Destino | Equipo destino | Puerto destino" data-table-title="Enlaces / Puertos / Fibra" style="display:none;">{{ technical_tables.links_table|default:'' }}</textarea>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ── 07 Evidencia fotográfica ── -->
+        <section id="evidencia" class="tm-section is-collapsible{% if not memory_photo_cards %} is-collapsed{% endif %}{% if memory_photo_cards %} has-data{% endif %}" data-section-id="evidencia">
+          <div class="tm-section-head" style="cursor:pointer;" onclick="tmToggleSection(this.closest('.tm-section'))">
+            <div class="tm-section-label">
+              <span class="tm-section-index">07</span>
+              <div>
+                <h2 class="tm-section-title">Evidencia fotográfica</h2>
+                <p class="tm-section-copy">Selecciona, ordena y anota las fotos del reporte para incluirlas en el Word.</p>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="tm-section-dot"></span>
+              <button type="button" class="tm-section-toggle" onclick="event.stopPropagation();tmToggleSection(this.closest('.tm-section'))">
+                <svg class="tm-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                <span class="tm-toggle-label">Abrir</span>
+              </button>
+            </div>
+          </div>
+          <div class="tm-section-body">
+
+            <!-- Upload extra images -->
+            <div class="tm-evidence-upload">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div class="tm-evidence-upload-icon"><i data-lucide="upload-cloud"></i></div>
+                <div>
+                  <strong style="font-size:13px;font-weight:700;">Agregar imágenes adicionales</strong>
+                  <p style="margin:2px 0 0;color:var(--g-text-sub);font-size:12px;">Imágenes extra que no están en el reporte base.</p>
+                </div>
+              </div>
+              <div class="tm-evidence-upload-fields">
+                <input type="file" name="memory_extra_images" class="tm-evidence-file" multiple accept="image/*">
+                <input type="text" name="memory_extra_images_caption" class="tm-input" placeholder="Descripción base de las imágenes">
+              </div>
+            </div>
+
+            {% if memory_photo_cards %}
+            <div class="tm-evidence-grid" id="tmEvidenceGrid">
+              {% for card in memory_photo_cards %}
+              <div class="tm-evidence-card" data-photo-id="{{ card.id }}">
+                <input type="hidden" name="memory_photo_id" value="{{ card.id }}">
+                <div class="tm-evidence-thumb">
+                  <img src="{{ card.url }}" alt="{{ card.description }}" id="photoImg_{{ card.id }}" loading="lazy">
+                  <span class="tm-evidence-chip {% if card.annotated_url %}annotated-chip{% endif %}" id="photoAnnotatedChip_{{ card.id }}">
+                    {% if card.annotated_url %}Anotada{% else %}Foto {{ forloop.counter }}{% endif %}
+                  </span>
+                </div>
+                <div class="tm-evidence-controls">
+                  <div class="tm-evidence-control">
+                    <select name="memory_photo_section_{{ card.id }}">
+                      {% for sec_key, sec_label in image_sections %}
+                      <option value="{{ sec_key }}" {% if card.section == sec_key %}selected{% endif %}>{{ sec_label }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div class="tm-evidence-control">
+                    <input type="number" name="memory_photo_order_{{ card.id }}" value="{{ card.order }}" min="1" max="99" placeholder="Orden">
+                  </div>
+                </div>
+                <input type="text" class="tm-evidence-caption" name="memory_photo_caption_{{ card.id }}"
+                  value="{{ card.caption }}" placeholder="Descripción / pie de foto">
+                <div class="tm-evidence-flags">
+                  <label class="tm-evidence-check">
+                    <input type="checkbox" name="memory_photo_include" value="{{ card.id }}"
+                      {% if card.include %}checked{% endif %}>
+                    Incluir en sección
+                  </label>
+                  <label class="tm-evidence-check">
+                    <input type="checkbox" name="memory_photo_include_annex" value="{{ card.id }}"
+                      {% if card.include_annex %}checked{% endif %}>
+                    Incluir en anexo
+                  </label>
+                  <button type="button" class="btn btn-sm btn-outline tm-annotate-btn"
+                    data-annotate-photo="{{ card.id }}"
+                    data-photo-id="{{ card.id }}"
+                    data-original-url="{{ card.original_url }}"
+                    data-photo-url="{{ card.original_url }}"
+                    data-current-url="{{ card.url }}"
+                    data-annotations="{{ card.annotations_json }}"
+                    data-annotated-url="{{ card.annotated_url|default:'' }}"
+                    data-save-url="{% if report.id %}{% url 'reportes.memoria_tecnica.save_annotation' report.id %}{% else %}{% url 'reportes.memoria_tecnica.standalone_save_annotation' memory.id %}{% endif %}">
+                    <i data-lucide="pen-tool" style="width:13px;"></i> Anotar
+                  </button>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+            <div class="tm-evidence-empty">
+              <div>
+                <i data-lucide="image-off" style="width:32px;height:32px;opacity:.4;"></i>
+                <p>Este reporte no tiene fotos. Puedes subir imágenes adicionales arriba.</p>
+              </div>
+            </div>
+            {% endif %}
+
+          </div>
+        </section>
+
+        <!-- ── 08 Cierre documental ── -->
+      <section id="cierre" class="tm-section is-collapsible{% if not memory.equipment_inventory and not memory.credentials_notes and not memory.annexes %} is-collapsed{% endif %}{% if memory.equipment_inventory or memory.credentials_notes or memory.annexes %} has-data{% endif %}" data-section-id="cierre">
+        <div class="tm-section-head" style="cursor:pointer;" onclick="tmToggleSection(this.closest('.tm-section'))">
+          <div class="tm-section-label">
+            <span class="tm-section-index">08</span>
+            <div>
+              <h2 class="tm-section-title">Cierre documental</h2>
+              <p class="tm-section-copy">Incluye inventario, accesos controlados y anexos.</p>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="tm-section-dot"></span>
+            <button type="button" class="tm-section-toggle" onclick="event.stopPropagation();tmToggleSection(this.closest('.tm-section'))">
+              <svg class="tm-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+              <span class="tm-toggle-label">Abrir</span>
+            </button>
+          </div>
+        </div>
+        <div class="tm-section-body">
+          <div class="tm-fields">
+            <div class="tm-field full">
+              <label>Inventario tecnico narrativo</label>
+              <textarea class="tm-textarea" name="equipment_inventory" placeholder="Resumen de equipos instalados, modelos, ubicaciones y funcion.">{{ memory.equipment_inventory|default:'' }}</textarea>
+            </div>
+            <div class="tm-field">
+              <label>Accesos y credenciales</label>
+              <textarea class="tm-textarea" name="credentials_notes" placeholder="Notas de entrega. Evita capturar contrasenas reales si no deben quedar en el documento.">{{ memory.credentials_notes|default:'' }}</textarea>
+            </div>
+            <div class="tm-field">
+              <label>Anexos</label>
+              <textarea class="tm-textarea" name="annexes" placeholder="Datasheets, planos, manuales, diagramas, links de fabricante, respaldos.">{{ memory.annexes|default:'' }}</textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="tm-side">
+      <section class="tm-panel tm-preview-panel" aria-label="Vista previa de la memoria tecnica" data-preview-expandable>
+        <div class="tm-preview-head">
+          <h2><i data-lucide="scan-eye" style="width:15px;"></i> Vista previa</h2>
+          <div class="tm-preview-actions">
+            <button type="button" class="tm-preview-expand-btn" id="tmPreviewExpandBtn" aria-expanded="false" aria-label="Ampliar vista previa del documento">
+              <i data-lucide="maximize-2" style="width:15px;"></i>
+              <span>Ampliar</span>
+            </button>
+            <span class="tm-preview-badge">Word</span>
+            <button type="button" class="tm-preview-close-btn" id="tmPreviewCloseBtn" aria-label="Cerrar vista previa ampliada">
+              <i data-lucide="x" style="width:17px;"></i>
+            </button>
+          </div>
+        </div>
+        <div class="tm-preview-frame" role="button" tabindex="0" aria-label="Abrir vista previa ampliada">
+          <article class="tm-preview-page">
+            <header class="tm-preview-cover">
+              <h2 class="tm-preview-doc-title">Memoria Técnica</h2>
+              <p class="tm-preview-client" data-preview="client">{{ report.cliente|default:"Cliente pendiente" }}</p>
+              <p class="tm-preview-project" data-preview="project">{{ memory.project_name|default:"Nombre de proyecto pendiente" }}</p>
+              <p class="tm-preview-meta">
+                Reporte #{{ report.id|stringformat:"05d" }}<br>
+                {{ report.fecha|date:"d/m/Y"|default:"Fecha pendiente" }}<br>
+                Elaboró: <span data-preview="prepared">{{ memory.prepared_by|default:request.user.name }}</span>
+              </p>
+            </header>
+
+            <section class="tm-preview-index">
+              <h3>Índice</h3>
+              <ol>
+                <li>Introducción</li>
+                <li>Objetivo</li>
+                <li>Audiencia</li>
+                <li>Limitantes</li>
+                <li>Arquitectura y configuración</li>
+                <li>Tablas técnicas</li>
+                <li>Anexos y evidencia</li>
+              </ol>
+            </section>
+
+            <section class="tm-preview-section">
+              <h3>Introducción</h3>
+              <p data-preview="client_context" class="tm-preview-empty">El contexto del cliente aparecerá aquí.</p>
+            </section>
+
+            <section class="tm-preview-section">
+              <h3>Objetivo</h3>
+              <p data-preview="objective" class="tm-preview-empty">El objetivo de la memoria aparecerá aquí.</p>
+            </section>
+
+            <section class="tm-preview-section">
+              <h3>Arquitectura de la solución</h3>
+              <p data-preview="architecture" class="tm-preview-empty">La arquitectura y decisiones técnicas aparecerán aquí.</p>
+              <p data-preview="technologies" class="tm-preview-empty">Las tecnologías implementadas aparecerán aquí.</p>
+            </section>
+
+            <section class="tm-preview-section" data-preview-tables>
+              <h3>Tablas técnicas</h3>
+              <p class="tm-preview-empty">Las tablas capturadas aparecerán aquí.</p>
+            </section>
+
+            <section class="tm-preview-section" data-preview-images>
+              <h3>Evidencia visual</h3>
+              <p class="tm-preview-empty">Las imagenes seleccionadas aparecerán aquí.</p>
+            </section>
+
+            <section class="tm-preview-section">
+              <h3>Cierre documental</h3>
+              <p data-preview="annexes" class="tm-preview-empty">Los anexos y consideraciones finales aparecerán aquí.</p>
+            </section>
+
+            <footer class="tm-preview-foot">
+              GDS | Documento técnico generado desde el sistema
+            </footer>
+          </article>
+        </div>
+      </section>
+
+      <section class="tm-panel">
+        <h2 class="tm-side-title"><i data-lucide="clipboard-list" style="width:15px;"></i> Reporte base</h2>
+        <div class="tm-summary">
+          <div class="tm-summary-item"><small>Cliente</small><strong>{{ report.cliente|default:"Sin cliente" }}</strong></div>
+          <div class="tm-summary-item"><small>Direccion</small><strong>{{ report.direccion|default:"Sin direccion" }}</strong></div>
+          <div class="tm-summary-item"><small>Servicio</small><strong>{{ report.tipo_servicio|default:"Sin tipo" }}</strong></div>
+          <div class="tm-summary-item"><small>Tecnicos</small><strong>{{ report.tecnicos|default:"Sin tecnicos" }}</strong></div>
+          <div class="tm-summary-item"><small>Fecha</small><strong>{{ report.fecha|date:"d/m/Y"|default:"Sin fecha" }}</strong></div>
+        </div>
+      </section>
+
+      <section class="tm-panel">
+        <h2 class="tm-side-title"><i data-lucide="activity" style="width:15px;"></i> Estado</h2>
+        <div class="tm-status">
+          <div class="tm-status-card">
+            <i data-lucide="file-check-2"></i>
+            <div>
+              <strong>Documento editable</strong>
+              <span>Guarda avances antes de generar Word.</span>
+            </div>
+          </div>
+          <div class="tm-status-card">
+            <i data-lucide="shield-check"></i>
+            <div>
+              <strong>Uso recomendado</strong>
+              <span>Servicios grandes con red, CCTV, equipos o configuracion.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tm-panel tm-automation">
+        <h2 class="tm-side-title"><i data-lucide="wand-sparkles" style="width:15px;"></i> Automatizar</h2>
+        <p class="tm-mini-note">
+          Genera una base desde el reporte y aplica textos tecnicos segun las areas seleccionadas.
+        </p>
+        <button type="button" id="btnGenerateFullDraft" class="btn btn-primary">
+          <i data-lucide="bot" style="width:16px;"></i>
+          Generar borrador completo
+        </button>
+        <button type="button" id="btnAutofillReport" class="btn btn-outline">
+          <i data-lucide="clipboard-plus" style="width:16px;"></i>
+          Solo datos del reporte
+        </button>
+        <button type="button" id="btnApplyServiceTemplates" class="btn btn-outline">
+          <i data-lucide="sparkles" style="width:16px;"></i>
+          Solo plantillas tecnicas
+        </button>
+        <button type="button" id="btnApplyTableSuggestions" class="btn btn-outline">
+          <i data-lucide="table-properties" style="width:16px;"></i>
+          Autocompletar tablas
+        </button>
+      </section>
+
+      <section class="tm-panel tm-actions">
+        <button type="submit" name="action" value="save" class="btn btn-outline">
+          <i data-lucide="save" style="width:16px;"></i>
+          Guardar ficha
+        </button>
+        <button type="submit" name="action" value="download" class="btn btn-primary">
+          <i data-lucide="file-down" style="width:16px;"></i>
+          Guardar y generar Word
+        </button>
+        <a href="{% if report.id %}{% url 'reportes.memoria_tecnica.download' report.id %}{% else %}{% url 'reportes.memoria_tecnica.standalone.download' memory.id %}{% endif %}" class="btn btn-outline">
+          <i data-lucide="download" style="width:16px;"></i>
+          Descargar ultima version
+        </a>
+      </section>
+    </aside>
+  </form>
+</div>
+
+{{ autofill_defaults|json_script:"tm-autofill-defaults" }}
+{{ service_templates|json_script:"tm-service-templates" }}
+{{ suggested_categories|json_script:"tm-suggested-categories" }}
+{{ table_suggestions|json_script:"tm-table-suggestions" }}
+{{ memory_content_blocks|json_script:"tm-content-blocks" }}
+{{ section_catalog|json_script:"tm-section-catalog" }}
+{{ active_sections|json_script:"tm-active-sections" }}
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   DYNAMIC MODULES / INDEX CONTROLLER
+   ══════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+
+  /* ── Bootstrap data from Django ─────────────────────── */
+  const CATALOG = JSON.parse(document.getElementById('tm-section-catalog')?.textContent || '[]');
+  let activeSections = JSON.parse(document.getElementById('tm-active-sections')?.textContent || '[]');
+
+  /* Custom modules (not in CATALOG) added client-side this session */
+  let customModules = [];
+
+  /* ── DOM refs ─────────────────────────────────────────── */
+  const chipsContainer = document.getElementById('tmModulesChips');
+  const sectionsInput  = document.getElementById('tmActiveSectionsInput');
+  const btnToggleAll   = document.getElementById('btnToggleAllModules');
+  const btnAddCustom   = document.getElementById('btnAddCustomModuleBtn');
+  const modal          = document.getElementById('tmAddModuleModal');
+  const btnCloseModal  = document.getElementById('btnCloseAddModuleModal');
+  const inputTitle     = document.getElementById('newModuleTitle');
+  const inputSubtitle  = document.getElementById('newModuleSubtitle');
+  const selectType     = document.getElementById('newModuleType');
+  const btnSaveModule  = document.getElementById('btnConfirmAddModule');
+  const btnCancelModal = document.getElementById('btnCancelAddModule');
+
+  /* ── Helpers ──────────────────────────────────────────── */
+  const isActive = id => activeSections.includes(id);
+
+  /* Commit current activeSections to the hidden form field (JSON string) */
+  function sync() {
+    if (sectionsInput) sectionsInput.value = JSON.stringify(activeSections);
+  }
+
+  /* Show/hide a form section based on section id */
+  function applyVisibility() {
+    /* Standard catalog sections: find matching .tm-section[data-section-id] */
+    document.querySelectorAll('.tm-section[data-section-id]').forEach(el => {
+      const id = el.getAttribute('data-section-id');
+      if (!id || id === 'portada') return; // portada is always visible
+      const show = activeSections.includes(id);
+      el.style.display = show ? '' : 'none';
+      if (show) el.classList.remove('is-collapsed');
+    });
+
+    /* Custom modules: find containers with [data-custom-id] */
+    document.querySelectorAll('[data-custom-id]').forEach(el => {
+      const id = el.getAttribute('data-custom-id');
+      el.style.display = activeSections.includes(id) ? '' : 'none';
+    });
+  }
+
+  /* Calculate sequential number for active sections (skipping portada) */
+  function sectionNumber(id) {
+    const active = activeSections.filter(s => s !== 'portada');
+    const idx = active.indexOf(id);
+    return idx >= 0 ? idx + 1 : null;
+  }
+
+  /* ── Chip renderer ──────────────────────────────────── */
+  function buildChips() {
+    if (!chipsContainer) return;
+    chipsContainer.innerHTML = '';
+
+    /* Catalog chips */
+    CATALOG.forEach(section => {
+      const active = isActive(section.id);
+      const num    = sectionNumber(section.id);
+      const chip   = document.createElement('div');
+      chip.className = 'tm-module-chip' + (active ? ' is-active' : '') + (section.required ? ' is-required' : '');
+      chip.setAttribute('data-chip-id', section.id);
+      chip.innerHTML = `
+        ${num != null ? `<span class="tm-chip-num">${num}</span>` : ''}
+        <span class="tm-chip-icon"><i data-lucide="${section.icon || 'file'}" style="width:14px;height:14px;"></i></span>
+        <span class="tm-chip-label">${section.name}</span>
+        ${active && !section.required
+          ? `<button type="button" class="tm-chip-del" title="Ocultar sección" data-del="${section.id}">
+               <i data-lucide="x" style="width:11px;height:11px;"></i>
+             </button>`
+          : ''}
+        ${!active
+          ? `<span class="tm-chip-plus"><i data-lucide="plus" style="width:12px;height:12px;"></i></span>`
+          : ''}
+      `;
+      if (!section.required) {
+        chip.addEventListener('click', e => {
+          if (e.target.closest('.tm-chip-del')) return;
+          toggleSection(section.id);
+        });
+      }
+      chipsContainer.appendChild(chip);
+    });
+
+    /* Custom module chips */
+    customModules.forEach(mod => {
+      const active = isActive(mod.id);
+      const num    = sectionNumber(mod.id);
+      const chip   = document.createElement('div');
+      chip.className = 'tm-module-chip tm-chip-custom' + (active ? ' is-active' : '');
+      chip.setAttribute('data-chip-id', mod.id);
+      chip.innerHTML = `
+        ${num != null ? `<span class="tm-chip-num">${num}</span>` : ''}
+        <span class="tm-chip-icon"><i data-lucide="star" style="width:14px;height:14px;"></i></span>
+        <span class="tm-chip-label">${mod.name}</span>
+        <button type="button" class="tm-chip-del" title="Eliminar módulo" data-del="${mod.id}">
+          <i data-lucide="x" style="width:11px;height:11px;"></i>
+        </button>
+      `;
+      chip.addEventListener('click', e => {
+        if (e.target.closest('.tm-chip-del')) return;
+        toggleSection(mod.id);
+      });
+      chipsContainer.appendChild(chip);
+    });
+
+    /* Delegate delete buttons */
+    chipsContainer.querySelectorAll('[data-del]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const id = btn.getAttribute('data-del');
+        activeSections = activeSections.filter(s => s !== id);
+        /* If it's a custom module, also remove from customModules */
+        customModules = customModules.filter(m => m.id !== id);
+        /* Remove injected DOM section if any */
+        const injected = document.querySelector(`[data-custom-id="${id}"]`);
+        if (injected) injected.remove();
+        refresh();
+      });
+    });
+
+    /* Re-init lucide icons inside chips */
+    if (window.lucide) window.lucide.createIcons({ attrs: { 'stroke-width': 2 } });
+  }
+
+  function refresh() {
+    sync();
+    buildChips();
+    applyVisibility();
+  }
+
+  /* ── Toggle a catalog section on/off ─────────────────── */
+  function toggleSection(id) {
+    if (activeSections.includes(id)) {
+      activeSections = activeSections.filter(s => s !== id);
+    } else {
+      activeSections.push(id);
+    }
+    refresh();
+  }
+
+  /* ── "Toggle all" button ─────────────────────────────── */
+  if (btnToggleAll) {
+    btnToggleAll.addEventListener('click', () => {
+      const optionals = CATALOG.filter(s => !s.required).map(s => s.id);
+      const allOn = optionals.every(id => activeSections.includes(id));
+      if (allOn) {
+        /* Turn off all optional ones */
+        activeSections = activeSections.filter(id => !optionals.includes(id));
+      } else {
+        /* Turn on all that are off */
+        optionals.forEach(id => { if (!activeSections.includes(id)) activeSections.push(id); });
+      }
+      refresh();
+    });
+  }
+
+  /* ── Custom module modal ─────────────────────────────── */
+  if (btnAddCustom) {
+    btnAddCustom.addEventListener('click', () => {
+      if (modal) { modal.style.display = 'flex'; if (inputTitle) inputTitle.focus(); }
+    });
+  }
+  if (btnCloseModal) {
+    btnCloseModal.addEventListener('click', () => { if (modal) modal.style.display = 'none'; });
+  }
+  if (modal) {
+    modal.addEventListener('click', e => { if (e.target === modal) modal.style.display = 'none'; });
+  }
+  if (btnSaveModule) {
+    btnSaveModule.addEventListener('click', () => {
+      const title = inputTitle?.value.trim();
+      if (!title) { inputTitle?.classList.add('is-invalid'); inputTitle?.focus(); return; }
+      inputTitle?.classList.remove('is-invalid');
+
+      const subtitle = inputSubtitle?.value.trim() || '';
+      const type     = selectType?.value || 'paragraph';
+
+      if (window.tmAddContentBlock) {
+        window.tmAddContentBlock({
+          id: 'custom_' + Date.now(),
+          type: type,
+          order: 999,
+          title: title,
+          subtitle: subtitle,
+          text: '',
+          photo_id: '',
+          table_key: '',
+        });
+      }
+
+      if (!activeSections.includes('modulos')) {
+        activeSections.push('modulos');
+      }
+
+      refresh();
+
+      const secMod = document.getElementById('modulos');
+      if (secMod) {
+        secMod.classList.remove('is-collapsed');
+        secMod.style.display = '';
+        setTimeout(() => secMod.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+      }
+
+      /* Reset form */
+      if (inputTitle)    inputTitle.value    = '';
+      if (inputSubtitle) inputSubtitle.value = '';
+      if (selectType)    selectType.value    = 'paragraph';
+      if (modal) modal.style.display = 'none';
+      if (typeof showSmartToast === 'function') {
+        showSmartToast(`Módulo "${title}" agregado al documento.`);
+      }
+    });
+  }
+
+  /* ── Inject a new custom section into the DOM ─────────── */
+  function injectCustomSection(mod) {
+    const main = document.querySelector('#tmMemoriaForm main');
+    if (!main) return;
+
+    let innerContent = '';
+    if (mod.type === 'bullets') {
+      innerContent = `<textarea name="custom_${mod.id}" rows="6" class="tm-input" placeholder="• Punto 1&#10;• Punto 2&#10;• Punto 3"></textarea>`;
+    } else if (mod.type === 'note') {
+      innerContent = `<textarea name="custom_${mod.id}" rows="4" class="tm-input" placeholder="Nota técnica destacada..."></textarea>`;
+    } else if (mod.type === 'image') {
+      innerContent = `
+        <textarea name="custom_${mod.id}" rows="3" class="tm-input" placeholder="Descripción de la imagen..." style="margin-bottom:8px;"></textarea>
+        <div class="tm-upload-zone" style="margin-top:8px;">
+          <input type="file" name="custom_img_${mod.id}" accept="image/*" class="tm-upload-input">
+          <label class="tm-upload-label"><i data-lucide="image-plus" style="width:18px;height:18px;"></i> Adjuntar imagen</label>
+        </div>`;
+    } else {
+      innerContent = `<textarea name="custom_${mod.id}" rows="6" class="tm-input" placeholder="Escribe el contenido de esta sección..."></textarea>`;
+    }
+
+    const section = document.createElement('div');
+    section.className = 'tm-section is-collapsible';
+    section.setAttribute('data-custom-id', mod.id);
+    section.innerHTML = `
+      <div class="tm-section-head" onclick="tmToggleSection(this.closest('.tm-section'))">
+        <div class="tm-section-icon"><i data-lucide="star" style="width:16px;height:16px;"></i></div>
+        <div>
+          <h2 class="tm-section-title">${mod.name}</h2>
+          ${mod.subtitle ? `<p class="tm-section-sub">${mod.subtitle}</p>` : ''}
+        </div>
+        <div class="tm-section-toggle ml-auto">
+          <span class="tm-toggle-label">Cerrar</span>
+          <i data-lucide="chevron-up" style="width:15px;height:15px;"></i>
+        </div>
+      </div>
+      <div class="tm-section-body">
+        <div class="tm-field full">
+          <label>${mod.name}</label>
+          ${innerContent}
+        </div>
+      </div>
+    `;
+
+    /* Insert before the last existing section or at end of main */
+    const lastSection = main.querySelector('.tm-section:last-of-type');
+    if (lastSection) lastSection.after(section);
+    else main.appendChild(section);
+
+    if (window.lucide) window.lucide.createIcons();
+  }
+
+  /* ── Initial render ──────────────────────────────────── */
+  refresh();
+
+  /* ── Cancel modal button ─────────────────────────────── */
+  if (btnCancelModal) {
+    btnCancelModal.addEventListener('click', () => { if (modal) modal.style.display = 'none'; });
+  }
+
+  /* ── Wire up in-section "Ocultar" quick buttons ──────── */
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-toggle-section]');
+    if (!btn) return;
+    const id = btn.getAttribute('data-toggle-section');
+    if (id && window.tmModules) window.tmModules.toggle(id);
+  });
+
+  /* ── Expose for external callers ─────────────────────── */
+  window.tmModules = { toggle: toggleSection, refresh, activeSections: () => activeSections };
+
+})();
+</script>
+
+<script id="tm-photo-options" type="application/json">
+[
+  {% for photo in memory_photo_cards %}
+    {"id":"{{ photo.id }}","label":"Foto {{ forloop.counter }} - {{ photo.description|escapejs }}","url":"{{ photo.url|escapejs }}"}{% if not forloop.last %},{% endif %}
+  {% endfor %}
+]
+</script>
+
+<script>
+  (function() {
+    const defaults = JSON.parse(document.getElementById('tm-autofill-defaults')?.textContent || '{}');
+    const serviceTemplates = JSON.parse(document.getElementById('tm-service-templates')?.textContent || '{}');
+    const suggestedCategories = JSON.parse(document.getElementById('tm-suggested-categories')?.textContent || '[]');
+    const tableSuggestions = JSON.parse(document.getElementById('tm-table-suggestions')?.textContent || '{}');
+    let contentBlocks = JSON.parse(document.getElementById('tm-content-blocks')?.textContent || '[]');
+    const photoOptions = JSON.parse(document.getElementById('tm-photo-options')?.textContent || '[]');
+    const tableOptions = [
+      ['vlan_table', 'VLANs / segmentos IP'],
+      ['equipment_table', 'Equipos de red / inventario'],
+      ['wireless_table', 'Wireless / SSIDs'],
+      ['camera_table', 'Camaras instaladas'],
+      ['phone_table', 'Telefonia / extensiones'],
+      ['links_table', 'Enlaces / puertos / fibra'],
+    ];
+    const tableRenderers = {};
+
+    const setValue = (name, value, overwrite = false) => {
+      const field = document.querySelector(`[name="${name}"]`);
+      if (!field || !value) return;
+      if (!overwrite && field.value.trim()) return;
+      field.value = value;
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      field.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+
+    const showSmartToast = (message) => {
+      const toast = document.getElementById('tmSmartToast');
+      if (!toast) return;
+      const text = toast.querySelector('span');
+      if (text) text.textContent = message;
+      toast.classList.add('is-visible');
+      if (window.lucide) window.lucide.createIcons();
+      clearTimeout(showSmartToast.timer);
+      showSmartToast.timer = setTimeout(() => toast.classList.remove('is-visible'), 2600);
+    };
+
+    const appendValue = (name, value) => {
+      const field = document.querySelector(`[name="${name}"]`);
+      if (!field || !value) return;
+      const current = field.value.trim();
+      if (current.includes(value.slice(0, 48))) return;
+      field.value = current ? `${current}\n\n${value}` : value;
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      field.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+
+    document.getElementById('btnAutofillReport')?.addEventListener('click', () => {
+      Object.entries(defaults).forEach(([name, value]) => setValue(name, value));
+      showSmartToast('Datos del reporte aplicados en campos vacios.');
+    });
+
+    const applyServiceTemplates = () => {
+      const checked = Array.from(document.querySelectorAll('[name="service_categories"]:checked')).map(input => input.value);
+      checked.forEach(category => {
+        const template = serviceTemplates[category];
+        if (!template) return;
+        Object.entries(template).forEach(([name, value]) => appendValue(name, value));
+      });
+    };
+
+    const selectCategories = (categories) => {
+      categories.forEach(category => {
+        const input = document.querySelector(`[name="service_categories"][value="${category}"]`);
+        if (input) input.checked = true;
+      });
+    };
+
+    const applyTableSuggestions = () => {
+      Object.entries(tableSuggestions).forEach(([name, value]) => {
+        const field = document.querySelector(`[name="${name}"]`);
+        if (!field || !value || field.value.trim()) return;
+        field.value = value;
+        if (tableRenderers[name]) tableRenderers[name]();
+      });
+    };
+
+    document.getElementById('btnApplyServiceTemplates')?.addEventListener('click', () => {
+      applyServiceTemplates();
+      showSmartToast('Plantillas tecnicas aplicadas segun las categorias seleccionadas.');
+    });
+
+    document.getElementById('btnGenerateFullDraft')?.addEventListener('click', () => {
+      Object.entries(defaults).forEach(([name, value]) => setValue(name, value));
+      selectCategories(suggestedCategories);
+      applyServiceTemplates();
+      applyTableSuggestions();
+      autoArrangeEvidence();
+      improveShortNarratives();
+      updateSmartProgress();
+      showSmartToast('Borrador completo generado. Revisa y ajusta detalles finos.');
+      document.querySelector('#portada')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.dispatchEvent(new CustomEvent('tmDraftApplied'));
+    });
+
+    document.querySelectorAll('[data-trigger-full-draft]').forEach(button => {
+      button.addEventListener('click', () => {
+        document.getElementById('btnGenerateFullDraft')?.click();
+      });
+    });
+
+    document.getElementById('btnSmartFullDraft')?.addEventListener('click', () => {
+      document.getElementById('btnGenerateFullDraft')?.click();
+    });
+
+    document.getElementById('btnSmartFillEmpty')?.addEventListener('click', () => {
+      Object.entries(defaults).forEach(([name, value]) => setValue(name, value));
+      selectCategories(suggestedCategories);
+      applyServiceTemplates();
+      applyTableSuggestions();
+      updateSmartProgress();
+      showSmartToast('Campos vacios completados sin reemplazar texto existente.');
+    });
+
+    document.getElementById('btnSmartPolish')?.addEventListener('click', () => {
+      improveShortNarratives();
+      updatePreview();
+      showSmartToast('Redaccion base mejorada para una lectura mas profesional.');
+    });
+
+    document.getElementById('btnSmartEvidence')?.addEventListener('click', () => {2
+      autoArrangeEvidence();
+      updateSmartProgress();
+      showSmartToast('Evidencias incluidas y ordenadas para el Word.');
+    });
+
+    document.getElementById('btnApplyTableSuggestions')?.addEventListener('click', () => {
+      applyTableSuggestions();
+      updateSmartProgress();
+      showSmartToast('Tablas tecnicas sugeridas desde el reporte base.');
+      document.querySelector('#tablas')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    const parseRows = (text, columns) => {
+      const lines = (text || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+      const rows = lines.map(line => line.split('|').map(cell => cell.trim()));
+      if (rows.length && rows[0].map(v => v.toLowerCase()).join('|') === columns.map(v => v.toLowerCase()).join('|')) {
+        rows.shift();
+      }
+      return rows.length ? rows : [columns.map(() => '')];
+    };
+
+    const serializeRows = (columns, rows) => {
+      const cleanRows = rows
+        .map(row => row.map(cell => cell.trim()))
+        .filter(row => row.some(Boolean));
+      if (!cleanRows.length) return '';
+      return [columns.join(' | '), ...cleanRows.map(row => row.join(' | '))].join('\n');
+    };
+
+    const fieldValue = (name, fallback = '') => {
+      const field = document.querySelector(`[name="${name}"]`);
+      return (field?.value || '').trim() || fallback;
+    };
+
+    const narrativeFields = [
+      'client_context', 'objective', 'audience', 'limitations', 'solution_overview',
+      'architecture', 'physical_connectivity', 'technologies', 'network_services',
+      'security_notes', 'equipment_inventory', 'credentials_notes', 'annexes'
+    ];
+
+    const sentence = (text) => {
+      const clean = String(text || '').trim();
+      if (!clean) return '';
+      return /[.!?]$/.test(clean) ? clean : `${clean}.`;
+    };
+
+    const improveShortNarratives = () => {
+      const project = fieldValue('project_name', defaults.project_name || 'el servicio documentado');
+      const client = "{{ report.cliente|default:'el cliente'|escapejs }}";
+      const service = "{{ report.tipo_servicio|default:'servicio tecnico'|escapejs }}";
+      const upgrades = {
+        client_context: `El presente documento consolida la memoria tecnica del servicio realizado para ${client}. Se documenta el contexto operativo, alcance atendido y elementos relevantes de la solucion para facilitar administracion, soporte y futuras intervenciones.`,
+        objective: `Documentar de forma clara y verificable el alcance tecnico de ${project}, incluyendo actividades ejecutadas, arquitectura, equipos, parametros principales, evidencias y consideraciones de operacion.`,
+        audience: 'Personal tecnico de GDS, responsables de TI o mantenimiento del cliente, administradores autorizados y personal de soporte que requiera consultar la solucion implementada.',
+        limitations: 'Este documento describe la solucion implementada y sus parametros principales. No sustituye manuales oficiales de fabricante, politicas internas del cliente ni procedimientos avanzados que deban administrarse por separado.',
+        solution_overview: `La solucion corresponde a ${service}. Se registran los componentes instalados o configurados, las actividades realizadas y el resultado operativo observado durante el cierre del servicio.`,
+        architecture: 'La arquitectura considera los elementos principales de conectividad, acceso, administracion y operacion del servicio. Se documentan los puntos relevantes para comprender la relacion entre equipos, usuarios, red y servicios asociados.',
+        physical_connectivity: 'La conectividad fisica contempla medios de transmision, trayectorias, puntos de conexion, racks o ubicaciones tecnicas identificadas durante el servicio. Estos elementos sirven como referencia para mantenimiento y crecimiento futuro.',
+        technologies: 'Las tecnologias implementadas se describen con enfoque operativo: protocolos, plataformas, equipos, servicios de red, videovigilancia, control de acceso o componentes adicionales segun el alcance real del proyecto.',
+        network_services: 'Los servicios y parametros tecnicos se registran para consulta posterior, incluyendo direccionamiento, segmentacion, puertos, servicios logicos, politicas o configuraciones relevantes segun aplique.',
+        security_notes: 'Se recomienda mantener el resguardo de accesos bajo responsables autorizados, documentar cambios de configuracion y conservar respaldos vigentes de los equipos administrables.',
+        equipment_inventory: 'El inventario tecnico resume equipos, modelos, ubicaciones y funciones principales involucradas en la solucion. Los datos pendientes pueden completarse durante la validacion final del documento.',
+        credentials_notes: 'Las credenciales reales deben resguardarse por canales autorizados. En esta memoria se recomienda incluir solo responsables de entrega, politica de resguardo y notas de administracion.',
+        annexes: 'Se anexan evidencias fotograficas, capturas de configuracion, diagramas, tablas tecnicas, respaldos, fichas de fabricante o referencias necesarias para complementar la documentacion.'
+      };
+
+      narrativeFields.forEach(name => {
+        const field = document.querySelector(`[name="${name}"]`);
+        if (!field) return;
+        const current = field.value.trim();
+        if (!current || current.length < 90) {
+          field.value = current ? `${sentence(current)} ${upgrades[name]}` : upgrades[name];
+          field.dispatchEvent(new Event('input', { bubbles: true }));
+          field.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      });
+    };
+
+    const autoArrangeEvidence = () => {
+      const cards = Array.from(document.querySelectorAll('[data-evidence-card]'));
+      const sectionCycle = ['intro', 'architecture', 'physical', 'technologies', 'materials', 'closure'];
+      cards.forEach((card, index) => {
+        const include = card.querySelector('[name="memory_photo_include"]');
+        const annex = card.querySelector('[name="memory_photo_include_annex"]');
+        const section = card.querySelector('select[name^="memory_photo_section_"]');
+        const order = card.querySelector('input[name^="memory_photo_order_"]');
+        const caption = card.querySelector('.tm-evidence-caption');
+        if (include) include.checked = true;
+        if (annex) annex.checked = true;
+        if (section && (!section.value || section.value === 'annex')) {
+          section.value = sectionCycle[index % sectionCycle.length];
+        }
+        if (order) order.value = index + 1;
+        if (caption && !caption.value.trim()) {
+          const base = card.querySelector('.tm-evidence-thumb img')?.alt || `Evidencia tecnica ${index + 1}`;
+          caption.value = `Ilustracion: ${base}`;
+        }
+      });
+      updatePreview();
+    };
+
+    const updateSmartProgress = () => {
+      const weightedFields = [
+        'project_name', 'client_context', 'objective', 'solution_overview',
+        'architecture', 'physical_connectivity', 'technologies', 'network_services',
+        'security_notes', 'equipment_inventory', 'annexes'
+      ];
+      let completed = 0;
+      let total = weightedFields.length + 4;
+      weightedFields.forEach(name => {
+        if (fieldValue(name).length >= 18) completed += 1;
+      });
+      if (document.querySelectorAll('[name="service_categories"]:checked').length) completed += 1;
+      if (Array.from(document.querySelectorAll('textarea[data-columns]')).some(field => field.value.trim())) completed += 1;
+      if (document.querySelectorAll('[name="memory_photo_include"]:checked').length) completed += 1;
+      if (contentBlocks.length) completed += 1;
+
+      const pct = Math.min(100, Math.round((completed / total) * 100));
+      const fill = document.getElementById('tmSmartProgressFill');
+      const text = document.getElementById('tmSmartProgressText');
+      if (fill) fill.style.width = `${pct}%`;
+      if (text) text.textContent = `${pct}%`;
+    };
+
+    const escapeHTML = (value) => String(value || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+
+    const setPreviewText = (key, value, fallback) => {
+      const node = document.querySelector(`[data-preview="${key}"]`);
+      if (!node) return;
+      const text = (value || '').trim();
+      node.textContent = text || fallback;
+      node.classList.toggle('tm-preview-empty', !text);
+    };
+
+    const renderPreviewTable = (textarea) => {
+      const columns = (textarea.dataset.columns || '').split('|').map(v => v.trim()).filter(Boolean);
+      const rows = parseRows(textarea.value, columns).filter(row => row.some(Boolean));
+      if (!columns.length || !rows.length) return '';
+      const visibleRows = rows.slice(0, 6);
+      const more = rows.length > visibleRows.length ? `<tr><td colspan="${columns.length}">+ ${rows.length - visibleRows.length} filas adicionales en el Word final</td></tr>` : '';
+      return `
+        <div class="tm-preview-table-wrap">
+          <table class="tm-preview-table">
+            <caption>${escapeHTML(textarea.dataset.tableTitle || 'Tabla técnica')}</caption>
+            <thead><tr>${columns.map(col => `<th>${escapeHTML(col)}</th>`).join('')}</tr></thead>
+            <tbody>
+              ${visibleRows.map(row => `<tr>${columns.map((_, idx) => `<td>${escapeHTML(row[idx] || '')}</td>`).join('')}</tr>`).join('')}
+              ${more}
+            </tbody>
+          </table>
+        </div>
+      `;
+    };
+
+    const blockTypeLabel = (type) => ({
+      heading: 'Subtitulo',
+      paragraph: 'Parrafo',
+      bullets: 'Lista tecnica',
+      image: 'Imagen',
+      table: 'Tabla',
+      note: 'Nota',
+    }[type] || 'Bloque');
+
+    const syncContentBlocks = () => {
+      const input = document.getElementById('contentBlocksJson');
+      if (input) input.value = JSON.stringify(contentBlocks);
+    };
+
+    window.tmAddContentBlock = (block) => {
+      block.order = block.order || (contentBlocks.length + 1);
+      contentBlocks.push(block);
+      renderContentBlocks();
+      syncContentBlocks();
+    };
+
+    const renderContentBlocks = () => {
+      const host = document.getElementById('contentBlockList');
+      if (!host) return;
+      if (!contentBlocks.length) {
+        host.innerHTML = '<div class="tm-block-empty">Agrega bloques para construir una parte personalizada de la memoria tecnica.</div>';
+        syncContentBlocks();
+        updatePreview();
+        return;
+      }
+      host.innerHTML = contentBlocks.map((block, index) => {
+        const photoSelect = `
+          <select data-block-field="photo_id" data-block-index="${index}">
+            <option value="">Seleccionar imagen</option>
+            ${photoOptions.map(photo => `<option value="${escapeHTML(photo.id)}" ${String(block.photo_id || '') === String(photo.id) ? 'selected' : ''}>${escapeHTML(photo.label)}</option>`).join('')}
+          </select>
+        `;
+        const tableSelect = `
+          <select data-block-field="table_key" data-block-index="${index}">
+            <option value="">Seleccionar tabla</option>
+            ${tableOptions.map(([key, label]) => `<option value="${key}" ${block.table_key === key ? 'selected' : ''}>${label}</option>`).join('')}
+          </select>
+        `;
+        const extra = block.type === 'image' ? photoSelect : (block.type === 'table' ? tableSelect : '');
+        return `
+          <article class="tm-block-card" data-block-type="${escapeHTML(block.type || 'paragraph')}">
+            <div class="tm-block-head">
+              <input type="number" min="1" data-block-field="order" data-block-index="${index}" value="${escapeHTML(block.order || index + 1)}" title="Orden">
+              <select data-block-field="type" data-block-index="${index}">
+                ${['heading','paragraph','bullets','image','table','note'].map(type => `<option value="${type}" ${block.type === type ? 'selected' : ''}>${blockTypeLabel(type)}</option>`).join('')}
+              </select>
+              <input type="text" data-block-field="title" data-block-index="${index}" value="${escapeHTML(block.title || '')}" placeholder="Titulo o pie de imagen">
+              <button type="button" class="tm-block-delete" data-delete-block="${index}">X</button>
+            </div>
+            ${extra ? `<div class="tm-block-extra">${extra}</div>` : ''}
+            <textarea data-block-field="text" data-block-index="${index}" placeholder="Texto del bloque. Para listas, escribe una idea por linea.">${escapeHTML(block.text || '')}</textarea>
+          </article>
+        `;
+      }).join('');
+      if (window.lucide) window.lucide.createIcons();
+      syncContentBlocks();
+      updatePreview();
+    };
+
+    const renderPreviewBlocks = () => {
+      const blocks = [...contentBlocks].sort((a, b) => Number(a.order || 999) - Number(b.order || 999));
+      if (!blocks.length) return '';
+      return `
+        <section class="tm-preview-section">
+          <h3>Desarrollo técnico</h3>
+          ${blocks.map(block => {
+            const title = escapeHTML(block.title || '');
+            const text = escapeHTML(block.text || '').replace(/\n/g, '<br>');
+            if (block.type === 'heading') {
+              const heading = title || text || 'Apartado tecnico';
+              const body = title && text && text !== title ? `<p>${text}</p>` : '';
+              return `<h3>${heading}</h3>${body}`;
+            }
+            if (block.type === 'bullets') {
+              const lines = String(block.text || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+              return `${title ? `<p><strong>${title}</strong></p>` : ''}<ul>${lines.map(x => `<li>${escapeHTML(x.replace(/^-+/, '').trim())}</li>`).join('')}</ul>`;
+            }
+            if (block.type === 'image') {
+              const photo = photoOptions.find(p => String(p.id) === String(block.photo_id));
+              return `${title ? `<p><strong>${title}</strong></p>` : ''}${text ? `<p>${text}</p>` : ''}${photo ? `<div class="tm-preview-images"><div class="tm-preview-image"><img src="${escapeHTML(photo.url)}" alt="${title || 'Imagen'}"><span>${title || photo.label}</span></div></div>` : '<p class="tm-preview-empty">Imagen pendiente de seleccionar.</p>'}`;
+            }
+            if (block.type === 'table') {
+              const textarea = document.querySelector(`[name="${block.table_key}"]`);
+              return `${title ? `<p><strong>${title}</strong></p>` : ''}${text ? `<p>${text}</p>` : ''}${textarea ? renderPreviewTable(textarea) : '<p class="tm-preview-empty">Tabla pendiente de seleccionar.</p>'}`;
+            }
+            if (block.type === 'note') {
+              return `${title ? `<p><strong>${title}</strong></p>` : ''}<p class="tm-preview-note"><strong>Nota:</strong> ${text || 'Texto pendiente.'}</p>`;
+            }
+            return `${title ? `<p><strong>${title}</strong></p>` : ''}<p>${text || 'Texto pendiente.'}</p>`;
+          }).join('')}
+        </section>
+      `;
+    };
+
+    const updatePreview = () => {
+      const reportClient = "{{ report.cliente|default:'Cliente pendiente'|escapejs }}";
+      setPreviewText('client', reportClient, 'Cliente pendiente');
+      setPreviewText('project', fieldValue('project_name'), 'Nombre de proyecto pendiente');
+      setPreviewText('prepared', fieldValue('prepared_by'), 'GDS');
+      setPreviewText('client_context', fieldValue('client_context'), 'El contexto del cliente aparecerá aquí.');
+      setPreviewText('objective', fieldValue('objective'), 'El objetivo de la memoria aparecerá aquí.');
+      setPreviewText('architecture', fieldValue('architecture'), 'La arquitectura y decisiones técnicas aparecerán aquí.');
+      setPreviewText('technologies', fieldValue('technologies'), 'Las tecnologías implementadas aparecerán aquí.');
+      setPreviewText('annexes', fieldValue('annexes'), 'Los anexos y consideraciones finales aparecerán aquí.');
+
+      const tableHost = document.querySelector('[data-preview-tables]');
+      if (tableHost) {
+        const blockPreview = renderPreviewBlocks();
+        const tables = Array.from(document.querySelectorAll('textarea[data-columns]'))
+          .map(renderPreviewTable)
+          .filter(Boolean)
+          .join('');
+        tableHost.innerHTML = `${blockPreview}<h3>Tablas técnicas</h3>${tables || '<p class="tm-preview-empty">Las tablas capturadas aparecerán aquí.</p>'}`;
+      }
+
+      const imageHost = document.querySelector('[data-preview-images]');
+      if (imageHost) {
+        const images = Array.from(document.querySelectorAll('[data-evidence-card]'))
+          .filter(card => card.querySelector('[name="memory_photo_include"]')?.checked)
+          .sort((a, b) => {
+            const av = Number(a.querySelector('input[type="number"]')?.value || 999);
+            const bv = Number(b.querySelector('input[type="number"]')?.value || 999);
+            return av - bv;
+          })
+          .slice(0, 6)
+          .map(card => {
+            const img = card.querySelector('.tm-evidence-thumb img');
+            const caption = card.querySelector('.tm-evidence-caption')?.value || img?.alt || 'Evidencia tecnica';
+            const section = card.querySelector('select')?.selectedOptions?.[0]?.textContent || 'Seccion';
+            return `
+              <div class="tm-preview-image">
+                <img src="${escapeHTML(img?.getAttribute('src') || '')}" alt="${escapeHTML(caption)}">
+                <span>${escapeHTML(section)}: ${escapeHTML(caption)}</span>
+              </div>
+            `;
+          })
+          .join('');
+        imageHost.innerHTML = `<h3>Evidencia visual</h3>${images ? `<div class="tm-preview-images">${images}</div>` : '<p class="tm-preview-empty">Las imagenes seleccionadas aparecerán aquí.</p>'}`;
+      }
+      updateSmartProgress();
+    };
+
+    const TABLE_CONFIGS = {
+      vlan_table: {
+        title: 'VLANs / Segmentos IP',
+        columns: ['VLAN', 'Área', 'Red', 'Prefijo', 'Asignación'],
+        fallback: [
+          ['10', 'Datos', '192.168.10.0', '/24', 'DHCP'],
+          ['20', 'Administración', '192.168.20.0', '/24', 'DHCP'],
+          ['50', 'CCTV', '192.168.50.0', '/24', 'Estático'],
+        ],
+      },
+      equipment_table: {
+        title: 'Equipos de red / Inventario',
+        columns: ['Equipo', 'Hostname', 'IP gestión', 'Usuario', 'Notas'],
+        fallback: [
+          ['Router', 'RTR-CORE-01', '192.168.1.1', 'admin', 'Borde de red'],
+          ['Switch', 'SW-CORE-01', '192.168.1.2', 'admin', 'Acceso / Core'],
+        ],
+      },
+      wireless_table: {
+        title: 'Wireless / SSIDs',
+        columns: ['VLAN', 'Red', 'SSID', 'Seguridad', 'Control de tráfico'],
+        fallback: [
+          ['20', '192.168.20.0', 'GDS-STAFF', 'WPA2/WPA3', '20/10 Mbps'],
+          ['30', '192.168.30.0', 'GDS-GUEST', 'WPA2/WPA3', '5/2 Mbps'],
+        ],
+      },
+      camera_table: {
+        title: 'Cámaras instaladas',
+        columns: ['Cámara', 'IP', 'Usuario', 'Serie', 'Modelo', 'Ubicación'],
+        fallback: [
+          ['Cam 1', '192.168.50.101', 'admin', 'SN-0001', 'DS-2CD', 'Acceso principal'],
+          ['Cam 2', '192.168.50.102', 'admin', 'SN-0002', 'DS-2CD', 'Estacionamiento'],
+        ],
+      },
+      phone_table: {
+        title: 'Telefonía / Extensiones',
+        columns: ['Extensión', 'IP', 'Usuario', 'Serie', 'Modelo', 'Ubicación'],
+        fallback: [
+          ['1001', '192.168.40.101', 'Recepción', 'SN-0001', 'GRP2602P', 'Recepción'],
+          ['1002', '192.168.40.102', 'Dirección', 'SN-0002', 'GRP2602P', 'Oficina'],
+        ],
+      },
+      links_table: {
+        title: 'Enlaces / Puertos / Fibra',
+        columns: ['Origen', 'Equipo origen', 'Puerto origen', 'Destino', 'Equipo destino', 'Puerto destino'],
+        fallback: [
+          ['MDF', 'Core / Router', 'Gi1/0/1', 'IDF 1', 'SW-IDF-01', 'Gi1/0/24'],
+        ],
+      },
+    };
+
+    const getSuggestedRows = (tableName) => {
+      const cfg = TABLE_CONFIGS[tableName];
+      if (!cfg) return [];
+      const raw = tableSuggestions[tableName];
+      if (raw && typeof raw === 'string' && raw.trim()) {
+        const parsed = parseRows(raw, cfg.columns).filter(row => row.some(cell => String(cell).trim() !== ''));
+        if (parsed.length) return parsed;
+      }
+      return (cfg.fallback || []).map(r => [...r]);
+    };
+
+    const renderTable = (tableName, rows) => {
+      const cfg = TABLE_CONFIGS[tableName];
+      if (!cfg) return;
+
+      const builder = document.querySelector(`.tm-table-builder [data-table="${tableName}"]`)?.closest('.tm-table-builder')
+                   || document.querySelector(`textarea[name="${tableName}"]`)?.closest('.tm-table-builder');
+      if (!builder) return;
+
+      const scrollEl = builder.querySelector('.tm-table-scroll');
+      const textarea = builder.querySelector(`textarea[name="${tableName}"]`);
+      const badge = builder.querySelector('.tm-table-builder-badge');
+      if (!scrollEl) return;
+
+      const columns = cfg.columns;
+      const gridTemplate = `${columns.map(() => 'minmax(120px, 1fr)').join(' ')} 48px`;
+
+      const displayRows = (rows || []).slice();
+
+      if (displayRows.length > 0) {
+        scrollEl.innerHTML = `
+          <div class="tm-table-grid">
+            <div class="tm-table-row is-head" style="grid-template-columns: ${gridTemplate};">
+              ${columns.map(c => `<span>${escapeHTML(c)}</span>`).join('')}
+              <span></span>
+            </div>
+            ${displayRows.map((row) => `
+              <div class="tm-table-row" style="grid-template-columns: ${gridTemplate};">
+                ${columns.map((c, cIdx) => `<input type="text" value="${escapeHTML(row[cIdx] || '')}" placeholder="${escapeHTML(c)}">`).join('')}
+                <button type="button" class="tm-row-delete" title="Eliminar fila" data-table="${tableName}">&times;</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        scrollEl.innerHTML = `<div class="tm-table-empty"><span>Sin filas. Presiona <strong>Sugerir</strong> o <strong>Fila</strong> para comenzar.</span></div>`;
+      }
+
+      if (textarea) {
+        textarea.value = serializeRows(columns, displayRows);
+      }
+      if (badge) {
+        badge.textContent = `${columns.length} columnas${displayRows.length > 0 ? ` · ${displayRows.length} fila${displayRows.length === 1 ? '' : 's'}` : ''}`;
+      }
+      updatePreview();
+    };
+
+    const syncTable = (tableName) => {
+      const cfg = TABLE_CONFIGS[tableName];
+      if (!cfg) return;
+
+      const builder = document.querySelector(`.tm-table-builder [data-table="${tableName}"]`)?.closest('.tm-table-builder')
+                   || document.querySelector(`textarea[name="${tableName}"]`)?.closest('.tm-table-builder');
+      if (!builder) return;
+
+      const scrollEl = builder.querySelector('.tm-table-scroll');
+      const textarea = builder.querySelector(`textarea[name="${tableName}"]`);
+      const badge = builder.querySelector('.tm-table-builder-badge');
+      if (!scrollEl || !textarea) return;
+
+      const columns = cfg.columns;
+      const rowEls = Array.from(scrollEl.querySelectorAll('.tm-table-row:not(.is-head)'));
+      const rows = rowEls.map(row => Array.from(row.querySelectorAll('input')).map(inp => inp.value));
+
+      textarea.value = serializeRows(columns, rows);
+
+      if (badge) {
+        badge.textContent = `${columns.length} columnas${rowEls.length > 0 ? ` · ${rowEls.length} fila${rowEls.length === 1 ? '' : 's'}` : ''}`;
+      }
+      updatePreview();
+    };
+
+    const handleTableAction = (action, tableName) => {
+      if (!action || !tableName || !TABLE_CONFIGS[tableName]) return;
+
+      const cfg = TABLE_CONFIGS[tableName];
+      const builder = document.querySelector(`.tm-table-builder [data-table="${tableName}"]`)?.closest('.tm-table-builder')
+                   || document.querySelector(`textarea[name="${tableName}"]`)?.closest('.tm-table-builder');
+      if (!builder) return;
+
+      const scrollEl = builder.querySelector('.tm-table-scroll');
+      const currentRows = Array.from(scrollEl.querySelectorAll('.tm-table-row:not(.is-head)'))
+        .map(row => Array.from(row.querySelectorAll('input')).map(inp => inp.value));
+
+      if (action === 'add') {
+        const nextRows = currentRows.slice();
+        nextRows.push(cfg.columns.map(() => ''));
+        renderTable(tableName, nextRows);
+        const rows = scrollEl.querySelectorAll('.tm-table-row:not(.is-head)');
+        const lastRowFirstInput = rows[rows.length - 1]?.querySelector('input');
+        if (lastRowFirstInput) {
+          lastRowFirstInput.focus();
+        }
+        showSmartToast(`Fila agregada a ${cfg.title}.`);
+      } else if (action === 'suggest') {
+        const suggested = getSuggestedRows(tableName);
+        const existingFiltered = currentRows.filter(r => r.some(c => String(c).trim() !== ''));
+        let combined;
+        if (!existingFiltered.length) {
+          combined = suggested;
+        } else {
+          const existingSet = new Set(existingFiltered.map(r => r.join('|').toLowerCase()));
+          const newToAdd = suggested.filter(r => !existingSet.has(r.join('|').toLowerCase()));
+          combined = existingFiltered.concat(newToAdd.length ? newToAdd : suggested);
+        }
+        renderTable(tableName, combined);
+        showSmartToast(`Filas sugeridas aplicadas en ${cfg.title}.`);
+      } else if (action === 'clear') {
+        renderTable(tableName, []);
+        showSmartToast(`Tabla ${cfg.title} limpiada.`);
+      }
+    };
+
+    // ── Expose global bridge for inline onclick fallback ──────────────────
+    window.__tmTableAction = (action, tableName) => {
+      try { handleTableAction(action, tableName); } catch(e) { console.error('[TM] table action error', e); }
+    };
+    window.__tmTableRowDelete = (btn) => {
+      try {
+        const rowEl = btn.closest('.tm-table-row');
+        const builder = btn.closest('.tm-table-builder');
+        const textarea = builder?.querySelector('textarea');
+        const tableName = btn.dataset.table || textarea?.name;
+        if (rowEl && tableName) {
+          rowEl.remove();
+          const grid = builder.querySelector('.tm-table-grid');
+          if (grid && !grid.querySelector('.tm-table-row:not(.is-head)')) {
+            builder.querySelector('.tm-table-scroll').innerHTML = `<div class="tm-table-empty"><span>Sin filas. Presiona <strong>Sugerir</strong> o <strong>Fila</strong> para comenzar.</span></div>`;
+          }
+          syncTable(tableName);
+        }
+      } catch(e) { console.error('[TM] row delete error', e); }
+    };
+
+    // ── Delegated click listener (handles any dynamically added rows too) ─
+    document.addEventListener('click', (event) => {
+      const btn = event.target.closest('button');
+      if (!btn) return;
+
+      // Delete row button
+      if (btn.classList.contains('tm-row-delete')) {
+        event.preventDefault();
+        window.__tmTableRowDelete(btn);
+        return;
+      }
+
+      // Table action buttons (Sugerir / Fila / Limpiar)
+      const action = btn.dataset.action;
+      const builderParent = btn.closest('.tm-table-builder-actions');
+      if (action && builderParent) {
+        event.preventDefault();
+        const builder = btn.closest('.tm-table-builder');
+        const tableName = btn.dataset.table || builder?.querySelector('textarea')?.name;
+        if (tableName) window.__tmTableAction(action, tableName);
+      }
+    }, true); // ← capture phase ensures we run before anything can stop propagation
+
+    document.addEventListener('input', (event) => {
+      const input = event.target;
+      if (input.tagName === 'INPUT' && input.closest('.tm-table-row')) {
+        const builder = input.closest('.tm-table-builder');
+        const textarea = builder?.querySelector('textarea');
+        if (textarea?.name) {
+          syncTable(textarea.name);
+        }
+      }
+    });
+
+    // ── Initialize all tables on load ─────────────────────────────────────
+    Object.keys(TABLE_CONFIGS).forEach(tableName => {
+      const cfg = TABLE_CONFIGS[tableName];
+      const textarea = document.querySelector(`textarea[name="${tableName}"]`);
+      if (!textarea) return;
+
+      // Set data-columns from config (canonical values)
+      textarea.dataset.columns = cfg.columns.join(' | ');
+      textarea.dataset.tableTitle = cfg.title;
+
+      // Register renderer
+      tableRenderers[tableName] = () => {
+        const parsed = parseRows(textarea.value, cfg.columns).filter(r => r && r.some(c => String(c).trim() !== ''));
+        renderTable(tableName, parsed);
+      };
+      try { tableRenderers[tableName](); } catch(e) { console.error('[TM] init table', tableName, e); }
+    });
+    document.querySelectorAll('[data-add-block]').forEach(button => {
+      button.addEventListener('click', () => {
+        const type = button.dataset.addBlock;
+        contentBlocks.push({
+          type,
+          order: contentBlocks.length + 1,
+          title: type === 'heading' ? 'Nuevo apartado tecnico' : '',
+          text: '',
+          photo_id: '',
+          table_key: '',
+        });
+        renderContentBlocks();
+      });
+    });
+    document.getElementById('contentBlockList')?.addEventListener('input', (event) => {
+      const index = Number(event.target.dataset.blockIndex);
+      const field = event.target.dataset.blockField;
+      if (!Number.isNaN(index) && field && contentBlocks[index]) {
+        contentBlocks[index][field] = field === 'order' ? Number(event.target.value || index + 1) : event.target.value;
+        syncContentBlocks();
+        updatePreview();
+      }
+    });
+    document.getElementById('contentBlockList')?.addEventListener('change', (event) => {
+      const index = Number(event.target.dataset.blockIndex);
+      const field = event.target.dataset.blockField;
+      if (!Number.isNaN(index) && field && contentBlocks[index]) {
+        contentBlocks[index][field] = field === 'order' ? Number(event.target.value || index + 1) : event.target.value;
+        if (field === 'type') renderContentBlocks();
+        syncContentBlocks();
+        updatePreview();
+      }
+    });
+    document.getElementById('contentBlockList')?.addEventListener('click', (event) => {
+      const deleteIndex = event.target.dataset.deleteBlock;
+      if (deleteIndex !== undefined) {
+        contentBlocks.splice(Number(deleteIndex), 1);
+        contentBlocks = contentBlocks.map((block, index) => ({ ...block, order: block.order || index + 1 }));
+        renderContentBlocks();
+      }
+    });
+    document.getElementById('tmMemoriaForm')?.addEventListener('submit', syncContentBlocks);
+    document.getElementById('tmMemoriaForm')?.addEventListener('input', updatePreview);
+    document.getElementById('tmMemoriaForm')?.addEventListener('change', updatePreview);
+
+    const previewPanel = document.querySelector('[data-preview-expandable]');
+    const previewFrame = previewPanel?.querySelector('.tm-preview-frame');
+    const previewExpandBtn = document.getElementById('tmPreviewExpandBtn');
+    const previewCloseBtn = document.getElementById('tmPreviewCloseBtn');
+
+    const setPreviewExpanded = (expanded) => {
+      if (!previewPanel) return;
+
+      // ── Backdrop overlay ────────────────────────────────────────────
+      let overlay = document.getElementById('tmPreviewOverlay');
+      if (expanded) {
+        if (!overlay) {
+          overlay = document.createElement('div');
+          overlay.id = 'tmPreviewOverlay';
+          document.body.appendChild(overlay);
+          requestAnimationFrame(() => overlay.classList.add('is-visible'));
+        }
+      } else if (overlay) {
+        overlay.classList.remove('is-visible');
+        overlay.addEventListener('transitionend', () => overlay.remove(), { once: true });
+      }
+
+      // ── Stacking context fix ────────────────────────────────────────
+      // .tm-side has position:sticky which creates a stacking context.
+      // position:fixed children inside it participate in that context,
+      // NOT the root context — so z-index:9999 ends up below the overlay.
+      // Fix: physically move the panel to <body> when expanding so it
+      // joins the root stacking context alongside #tmPreviewOverlay.
+      if (expanded) {
+        // Remember where to put it back
+        previewPanel._restoreParent = previewPanel.parentElement;
+        previewPanel._restoreBefore = previewPanel.nextSibling;
+        document.body.appendChild(previewPanel);
+      } else if (previewPanel._restoreParent) {
+        const p = previewPanel._restoreParent;
+        const s = previewPanel._restoreBefore;
+        if (s && s.parentNode === p) {
+          p.insertBefore(previewPanel, s);
+        } else {
+          p.appendChild(previewPanel);
+        }
+        previewPanel._restoreParent = null;
+        previewPanel._restoreBefore = null;
+      }
+
+      previewPanel.classList.toggle('is-expanded', expanded);
+      document.body.classList.toggle('tm-preview-open', expanded);
+      previewExpandBtn?.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      if (expanded) {
+        previewPanel.scrollTop = 0;
+        window.setTimeout(() => previewCloseBtn?.focus(), 60);
+      } else {
+        previewExpandBtn?.focus();
+      }
+      if (window.lucide) window.lucide.createIcons();
+    };
+
+
+    previewExpandBtn?.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      setPreviewExpanded(true);
+    });
+
+    previewCloseBtn?.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      setPreviewExpanded(false);
+    });
+
+    previewFrame?.addEventListener('click', (event) => {
+      if (!previewPanel?.classList.contains('is-expanded')) {
+        setPreviewExpanded(true);
+      }
+    });
+
+    previewFrame?.addEventListener('keydown', (event) => {
+      if ((event.key === 'Enter' || event.key === ' ') && !previewPanel?.classList.contains('is-expanded')) {
+        event.preventDefault();
+        setPreviewExpanded(true);
+      }
+    });
+
+    document.addEventListener('click', (event) => {
+      if (previewPanel?.classList.contains('is-expanded')) {
+        if (!previewPanel.contains(event.target) && !previewExpandBtn?.contains(event.target)) {
+          setPreviewExpanded(false);
+        }
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && previewPanel?.classList.contains('is-expanded')) {
+        setPreviewExpanded(false);
+      }
+    });
+
+    if (!document.querySelectorAll('[name="service_categories"]:checked').length) {
+      selectCategories(suggestedCategories);
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // 🎨 IMAGE ANNOTATION ENGINE & MODAL JS
+    // ─────────────────────────────────────────────────────────────────────────
+    (function initImageAnnotator() {
+      let currentPhotoId = null;
+      let baseImage = null;
+      let shapes = [];
+      let undoStack = [];
+      let activeTool = 'select';
+      let activeColor = '#ef4444';
+      let activeStrokeWidth = 4;
+      let activeFontSize = 20;
+      let selectedShapeIndex = -1;
+      let isDrawing = false;
+      let dragIndex = -1;
+      let dragStartX = 0, dragStartY = 0;
+      let currentShape = null;
+
+      const modal = document.getElementById('tmImageAnnotatorModal');
+      const canvas = document.getElementById('tmAnnotatorCanvas');
+      if (!modal || !canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      const pushState = () => {
+        undoStack.push(JSON.stringify(shapes));
+        if (undoStack.length > 25) undoStack.shift();
+      };
+
+      const redraw = () => {
+        if (!baseImage) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(baseImage, 0, 0, canvas.width, canvas.height);
+
+        const allShapes = currentShape ? [...shapes, currentShape] : shapes;
+
+        allShapes.forEach((s, idx) => {
+          ctx.save();
+          ctx.strokeStyle = s.color || '#ef4444';
+          ctx.fillStyle = s.color || '#ef4444';
+          ctx.lineWidth = s.strokeWidth || 4;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+
+          if (s.type === 'rect') {
+            ctx.strokeRect(s.x, s.y, s.w, s.h);
+          } else if (s.type === 'circle') {
+            ctx.beginPath();
+            const rx = s.w / 2, ry = s.h / 2;
+            const cx = s.x + rx, cy = s.y + ry;
+            ctx.ellipse(cx, cy, Math.abs(rx), Math.abs(ry), 0, 0, 2 * Math.PI);
+            ctx.stroke();
+          } else if (s.type === 'line') {
+            ctx.beginPath();
+            ctx.moveTo(s.x, s.y);
+            ctx.lineTo(s.x2, s.y2);
+            ctx.stroke();
+          } else if (s.type === 'arrow') {
+            ctx.beginPath();
+            ctx.moveTo(s.x, s.y);
+            ctx.lineTo(s.x2, s.y2);
+            ctx.stroke();
+            // Arrowhead
+            const angle = Math.atan2(s.y2 - s.y, s.x2 - s.x);
+            const headLen = Math.max(12, (s.strokeWidth || 4) * 3);
+            ctx.beginPath();
+            ctx.moveTo(s.x2, s.y2);
+            ctx.lineTo(s.x2 - headLen * Math.cos(angle - Math.PI / 6), s.y2 - headLen * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(s.x2 - headLen * Math.cos(angle + Math.PI / 6), s.y2 - headLen * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fill();
+          } else if (s.type === 'text') {
+            const fontSz = s.fontSize || 20;
+            ctx.font = `bold ${fontSz}px Arial, sans-serif`;
+            const textMetrics = ctx.measureText(s.text || '');
+            const tw = textMetrics.width;
+            const th = fontSz * 1.2;
+
+            // Background pill for readability
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+            ctx.fillRect(s.x - 6, s.y - th + 4, tw + 12, th + 4);
+
+            ctx.fillStyle = s.color || '#ef4444';
+            ctx.fillText(s.text || '', s.x, s.y);
+          }
+
+          // Highlight selection
+          if (idx === selectedShapeIndex && !currentShape) {
+            ctx.strokeStyle = '#60a5fa';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([4, 4]);
+            let bx = s.x, by = s.y, bw = s.w || (s.x2 - s.x), bh = s.h || (s.y2 - s.y);
+            if (s.type === 'text') {
+              const fontSz = s.fontSize || 20;
+              ctx.font = `bold ${fontSz}px Arial, sans-serif`;
+              bw = ctx.measureText(s.text || '').width + 12;
+              bh = fontSz * 1.2 + 4;
+              bx = s.x - 6;
+              by = s.y - bh + 4;
+            }
+            ctx.strokeRect(bx - 4, by - 4, Math.abs(bw) + 8, Math.abs(bh) + 8);
+          }
+          ctx.restore();
+        });
+      };
+
+      const getPos = (evt) => {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        return {
+          x: (evt.clientX - rect.left) * scaleX,
+          y: (evt.clientY - rect.top) * scaleY
+        };
+      };
+
+      const findShapeAt = (pos) => {
+        for (let i = shapes.length - 1; i >= 0; i--) {
+          const s = shapes[i];
+          if (s.type === 'text') {
+            const fontSz = s.fontSize || 20;
+            ctx.font = `bold ${fontSz}px Arial, sans-serif`;
+            const tw = ctx.measureText(s.text || '').width;
+            const th = fontSz * 1.2;
+            if (pos.x >= s.x - 6 && pos.x <= s.x + tw + 6 && pos.y >= s.y - th && pos.y <= s.y + 6) return i;
+          } else {
+            const minX = Math.min(s.x, s.x2 !== undefined ? s.x2 : s.x + s.w);
+            const maxX = Math.max(s.x, s.x2 !== undefined ? s.x2 : s.x + s.w);
+            const minY = Math.min(s.y, s.y2 !== undefined ? s.y2 : s.y + s.h);
+            const maxY = Math.max(s.y, s.y2 !== undefined ? s.y2 : s.y + s.h);
+            if (pos.x >= minX - 10 && pos.x <= maxX + 10 && pos.y >= minY - 10 && pos.y <= maxY + 10) return i;
+          }
+        }
+        return -1;
+      };
+
+      canvas.addEventListener('mousedown', (e) => {
+        const pos = getPos(e);
+
+        if (activeTool === 'select') {
+          const idx = findShapeAt(pos);
+          selectedShapeIndex = idx;
+          if (idx !== -1) {
+            dragIndex = idx;
+            dragStartX = pos.x;
+            dragStartY = pos.y;
+          }
+          redraw();
+          return;
+        }
+
+        if (activeTool === 'text') {
+          const txt = prompt('Ingrese el texto para la imagen:', '');
+          if (txt && txt.trim()) {
+            pushState();
+            shapes.push({
+              id: Date.now(),
+              type: 'text',
+              x: pos.x,
+              y: pos.y,
+              text: txt.trim(),
+              color: activeColor,
+              fontSize: activeFontSize
+            });
+            selectedShapeIndex = shapes.length - 1;
+            redraw();
+          }
+          return;
+        }
+
+        isDrawing = true;
+        dragStartX = pos.x;
+        dragStartY = pos.y;
+
+        currentShape = {
+          id: Date.now(),
+          type: activeTool,
+          x: pos.x,
+          y: pos.y,
+          w: 0,
+          h: 0,
+          x2: pos.x,
+          y2: pos.y,
+          color: activeColor,
+          strokeWidth: activeStrokeWidth
+        };
+      });
+
+      canvas.addEventListener('mousemove', (e) => {
+        const pos = getPos(e);
+
+        if (dragIndex !== -1 && activeTool === 'select') {
+          const dx = pos.x - dragStartX;
+          const dy = pos.y - dragStartY;
+          const s = shapes[dragIndex];
+          s.x += dx;
+          s.y += dy;
+          if (s.x2 !== undefined) s.x2 += dx;
+          if (s.y2 !== undefined) s.y2 += dy;
+          dragStartX = pos.x;
+          dragStartY = pos.y;
+          redraw();
+          return;
+        }
+
+        if (isDrawing && currentShape) {
+          if (currentShape.type === 'rect' || currentShape.type === 'circle') {
+            currentShape.w = pos.x - currentShape.x;
+            currentShape.h = pos.y - currentShape.y;
+          } else if (currentShape.type === 'line' || currentShape.type === 'arrow') {
+            currentShape.x2 = pos.x;
+            currentShape.y2 = pos.y;
+          }
+          redraw();
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (dragIndex !== -1) {
+          pushState();
+          dragIndex = -1;
+        }
+        if (isDrawing && currentShape) {
+          pushState();
+          shapes.push(currentShape);
+          selectedShapeIndex = shapes.length - 1;
+          currentShape = null;
+          isDrawing = false;
+          redraw();
+        }
+      });
+
+      // Toolbar Controls
+      document.querySelectorAll('.tm-ann-btn[data-tool]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tm-ann-btn[data-tool]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeTool = btn.dataset.tool;
+          selectedShapeIndex = -1;
+          redraw();
+        });
+      });
+
+      document.querySelectorAll('.tm-ann-color[data-color]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tm-ann-color').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeColor = btn.dataset.color;
+          if (selectedShapeIndex !== -1 && shapes[selectedShapeIndex]) {
+            shapes[selectedShapeIndex].color = activeColor;
+            pushState();
+            redraw();
+          }
+        });
+      });
+
+      document.getElementById('annStrokeWidth')?.addEventListener('change', (e) => {
+        activeStrokeWidth = Number(e.target.value);
+        if (selectedShapeIndex !== -1 && shapes[selectedShapeIndex]) {
+          shapes[selectedShapeIndex].strokeWidth = activeStrokeWidth;
+          pushState();
+          redraw();
+        }
+      });
+
+      document.getElementById('annFontSize')?.addEventListener('change', (e) => {
+        activeFontSize = Number(e.target.value);
+        if (selectedShapeIndex !== -1 && shapes[selectedShapeIndex]) {
+          shapes[selectedShapeIndex].fontSize = activeFontSize;
+          pushState();
+          redraw();
+        }
+      });
+
+      document.getElementById('btnAnnUndo')?.addEventListener('click', () => {
+        if (undoStack.length > 0) {
+          shapes = JSON.parse(undoStack.pop());
+          selectedShapeIndex = -1;
+          redraw();
+        }
+      });
+
+      document.getElementById('btnAnnDelete')?.addEventListener('click', () => {
+        if (selectedShapeIndex !== -1 && shapes[selectedShapeIndex]) {
+          pushState();
+          shapes.splice(selectedShapeIndex, 1);
+          selectedShapeIndex = -1;
+          redraw();
+        }
+      });
+
+      document.getElementById('btnAnnClear')?.addEventListener('click', () => {
+        if (shapes.length > 0 && confirm('¿Borrar todas las anotaciones de esta imagen?')) {
+          pushState();
+          shapes = [];
+          selectedShapeIndex = -1;
+          redraw();
+        }
+      });
+
+      // Open Modal Handler
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-annotate-photo]');
+        if (!btn) return;
+        e.preventDefault();
+
+        currentPhotoId = btn.dataset.annotatePhoto;
+        const imgUrl = btn.dataset.originalUrl || btn.dataset.currentUrl;
+        const rawAnnotations = btn.dataset.annotations;
+
+        shapes = [];
+        undoStack = [];
+        selectedShapeIndex = -1;
+        if (rawAnnotations) {
+          try { shapes = JSON.parse(rawAnnotations) || []; } catch(err) {}
+        }
+
+        baseImage = new Image();
+        baseImage.crossOrigin = 'anonymous';
+        baseImage.onload = () => {
+          // Scale canvas proportional to natural image dimensions max 1000px width
+          const maxW = Math.min(1000, window.innerWidth * 0.85);
+          const ratio = baseImage.naturalHeight / baseImage.naturalWidth;
+          canvas.width = maxW;
+          canvas.height = maxW * ratio;
+          modal.style.display = 'flex';
+          redraw();
+          if (window.lucide) window.lucide.createIcons();
+        };
+        baseImage.src = imgUrl;
+      });
+
+      const closeModal = () => {
+        modal.style.display = 'none';
+        currentPhotoId = null;
+        baseImage = null;
+      };
+
+      document.getElementById('btnAnnotatorClose')?.addEventListener('click', closeModal);
+      document.getElementById('btnAnnotatorCancel')?.addEventListener('click', closeModal);
+
+      // Save Annotation AJAX Handler
+      document.getElementById('btnAnnotatorSave')?.addEventListener('click', async () => {
+        if (!currentPhotoId) return;
+
+        const saveBtn = document.getElementById('btnAnnotatorSave');
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = `<i data-lucide="loader-2" class="spin"></i> Guardando...`;
+
+        try {
+          const imageData = canvas.toDataURL('image/png');
+          const formData = new FormData();
+          formData.append('photo_id', currentPhotoId);
+          formData.append('image_data', imageData);
+          formData.append('annotations', JSON.stringify(shapes));
+
+          const formEl = document.getElementById('tmMemoriaForm');
+          const saveUrl = formEl?.dataset?.saveAnnotationUrl || '';
+          if (!saveUrl) {
+            throw new Error('No se encontró URL de guardado de anotaciones.');
+          }
+
+          const response = await fetch(saveUrl, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrfToken },
+            body: formData
+          });
+
+          const data = await response.json();
+          if (data.success) {
+            // Update UI card thumb
+            const thumbImg = document.getElementById(`photoImg_${currentPhotoId}`);
+            if (thumbImg) thumbImg.src = data.annotated_url + '?t=' + Date.now();
+
+            const chip = document.getElementById(`photoAnnotatedChip_${currentPhotoId}`);
+            if (chip) chip.style.display = 'inline-flex';
+
+            const triggerBtn = document.querySelector(`[data-annotate-photo="${currentPhotoId}"]`);
+            if (triggerBtn) {
+              triggerBtn.dataset.currentUrl = data.annotated_url;
+              triggerBtn.dataset.annotations = JSON.stringify(shapes);
+            }
+
+            updatePreview();
+            closeModal();
+          } else {
+            alert('Error al guardar la imagen anotada: ' + (data.error || 'Error desconocido'));
+          }
+        } catch (err) {
+          console.error('Error saving annotation:', err);
+          alert('Error de conexión al guardar la anotación.');
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.innerHTML = `<i data-lucide="save"></i> Guardar anotaciones`;
+          if (window.lucide) window.lucide.createIcons();
+        }
+      });
+    })();
+
+    renderContentBlocks();
+    updatePreview();
+  })();
+</script>
+
+<script>
+/* ──────────────────────────────────────────────────────────
+   COLLAPSIBLE SECTIONS ENGINE
+   ────────────────────────────────────────────────────────── */
+(function () {
+  'use strict';
+
+  // Toggle a single collapsible section open/closed
+  window.tmToggleSection = function (section) {
+    if (!section || !section.classList.contains('is-collapsible')) return;
+    const isCollapsed = section.classList.contains('is-collapsed');
+    section.classList.toggle('is-collapsed', !isCollapsed);
+    // Update button label
+    const label = section.querySelector('.tm-toggle-label');
+    if (label) label.textContent = isCollapsed ? 'Cerrar' : 'Abrir';
+    // Auto-scroll when opening
+    if (isCollapsed) {
+      setTimeout(() => {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 50);
+    }
+  };
+
+  // Sync initial toggle labels based on current collapsed state
+  document.querySelectorAll('.tm-section.is-collapsible').forEach(section => {
+    const label = section.querySelector('.tm-toggle-label');
+    if (label) {
+      label.textContent = section.classList.contains('is-collapsed') ? 'Abrir' : 'Cerrar';
+    }
+  });
+
+  // "Expandir todas" / "Colapsar todas" button
+  const btnExpandAll = document.getElementById('btnExpandAll');
+  if (btnExpandAll) {
+    let allExpanded = false;
+    btnExpandAll.addEventListener('click', () => {
+      const collapsibles = document.querySelectorAll('.tm-section.is-collapsible');
+      allExpanded = !allExpanded;
+      collapsibles.forEach(section => {
+        section.classList.toggle('is-collapsed', !allExpanded);
+        const label = section.querySelector('.tm-toggle-label');
+        if (label) label.textContent = allExpanded ? 'Cerrar' : 'Abrir';
+      });
+      // Update button text
+      const icon = allExpanded ? 'chevrons-up' : 'chevrons-down';
+      btnExpandAll.innerHTML = `<i data-lucide="${icon}" style="width:13px;height:13px;"></i> ${allExpanded ? 'Colapsar todas' : 'Expandir todas'}`;
+      if (window.lucide) window.lucide.createIcons();
+    });
+  }
+
+  // When the "Borrador completo" fill runs, auto-expand all sections
+  document.addEventListener('tmDraftApplied', () => {
+    document.querySelectorAll('.tm-section.is-collapsible').forEach(section => {
+      section.classList.remove('is-collapsed');
+      const label = section.querySelector('.tm-toggle-label');
+      if (label) label.textContent = 'Cerrar';
+    });
+  });
+
+  // Mark a section as has-data when the user types in any of its inputs
+  document.querySelectorAll('.tm-section.is-collapsible').forEach(section => {
+    section.querySelectorAll('input[type=text], textarea').forEach(field => {
+      field.addEventListener('input', () => {
+        const hasContent = !!field.value.trim();
+        if (hasContent) section.classList.add('has-data');
+      });
+    });
+  });
+
+  // Clicking a command-bar step anchor should also open that section
+  document.querySelectorAll('.tm-command-step[href]').forEach(link => {
+    link.addEventListener('click', () => {
+      const id = link.getAttribute('href').replace('#', '');
+      const target = document.getElementById(id);
+      if (target && target.classList.contains('is-collapsible')) {
+        target.classList.remove('is-collapsed');
+        const label = target.querySelector('.tm-toggle-label');
+        if (label) label.textContent = 'Cerrar';
+      }
+    });
+  });
+})();
+</script>
+
+<!-- Modal HTML de Anotación de Imágenes -->
+<div id="tmImageAnnotatorModal" class="tm-annotator-modal" style="display:none;">
+  <div class="tm-annotator-backdrop"></div>
+  <div class="tm-annotator-dialog">
+    <div class="tm-annotator-head">
+      <div class="tm-annotator-title">
+        <i data-lucide="pen-tool"></i>
+        <span>Anotar detalles en la imagen</span>
+      </div>
+      <button type="button" class="tm-annotator-close" id="btnAnnotatorClose">&times;</button>
+    </div>
+    
+    <div class="tm-annotator-toolbar">
+      <div class="tm-annotator-tool-group">
+        <button type="button" class="tm-ann-btn active" data-tool="select" title="Mover / Seleccionar"><i data-lucide="mouse-pointer"></i></button>
+        <button type="button" class="tm-ann-btn" data-tool="rect" title="Cuadro / Rectángulo"><i data-lucide="square"></i></button>
+        <button type="button" class="tm-ann-btn" data-tool="circle" title="Círculo"><i data-lucide="circle"></i></button>
+        <button type="button" class="tm-ann-btn" data-tool="arrow" title="Flecha"><i data-lucide="arrow-up-right"></i></button>
+        <button type="button" class="tm-ann-btn" data-tool="line" title="Línea recta"><i data-lucide="minus"></i></button>
+        <button type="button" class="tm-ann-btn" data-tool="text" title="Cuadro de texto"><i data-lucide="type"></i></button>
+      </div>
+
+      <div class="tm-annotator-tool-group">
+        <label>Color:</label>
+        <div class="tm-ann-colors">
+          <button type="button" class="tm-ann-color active" data-color="#ef4444" style="background:#ef4444;"></button>
+          <button type="button" class="tm-ann-color" data-color="#eab308" style="background:#eab308;"></button>
+          <button type="button" class="tm-ann-color" data-color="#22c55e" style="background:#22c55e;"></button>
+          <button type="button" class="tm-ann-color" data-color="#3b82f6" style="background:#3b82f6;"></button>
+          <button type="button" class="tm-ann-color" data-color="#ffffff" style="background:#ffffff;border:1px solid #ccc;"></button>
+          <button type="button" class="tm-ann-color" data-color="#000000" style="background:#000000;"></button>
+        </div>
+      </div>
+
+      <div class="tm-annotator-tool-group">
+        <label>Grosor:</label>
+        <select id="annStrokeWidth">
+          <option value="2">2px</option>
+          <option value="4" selected>4px</option>
+          <option value="6">6px</option>
+          <option value="8">8px</option>
+        </select>
+      </div>
+
+      <div class="tm-annotator-tool-group">
+        <label>Texto:</label>
+        <select id="annFontSize">
+          <option value="16">16px</option>
+          <option value="20" selected>20px</option>
+          <option value="24">24px</option>
+          <option value="32">32px</option>
+        </select>
+      </div>
+
+      <div class="tm-annotator-tool-group">
+        <button type="button" class="btn btn-sm btn-outline" id="btnAnnUndo" title="Deshacer último trazo"><i data-lucide="undo-2"></i> Deshacer</button>
+        <button type="button" class="btn btn-sm btn-outline" id="btnAnnDelete" title="Eliminar elemento seleccionado"><i data-lucide="trash-2"></i> Eliminar</button>
+        <button type="button" class="btn btn-sm btn-outline" id="btnAnnClear" title="Borrar todo"><i data-lucide="rotate-ccw"></i> Limpiar</button>
+      </div>
+    </div>
+
+    <div class="tm-annotator-canvas-container">
+      <canvas id="tmAnnotatorCanvas"></canvas>
+    </div>
+
+    <div class="tm-annotator-foot">
+      <button type="button" class="btn btn-secondary" id="btnAnnotatorCancel">Cancelar</button>
+      <button type="button" class="btn btn-primary" id="btnAnnotatorSave">
+        <i data-lucide="save"></i> Guardar anotaciones
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+.tm-annotator-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tm-annotator-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 8, 18, 0.85);
+  backdrop-filter: blur(8px);
+}
+.tm-annotator-dialog {
+  position: relative;
+  z-index: 1;
+  width: 92vw;
+  max-width: 1100px;
+  max-height: 92vh;
+  background: #1e293b;
+  color: #f8fafc;
+  border-radius: 16px;
+  box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.tm-annotator-head {
+  padding: 14px 20px;
+  background: #0f172a;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #334155;
+}
+.tm-annotator-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 16px;
+}
+.tm-annotator-close {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 24px;
+  cursor: pointer;
+  line-height: 1;
+}
+.tm-annotator-close:hover { color: #fff; }
+
+.tm-annotator-toolbar {
+  padding: 10px 16px;
+  background: #1e293b;
+  border-bottom: 1px solid #334155;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.tm-annotator-tool-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tm-annotator-tool-group label {
+  font-size: 12px;
+  color: #94a3b8;
+  font-weight: 500;
+}
+.tm-ann-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.tm-ann-btn:hover { background: #334155; color: #fff; }
+.tm-ann-btn.active { background: #2563eb; border-color: #3b82f6; color: #fff; }
+
+.tm-ann-colors {
+  display: flex;
+  gap: 4px;
+}
+.tm-ann-color {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.tm-ann-color:hover { transform: scale(1.15); }
+.tm-ann-color.active { border-color: #60a5fa; box-shadow: 0 0 0 2px rgba(37,99,235,0.4); }
+
+.tm-annotator-toolbar select {
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 13px;
+}
+
+.tm-annotator-canvas-container {
+  flex: 1;
+  min-height: 380px;
+  max-height: calc(92vh - 160px);
+  background: #090d16;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 16px;
+  position: relative;
+}
+#tmAnnotatorCanvas {
+  box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+  border-radius: 4px;
+  cursor: crosshair;
+}
+
+.tm-annotator-foot {
+  padding: 12px 20px;
+  background: #0f172a;
+  border-top: 1px solid #334155;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.annotated-chip {
+  background: #2563eb !important;
+  color: #fff !important;
+}
+</style>
+{% endblock %}

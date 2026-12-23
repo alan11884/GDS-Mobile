@@ -1,0 +1,1295 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+
+{% block title %}Inicio | {{ role_label }}{% endblock %}
+{% block header_title %}Inicio operativo{% endblock %}
+{% block header_subtitle %}{{ role_label }}{% endblock %}
+
+{% block styles %}
+<style>
+  .role-home-shell {
+    width: min(100%, 1480px);
+    margin: 0 auto;
+    padding: 28px clamp(18px, 3vw, 42px) 92px;
+  }
+
+  .role-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 22px;
+    align-items: stretch;
+    min-height: 250px;
+    padding: clamp(24px, 3vw, 38px);
+    border-radius: 26px;
+    background:
+      radial-gradient(circle at 86% 10%, rgba(47, 140, 255, .20), transparent 35%),
+      linear-gradient(135deg, #07111f 0%, #0d1d32 52%, #102a48 100%);
+    border: 1px solid rgba(142, 197, 255, .18);
+    box-shadow: 0 26px 70px rgba(0, 0, 0, .26);
+    position: relative;
+    overflow: hidden;
+  }
+
+  @media (max-width: 768px) {
+    .role-home-shell {
+      padding: 14px 10px 80px !important;
+    }
+
+    .role-hero {
+      grid-template-columns: 1fr !important;
+      gap: 18px !important;
+      padding: 22px 18px !important;
+      border-radius: 22px !important;
+      min-height: auto !important;
+    }
+
+    .role-hero h1 {
+      font-size: 32px !important;
+    }
+
+    .role-hero p {
+      font-size: 13.5px !important;
+      margin-top: 10px !important;
+    }
+
+    .role-primary-action {
+      width: 100% !important;
+      min-height: 52px !important;
+      font-size: 15px !important;
+      margin-top: 20px !important;
+    }
+
+    .role-hero-side {
+      width: 100% !important;
+    }
+
+    .role-metrics {
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 10px !important;
+      margin: 14px 0 !important;
+    }
+
+    .role-metric {
+      min-height: 100px !important;
+      padding: 14px !important;
+      border-radius: 18px !important;
+    }
+
+    .role-metric strong {
+      font-size: 28px !important;
+      margin-top: 8px !important;
+    }
+
+    .role-metric span {
+      font-size: 10px !important;
+      margin-top: 4px !important;
+    }
+
+    .role-content-grid {
+      grid-template-columns: 1fr !important;
+      gap: 16px !important;
+    }
+
+    .role-panel-head {
+      padding: 16px !important;
+    }
+
+    .role-item-row {
+      grid-template-columns: 40px minmax(0, 1fr) !important;
+      gap: 10px !important;
+      padding: 12px 14px !important;
+    }
+
+    .role-item-actions {
+      grid-column: 1 / -1 !important;
+      width: 100% !important;
+      justify-content: flex-end !important;
+      margin-top: 6px !important;
+      padding-top: 8px !important;
+      border-top: 1px solid rgba(142, 197, 255, 0.10) !important;
+    }
+
+    .role-row-actions {
+      grid-column: 1 / -1 !important;
+      width: 100% !important;
+      justify-content: stretch !important;
+    }
+
+    .role-row-actions form,
+    .role-upload-sheet {
+      width: 100% !important;
+    }
+  }
+
+  .role-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 5px;
+    background: linear-gradient(180deg, #2f8cff, #23a8ff);
+  }
+
+  .role-hero-copy,
+  .role-hero-side {
+    position: relative;
+    z-index: 1;
+  }
+
+  .role-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    min-height: 34px;
+    padding: 0 14px;
+    margin-bottom: 18px;
+    border-radius: 999px;
+    color: #8ec5ff;
+    background: rgba(47, 140, 255, .12);
+    border: 1px solid rgba(142, 197, 255, .26);
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .role-hero h1 {
+    margin: 0;
+    color: #f8fbff;
+    font-size: clamp(34px, 5vw, 68px);
+    line-height: .98;
+    letter-spacing: 0;
+    font-weight: 900;
+  }
+
+  .role-hero p {
+    max-width: 760px;
+    margin: 16px 0 0;
+    color: #b7c7da;
+    font-size: clamp(15px, 1.3vw, 19px);
+    line-height: 1.45;
+    font-weight: 650;
+  }
+
+  .role-primary-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 58px;
+    margin-top: 28px;
+    padding: 0 24px;
+    border-radius: 18px;
+    color: #fff !important;
+    text-decoration: none !important;
+    background: linear-gradient(135deg, #2878f0, #26a8f4);
+    box-shadow: 0 18px 40px rgba(38, 132, 255, .28);
+    font-weight: 900;
+  }
+
+  .role-hero-side {
+    width: min(320px, 26vw);
+    display: grid;
+    align-content: center;
+    gap: 12px;
+  }
+
+  .role-id-card,
+  .role-status-chip {
+    border-radius: 20px;
+    border: 1px solid rgba(142, 197, 255, .22);
+    background: rgba(255, 255, 255, .055);
+    backdrop-filter: blur(14px);
+  }
+
+  .role-id-card {
+    padding: 20px;
+    color: #f8fbff;
+  }
+
+  .role-id-card span {
+    display: block;
+    color: #8ec5ff;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .role-id-card strong {
+    display: block;
+    margin-top: 8px;
+    font-size: 22px;
+    line-height: 1.15;
+  }
+
+  .role-status-chip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    color: #c8d8eb;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .role-status-chip i {
+    color: #47d7a5;
+  }
+
+  .role-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+  }
+
+  .role-metric {
+    min-height: 132px;
+    padding: 20px;
+    border-radius: 22px;
+    background:
+      linear-gradient(135deg, rgba(47, 140, 255, .10), rgba(255, 255, 255, .025)),
+      #0b1626;
+    border: 1px solid rgba(142, 197, 255, .16);
+    box-shadow: 0 20px 48px rgba(0, 0, 0, .18);
+  }
+
+  .role-metric i {
+    width: 42px;
+    height: 42px;
+    padding: 10px;
+    border-radius: 14px;
+    color: #8ec5ff;
+    background: rgba(47, 140, 255, .14);
+    border: 1px solid rgba(142, 197, 255, .22);
+  }
+
+  .role-metric strong {
+    display: block;
+    margin-top: 14px;
+    color: #f8fbff;
+    font-size: 40px;
+    line-height: 1;
+    font-weight: 900;
+  }
+
+  .role-metric span {
+    display: block;
+    margin-top: 8px;
+    color: #aebfd3;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .role-content-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(320px, .75fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .role-panel {
+    overflow: hidden;
+    border-radius: 24px;
+    background: #0b1626;
+    border: 1px solid rgba(142, 197, 255, .16);
+    box-shadow: 0 24px 58px rgba(0, 0, 0, .20);
+  }
+
+  .role-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 22px 24px;
+    border-bottom: 1px solid rgba(142, 197, 255, .12);
+    background: rgba(255, 255, 255, .025);
+  }
+
+  .role-panel-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .role-panel-title i,
+  .role-row-icon {
+    width: 48px;
+    height: 48px;
+    padding: 12px;
+    border-radius: 16px;
+    color: #8ec5ff;
+    background: rgba(47, 140, 255, .14);
+    border: 1px solid rgba(142, 197, 255, .22);
+  }
+
+  .role-panel h2,
+  .role-panel h3 {
+    margin: 0;
+    color: #f8fbff;
+    font-weight: 900;
+  }
+
+  .role-panel small,
+  .role-row-meta,
+  .role-panel p {
+    color: #aebfd3;
+    font-weight: 650;
+  }
+
+  .role-list {
+    display: grid;
+  }
+
+  .role-row {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    gap: 16px;
+    align-items: center;
+    min-height: 92px;
+    padding: 18px 24px;
+    color: #f8fbff;
+    text-decoration: none !important;
+    border-bottom: 1px solid rgba(142, 197, 255, .10);
+    transition: background .18s ease, transform .18s ease;
+  }
+
+  .role-row:last-child {
+    border-bottom: 0;
+  }
+
+  .role-row:hover {
+    background: rgba(47, 140, 255, .08);
+  }
+
+  .role-row h3 {
+    margin: 0 0 7px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 18px;
+  }
+
+  .role-row-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .role-badge-soft {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 0 11px;
+    border-radius: 999px;
+    color: #8ec5ff;
+    background: rgba(47, 140, 255, .12);
+    border: 1px solid rgba(142, 197, 255, .20);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+
+  .role-row-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .role-upload-sheet {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 0 13px;
+    border-radius: 999px;
+    color: #f8fbff;
+    background: rgba(47, 140, 255, .16);
+    border: 1px solid rgba(142, 197, 255, .28);
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .role-upload-sheet:hover {
+    background: rgba(47, 140, 255, .26);
+  }
+
+  .role-empty {
+    min-height: 190px;
+    display: grid;
+    place-items: center;
+    padding: 30px;
+    text-align: center;
+  }
+
+  .role-empty i {
+    width: 54px;
+    height: 54px;
+    margin-bottom: 14px;
+    color: #8ec5ff;
+  }
+
+  .role-quick-grid {
+    display: grid;
+    gap: 12px;
+    padding: 18px;
+  }
+
+  .role-quick-link {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 22px;
+    gap: 14px;
+    align-items: center;
+    min-height: 74px;
+    padding: 14px;
+    border-radius: 18px;
+    color: #f8fbff !important;
+    text-decoration: none !important;
+    background: rgba(255, 255, 255, .045);
+    border: 1px solid rgba(142, 197, 255, .14);
+  }
+
+  .role-quick-link i:first-child {
+    width: 44px;
+    height: 44px;
+    padding: 11px;
+    border-radius: 14px;
+    color: #8ec5ff;
+    background: rgba(47, 140, 255, .13);
+    border: 1px solid rgba(142, 197, 255, .18);
+  }
+
+  .role-quick-link strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 900;
+  }
+
+  .role-quick-link span {
+    display: block;
+    margin-top: 3px;
+    color: #9fb1c9;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .role-activity-stack {
+    display: grid;
+    gap: 14px;
+    padding: 18px;
+  }
+
+  .role-mini-card {
+    padding: 16px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, .045);
+    border: 1px solid rgba(142, 197, 255, .12);
+  }
+
+  .role-mini-card strong {
+    display: block;
+    color: #f8fbff;
+    font-size: 14px;
+  }
+
+  .role-mini-card span {
+    display: block;
+    margin-top: 5px;
+    color: #aebfd3;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  @media (max-width: 1020px) {
+    .role-home-shell {
+      padding: 18px 14px 116px;
+    }
+
+    .role-hero {
+      grid-template-columns: 1fr;
+      min-height: auto;
+      padding: 24px;
+      border-radius: 24px;
+    }
+
+    .role-hero-side {
+      width: 100%;
+      grid-template-columns: 1fr;
+    }
+
+    .role-metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .role-content-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .role-home-shell {
+      padding-inline: 12px;
+    }
+
+    .role-hero {
+      padding: 22px;
+      border-radius: 22px;
+    }
+
+    .role-hero h1 {
+      font-size: 36px;
+    }
+
+    .role-hero p {
+      font-size: 14px;
+    }
+
+    .role-primary-action {
+      width: 100%;
+      min-height: 54px;
+      margin-top: 22px;
+    }
+
+    .role-metrics {
+      gap: 10px;
+    }
+
+    .role-metric {
+      min-height: 116px;
+      padding: 15px;
+      border-radius: 18px;
+    }
+
+    .role-metric strong {
+      font-size: 30px;
+    }
+
+    .role-metric span {
+      font-size: 10px;
+    }
+
+    .role-panel-head,
+    .role-row {
+      padding: 16px;
+    }
+
+    .role-row {
+      grid-template-columns: 44px minmax(0, 1fr);
+      min-height: 84px;
+    }
+
+    .role-row-icon {
+      width: 44px;
+      height: 44px;
+      padding: 11px;
+    }
+
+    .role-row .role-badge-soft {
+      grid-column: 2;
+      justify-self: start;
+    }
+
+    .role-row h3 {
+      font-size: 16px;
+    }
+  }
+
+  .role-home-shell.is-support {
+    width: min(100%, 1540px);
+  }
+
+  .role-home-shell.is-support .role-hero {
+    min-height: 230px;
+    background:
+      radial-gradient(circle at 82% 16%, rgba(44, 180, 255, .22), transparent 34%),
+      radial-gradient(circle at 14% 0%, rgba(41, 121, 255, .18), transparent 36%),
+      linear-gradient(135deg, #07111f 0%, #0b1c31 58%, #0a2741 100%);
+    border-color: rgba(140, 203, 255, .30);
+  }
+
+  .role-home-shell.is-support .role-hero h1,
+  .role-home-shell.is-support .role-panel h2,
+  .role-home-shell.is-support .role-panel h3,
+  .role-home-shell.is-support .role-row h3,
+  .role-home-shell.is-support .role-quick-link strong,
+  .role-home-shell.is-support .role-id-card strong,
+  .role-home-shell.is-support .role-metric strong {
+    color: #ffffff !important;
+    text-shadow: 0 1px 18px rgba(0, 0, 0, .26);
+  }
+
+  .role-home-shell.is-support .role-hero p,
+  .role-home-shell.is-support .role-panel small,
+  .role-home-shell.is-support .role-row-meta,
+  .role-home-shell.is-support .role-panel p,
+  .role-home-shell.is-support .role-quick-link span,
+  .role-home-shell.is-support .role-status-chip {
+    color: #d7e7f8 !important;
+  }
+
+  .role-home-shell.is-support .role-metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .role-home-shell.is-support .role-metric {
+    min-height: 118px;
+    display: grid;
+    grid-template-columns: 54px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 16px;
+    padding: 18px;
+    background:
+      linear-gradient(135deg, rgba(31, 107, 255, .14), rgba(255, 255, 255, .045)),
+      #0a1728;
+    border-color: rgba(142, 197, 255, .24);
+  }
+
+  .role-home-shell.is-support .role-metric i {
+    grid-row: span 2;
+    width: 54px;
+    height: 54px;
+    padding: 14px;
+    border-radius: 18px;
+    color: #a9d7ff;
+    background: rgba(47, 140, 255, .18);
+    border-color: rgba(142, 197, 255, .28);
+  }
+
+  .role-home-shell.is-support .role-metric strong {
+    margin: 0;
+    font-size: 34px;
+  }
+
+  .role-home-shell.is-support .role-metric span {
+    margin-top: 4px;
+    color: #b8cbe0 !important;
+  }
+
+  .role-home-shell.is-support .role-content-grid {
+    grid-template-columns: minmax(0, 1.45fr) minmax(300px, .55fr);
+  }
+
+  .role-home-shell.is-support .role-panel {
+    background:
+      linear-gradient(180deg, rgba(17, 39, 67, .96), rgba(8, 18, 32, .98));
+    border-color: rgba(142, 197, 255, .22);
+  }
+
+  .role-home-shell.is-support .role-panel-head {
+    background:
+      linear-gradient(90deg, rgba(47, 140, 255, .12), transparent),
+      rgba(255, 255, 255, .035);
+  }
+
+  .role-home-shell.is-support .role-row {
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    min-height: 104px;
+    margin: 14px 18px;
+    padding: 18px;
+    border: 1px solid rgba(142, 197, 255, .16);
+    border-radius: 20px;
+    background:
+      linear-gradient(135deg, rgba(47, 140, 255, .10), rgba(255, 255, 255, .035)),
+      rgba(5, 15, 28, .72);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, .18);
+  }
+
+  .role-home-shell.is-support .role-row:hover {
+    transform: translateY(-1px);
+    background:
+      linear-gradient(135deg, rgba(47, 140, 255, .16), rgba(255, 255, 255, .05)),
+      rgba(8, 22, 40, .86);
+  }
+
+  .role-home-shell.is-support .role-badge-soft {
+    min-height: 32px;
+    color: #d9eeff;
+    background: rgba(47, 140, 255, .16);
+    border-color: rgba(142, 197, 255, .32);
+  }
+
+  @media (max-width: 1020px) {
+    .role-home-shell.is-support .role-metrics,
+    .role-home-shell.is-support .role-content-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .role-home-shell.is-support .role-metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 680px) {
+    .role-home-shell.is-support .role-metrics {
+      grid-template-columns: 1fr;
+    }
+
+    .role-home-shell.is-support .role-row {
+      grid-template-columns: 48px minmax(0, 1fr);
+      margin: 12px;
+    }
+
+    .role-home-shell.is-support .role-row .role-badge-soft {
+      grid-column: 1 / -1;
+      justify-self: stretch;
+      justify-content: center;
+    }
+  }
+
+  /* Cotizador: mismo lenguaje visual del dashboard de Site Surveys */
+  .role-home-shell.is-cotizador {
+    width: min(100%, 1260px);
+    padding: clamp(18px, 3vw, 36px);
+  }
+
+  .role-home-shell.is-cotizador .role-hero {
+    min-height: 180px;
+    padding: clamp(20px, 3vw, 32px) clamp(20px, 3.5vw, 36px);
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(14, 32, 58, .98), rgba(8, 18, 34, .99));
+    border-color: rgba(142, 197, 255, .16);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, .22);
+  }
+
+  .role-home-shell.is-cotizador .role-hero::before {
+    width: 4px;
+    border-radius: 4px 0 0 4px;
+  }
+
+  .role-home-shell.is-cotizador .role-kicker {
+    min-height: 28px;
+    margin-bottom: 12px;
+    padding: 0 12px;
+    border-radius: 6px;
+    color: #7db8f7;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+
+  .role-home-shell.is-cotizador .role-hero h1 {
+    color: #f0f6ff !important;
+    font-size: clamp(22px, 2.8vw, 36px);
+    line-height: 1.1;
+    font-weight: 800;
+  }
+
+  .role-home-shell.is-cotizador .role-hero p {
+    max-width: 640px;
+    margin-top: 10px;
+    color: #94adc8 !important;
+    font-size: clamp(13px, 1.1vw, 15px);
+    line-height: 1.55;
+    font-weight: 500;
+  }
+
+  .role-home-shell.is-cotizador .role-primary-action {
+    min-height: 42px;
+    margin-top: 0;
+    padding: 0 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 2px 10px rgba(38, 114, 224, .28);
+  }
+
+  .role-home-shell.is-cotizador .role-hero-side {
+    width: 280px;
+  }
+
+  .role-home-shell.is-cotizador .role-id-card,
+  .role-home-shell.is-cotizador .role-status-chip {
+    border-radius: 10px;
+    background: rgba(5, 14, 28, .70);
+    border-color: rgba(142, 197, 255, .16);
+  }
+
+  .role-home-shell.is-cotizador .role-id-card {
+    padding: 14px 16px;
+  }
+
+  .role-home-shell.is-cotizador .role-id-card span {
+    color: #6b92b8;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+
+  .role-home-shell.is-cotizador .role-id-card strong {
+    color: #f0f6ff !important;
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .role-home-shell.is-cotizador .role-status-chip {
+    padding: 12px 14px;
+    color: #8aaac4;
+    font-size: 12px;
+    font-weight: 650;
+  }
+
+  .role-home-shell.is-cotizador .role-metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+  }
+
+  .role-home-shell.is-cotizador .role-metric {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+    min-height: 82px;
+    padding: 16px 18px;
+    border-radius: 12px;
+    background: rgba(10, 22, 42, .92);
+    border-color: rgba(142, 197, 255, .16);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .14);
+  }
+
+  .role-home-shell.is-cotizador .role-metric i {
+    width: 44px;
+    height: 44px;
+    padding: 10px;
+    border-radius: 10px;
+    color: #7db8f7;
+    background: rgba(47, 140, 255, .12);
+    border: 1px solid rgba(142, 197, 255, .18);
+  }
+
+  .role-home-shell.is-cotizador .role-metric strong {
+    margin: 0;
+    color: #f0f6ff !important;
+    font-size: 26px;
+    font-weight: 800;
+  }
+
+  .role-home-shell.is-cotizador .role-metric span {
+    margin-top: 4px;
+    color: #7a9cbd !important;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .role-home-shell.is-cotizador .role-content-grid {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 16px;
+  }
+
+  .role-home-shell.is-cotizador .role-panel {
+    border-radius: 14px;
+    background: rgba(9, 20, 37, .96);
+    border-color: rgba(142, 197, 255, .14);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, .18);
+  }
+
+  .role-home-shell.is-cotizador .role-panel-head {
+    padding: 18px clamp(16px, 2.5vw, 24px);
+    background: rgba(12, 26, 46, .60);
+    border-bottom-color: rgba(142, 197, 255, .10);
+  }
+
+  .role-home-shell.is-cotizador .role-panel-title {
+    gap: 12px;
+  }
+
+  .role-home-shell.is-cotizador .role-panel-title i,
+  .role-home-shell.is-cotizador .role-row-icon {
+    width: 40px;
+    height: 40px;
+    padding: 10px;
+    border-radius: 10px;
+    color: #7db8f7;
+    background: rgba(47, 140, 255, .12);
+    border-color: rgba(142, 197, 255, .18);
+  }
+
+  .role-home-shell.is-cotizador .role-panel h2,
+  .role-home-shell.is-cotizador .role-panel h3 {
+    color: #f0f6ff !important;
+  }
+
+  .role-home-shell.is-cotizador .role-panel h2 {
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .role-home-shell.is-cotizador .role-panel small,
+  .role-home-shell.is-cotizador .role-row-meta,
+  .role-home-shell.is-cotizador .role-panel p {
+    color: #7a9cbd !important;
+    font-weight: 500;
+  }
+
+  .role-home-shell.is-cotizador .role-row {
+    position: relative;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    min-height: 72px;
+    padding: 13px clamp(16px, 2.5vw, 24px);
+    gap: 16px;
+    border-bottom-color: rgba(142, 197, 255, .08);
+    background: transparent;
+  }
+
+  .role-home-shell.is-cotizador .role-row:hover {
+    background: rgba(47, 140, 255, .055);
+  }
+
+  .role-home-shell.is-cotizador .role-row h3 {
+    margin-bottom: 5px;
+    color: #f0f6ff !important;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .role-home-shell.is-cotizador .role-row-meta {
+    gap: 5px 10px;
+    font-size: 12px;
+  }
+
+  .role-home-shell.is-cotizador .role-badge-soft {
+    min-height: 26px;
+    padding: 0 10px;
+    border-radius: 5px;
+    color: #9dbfdf !important;
+    background: rgba(47, 140, 255, .14);
+    border-color: rgba(142, 197, 255, .20);
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+
+  .role-home-shell.is-cotizador .role-row.quote-aging-green {
+    background: linear-gradient(90deg, rgba(45, 212, 132, .08), transparent 42%);
+  }
+
+  .role-home-shell.is-cotizador .role-row.quote-aging-yellow {
+    background: linear-gradient(90deg, rgba(245, 158, 11, .10), transparent 42%);
+  }
+
+  .role-home-shell.is-cotizador .role-row.quote-aging-red {
+    background: linear-gradient(90deg, rgba(248, 113, 113, .10), transparent 42%);
+  }
+
+  .role-home-shell.is-cotizador .role-row.quote-aging-green::before,
+  .role-home-shell.is-cotizador .role-row.quote-aging-yellow::before,
+  .role-home-shell.is-cotizador .role-row.quote-aging-red::before {
+    content: "";
+    position: absolute;
+    inset: 12px auto 12px 0;
+    width: 3px;
+    border-radius: 999px;
+  }
+
+  .role-home-shell.is-cotizador .role-row.quote-aging-green::before { background: #35d08f; }
+  .role-home-shell.is-cotizador .role-row.quote-aging-yellow::before { background: #f0b941; }
+  .role-home-shell.is-cotizador .role-row.quote-aging-red::before { background: #f87171; }
+
+  .role-home-shell.is-cotizador .role-row.quote-aging-green .role-row-icon {
+    color: #6fd9a6;
+    background: rgba(45, 212, 132, .10);
+    border-color: rgba(45, 212, 132, .20);
+  }
+
+  .role-home-shell.is-cotizador .role-row.quote-aging-yellow .role-row-icon {
+    color: #e6b94a;
+    background: rgba(245, 158, 11, .10);
+    border-color: rgba(245, 158, 11, .20);
+  }
+
+  .role-home-shell.is-cotizador .role-row.quote-aging-red .role-row-icon {
+    color: #f59aaa;
+    background: rgba(248, 113, 113, .10);
+    border-color: rgba(248, 113, 113, .22);
+  }
+
+  .role-home-shell.is-cotizador .role-row.quote-aging-green .role-badge-soft {
+    color: #6fd9a6 !important;
+    background: rgba(45, 212, 132, .08);
+    border-color: rgba(45, 212, 132, .22);
+  }
+
+  .role-home-shell.is-cotizador .role-row.quote-aging-yellow .role-badge-soft {
+    color: #e6b94a !important;
+    background: rgba(245, 158, 11, .08);
+    border-color: rgba(245, 158, 11, .22);
+  }
+
+  .role-home-shell.is-cotizador .role-row.quote-aging-red .role-badge-soft {
+    color: #f59aaa !important;
+    background: rgba(248, 113, 113, .08);
+    border-color: rgba(248, 113, 113, .24);
+  }
+
+  .role-home-shell.is-cotizador .role-quick-grid,
+  .role-home-shell.is-cotizador .role-activity-stack {
+    padding: 14px;
+  }
+
+  .role-home-shell.is-cotizador .role-quick-link,
+  .role-home-shell.is-cotizador .role-mini-card {
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .035);
+    border-color: rgba(142, 197, 255, .12);
+  }
+
+  @media (max-width: 860px) {
+    .role-home-shell.is-cotizador {
+      padding: 10px 10px 108px !important;
+    }
+
+    .role-home-shell.is-cotizador .role-hero,
+    .role-home-shell.is-cotizador .role-content-grid {
+      grid-template-columns: 1fr !important;
+    }
+
+    .role-home-shell.is-cotizador .role-hero {
+      min-height: auto;
+      gap: 16px;
+      padding: 18px;
+      border-radius: 18px;
+    }
+
+    .role-home-shell.is-cotizador .role-hero h1 {
+      font-size: 30px !important;
+    }
+
+    .role-home-shell.is-cotizador .role-hero-side {
+      width: 100%;
+    }
+
+    .role-home-shell.is-cotizador .role-metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 10px;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="role-home-shell {% if user.role == 'soporte_tecnico' %}is-support{% endif %}{% if user.role == 'cotizadores' %} is-cotizador{% endif %}">
+  <section class="role-hero">
+    <div class="role-hero-copy">
+      <span class="role-kicker"><i data-lucide="radar" style="width:16px;height:16px;"></i>{{ role_label }}</span>
+      <h1>{{ panel_title }}</h1>
+      <p>{{ panel_subtitle }}</p>
+      <a href="{% url primary_action.url %}" class="role-primary-action">
+        <i data-lucide="{{ primary_action.icon }}"></i>
+        {{ primary_action.label }}
+      </a>
+    </div>
+    <aside class="role-hero-side">
+      <div class="role-id-card">
+        <span>Sesion activa</span>
+        <strong>{{ user.name }}</strong>
+      </div>
+      <div class="role-status-chip">
+        <i data-lucide="wifi"></i>
+        En linea y listo para operar
+      </div>
+    </aside>
+  </section>
+
+  <section class="role-metrics" aria-label="Resumen operativo">
+    {% for metric in metrics %}
+      <article class="role-metric">
+        <i data-lucide="{{ metric.icon }}"></i>
+        <strong>{{ metric.value }}</strong>
+        <span>{{ metric.label }}</span>
+      </article>
+    {% endfor %}
+  </section>
+
+  <section class="role-content-grid">
+    <article class="role-panel">
+      <div class="role-panel-head">
+        <div class="role-panel-title">
+          <i data-lucide="activity"></i>
+          <div>
+            <h2>{{ focus_title }}</h2>
+            <small>Trabajo reciente disponible para tu rol.</small>
+          </div>
+        </div>
+      </div>
+      <div class="role-list">
+        {% for item in focus_items %}
+          {% if item.status %}
+            {% if user.role == 'tecnicos' or user.role == 'tecnico' %}
+            <article class="role-row">
+              <i data-lucide="clipboard-list" class="role-row-icon"></i>
+              <div>
+                <h3>{{ item.titulo_proyecto|default:item.cliente_nombre|default:"Site Survey" }}</h3>
+                <div class="role-row-meta">
+                  <span>#{{ item.id }}</span>
+                  <span>{{ item.cliente_nombre|default:"Sin cliente" }}</span>
+                  <span>{{ item.status_label }}</span>
+                  {% if item.materiales_hoja_path %}
+                    <span>Hoja cargada</span>
+                  {% else %}
+                    <span>Hoja pendiente</span>
+                  {% endif %}
+                </div>
+              </div>
+              <div class="role-row-actions">
+                <span class="role-badge-soft">{% if item.materiales_hoja_path %}Cargada{% else %}Pendiente{% endif %}</span>
+                <form method="POST" action="{% url 'site_survey.uploadMaterialSheet' item.id %}" enctype="multipart/form-data">
+                  {% csrf_token %}
+                  <input id="sheetUpload{{ item.id }}" type="file" name="materiales_hoja" accept="image/*" hidden onchange="this.form.submit()">
+                  <label class="role-upload-sheet" for="sheetUpload{{ item.id }}">
+                    <i data-lucide="upload-cloud" style="width:15px;height:15px;"></i>
+                    {% if item.materiales_hoja_path %}Reemplazar hoja{% else %}Subir hoja{% endif %}
+                  </label>
+                </form>
+              </div>
+            </article>
+            {% elif user.role == 'admin' %}
+            <a class="role-row" href="{% url 'reportes.edit' item.id %}">
+              <i data-lucide="file-clock" class="role-row-icon"></i>
+              <div>
+                <h3>{{ item.cliente|default:"Reporte técnico" }}</h3>
+                <div class="role-row-meta">
+                  <span>#{{ item.id }}</span>
+                  <span>{{ item.tipo_servicio|default:"Servicio técnico" }}</span>
+                  <span>{{ item.fecha|date:"d/m/Y"|default:"Sin fecha" }}</span>
+                </div>
+              </div>
+              <span class="role-badge-soft">{% if item.is_en_progreso %}Pendiente{% else %}Completado{% endif %}</span>
+            </a>
+            {% else %}
+            <a class="role-row {% if user.role == 'cotizadores' and item.quote_alert_level %}quote-aging-{{ item.quote_alert_level }}{% endif %}" href="{% if user.role == 'cotizadores' %}{% url 'cotizaciones.create' %}?site_survey_id={{ item.id }}{% else %}{% url 'site_survey.edit' item.id %}{% endif %}">
+              <i data-lucide="clipboard-list" class="role-row-icon"></i>
+              <div>
+                <h3>{{ item.titulo_proyecto|default:item.cliente_nombre|default:"Site Survey" }}</h3>
+                <div class="role-row-meta">
+                  <span>#{{ item.id }}</span>
+                  <span>{{ item.cliente_nombre|default:"Sin cliente" }}</span>
+                  {% if user.role == 'soporte_tecnico' %}
+                    <span>{{ item.support_status_label }}</span>
+                    {% if item.soporte_materiales_changed_by %}
+                      <span>{{ item.soporte_materiales_changed_by.name }}</span>
+                    {% else %}
+                      <span>Sin revisor</span>
+                    {% endif %}
+                  {% else %}
+                    <span>{{ item.status_label }}</span>
+                    {% if item.quote_pending_since %}
+                      <span>Sin cotizar desde hace {{ item.quote_pending_since|timesince }}</span>
+                    {% endif %}
+                  {% endif %}
+                </div>
+              </div>
+              {% if user.role == 'soporte_tecnico' %}
+                <span class="role-badge-soft">{{ item.support_status_label }}</span>
+              {% elif item.quote_alert_label %}
+                <span class="role-badge-soft">{{ item.quote_alert_label }} · {{ item.quote_pending_since|timesince }}</span>
+              {% else %}
+                <span class="role-badge-soft">{{ item.status_label }}</span>
+              {% endif %}
+            </a>
+            {% endif %}
+          {% else %}
+            <a class="role-row" href="{% url 'reportes.edit' item.id %}">
+              <i data-lucide="file-text" class="role-row-icon"></i>
+              <div>
+                <h3>{{ item.cliente|default:"Reporte tecnico" }}</h3>
+                <div class="role-row-meta">
+                  <span>#{{ item.id }}</span>
+                  <span>{{ item.fecha|date:"d/m/Y"|default:"Sin fecha" }}</span>
+                  <span>{{ item.tipo_servicio|default:"Servicio tecnico" }}</span>
+                </div>
+              </div>
+              <span class="role-badge-soft">Reporte</span>
+            </a>
+          {% endif %}
+        {% empty %}
+          <div class="role-empty">
+            <div>
+              <i data-lucide="inbox"></i>
+              <h3>Sin pendientes visibles</h3>
+              <p>Cuando haya actividad asignada para tu rol, aparecera aqui.</p>
+            </div>
+          </div>
+        {% endfor %}
+
+        {% if show_pending_reports %}
+          <div class="role-list-divider" style="display:flex;align-items:center;gap:8px;padding:14px 16px 8px;color:var(--muted,#94a3b8);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;">
+            <i data-lucide="file-clock" style="width:15px;height:15px;"></i>
+            Reportes pendientes de completar
+          </div>
+          {% for report in pending_reports %}
+            <a class="role-row" href="{% url 'reportes.edit' report.id %}">
+              <i data-lucide="file-clock" class="role-row-icon"></i>
+              <div>
+                <h3>{{ report.cliente|default:"Reporte tecnico" }}</h3>
+                <div class="role-row-meta">
+                  <span>#{{ report.id }}</span>
+                  <span>{{ report.tipo_servicio|default:"Servicio tecnico" }}</span>
+                  {% if report.is_en_progreso %}<span>Monitoreo en vivo</span>{% else %}<span>Pendiente de captura</span>{% endif %}
+                </div>
+              </div>
+              {% if report.esta_vencido or report.bloqueado_por_retraso %}
+                <span class="role-badge-soft" style="background:rgba(239,68,68,0.15);color:#ef4444;border:1px solid rgba(239,68,68,0.3);">Vencido</span>
+              {% elif report.tiempo_restante_info.estado == 'por_vencer' %}
+                <span class="role-badge-soft" style="background:rgba(234,179,8,0.15);color:#eab308;border:1px solid rgba(234,179,8,0.3);">Vence pronto</span>
+              {% elif report.is_en_progreso %}
+                <span class="role-badge-soft">En vivo</span>
+              {% else %}
+                <span class="role-badge-soft">Completar</span>
+              {% endif %}
+            </a>
+          {% empty %}
+            <div class="role-empty" style="padding:18px 12px;">
+              <div>
+                <i data-lucide="circle-check" style="width:28px;height:28px;margin:0 auto 8px;display:block;"></i>
+                <h3>Sin reportes pendientes</h3>
+                <p>Los reportes asignados aparecerán aquí para completar su captura.</p>
+              </div>
+            </div>
+          {% endfor %}
+        {% endif %}
+      </div>
+    </article>
+
+    <aside class="role-panel">
+      <div class="role-panel-head">
+        <div class="role-panel-title">
+          <i data-lucide="panel-top"></i>
+          <div>
+            <h2>Accesos</h2>
+            <small>Rutas utiles para tu flujo.</small>
+          </div>
+        </div>
+      </div>
+      <div class="role-quick-grid">
+        {% for link in quick_links %}
+          <a class="role-quick-link" href="{% url link.url %}">
+            <i data-lucide="{{ link.icon }}"></i>
+            <span>
+              <strong>{{ link.label }}</strong>
+              <span>Abrir modulo</span>
+            </span>
+            <i data-lucide="arrow-right"></i>
+          </a>
+        {% endfor %}
+      </div>
+      {% if recent_quotes %}
+        <div class="role-activity-stack">
+          {% for quote in recent_quotes %}
+            <a class="role-mini-card" href="{% url 'cotizaciones.show' quote.id %}">
+              <strong>Cotizacion #{{ quote.id }}</strong>
+              <span>{{ quote.site_survey.titulo_proyecto|default:quote.site_survey.cliente_nombre|default:"Sin proyecto" }} - {{ quote.status_label }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </aside>
+  </section>
+</main>
+{% endblock %}

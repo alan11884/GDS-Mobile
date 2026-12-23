@@ -1,0 +1,1359 @@
+/* ══════════════════════════════════════════════════════════════
+   GDS EXPLORADOR GPS / MAPA DE SERVICIOS
+   Dual-Theme Engine (Light & Dark) with Unified Responsive GIS Layout
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── 0. BASE LAYOUT & STRUCTURE (APPLIES TO BOTH THEMES) ─────── */
+.gps-shell {
+  max-width: min(1600px, calc(100vw - 32px)) !important;
+  margin: 0 auto !important;
+  padding: 16px 0 80px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+  box-sizing: border-box !important;
+  font-family: 'Outfit', sans-serif !important;
+}
+
+/* ── 1. Top Header Card (Structure) ─────────────────────────── */
+.gps-shell .gps-header-card {
+  padding: 18px 24px !important;
+  margin-bottom: 0 !important;
+  border-radius: 16px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 20px !important;
+  flex-wrap: wrap !important;
+  box-sizing: border-box !important;
+}
+
+.gps-shell .gps-header-brand {
+  display: flex !important;
+  align-items: center !important;
+  gap: 16px !important;
+}
+
+.gps-shell .gps-header-icon {
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+
+.gps-shell .gps-header-icon i,
+.gps-shell .gps-header-icon svg {
+  width: 24px !important;
+  height: 24px !important;
+  stroke: currentColor !important;
+}
+
+.gps-shell .gps-header-titles h1 {
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.2 !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  flex-wrap: wrap !important;
+}
+
+.gps-shell .gps-header-titles h1 .badge {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  padding: 4px 10px !important;
+  border-radius: 50px !important;
+}
+
+.gps-shell .gps-header-titles p {
+  margin: 4px 0 0 0 !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+}
+
+.gps-shell .gps-stats-pills {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  flex-wrap: wrap !important;
+}
+
+.gps-shell .gps-stat-pill {
+  min-height: 36px !important;
+  padding: 0 14px !important;
+  border-radius: 8px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: .02em !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  box-sizing: border-box !important;
+}
+
+.gps-shell .gps-stat-pill i,
+.gps-shell .gps-stat-pill svg {
+  width: 15px !important;
+  height: 15px !important;
+}
+
+/* ── 2. Main GIS Split Layout (Structure) ────────────────────── */
+.gps-shell .gps-layout {
+  display: grid !important;
+  grid-template-columns: 390px minmax(0, 1fr) !important;
+  gap: 16px !important;
+  align-items: stretch !important;
+  height: calc(100vh - 180px) !important;
+  min-height: 650px !important;
+  box-sizing: border-box !important;
+}
+
+/* ── 3. Left Sidebar Drawer (Structure) ─────────────────────── */
+.gps-shell .gps-sidebar {
+  border-radius: 16px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.gps-shell .gps-sidebar-header {
+  padding: 16px 18px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  box-sizing: border-box !important;
+}
+
+.gps-shell .gps-sidebar-title {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+.gps-shell .gps-sidebar-title h2 {
+  font-size: 13.5px !important;
+  font-weight: 800 !important;
+  text-transform: uppercase !important;
+  letter-spacing: .06em !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.gps-shell .gps-sidebar-title h2 i,
+.gps-shell .gps-sidebar-title h2 svg {
+  width: 15px !important;
+  height: 15px !important;
+}
+
+.gps-shell .btn-clear-filters {
+  padding: 5px 12px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  border-radius: 8px !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  transition: all .15s ease !important;
+  font-family: inherit !important;
+}
+
+/* Search Box Structure */
+.gps-shell .gps-search-wrap {
+  position: relative !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.gps-shell .gps-search-wrap input {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  padding: 0 36px 0 38px !important;
+  border-radius: 10px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  outline: none !important;
+  transition: all .15s ease !important;
+  font-family: inherit !important;
+}
+
+.gps-shell .gps-search-wrap .search-icon {
+  position: absolute !important;
+  left: 12px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 16px !important;
+  height: 16px !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
+}
+
+.gps-shell .gps-search-wrap .btn-clear-search {
+  position: absolute !important;
+  right: 10px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  background: none !important;
+  border: none !important;
+  cursor: pointer !important;
+  padding: 4px !important;
+  display: none;
+  z-index: 2 !important;
+  border-radius: 6px !important;
+}
+
+/* Filter Dropdowns Structure */
+.gps-shell .gps-filter-controls {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 8px !important;
+  box-sizing: border-box !important;
+}
+
+.gps-shell .gps-filter-select {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 10px !important;
+  border-radius: 8px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  outline: none !important;
+  cursor: pointer !important;
+  transition: all .15s ease !important;
+  font-family: inherit !important;
+}
+
+/* Scrollable Cards Feed Structure */
+.gps-shell .gps-record-list {
+  flex: 1 1 auto !important;
+  overflow-y: auto !important;
+  padding: 12px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  background: transparent !important;
+  scroll-behavior: smooth !important;
+  box-sizing: border-box !important;
+}
+
+.gps-shell .gps-record-list::-webkit-scrollbar {
+  width: 6px !important;
+}
+
+.gps-shell .gps-card {
+  padding: 12px 14px !important;
+  border-radius: 12px !important;
+  transition: background .15s ease, border-color .15s ease, transform .15s ease, box-shadow .15s ease !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
+}
+
+.gps-shell .gps-card:hover {
+  transform: translateY(-1px) !important;
+}
+
+.gps-shell .gps-card-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin-bottom: 6px !important;
+}
+
+.gps-shell .gps-type-badge {
+  min-height: 22px !important;
+  padding: 2px 8px !important;
+  border-radius: 6px !important;
+  font-size: 10.5px !important;
+  font-weight: 800 !important;
+  text-transform: uppercase !important;
+  letter-spacing: .04em !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+}
+
+.gps-shell .gps-type-badge i,
+.gps-shell .gps-type-badge svg {
+  width: 12px !important;
+  height: 12px !important;
+}
+
+.gps-shell .gps-card-id {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+}
+
+.gps-shell .gps-card-title {
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  margin: 0 0 5px 0 !important;
+}
+
+.gps-shell .gps-card-address {
+  font-size: 11.5px !important;
+  line-height: 1.4 !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 6px !important;
+  margin-bottom: 8px !important;
+}
+
+.gps-shell .gps-card-address i,
+.gps-shell .gps-card-address svg {
+  width: 13px !important;
+  height: 13px !important;
+  flex-shrink: 0 !important;
+  margin-top: 2px !important;
+}
+
+.gps-shell .gps-card-footer {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding-top: 8px !important;
+}
+
+.gps-shell .gps-card-date {
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+
+.gps-shell .gps-card-date i,
+.gps-shell .gps-card-date svg {
+  width: 12px !important;
+  height: 12px !important;
+}
+
+.gps-shell .gps-card-actions {
+  display: flex !important;
+  gap: 6px !important;
+}
+
+.gps-shell .gps-btn-action {
+  min-height: 28px !important;
+  padding: 0 10px !important;
+  border-radius: 6px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  transition: all .15s ease !important;
+  font-family: inherit !important;
+}
+
+.gps-shell .gps-empty-state {
+  text-align: center !important;
+  padding: 40px 16px !important;
+}
+
+.gps-shell .gps-empty-state i,
+.gps-shell .gps-empty-state svg {
+  width: 36px !important;
+  height: 36px !important;
+  margin-bottom: 10px !important;
+  display: block !important;
+  margin-inline: auto !important;
+  opacity: .6 !important;
+}
+
+.gps-shell .gps-empty-state p {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  margin: 0 !important;
+  line-height: 1.4 !important;
+}
+
+/* ── 4. Right Map Container (Structure) ──────────────────────── */
+.gps-shell .gps-map-card {
+  position: relative !important;
+  height: 100% !important;
+  min-height: 650px !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.gps-shell #reportsMap,
+.gps-shell .leaflet-container {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 600px !important;
+  flex: 1 1 auto !important;
+  border-radius: 16px !important;
+  z-index: 1 !important;
+  font-family: 'Outfit', sans-serif !important;
+  box-sizing: border-box !important;
+}
+
+/* Floating Layer Selector Toolbar */
+.gps-shell .gps-map-toolbar {
+  position: absolute !important;
+  top: 14px !important;
+  right: 14px !important;
+  z-index: 1000 !important;
+  display: flex !important;
+  gap: 5px !important;
+  padding: 5px !important;
+  border-radius: 10px !important;
+  backdrop-filter: blur(14px) !important;
+}
+
+.gps-shell .gps-map-layer-btn {
+  padding: 6px 12px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  font-family: inherit !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 6px !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  transition: all .15s ease !important;
+}
+
+.gps-shell .gps-map-layer-btn i,
+.gps-shell .gps-map-layer-btn svg {
+  width: 13px !important;
+  height: 13px !important;
+}
+
+/* Floating Bottom Actions */
+.gps-shell .gps-map-quick-actions {
+  position: absolute !important;
+  bottom: 16px !important;
+  left: 16px !important;
+  z-index: 1000 !important;
+  display: flex !important;
+  gap: 8px !important;
+}
+
+.gps-shell .gps-btn-recenter,
+.gps-shell .gps-map-pill-badge {
+  backdrop-filter: blur(14px) !important;
+  padding: 8px 14px !important;
+  border-radius: 8px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  font-family: inherit !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  cursor: pointer !important;
+  transition: all .15s ease !important;
+}
+
+/* ── 5. Leaflet Custom Markers (Structure) ────────────────────── */
+.custom-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px !important;
+  height: 44px !important;
+  margin-left: -22px;
+  margin-top: -22px;
+}
+
+.marker-inner {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--color, #2f8cff);
+  border: 2px solid #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .35);
+  position: relative;
+  z-index: 2;
+  transition: transform .18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow .18s ease;
+}
+
+.custom-marker:hover .marker-inner,
+.custom-marker.active-marker .marker-inner {
+  transform: scale(1.15) translateY(-2px);
+  box-shadow: 0 0 0 4px rgba(47, 140, 255, .35), 0 8px 22px rgba(0, 0, 0, .45);
+}
+
+.marker-inner i, .marker-inner svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+}
+
+.marker-pulse {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  background: var(--color, #2f8cff);
+  border-radius: 12px;
+  opacity: .25;
+  animation: markerPulse 2.6s infinite ease-out;
+  z-index: 1;
+}
+
+@keyframes markerPulse {
+  0%   { transform: scale(0.8); opacity: 0.35; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   DARK THEME PALETTE & VISUALS (body.gds-dark-theme)
+   ══════════════════════════════════════════════════════════════ */
+body.gds-dark-theme:has(.gps-shell) .content-area {
+  background: transparent !important;
+}
+
+body.gds-dark-theme .gps-shell {
+  color: #f7faff !important;
+}
+
+body.gds-dark-theme .gps-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 10% 0%, rgba(47, 140, 255, .07), transparent 35%),
+    linear-gradient(180deg, rgba(7, 14, 28, .6) 0%, transparent 100%);
+  z-index: -1;
+}
+
+body.gds-dark-theme .gps-shell .gps-header-card {
+  border: 1px solid rgba(142, 197, 255, .18) !important;
+  border-left: 4px solid #2f8cff !important;
+  background: linear-gradient(135deg, rgba(14, 32, 58, .98), rgba(8, 18, 34, .99)) !important;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .25) !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-header-icon {
+  background: rgba(47, 140, 255, .15) !important;
+  border: 1px solid rgba(142, 197, 255, .25) !important;
+  color: #7db8f7 !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-header-titles h1 {
+  color: #f0f6ff !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-header-titles h1 .badge {
+  background: rgba(47, 140, 255, .18) !important;
+  border: 1px solid rgba(142, 197, 255, .30) !important;
+  color: #9ac9fc !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-header-titles p {
+  color: #94adc8 !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-stat-pill--reports {
+  background: rgba(47, 140, 255, .12) !important;
+  border: 1px solid rgba(142, 197, 255, .24) !important;
+  color: #7db8f7 !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-stat-pill--surveys {
+  background: rgba(16, 185, 129, .14) !important;
+  border: 1px solid rgba(16, 185, 129, .28) !important;
+  color: #6ee7b7 !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-stat-pill--total {
+  background: rgba(255, 255, 255, .07) !important;
+  border: 1px solid rgba(142, 197, 255, .16) !important;
+  color: #94adc8 !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-sidebar {
+  background: rgba(9, 20, 37, .96) !important;
+  border: 1px solid rgba(142, 197, 255, .16) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, .25) !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-sidebar-header {
+  background: rgba(12, 26, 46, .75) !important;
+  border-bottom: 1px solid rgba(142, 197, 255, .12) !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-sidebar-title h2 {
+  color: #f0f6ff !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-sidebar-title h2 i,
+body.gds-dark-theme .gps-shell .gps-sidebar-title h2 svg {
+  color: #7db8f7 !important;
+  stroke: currentColor !important;
+}
+
+body.gds-dark-theme .gps-shell .btn-clear-filters {
+  color: #f87171 !important;
+  background: rgba(239, 68, 68, .12) !important;
+  border: 1px solid rgba(239, 68, 68, .25) !important;
+}
+
+body.gds-dark-theme .gps-shell .btn-clear-filters:hover {
+  background: rgba(239, 68, 68, .22) !important;
+  color: #ffffff !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-search-wrap input {
+  background: rgba(5, 14, 26, .85) !important;
+  border: 1px solid rgba(142, 197, 255, .20) !important;
+  color: #f0f6ff !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-search-wrap input::placeholder {
+  color: #6482a0 !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-search-wrap input:focus {
+  border-color: rgba(47, 140, 255, .70) !important;
+  background: rgba(7, 18, 34, .95) !important;
+  box-shadow: 0 0 0 3px rgba(47, 140, 255, .15) !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-search-wrap .search-icon {
+  color: #7db8f7 !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-search-wrap .btn-clear-search {
+  color: #8faec9 !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-search-wrap .btn-clear-search:hover {
+  color: #ffffff !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-filter-select {
+  background: rgba(5, 14, 26, .85) !important;
+  border: 1px solid rgba(142, 197, 255, .20) !important;
+  color: #e8f1fc !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-filter-select:focus {
+  border-color: rgba(47, 140, 255, .70) !important;
+  box-shadow: 0 0 0 3px rgba(47, 140, 255, .15) !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-record-list::-webkit-scrollbar-thumb {
+  background: rgba(142, 197, 255, .20) !important;
+  border-radius: 8px !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-card {
+  background: rgba(10, 22, 42, .85) !important;
+  border: 1px solid rgba(142, 197, 255, .14) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .15) !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-card:hover {
+  background: rgba(47, 140, 255, .10) !important;
+  border-color: rgba(142, 197, 255, .32) !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-card.active {
+  background: rgba(47, 140, 255, .16) !important;
+  border-color: #2f8cff !important;
+  box-shadow: 0 0 0 2px rgba(47, 140, 255, .25), 0 4px 16px rgba(0, 0, 0, .30) !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-type-badge--reporte {
+  color: #7db8f7 !important;
+  background: rgba(47, 140, 255, .15) !important;
+  border: 1px solid rgba(142, 197, 255, .26) !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-type-badge--survey {
+  color: #6ee7b7 !important;
+  background: rgba(16, 185, 129, .15) !important;
+  border: 1px solid rgba(16, 185, 129, .28) !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-card-id {
+  color: #7a9cbd !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-card-title {
+  color: #f0f6ff !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-card-address {
+  color: #8faec9 !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-card-address i,
+body.gds-dark-theme .gps-shell .gps-card-address svg {
+  color: #7db8f7 !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-card-footer {
+  border-top: 1px solid rgba(142, 197, 255, .10) !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-card-date {
+  color: #7a9cbd !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-card-date i,
+body.gds-dark-theme .gps-shell .gps-card-date svg {
+  color: #7db8f7 !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-btn-action {
+  background: rgba(47, 140, 255, .12) !important;
+  border: 1px solid rgba(142, 197, 255, .20) !important;
+  color: #7db8f7 !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-btn-action:hover {
+  background: rgba(47, 140, 255, .22) !important;
+  color: #ffffff !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-empty-state {
+  color: #7a9cbd !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-empty-state i,
+body.gds-dark-theme .gps-shell .gps-empty-state svg {
+  color: #7db8f7 !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-map-card {
+  background: #07111f !important;
+  border: 1px solid rgba(142, 197, 255, .16) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, .25) !important;
+}
+
+body.gds-dark-theme .gps-shell #reportsMap,
+body.gds-dark-theme .gps-shell .leaflet-container {
+  background: #07111f !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-map-toolbar {
+  background: rgba(8, 18, 34, .92) !important;
+  border: 1px solid rgba(142, 197, 255, .20) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .40) !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-map-layer-btn {
+  color: #8faec9 !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-map-layer-btn:hover {
+  color: #ffffff !important;
+  background: rgba(47, 140, 255, .15) !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-map-layer-btn.active {
+  background: linear-gradient(135deg, #2672e0, #1f9ce0) !important;
+  border: 1px solid rgba(142, 197, 255, .35) !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 10px rgba(31, 156, 224, .35) !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-btn-recenter,
+body.gds-dark-theme .gps-shell .gps-map-pill-badge {
+  background: rgba(8, 18, 34, .92) !important;
+  border: 1px solid rgba(142, 197, 255, .20) !important;
+  color: #f0f6ff !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .40) !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-btn-recenter:hover {
+  background: rgba(47, 140, 255, .20) !important;
+  color: #ffffff !important;
+  border-color: rgba(142, 197, 255, .40) !important;
+}
+
+body.gds-dark-theme .gps-shell .gps-map-pill-badge {
+  color: #7db8f7 !important;
+}
+
+/* Dark Theme Leaflet Controls & Popups */
+body.gds-dark-theme .gps-shell .leaflet-popup-content-wrapper {
+  background: rgba(9, 20, 37, .97) !important;
+  color: #f0f6ff !important;
+  border: 1px solid rgba(142, 197, 255, .24) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .05) !important;
+  backdrop-filter: blur(14px) !important;
+  padding: 4px !important;
+}
+
+body.gds-dark-theme .gps-shell .leaflet-popup-tip {
+  background: rgba(9, 20, 37, .97) !important;
+  border: 1px solid rgba(142, 197, 255, .24) !important;
+}
+
+body.gds-dark-theme .gps-shell .leaflet-popup-close-button {
+  color: #94adc8 !important;
+}
+
+body.gds-dark-theme .gps-shell .leaflet-popup-close-button:hover {
+  color: #ffffff !important;
+}
+
+body.gds-dark-theme .gps-shell .leaflet-control-zoom {
+  border: 1px solid rgba(142, 197, 255, .20) !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .35) !important;
+  margin-top: 14px !important;
+  margin-left: 14px !important;
+}
+
+body.gds-dark-theme .gps-shell .leaflet-control-zoom a {
+  background: rgba(8, 18, 34, .92) !important;
+  color: #7db8f7 !important;
+  border-bottom: 1px solid rgba(142, 197, 255, .15) !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+body.gds-dark-theme .gps-shell .leaflet-control-zoom a:hover {
+  background: rgba(47, 140, 255, .25) !important;
+  color: #ffffff !important;
+}
+
+body.gds-dark-theme .gps-shell .leaflet-control-attribution {
+  background: rgba(8, 18, 34, .75) !important;
+  color: #62809f !important;
+}
+
+body.gds-dark-theme .gps-shell .leaflet-control-attribution a {
+  color: #7db8f7 !important;
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   LIGHT THEME PALETTE & VISUALS (body.gds-light-theme & default)
+   ══════════════════════════════════════════════════════════════ */
+body.gds-light-theme .gps-shell,
+body:not(.gds-dark-theme) .gps-shell {
+  color: #0f172a !important;
+}
+
+body.gds-light-theme .gps-shell::before,
+body:not(.gds-dark-theme) .gps-shell::before {
+  display: none !important;
+}
+
+body.gds-light-theme .gps-shell .gps-header-card,
+body:not(.gds-dark-theme) .gps-shell .gps-header-card {
+  background: #ffffff !important;
+  border: 1px solid rgba(16, 32, 51, 0.08) !important;
+  border-left: 4px solid #2563eb !important;
+  box-shadow: 0 8px 28px rgba(16, 32, 51, 0.05) !important;
+}
+
+body.gds-light-theme .gps-shell .gps-header-icon,
+body:not(.gds-dark-theme) .gps-shell .gps-header-icon {
+  background: rgba(37, 99, 235, 0.08) !important;
+  border: 1px solid rgba(37, 99, 235, 0.18) !important;
+  color: #2563eb !important;
+}
+
+body.gds-light-theme .gps-shell .gps-header-titles h1,
+body:not(.gds-dark-theme) .gps-shell .gps-header-titles h1 {
+  color: #0f172a !important;
+}
+
+body.gds-light-theme .gps-shell .gps-header-titles h1 .badge,
+body:not(.gds-dark-theme) .gps-shell .gps-header-titles h1 .badge {
+  background: rgba(37, 99, 235, 0.08) !important;
+  border: 1px solid rgba(37, 99, 235, 0.20) !important;
+  color: #2563eb !important;
+}
+
+body.gds-light-theme .gps-shell .gps-header-titles p,
+body:not(.gds-dark-theme) .gps-shell .gps-header-titles p {
+  color: #64748b !important;
+}
+
+body.gds-light-theme .gps-shell .gps-stat-pill--reports,
+body:not(.gds-dark-theme) .gps-shell .gps-stat-pill--reports {
+  background: #eff6ff !important;
+  border: 1px solid rgba(37, 99, 235, 0.22) !important;
+  color: #1d4ed8 !important;
+}
+
+body.gds-light-theme .gps-shell .gps-stat-pill--surveys,
+body:not(.gds-dark-theme) .gps-shell .gps-stat-pill--surveys {
+  background: #ecfdf5 !important;
+  border: 1px solid rgba(16, 185, 129, 0.24) !important;
+  color: #047857 !important;
+}
+
+body.gds-light-theme .gps-shell .gps-stat-pill--total,
+body:not(.gds-dark-theme) .gps-shell .gps-stat-pill--total {
+  background: #f8fafc !important;
+  border: 1px solid rgba(16, 32, 51, 0.12) !important;
+  color: #475569 !important;
+}
+
+body.gds-light-theme .gps-shell .gps-sidebar,
+body:not(.gds-dark-theme) .gps-shell .gps-sidebar {
+  background: #ffffff !important;
+  border: 1px solid rgba(16, 32, 51, 0.08) !important;
+  box-shadow: 0 8px 24px rgba(16, 32, 51, 0.05) !important;
+}
+
+body.gds-light-theme .gps-shell .gps-sidebar-header,
+body:not(.gds-dark-theme) .gps-shell .gps-sidebar-header {
+  background: #f8fafc !important;
+  border-bottom: 1px solid rgba(16, 32, 51, 0.08) !important;
+}
+
+body.gds-light-theme .gps-shell .gps-sidebar-title h2,
+body:not(.gds-dark-theme) .gps-shell .gps-sidebar-title h2 {
+  color: #0f172a !important;
+}
+
+body.gds-light-theme .gps-shell .gps-sidebar-title h2 i,
+body:not(.gds-dark-theme) .gps-shell .gps-sidebar-title h2 i,
+body.gds-light-theme .gps-shell .gps-sidebar-title h2 svg,
+body:not(.gds-dark-theme) .gps-shell .gps-sidebar-title h2 svg {
+  color: #2563eb !important;
+  stroke: currentColor !important;
+}
+
+body.gds-light-theme .gps-shell .btn-clear-filters,
+body:not(.gds-dark-theme) .gps-shell .btn-clear-filters {
+  background: #ffffff !important;
+  border: 1px solid rgba(239, 68, 68, 0.25) !important;
+  color: #dc2626 !important;
+}
+
+body.gds-light-theme .gps-shell .btn-clear-filters:hover,
+body:not(.gds-dark-theme) .gps-shell .btn-clear-filters:hover {
+  background: rgba(239, 68, 68, 0.08) !important;
+}
+
+body.gds-light-theme .gps-shell .gps-search-wrap input,
+body:not(.gds-dark-theme) .gps-shell .gps-search-wrap input {
+  background: #ffffff !important;
+  border: 1px solid rgba(16, 32, 51, 0.15) !important;
+  color: #0f172a !important;
+}
+
+body.gds-light-theme .gps-shell .gps-search-wrap input::placeholder,
+body:not(.gds-dark-theme) .gps-shell .gps-search-wrap input::placeholder {
+  color: #94a3b8 !important;
+}
+
+body.gds-light-theme .gps-shell .gps-search-wrap input:focus,
+body:not(.gds-dark-theme) .gps-shell .gps-search-wrap input:focus {
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+  background: #ffffff !important;
+}
+
+body.gds-light-theme .gps-shell .gps-search-wrap .search-icon,
+body:not(.gds-dark-theme) .gps-shell .gps-search-wrap .search-icon {
+  color: #64748b !important;
+}
+
+body.gds-light-theme .gps-shell .gps-search-wrap .btn-clear-search,
+body:not(.gds-dark-theme) .gps-shell .gps-search-wrap .btn-clear-search {
+  color: #64748b !important;
+}
+
+body.gds-light-theme .gps-shell .gps-search-wrap .btn-clear-search:hover,
+body:not(.gds-dark-theme) .gps-shell .gps-search-wrap .btn-clear-search:hover {
+  color: #0f172a !important;
+}
+
+body.gds-light-theme .gps-shell .gps-filter-select,
+body:not(.gds-dark-theme) .gps-shell .gps-filter-select {
+  background: #ffffff !important;
+  border: 1px solid rgba(16, 32, 51, 0.15) !important;
+  color: #0f172a !important;
+}
+
+body.gds-light-theme .gps-shell .gps-filter-select:focus,
+body:not(.gds-dark-theme) .gps-shell .gps-filter-select:focus {
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+}
+
+body.gds-light-theme .gps-shell .gps-record-list::-webkit-scrollbar-thumb,
+body:not(.gds-dark-theme) .gps-shell .gps-record-list::-webkit-scrollbar-thumb {
+  background: rgba(16, 32, 51, 0.15) !important;
+  border-radius: 8px !important;
+}
+
+body.gds-light-theme .gps-shell .gps-card,
+body:not(.gds-dark-theme) .gps-shell .gps-card {
+  background: #ffffff !important;
+  border: 1px solid rgba(16, 32, 51, 0.08) !important;
+  box-shadow: 0 2px 8px rgba(16, 32, 51, 0.04) !important;
+}
+
+body.gds-light-theme .gps-shell .gps-card:hover,
+body:not(.gds-dark-theme) .gps-shell .gps-card:hover {
+  background: #f8fafc !important;
+  border-color: rgba(37, 99, 235, 0.28) !important;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.08) !important;
+}
+
+body.gds-light-theme .gps-shell .gps-card.active,
+body:not(.gds-dark-theme) .gps-shell .gps-card.active {
+  background: #eff6ff !important;
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.20), 0 6px 20px rgba(37, 99, 235, 0.10) !important;
+}
+
+body.gds-light-theme .gps-shell .gps-type-badge--reporte,
+body:not(.gds-dark-theme) .gps-shell .gps-type-badge--reporte {
+  color: #1d4ed8 !important;
+  background: #eff6ff !important;
+  border: 1px solid rgba(37, 99, 235, 0.22) !important;
+}
+
+body.gds-light-theme .gps-shell .gps-type-badge--survey,
+body:not(.gds-dark-theme) .gps-shell .gps-type-badge--survey {
+  color: #047857 !important;
+  background: #ecfdf5 !important;
+  border: 1px solid rgba(16, 185, 129, 0.24) !important;
+}
+
+body.gds-light-theme .gps-shell .gps-card-id,
+body:not(.gds-dark-theme) .gps-shell .gps-card-id {
+  color: #64748b !important;
+}
+
+body.gds-light-theme .gps-shell .gps-card-title,
+body:not(.gds-dark-theme) .gps-shell .gps-card-title {
+  color: #0f172a !important;
+}
+
+body.gds-light-theme .gps-shell .gps-card-address,
+body:not(.gds-dark-theme) .gps-shell .gps-card-address {
+  color: #475569 !important;
+}
+
+body.gds-light-theme .gps-shell .gps-card-address i,
+body:not(.gds-dark-theme) .gps-shell .gps-card-address i,
+body.gds-light-theme .gps-shell .gps-card-address svg,
+body:not(.gds-dark-theme) .gps-shell .gps-card-address svg {
+  color: #2563eb !important;
+}
+
+body.gds-light-theme .gps-shell .gps-card-footer,
+body:not(.gds-dark-theme) .gps-shell .gps-card-footer {
+  border-top: 1px solid rgba(16, 32, 51, 0.06) !important;
+}
+
+body.gds-light-theme .gps-shell .gps-card-date,
+body:not(.gds-dark-theme) .gps-shell .gps-card-date {
+  color: #64748b !important;
+}
+
+body.gds-light-theme .gps-shell .gps-card-date i,
+body:not(.gds-dark-theme) .gps-shell .gps-card-date i,
+body.gds-light-theme .gps-shell .gps-card-date svg,
+body:not(.gds-dark-theme) .gps-shell .gps-card-date svg {
+  color: #2563eb !important;
+}
+
+body.gds-light-theme .gps-shell .gps-btn-action,
+body:not(.gds-dark-theme) .gps-shell .gps-btn-action {
+  background: #f1f5f9 !important;
+  border: 1px solid rgba(16, 32, 51, 0.12) !important;
+  color: #2563eb !important;
+}
+
+body.gds-light-theme .gps-shell .gps-btn-action:hover,
+body:not(.gds-dark-theme) .gps-shell .gps-btn-action:hover {
+  background: #2563eb !important;
+  color: #ffffff !important;
+  border-color: #2563eb !important;
+}
+
+body.gds-light-theme .gps-shell .gps-empty-state,
+body:not(.gds-dark-theme) .gps-shell .gps-empty-state {
+  color: #64748b !important;
+}
+
+body.gds-light-theme .gps-shell .gps-empty-state i,
+body:not(.gds-dark-theme) .gps-shell .gps-empty-state i,
+body.gds-light-theme .gps-shell .gps-empty-state svg,
+body:not(.gds-dark-theme) .gps-shell .gps-empty-state svg {
+  color: #2563eb !important;
+}
+
+body.gds-light-theme .gps-shell .gps-map-card,
+body:not(.gds-dark-theme) .gps-shell .gps-map-card {
+  background: #f8fafc !important;
+  border: 1px solid rgba(16, 32, 51, 0.08) !important;
+  box-shadow: 0 8px 24px rgba(16, 32, 51, 0.05) !important;
+}
+
+body.gds-light-theme .gps-shell #reportsMap,
+body:not(.gds-dark-theme) .gps-shell #reportsMap,
+body.gds-light-theme .gps-shell .leaflet-container,
+body:not(.gds-dark-theme) .gps-shell .leaflet-container {
+  background: #f1f5f9 !important;
+}
+
+body.gds-light-theme .gps-shell .gps-map-toolbar,
+body:not(.gds-dark-theme) .gps-shell .gps-map-toolbar {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid rgba(16, 32, 51, 0.12) !important;
+  box-shadow: 0 6px 20px rgba(16, 32, 51, 0.10) !important;
+}
+
+body.gds-light-theme .gps-shell .gps-map-layer-btn,
+body:not(.gds-dark-theme) .gps-shell .gps-map-layer-btn {
+  color: #475569 !important;
+}
+
+body.gds-light-theme .gps-shell .gps-map-layer-btn:hover,
+body:not(.gds-dark-theme) .gps-shell .gps-map-layer-btn:hover {
+  color: #1d4ed8 !important;
+  background: rgba(37, 99, 235, 0.08) !important;
+}
+
+body.gds-light-theme .gps-shell .gps-map-layer-btn.active,
+body:not(.gds-dark-theme) .gps-shell .gps-map-layer-btn.active {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+  border: 1px solid rgba(37, 99, 235, 0.40) !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.30) !important;
+}
+
+body.gds-light-theme .gps-shell .gps-btn-recenter,
+body:not(.gds-dark-theme) .gps-shell .gps-btn-recenter,
+body.gds-light-theme .gps-shell .gps-map-pill-badge,
+body:not(.gds-dark-theme) .gps-shell .gps-map-pill-badge {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid rgba(16, 32, 51, 0.12) !important;
+  color: #0f172a !important;
+  box-shadow: 0 6px 20px rgba(16, 32, 51, 0.10) !important;
+}
+
+body.gds-light-theme .gps-shell .gps-btn-recenter:hover,
+body:not(.gds-dark-theme) .gps-shell .gps-btn-recenter:hover {
+  background: #ffffff !important;
+  color: #2563eb !important;
+  border-color: #2563eb !important;
+}
+
+body.gds-light-theme .gps-shell .gps-map-pill-badge,
+body:not(.gds-dark-theme) .gps-shell .gps-map-pill-badge {
+  color: #2563eb !important;
+}
+
+/* Light Theme Leaflet Controls & Popups */
+body.gds-light-theme .gps-shell .leaflet-popup-content-wrapper,
+body:not(.gds-dark-theme) .gps-shell .leaflet-popup-content-wrapper {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid rgba(16, 32, 51, 0.12) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 16px 36px rgba(16, 32, 51, 0.16) !important;
+  backdrop-filter: blur(14px) !important;
+  padding: 4px !important;
+}
+
+body.gds-light-theme .gps-shell .leaflet-popup-tip,
+body:not(.gds-dark-theme) .gps-shell .leaflet-popup-tip {
+  background: #ffffff !important;
+  border: 1px solid rgba(16, 32, 51, 0.12) !important;
+}
+
+body.gds-light-theme .gps-shell .leaflet-popup-close-button,
+body:not(.gds-dark-theme) .gps-shell .leaflet-popup-close-button {
+  color: #64748b !important;
+}
+
+body.gds-light-theme .gps-shell .leaflet-popup-close-button:hover,
+body:not(.gds-dark-theme) .gps-shell .leaflet-popup-close-button:hover {
+  color: #0f172a !important;
+}
+
+body.gds-light-theme .gps-shell .leaflet-control-zoom,
+body:not(.gds-dark-theme) .gps-shell .leaflet-control-zoom {
+  border: 1px solid rgba(16, 32, 51, 0.12) !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  box-shadow: 0 6px 20px rgba(16, 32, 51, 0.10) !important;
+  margin-top: 14px !important;
+  margin-left: 14px !important;
+}
+
+body.gds-light-theme .gps-shell .leaflet-control-zoom a,
+body:not(.gds-dark-theme) .gps-shell .leaflet-control-zoom a {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-bottom: 1px solid rgba(16, 32, 51, 0.08) !important;
+}
+
+body.gds-light-theme .gps-shell .leaflet-control-zoom a:hover,
+body:not(.gds-dark-theme) .gps-shell .leaflet-control-zoom a:hover {
+  background: #eff6ff !important;
+  color: #2563eb !important;
+}
+
+body.gds-light-theme .gps-shell .leaflet-control-attribution,
+body:not(.gds-dark-theme) .gps-shell .leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.85) !important;
+  color: #64748b !important;
+}
+
+body.gds-light-theme .gps-shell .leaflet-control-attribution a,
+body:not(.gds-dark-theme) .gps-shell .leaflet-control-attribution a {
+  color: #2563eb !important;
+}
+
+/* Common Popup Inner Typography & Contrast */
+.gps-popup-body {
+  font-family: 'Outfit', sans-serif;
+  padding: 6px;
+  min-width: 230px;
+}
+
+body.gds-dark-theme .gps-popup-body {
+  color: #f0f6ff;
+}
+
+body.gds-light-theme .gps-popup-body,
+body:not(.gds-dark-theme) .gps-popup-body {
+  color: #0f172a;
+}
+
+.gps-popup-body strong.gps-popup-title {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 6px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+body.gds-dark-theme .gps-popup-body strong.gps-popup-title {
+  color: #f8fbff;
+}
+
+body.gds-light-theme .gps-popup-body strong.gps-popup-title,
+body:not(.gds-dark-theme) .gps-popup-body strong.gps-popup-title {
+  color: #0f172a;
+}
+
+.gps-popup-body .gps-popup-meta {
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+body.gds-dark-theme .gps-popup-body .gps-popup-meta {
+  color: #94adc8;
+}
+
+body.gds-light-theme .gps-popup-body .gps-popup-meta,
+body:not(.gds-dark-theme) .gps-popup-body .gps-popup-meta {
+  color: #475569;
+}
+
+.gps-popup-body .gps-popup-address {
+  font-size: 11.5px;
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+body.gds-dark-theme .gps-popup-body .gps-popup-address {
+  color: #7a9cbd;
+}
+
+body.gds-light-theme .gps-popup-body .gps-popup-address,
+body:not(.gds-dark-theme) .gps-popup-body .gps-popup-address {
+  color: #64748b;
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   6. RESPONSIVE BREAKPOINTS (APPLIES TO BOTH THEMES)
+   ══════════════════════════════════════════════════════════════ */
+@media (max-width: 1024px) {
+  .gps-shell .gps-layout {
+    grid-template-columns: 1fr !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  .gps-shell .gps-sidebar {
+    height: 440px !important;
+    max-height: 440px !important;
+  }
+
+  .gps-shell .gps-map-card {
+    height: 520px !important;
+    min-height: 500px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .gps-shell {
+    padding: 10px 0 90px !important;
+  }
+
+  .gps-shell .gps-header-card {
+    padding: 16px !important;
+  }
+
+  .gps-shell .gps-header-titles h1 {
+    font-size: 20px !important;
+  }
+
+  .gps-shell .gps-stats-pills {
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 6px !important;
+  }
+
+  .gps-shell .gps-stat-pill {
+    padding: 0 8px !important;
+    font-size: 10.5px !important;
+    justify-content: center !important;
+  }
+
+  .gps-shell .gps-map-toolbar {
+    top: 10px !important;
+    right: 10px !important;
+    left: 10px !important;
+    justify-content: space-around !important;
+  }
+
+  .gps-shell .gps-map-quick-actions {
+    bottom: 10px !important;
+    left: 10px !important;
+    right: 10px !important;
+    justify-content: space-between !important;
+  }
+}

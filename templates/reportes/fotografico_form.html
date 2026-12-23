@@ -1,0 +1,1305 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+{% block title %}{% if reporte_fotografico %}Editar #{{ reporte_fotografico.id }}{% else %}Nuevo{% endif %} Reporte Fotográfico | GDS{% endblock %}
+{% block header_title %}Reporte Fotográfico{% endblock %}
+{% block header_subtitle %}Formato visual institucional para evidencia de servicios{% endblock %}
+
+{% block styles %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     REPORTE FOTOGRÁFICO — GDS PREMIUM DESIGN v2
+     Diseño glassmorphism con animaciones suaves y tipografía Inter
+  ============================================================ */
+
+  @keyframes rf-fade-up {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes rf-shimmer {
+    0%   { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  .project-home {
+    min-height: 100vh;
+    padding: clamp(16px, 3vw, 40px);
+    font-family: 'Inter', system-ui, sans-serif !important;
+    color: #e8f4ff !important;
+    background:
+      radial-gradient(ellipse 80% 60% at 10% -10%, rgba(56, 149, 255, .15), transparent),
+      radial-gradient(ellipse 60% 50% at 90% 100%, rgba(120, 40, 255, .09), transparent),
+      linear-gradient(170deg, #05091a 0%, #080f20 55%, #070d1c 100%) !important;
+  }
+
+  .project-home-shell {
+    width: min(100%, 1260px);
+    margin: 0 auto;
+    display: grid;
+    gap: 20px;
+  }
+
+  /* ── Breadcrumb ── */
+  .rf-top-breadcrumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #5a7a9e !important;
+    margin-bottom: 2px;
+    text-decoration: none;
+  }
+  .rf-top-breadcrumb a {
+    color: #38bdf8 !important;
+    text-decoration: none !important;
+    font-weight: 600;
+    transition: color .18s;
+  }
+  .rf-top-breadcrumb a:hover { color: #7dd3fc !important; }
+
+  /* ── Panel Card (glassmorphism) ── */
+  .rf-panel-card {
+    position: relative;
+    overflow: hidden;
+    background:
+      linear-gradient(145deg, rgba(20, 40, 72, .82), rgba(9, 18, 36, .92)) !important;
+    border: 1px solid rgba(100, 180, 255, .14) !important;
+    border-radius: 22px !important;
+    padding: 28px 32px !important;
+    box-shadow:
+      0 2px 0 rgba(255,255,255,.04) inset,
+      0 24px 64px rgba(0,0,0,.42),
+      0 0 0 1px rgba(255,255,255,.03) !important;
+    backdrop-filter: blur(18px);
+    animation: rf-fade-up .45s ease both;
+  }
+  .rf-panel-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(56,189,248,.06) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  .rf-panel-card:nth-child(2) { animation-delay: .06s; }
+  .rf-panel-card:nth-child(3) { animation-delay: .12s; }
+
+  /* ── Panel Header ── */
+  .rf-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(100, 180, 255, .10);
+    flex-wrap: wrap;
+  }
+  .rf-panel-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    color: #f0f8ff !important;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .rf-panel-title i { flex-shrink: 0; color: #38bdf8; }
+  .rf-panel-subtitle {
+    margin: 5px 0 0;
+    color: #7a9dbf !important;
+    font-size: 13.5px;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  /* ── Grids ── */
+  .rf-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .rf-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  /* ── Fields ── */
+  .rf-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .rf-field.full { grid-column: 1 / -1; }
+
+  .rf-field label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #4d9bcc !important;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .rf-field label .req { color: #f87171 !important; }
+
+  /* ── Inputs ── */
+  .rf-input,
+  .rf-field textarea,
+  .rf-field select {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    background: rgba(5, 12, 26, .70) !important;
+    border: 1px solid rgba(80, 150, 220, .18) !important;
+    border-radius: 12px !important;
+    color: #ddeeff !important;
+    padding: 12px 16px !important;
+    font: 500 14px/1.4 'Inter', system-ui, sans-serif !important;
+    transition: border-color .2s, box-shadow .2s, background .2s !important;
+    -webkit-appearance: none;
+  }
+  .rf-input::placeholder,
+  .rf-field textarea::placeholder { color: #3a5872 !important; }
+
+  .rf-input:hover,
+  .rf-field textarea:hover,
+  .rf-field select:hover {
+    border-color: rgba(56, 189, 248, .32) !important;
+    background: rgba(6, 16, 32, .78) !important;
+  }
+  .rf-input:focus,
+  .rf-field textarea:focus,
+  .rf-field select:focus {
+    outline: none !important;
+    border-color: rgba(56, 189, 248, .75) !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, .16), 0 2px 12px rgba(0,0,0,.3) !important;
+    background: rgba(6, 16, 32, .90) !important;
+  }
+  .rf-field select {
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%234d9bcc'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 14px center !important;
+    background-size: 18px !important;
+    padding-right: 40px !important;
+  }
+  .rf-field select option {
+    background: #0d1e38;
+    color: #ddeeff;
+  }
+  .rf-field textarea {
+    min-height: 88px;
+    resize: vertical;
+    line-height: 1.6;
+  }
+
+  /* ── Section divider label ── */
+  .rf-section-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: #38bdf8;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    margin: 24px 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .rf-section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(56,189,248,.22), transparent);
+  }
+
+  /* ── Import Banner ── */
+  .rf-import-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 20px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(14,78,126,.30), rgba(7,40,80,.28));
+    border: 1px solid rgba(56, 189, 248, .30);
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    box-shadow: 0 4px 20px rgba(2,132,199,.12);
+  }
+  .rf-import-banner-text {
+    font-size: 13.5px;
+    color: #bae6fd !important;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+  }
+
+  /* ── Section Cards ── */
+  .rf-section-card {
+    background: rgba(8, 18, 36, .65) !important;
+    border: 1px solid rgba(80, 150, 220, .15) !important;
+    border-radius: 18px !important;
+    padding: 22px !important;
+    margin-bottom: 16px;
+    transition: border-color .22s, box-shadow .22s, transform .22s;
+  }
+  .rf-section-card:hover {
+    border-color: rgba(56, 189, 248, .38) !important;
+    box-shadow: 0 12px 36px rgba(0,0,0,.28);
+    transform: translateY(-1px);
+  }
+  .rf-section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(80, 150, 220, .10);
+    flex-wrap: wrap;
+  }
+  .rf-section-badge {
+    background: linear-gradient(135deg, rgba(14,130,200,.22), rgba(7,60,130,.20));
+    color: #38bdf8 !important;
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    border: 1px solid rgba(56, 189, 248, .25);
+  }
+  .rf-section-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  /* ── Tool Buttons ── */
+  .rf-tool-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 9px;
+    background: rgba(12, 26, 50, .80);
+    border: 1px solid rgba(80, 150, 220, .18);
+    color: #7a9dbf !important;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .18s;
+    white-space: nowrap;
+  }
+  .rf-tool-btn:hover {
+    color: #e8f4ff !important;
+    background: rgba(18, 50, 100, .90);
+    border-color: rgba(56, 189, 248, .5);
+    box-shadow: 0 4px 14px rgba(0,0,0,.24);
+  }
+  .rf-tool-btn.danger {
+    color: #fca5a5 !important;
+    border-color: rgba(239, 68, 68, .24);
+    background: rgba(40, 6, 6, .50);
+  }
+  .rf-tool-btn.danger:hover {
+    background: rgba(185, 28, 28, .85);
+    color: #ffffff !important;
+    border-color: #ef4444;
+    box-shadow: 0 4px 14px rgba(239,68,68,.24);
+  }
+
+  /* ── Photo subhead ── */
+  .rf-photo-subhead {
+    font-size: 11px;
+    font-weight: 800;
+    color: #4d9bcc !important;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin: 20px 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  /* ── Photo grid ── */
+  .rf-photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .rf-photo-card {
+    background: rgba(5, 12, 26, .85) !important;
+    border: 1px solid rgba(80, 150, 220, .16) !important;
+    border-radius: 14px !important;
+    overflow: hidden;
+    position: relative;
+    transition: transform .2s, border-color .2s, box-shadow .2s;
+  }
+  .rf-photo-card:hover {
+    border-color: rgba(56, 189, 248, .55) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(0,0,0,.36);
+  }
+  .rf-photo-card img {
+    width: 100%;
+    height: 130px;
+    object-fit: cover;
+    display: block;
+    background: #000;
+    transition: filter .2s;
+  }
+  .rf-photo-card:hover img { filter: brightness(1.06); }
+  .rf-photo-card-body { padding: 8px 10px; }
+  .rf-photo-card input {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    background: rgba(8, 18, 36, .90) !important;
+    border: 1px solid rgba(80, 150, 220, .18) !important;
+    color: #ddeeff !important;
+    border-radius: 8px !important;
+    padding: 6px 9px !important;
+    font-size: 12px !important;
+    transition: border-color .18s;
+  }
+  .rf-photo-card input:focus {
+    outline: none !important;
+    border-color: rgba(56, 189, 248, .6) !important;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, .14) !important;
+  }
+  .rf-photo-card-del {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(6, 12, 24, .82);
+    border: 1px solid rgba(239, 68, 68, .45);
+    color: #f87171 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all .18s;
+    backdrop-filter: blur(6px);
+  }
+  .rf-photo-card-del:hover {
+    background: #dc2626;
+    color: #fff !important;
+    border-color: #dc2626;
+    box-shadow: 0 4px 12px rgba(220,38,38,.35);
+  }
+
+  /* ── Upload box ── */
+  .rf-upload-box {
+    border: 1.5px dashed rgba(56, 189, 248, .30);
+    border-radius: 14px;
+    padding: 22px;
+    background: rgba(56, 189, 248, .04);
+    text-align: center;
+    transition: all .22s;
+    cursor: pointer;
+  }
+  .rf-upload-box:hover {
+    border-color: rgba(56, 189, 248, .70);
+    background: rgba(56, 189, 248, .08);
+    box-shadow: 0 0 28px rgba(56, 189, 248, .08) inset;
+  }
+  .rf-upload-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    color: #a0c4df !important;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .rf-upload-label small {
+    color: #4d7494 !important;
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  /* ── Sticky footer bar ── */
+  .rf-footer-bar {
+    position: sticky;
+    bottom: 14px;
+    z-index: 200;
+    background: rgba(8, 16, 32, .88) !important;
+    border: 1px solid rgba(56, 189, 248, .28) !important;
+    border-radius: 18px;
+    padding: 14px 24px;
+    box-shadow: 0 16px 48px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.04);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    backdrop-filter: blur(20px);
+    flex-wrap: wrap;
+    animation: rf-fade-up .4s .2s ease both;
+  }
+  .rf-footer-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #7a9dbf !important;
+  }
+  .rf-footer-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* ── Buttons ── */
+  .rf-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 22px;
+    border-radius: 12px;
+    font: 700 13.5px/1 'Inter', system-ui, sans-serif;
+    cursor: pointer;
+    text-decoration: none !important;
+    border: 1px solid transparent;
+    transition: all .2s ease;
+    white-space: nowrap;
+  }
+  .rf-btn.primary {
+    background: linear-gradient(135deg, #0369a1, #2563eb) !important;
+    color: #ffffff !important;
+    border-color: rgba(56, 189, 248, .40) !important;
+    box-shadow: 0 6px 20px rgba(2,132,199,.35), 0 1px 0 rgba(255,255,255,.12) inset;
+  }
+  .rf-btn.primary:hover {
+    background: linear-gradient(135deg, #0284c7, #3b82f6) !important;
+    box-shadow: 0 8px 26px rgba(2,132,199,.45);
+    transform: translateY(-1px);
+  }
+  .rf-btn.primary:active { transform: translateY(0); }
+  .rf-btn.secondary {
+    background: rgba(12, 26, 50, .85) !important;
+    color: #a8d4f0 !important;
+    border-color: rgba(80, 150, 220, .24) !important;
+  }
+  .rf-btn.secondary:hover {
+    background: rgba(18, 44, 90, .95) !important;
+    color: #ddeeff !important;
+    border-color: rgba(56, 189, 248, .5) !important;
+    box-shadow: 0 4px 16px rgba(0,0,0,.24);
+  }
+  .rf-btn.success {
+    background: linear-gradient(135deg, #059669, #047857) !important;
+    color: #ffffff !important;
+    border-color: rgba(52, 211, 153, .38) !important;
+    box-shadow: 0 6px 20px rgba(5,150,105,.30), 0 1px 0 rgba(255,255,255,.10) inset;
+  }
+  .rf-btn.success:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 26px rgba(5,150,105,.38);
+  }
+
+  /* ── Timestamp badge (edit mode) ── */
+  .rf-meta-badge {
+    font-size: 12px;
+    color: #4d7494;
+    background: rgba(5, 12, 26, .65);
+    border: 1px solid rgba(80, 150, 220, .18);
+    padding: 6px 14px;
+    border-radius: 10px;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+
+  /* ── Responsables section ── */
+  .rf-responsables-wrap {
+    margin-top: 24px;
+    border-top: 1px solid rgba(80, 150, 220, .10);
+    padding-top: 20px;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .rf-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .rf-grid-2, .rf-grid-4 { grid-template-columns: 1fr; }
+    .rf-panel-card { padding: 18px 16px !important; border-radius: 16px !important; }
+    .rf-footer-bar { flex-direction: column; align-items: stretch; border-radius: 14px; }
+    .rf-footer-actions { justify-content: stretch; }
+    .rf-footer-actions .rf-btn { flex: 1; justify-content: center; }
+    .rf-section-card { padding: 16px !important; }
+  }
+
+  /* Ajustes de lectura y captura para reportes fotográficos */
+  .project-home {
+    background:
+      radial-gradient(circle at 8% 0%, rgba(35, 126, 239, .11), transparent 28%),
+      linear-gradient(180deg, #07111f 0%, #091426 100%) !important;
+  }
+  .rf-panel-card {
+    border-radius: 14px !important;
+    padding: 24px 28px !important;
+  }
+  .rf-panel-head { align-items: center; margin-bottom: 20px; }
+  .rf-panel-title { font-size: 20px; }
+  .rf-panel-subtitle { max-width: 720px; }
+  .rf-field label, .rf-photo-subhead, .rf-section-label { color: #8eb1d2 !important; }
+  .rf-input, .rf-field textarea, .rf-field select { border-radius: 9px !important; min-height: 44px; }
+  .rf-field textarea { min-height: 96px; }
+  .rf-section-card {
+    border-radius: 12px !important;
+    padding: 20px !important;
+    background: rgba(7, 17, 32, .82) !important;
+  }
+  .rf-section-head { margin-bottom: 16px; }
+  .rf-section-badge { border-radius: 999px; padding: 5px 11px; }
+  .rf-upload-box {
+    min-height: 118px;
+    border: 1px dashed rgba(56, 189, 248, .42) !important;
+    border-radius: 10px;
+    background: rgba(9, 29, 54, .45);
+  }
+  .rf-upload-box:hover { background: rgba(15, 52, 91, .56); }
+  .rf-photo-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+  .rf-photo-card { border-radius: 10px !important; }
+  .rf-photo-card img { height: 142px; }
+  .rf-photo-card-body { background: rgba(5, 12, 26, .94); }
+  .rf-footer-bar {
+    position: sticky;
+    bottom: 14px;
+    z-index: 20;
+    border-radius: 12px;
+    padding: 12px 16px;
+    background: rgba(8, 20, 38, .96);
+    border: 1px solid rgba(100, 180, 255, .22);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, .38);
+    backdrop-filter: blur(14px);
+  }
+  .rf-btn { border-radius: 8px; min-height: 40px; }
+  @media (max-width: 640px) {
+    .rf-panel-card { padding: 18px 16px !important; }
+    .rf-panel-head { align-items: flex-start; }
+    .rf-section-card { padding: 16px !important; }
+    .rf-section-tools { width: 100%; }
+    .rf-tool-btn { flex: 1; justify-content: center; }
+    .rf-photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .rf-photo-card img { height: 110px; }
+    .rf-footer-bar { bottom: 8px; padding: 10px; }
+    .rf-footer-left { display: none; }
+    .rf-footer-actions { width: 100%; gap: 6px; }
+    .rf-footer-actions .rf-btn { min-width: 0; padding: 0 10px; font-size: 11px; }
+  }
+
+  /* Tema de captura alineado con Site Survey */
+  .project-home {
+    min-height: 100vh;
+    padding: 28px 24px 80px;
+    color: #202124 !important;
+    background: #f7f9fb !important;
+  }
+  .project-home-shell {
+    width: min(100%, 1380px);
+    gap: 18px;
+  }
+  .rf-top-breadcrumb {
+    color: #6b7280 !important;
+    font-size: 13px;
+  }
+  .rf-top-breadcrumb a { color: #1a73e8 !important; }
+  .rf-top-breadcrumb span:last-child { color: #5f6368 !important; }
+
+  .rf-panel-card {
+    background: #ffffff !important;
+    border: 1px solid #dadce0 !important;
+    border-radius: 10px !important;
+    padding: 0 !important;
+    box-shadow: 0 1px 2px rgba(60, 64, 67, .08) !important;
+    backdrop-filter: none;
+  }
+  .rf-panel-card::before { display: none; }
+  .rf-panel-head {
+    min-height: 82px;
+    margin: 0 !important;
+    padding: 18px 24px 16px;
+    border-bottom: 1px solid #edf0f2;
+    align-items: center;
+  }
+  .rf-panel-title {
+    color: #202124 !important;
+    font-size: 18px;
+    letter-spacing: 0;
+  }
+  .rf-panel-title i { color: #1a73e8 !important; }
+  .rf-panel-subtitle { color: #6b7280 !important; }
+  .rf-panel-card > .rf-grid-2,
+  .rf-panel-card > .rf-responsables-wrap {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  .rf-panel-card > .rf-grid-2 { padding-top: 22px; }
+  .rf-responsables-wrap {
+    border-top-color: #edf0f2;
+    padding-bottom: 24px;
+  }
+  .rf-section-label {
+    color: #5f6368 !important;
+    letter-spacing: .04em;
+  }
+  .rf-section-label::after {
+    background: linear-gradient(90deg, #dadce0, transparent);
+  }
+  .rf-field label,
+  .rf-photo-subhead {
+    color: #5f6368 !important;
+    letter-spacing: .03em;
+  }
+  .rf-field label .req { color: #d93025 !important; }
+  .rf-input,
+  .rf-field textarea,
+  .rf-field select {
+    color: #202124 !important;
+    background: #ffffff !important;
+    border: 1px solid #dadce0 !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+  }
+  .rf-input::placeholder,
+  .rf-field textarea::placeholder { color: #9aa0a6 !important; }
+  .rf-input:hover,
+  .rf-field textarea:hover,
+  .rf-field select:hover { border-color: #9aa0a6 !important; background: #fff !important; }
+  .rf-input:focus,
+  .rf-field textarea:focus,
+  .rf-field select:focus {
+    border-color: #1a73e8 !important;
+    box-shadow: 0 0 0 2px rgba(26, 115, 232, .16) !important;
+  }
+  .rf-field select option { background: #fff; color: #202124; }
+
+  .rf-import-banner {
+    margin-bottom: 0;
+    border-radius: 10px;
+    color: #174ea6;
+    background: #e8f0fe;
+    border: 1px solid #c5d6f9;
+    box-shadow: none;
+  }
+  .rf-import-banner-text { color: #174ea6 !important; }
+  .rf-section-card {
+    background: #ffffff !important;
+    border: 1px solid #dadce0 !important;
+    border-radius: 8px !important;
+    box-shadow: none;
+  }
+  .rf-section-card:hover {
+    border-color: #a8c7fa !important;
+    box-shadow: 0 2px 8px rgba(60, 64, 67, .10);
+  }
+  .rf-section-head { border-bottom-color: #edf0f2; }
+  .rf-section-badge {
+    color: #1a73e8 !important;
+    background: #e8f0fe;
+    border: 1px solid #c5d6f9;
+  }
+  .rf-section-num-label { color: #202124 !important; }
+  .rf-tool-btn {
+    color: #5f6368 !important;
+    background: #fff;
+    border: 1px solid #dadce0;
+    border-radius: 6px;
+  }
+  .rf-tool-btn:hover {
+    color: #174ea6 !important;
+    background: #f1f6fe;
+    border-color: #a8c7fa;
+  }
+  .rf-tool-btn.danger {
+    color: #b3261e !important;
+    background: #fff;
+    border-color: #f1b8b5;
+  }
+  .rf-tool-btn.danger:hover { color: #fff !important; background: #d93025; border-color: #d93025; }
+  .rf-upload-box {
+    background: #f8fafd !important;
+    border: 1px dashed #a8c7fa !important;
+  }
+  .rf-upload-label span { color: #3c4043 !important; }
+  .rf-upload-label small { color: #6b7280 !important; }
+  .rf-photo-card {
+    background: #fff !important;
+    border: 1px solid #dadce0 !important;
+    border-radius: 8px !important;
+    box-shadow: 0 1px 2px rgba(60, 64, 67, .08);
+  }
+  .rf-photo-card-body { background: #fff !important; }
+  .rf-photo-card input { color: #202124 !important; border-color: #dadce0 !important; background: #fff !important; }
+  .rf-photo-card input::placeholder { color: #9aa0a6 !important; }
+  .rf-photo-card-del { background: #fff !important; color: #5f6368 !important; border-color: #dadce0 !important; }
+  .rf-footer-bar {
+    background: #ffffff;
+    border: 1px solid #dadce0;
+    box-shadow: 0 3px 12px rgba(60, 64, 67, .18);
+    backdrop-filter: none;
+  }
+  .rf-footer-left { color: #5f6368 !important; }
+  .rf-btn { border-radius: 6px; }
+  .rf-btn.secondary {
+    color: #3c4043 !important;
+    background: #fff;
+    border: 1px solid #dadce0;
+  }
+  .rf-btn.secondary:hover { background: #f8fafd; border-color: #9aa0a6; }
+  .rf-btn.success,
+  .rf-btn.primary { color: #fff !important; background: #1a73e8; border-color: #1a73e8; }
+  .rf-btn.success:hover,
+  .rf-btn.primary:hover { background: #1769d1; border-color: #1769d1; }
+
+  @media (max-width: 640px) {
+    .project-home { padding: 18px 10px 72px; }
+    .rf-panel-head { padding: 16px; }
+    .rf-panel-card > .rf-grid-2,
+    .rf-panel-card > .rf-responsables-wrap { padding-left: 16px; padding-right: 16px; }
+    .rf-panel-card > .rf-grid-2 { padding-top: 18px; }
+  }
+
+  /* Barra de acciones: misma jerarquía visual que Site Survey */
+  .rf-footer-bar {
+    background: #ffffff !important;
+    border: 1px solid #dadce0 !important;
+    border-radius: 10px !important;
+    padding: 12px 16px !important;
+    box-shadow: 0 3px 12px rgba(60, 64, 67, .16) !important;
+    backdrop-filter: none !important;
+  }
+  .rf-footer-left {
+    color: #5f6368 !important;
+    font-weight: 600;
+  }
+  .rf-footer-left i { color: #1a73e8 !important; }
+  .rf-btn {
+    min-height: 40px;
+    border-radius: 6px !important;
+  }
+  .rf-btn.secondary {
+    background: #ffffff !important;
+    color: #3c4043 !important;
+    border: 1px solid #dadce0 !important;
+    box-shadow: none !important;
+  }
+  .rf-btn.secondary:hover {
+    background: #f1f3f4 !important;
+    color: #202124 !important;
+    border-color: #9aa0a6 !important;
+  }
+  .rf-btn.success {
+    background: #1a73e8 !important;
+    color: #ffffff !important;
+    border: 1px solid #1a73e8 !important;
+    box-shadow: 0 2px 6px rgba(26, 115, 232, .25) !important;
+  }
+  .rf-btn.success:hover {
+    background: #1769d1 !important;
+    border-color: #1769d1 !important;
+    box-shadow: 0 3px 10px rgba(26, 115, 232, .3) !important;
+  }
+
+  /* Tema oscuro: conserva la estructura Site Survey con contraste real */
+  body.gds-dark-theme .project-home {
+    color: #e8f1fc !important;
+    background:
+      radial-gradient(ellipse 70% 45% at 8% 0%, rgba(35, 126, 239, .12), transparent),
+      linear-gradient(180deg, #07111f 0%, #091426 100%) !important;
+  }
+  body.gds-dark-theme .rf-top-breadcrumb { color: #8fa8c3 !important; }
+  body.gds-dark-theme .rf-top-breadcrumb a { color: #55b7ff !important; }
+  body.gds-dark-theme .rf-top-breadcrumb span:last-child { color: #b5c6d9 !important; }
+  body.gds-dark-theme .rf-panel-card {
+    background: #0d1b2e !important;
+    border-color: #284565 !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .22) !important;
+  }
+  body.gds-dark-theme .rf-panel-head { border-bottom-color: rgba(142, 197, 255, .16) !important; }
+  body.gds-dark-theme .rf-panel-title { color: #f0f6ff !important; }
+  body.gds-dark-theme .rf-panel-title i { color: #55b7ff !important; }
+  body.gds-dark-theme .rf-panel-subtitle { color: #a6bad0 !important; }
+  body.gds-dark-theme .rf-field label,
+  body.gds-dark-theme .rf-photo-subhead,
+  body.gds-dark-theme .rf-section-label { color: #a9bfd7 !important; }
+  body.gds-dark-theme .rf-field label .req { color: #ff8c9a !important; }
+  body.gds-dark-theme .rf-section-label::after { background: linear-gradient(90deg, rgba(85, 183, 255, .35), transparent) !important; }
+  body.gds-dark-theme .rf-input,
+  body.gds-dark-theme .rf-field textarea,
+  body.gds-dark-theme .rf-field select {
+    color: #e7f0fb !important;
+    background: #07111f !important;
+    border-color: #2b496b !important;
+  }
+  body.gds-dark-theme .rf-input::placeholder,
+  body.gds-dark-theme .rf-field textarea::placeholder { color: #7891ac !important; }
+  body.gds-dark-theme .rf-input:hover,
+  body.gds-dark-theme .rf-field textarea:hover,
+  body.gds-dark-theme .rf-field select:hover { border-color: #4773a0 !important; background: #09182a !important; }
+  body.gds-dark-theme .rf-input:focus,
+  body.gds-dark-theme .rf-field textarea:focus,
+  body.gds-dark-theme .rf-field select:focus {
+    border-color: #55b7ff !important;
+    box-shadow: 0 0 0 2px rgba(85, 183, 255, .18) !important;
+  }
+  body.gds-dark-theme .rf-field select option { background: #0d1b2e !important; color: #e7f0fb !important; }
+  body.gds-dark-theme .rf-responsables-wrap { border-top-color: rgba(142, 197, 255, .14) !important; }
+  body.gds-dark-theme .rf-import-banner {
+    color: #c7e7ff !important;
+    background: rgba(22, 87, 145, .28) !important;
+    border-color: rgba(85, 183, 255, .35) !important;
+  }
+  body.gds-dark-theme .rf-import-banner-text { color: #c7e7ff !important; }
+  body.gds-dark-theme .rf-section-card {
+    background: #0a1728 !important;
+    border-color: #284565 !important;
+  }
+  body.gds-dark-theme .rf-section-card:hover { border-color: #477fb4 !important; }
+  body.gds-dark-theme .rf-section-head { border-bottom-color: rgba(142, 197, 255, .14) !important; }
+  body.gds-dark-theme .rf-section-num-label { color: #f0f6ff !important; }
+  body.gds-dark-theme .rf-section-badge {
+    color: #8bc9ff !important;
+    background: rgba(47, 140, 255, .14) !important;
+    border-color: rgba(85, 183, 255, .32) !important;
+  }
+  body.gds-dark-theme .rf-tool-btn {
+    color: #b3c7dc !important;
+    background: #0d1b2e !important;
+    border-color: #2b496b !important;
+  }
+  body.gds-dark-theme .rf-tool-btn:hover { color: #fff !important; background: #12345a !important; border-color: #55b7ff !important; }
+  body.gds-dark-theme .rf-upload-box { background: rgba(9, 29, 54, .64) !important; border-color: rgba(85, 183, 255, .48) !important; }
+  body.gds-dark-theme .rf-upload-label span { color: #dcecff !important; }
+  body.gds-dark-theme .rf-upload-label small { color: #8fa8c3 !important; }
+  body.gds-dark-theme .rf-photo-card { background: #07111f !important; border-color: #284565 !important; }
+  body.gds-dark-theme .rf-photo-card-body { background: #07111f !important; }
+  body.gds-dark-theme .rf-photo-card input { color: #e7f0fb !important; background: #0d1b2e !important; border-color: #2b496b !important; }
+  body.gds-dark-theme .rf-photo-card input::placeholder { color: #7891ac !important; }
+  body.gds-dark-theme .rf-footer-bar {
+    background: rgba(13, 27, 46, .97) !important;
+    border-color: #284565 !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .35) !important;
+  }
+  body.gds-dark-theme .rf-footer-left { color: #b3c7dc !important; }
+  body.gds-dark-theme .rf-footer-left i { color: #55b7ff !important; }
+  body.gds-dark-theme .rf-btn.secondary {
+    color: #d6e5f5 !important;
+    background: #14263d !important;
+    border-color: #365679 !important;
+  }
+  body.gds-dark-theme .rf-btn.secondary:hover { color: #fff !important; background: #1b3b61 !important; border-color: #55b7ff !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="project-home">
+  <div class="project-home-shell">
+
+    {# ── BREADCRUMB ── #}
+    <nav aria-label="Navegación">
+      <span class="rf-top-breadcrumb">
+        <a href="{% url 'reportes.fotografico.index' %}"><i data-lucide="arrow-left" style="width:13px;height:13px;display:inline;vertical-align:middle;"></i> Volver a Reportes Fotográficos</a>
+        <span>/</span>
+        <span style="color:#f0f6ff;">{% if reporte_fotografico %}Editar Reporte #{{ reporte_fotografico.id }}{% else %}Nuevo Reporte Fotográfico{% endif %}</span>
+      </span>
+    </nav>
+
+    <form id="rfMainForm" method="post" enctype="multipart/form-data" action="{% if reporte_fotografico %}{% url form_action reporte_fotografico.id %}{% else %}{% url form_action %}{% endif %}">
+      {% csrf_token %}
+
+      {# ── DATOS GENERALES ── #}
+      <section class="rf-panel-card">
+        <div class="rf-panel-head">
+          <div>
+            <h1 class="rf-panel-title">
+              <i data-lucide="file-text" style="width:22px;height:22px;color:#38bdf8;"></i>
+              {% if reporte_fotografico %}Editar Reporte Fotográfico #{{ reporte_fotografico.id }}{% else %}Nuevo Reporte Fotográfico{% endif %}
+            </h1>
+            <p class="rf-panel-subtitle">Datos del cliente, vinculación con el servicio y detalles para el membrete oficial.</p>
+          </div>
+          {% if reporte_fotografico %}
+            <span class="rf-meta-badge">
+              Actualizado {{ reporte_fotografico.updated_at|date:'d/m/Y H:i' }}
+            </span>
+          {% endif %}
+        </div>
+
+        <div class="rf-grid-2">
+          <div class="rf-field">
+            <label>Fecha del servicio <span class="req">*</span></label>
+            <input class="rf-input" type="date" name="fecha" value="{{ reporte_fotografico.fecha|date:'Y-m-d'|default:prefill.fecha }}" required>
+          </div>
+          <div class="rf-field">
+            <label>Nombre del Cliente o Razón Social <span class="req">*</span></label>
+            <input class="rf-input" type="text" name="cliente" id="inputCliente" value="{{ reporte_fotografico.cliente|default:prefill.cliente }}" placeholder="Empresa o cliente final" required>
+          </div>
+
+          <div class="rf-field">
+            <label>Reporte técnico vinculado (opcional)</label>
+            <select name="report_id" id="selectReportId" onchange="onSourceReportChange(this)">
+              <option value="">— Ningún reporte vinculado —</option>
+              {% for item in reportes %}
+                <option value="{{ item.id }}"
+                  {% if prefill.report.id == item.id %}selected{% endif %}
+                  data-cliente="{{ item.cliente|default:'' }}"
+                  data-direccion="{{ item.direccion|default:'' }}"
+                  data-servicio="{{ item.tipo_servicio|default:item.inst_descripcion|default:'' }}"
+                  data-fecha="{{ item.fecha|date:'Y-m-d'|default:'' }}">
+                  Reporte #{{ item.id }} · {{ item.cliente|default:'Sin cliente' }} ({{ item.fecha|date:'d/m/Y'|default:'Sin fecha' }})
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="rf-field">
+            <label>Site Survey vinculado (opcional)</label>
+            <select name="site_survey_id" id="selectSurveyId" onchange="onSourceSurveyChange(this)">
+              <option value="">— Ningún levantamiento vinculado —</option>
+              {% for item in surveys %}
+                <option value="{{ item.id }}"
+                  {% if prefill.survey.id == item.id %}selected{% endif %}
+                  data-cliente="{{ item.cliente_nombre|default:'' }}"
+                  data-direccion="{{ item.cliente_direccion|default:'' }}"
+                  data-servicio="{{ item.titulo_proyecto|default:item.descripcion|default:'' }}"
+                  data-fecha="{{ item.fecha|date:'Y-m-d'|default:'' }}">
+                  Survey #{{ item.id }} · {{ item.cliente_nombre|default:'Sin cliente' }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="rf-field full">
+            <label>Dirección del sitio</label>
+            <input class="rf-input" type="text" name="direccion" id="inputDireccion" value="{{ reporte_fotografico.direccion|default:prefill.direccion }}" placeholder="Calle, número, colonia, municipio">
+          </div>
+
+          <div class="rf-field full">
+            <label>Servicio realizado</label>
+            <textarea name="servicio" id="inputServicio" placeholder="Ej. Suministro e instalación de enlace inalámbrico y configuración de switch">{{ reporte_fotografico.servicio|default:prefill.servicio }}</textarea>
+          </div>
+
+          <div class="rf-field full">
+            <label>Introducción o descripción general (opcional)</label>
+            <textarea name="introduccion" placeholder="Breve párrafo explicativo sobre el contexto del trabajo, alcance y resultados.">{{ reporte_fotografico.introduccion|default:'' }}</textarea>
+          </div>
+        </div>
+
+        {# ── DATOS DE FIRMA Y RESPONSABLES ── #}
+        <div class="rf-responsables-wrap">
+          <p class="rf-section-label">Responsables y Firma del Documento</p>
+          <div class="rf-grid-4">
+            <div class="rf-field">
+              <label>Elaboró</label>
+              <input class="rf-input" type="text" name="preparado_por" value="{{ reporte_fotografico.preparado_por|default:request.user.name }}">
+            </div>
+            <div class="rf-field">
+              <label>Revisó</label>
+              <input class="rf-input" type="text" name="revisado_por" value="{{ reporte_fotografico.revisado_por|default:'' }}" placeholder="Supervisor">
+            </div>
+            <div class="rf-field">
+              <label>Nombre para firma</label>
+              <input class="rf-input" type="text" name="firma_nombre" value="{{ reporte_fotografico.firma_nombre|default:request.user.name }}">
+            </div>
+            <div class="rf-field">
+              <label>Cargo para firma</label>
+              <input class="rf-input" type="text" name="firma_cargo" value="{{ reporte_fotografico.firma_cargo|default:'REPRESENTANTE LEGAL DE GDS' }}">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {# ── BANNER PARA IMPORTAR FOTOGRAFÍAS VINCULADAS ── #}
+      {% if prefill.available_photos %}
+        <div class="rf-import-banner">
+          <div class="rf-import-banner-text">
+            <i data-lucide="sparkles" style="width:20px;height:20px;color:#38bdf8;"></i>
+            <span>El origen vinculado cuenta con <strong>{{ prefill.available_photos|length }} fotografía{{ prefill.available_photos|length|pluralize:"s" }}</strong> capturadas.</span>
+          </div>
+          <button type="button" class="rf-btn secondary" style="font-size:12.5px;padding:7px 14px;" onclick="importSourcePhotos()">
+            <i data-lucide="download-cloud" style="width:15px;height:15px;"></i>
+            Cargar evidencias al reporte
+          </button>
+        </div>
+        <input type="hidden" name="import_linked_photos" id="importLinkedPhotosInput" value="0">
+      {% endif %}
+
+      {# ── SECCIONES Y FOTOGRAFÍAS ── #}
+      <section class="rf-panel-card" style="margin-top:16px;">
+        <div class="rf-panel-head">
+          <div>
+            <h2 class="rf-panel-title">
+              <i data-lucide="layers" style="width:22px;height:22px;color:#38bdf8;"></i>
+              Etapas y Evidencias Fotográficas
+            </h2>
+            <p class="rf-panel-subtitle">Agrupa las fotografías por etapa (Antes, Durante, Después) o por área técnica.</p>
+          </div>
+          <button type="button" class="rf-btn secondary" id="btnAddSection">
+            <i data-lucide="plus" style="width:16px;height:16px;"></i>
+            Agregar etapa / sección
+          </button>
+        </div>
+
+        <div id="sectionsContainer"></div>
+        <input type="hidden" name="section_count" id="sectionCountInput" value="0">
+        <div id="deletedPhotosContainer"></div>
+      </section>
+
+      {# ── BARRA FLOTANTE DE ACCIONES ── #}
+      <footer class="rf-footer-bar">
+        <div class="rf-footer-left">
+          <i data-lucide="check-circle" style="width:18px;height:18px;color:#34d399;"></i>
+          <span>{% if reporte_fotografico %}Editando #{{ reporte_fotografico.id }}{% else %}Borrador listo para guardar{% endif %}</span>
+        </div>
+        <div class="rf-footer-actions">
+          <a class="rf-btn secondary" href="{% url 'reportes.fotografico.index' %}">Volver</a>
+          {% if reporte_fotografico %}
+            <a class="rf-btn secondary" href="{% url 'reportes.fotografico.export' reporte_fotografico.id %}" title="Descargar Word actual">
+              <i data-lucide="file-down" style="width:16px;height:16px;"></i>
+              Word (.docx)
+            </a>
+          {% endif %}
+          <button class="rf-btn secondary" type="submit" name="action" value="save">
+            <i data-lucide="save" style="width:16px;height:16px;"></i>
+            Guardar cambios
+          </button>
+          <button class="rf-btn success" type="submit" name="action" value="download">
+            <i data-lucide="file-check-2" style="width:16px;height:16px;"></i>
+            Guardar y generar Word
+          </button>
+        </div>
+      </footer>
+    </form>
+  </div>
+</main>
+
+<script>
+(() => {
+  const container = document.getElementById('sectionsContainer');
+  const countInput = document.getElementById('sectionCountInput');
+  const deletedContainer = document.getElementById('deletedPhotosContainer');
+  const rawSections = {{ sections_json|safe }};
+
+  const createSectionEl = (secData = {}) => {
+    const el = document.createElement('div');
+    el.className = 'rf-section-card';
+    el.innerHTML = `
+      <div class="rf-section-head">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="rf-section-badge">Etapa</span>
+          <span style="font-weight:700;color:#f0f6ff;" class="rf-section-num-label"></span>
+        </div>
+        <div class="rf-section-tools">
+          <button type="button" class="rf-tool-btn move-up" title="Subir sección"><i data-lucide="chevron-up" style="width:15px;height:15px;"></i> Subir</button>
+          <button type="button" class="rf-tool-btn move-down" title="Bajar sección"><i data-lucide="chevron-down" style="width:15px;height:15px;"></i> Bajar</button>
+          <button type="button" class="rf-tool-btn danger btn-remove-sec" title="Eliminar esta sección"><i data-lucide="trash-2" style="width:14px;height:14px;"></i> Quitar</button>
+        </div>
+      </div>
+
+      <div class="rf-grid-2">
+        <div class="rf-field">
+          <label>Título de la etapa / sección <span class="req">*</span></label>
+          <input class="rf-input sec-title-input" placeholder="Ej. Estado inicial / Levantamiento de equipos" value="${(secData.title || '').replace(/"/g, '&quot;')}" required>
+        </div>
+        <div class="rf-field">
+          <label>Disposición en Word</label>
+          <select class="sec-cols-select">
+            <option value="2" ${String(secData.columns || 2) === '2' ? 'selected' : ''}>2 fotografías por fila (Recomendado)</option>
+            <option value="3" ${String(secData.columns) === '3' ? 'selected' : ''}>3 fotografías por fila (Compacto)</option>
+          </select>
+        </div>
+        <div class="rf-field full">
+          <label>Descripción técnica de la etapa (opcional)</label>
+          <textarea class="sec-desc-input" placeholder="Detalle de los trabajos o hallazgos en esta fase...">${secData.description || ''}</textarea>
+        </div>
+      </div>
+
+      <div class="rf-existing-photos-block">
+        <div class="rf-photo-subhead">
+          <i data-lucide="image" style="width:14px;height:14px;"></i>
+          Fotografías en esta sección (<span class="sec-photo-count">0</span>)
+        </div>
+        <div class="rf-photo-grid existing-grid"></div>
+      </div>
+
+      <div class="rf-photo-subhead" style="margin-top:16px;">
+        <i data-lucide="upload-cloud" style="width:14px;height:14px;"></i>
+        Subir nuevas fotografías
+      </div>
+      <div class="rf-upload-box">
+        <label class="rf-upload-label">
+          <i data-lucide="camera" style="width:26px;height:26px;color:#38bdf8;"></i>
+          <span>Haz clic para seleccionar o tomar fotografías</span>
+          <small>Puedes seleccionar varias imágenes a la vez (JPG, PNG)</small>
+          <input type="file" class="sec-file-input" accept="image/*" multiple style="display:none;">
+        </label>
+      </div>
+
+      <div class="rf-photo-grid new-preview-grid" style="margin-top:12px;"></div>
+      <div class="rf-field full" style="margin-top:10px;">
+        <label>Pies de foto para las nuevas imágenes (un pie por línea)</label>
+        <textarea class="sec-captions-input" placeholder="Descripción de foto 1&#10;Descripción de foto 2&#10;Descripción de foto 3"></textarea>
+      </div>
+    `;
+
+    const existingGrid = el.querySelector('.existing-grid');
+    const photos = secData.photos || [];
+    el.querySelector('.sec-photo-count').textContent = photos.length;
+
+    photos.forEach(p => {
+      const pCard = document.createElement('div');
+      pCard.className = 'rf-photo-card';
+      pCard.dataset.photoId = p.id;
+      pCard.innerHTML = `
+        <button type="button" class="rf-photo-card-del" title="Eliminar fotografía">
+          <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+        </button>
+        <img src="${p.url}" alt="Evidencia">
+        <div class="rf-photo-card-body">
+          <input type="text" name="existing_caption_${p.id}" value="${(p.caption || '').replace(/"/g, '&quot;')}" placeholder="Pie de foto">
+          <input type="hidden" class="existing-sec-input" name="existing_section_${p.id}" value="0">
+        </div>
+      `;
+      pCard.querySelector('.rf-photo-card-del').onclick = () => {
+        if (confirm('¿Eliminar esta fotografía?')) {
+          const hid = document.createElement('input');
+          hid.type = 'hidden';
+          hid.name = 'deleted_photo_ids';
+          hid.value = p.id;
+          deletedContainer.appendChild(hid);
+          pCard.remove();
+          el.querySelector('.sec-photo-count').textContent = el.querySelectorAll('.existing-grid .rf-photo-card').length;
+        }
+      };
+      existingGrid.appendChild(pCard);
+    });
+
+    if (!photos.length) {
+      el.querySelector('.rf-existing-photos-block').style.display = 'none';
+    }
+
+    const fileInput = el.querySelector('.sec-file-input');
+    const newPreviewGrid = el.querySelector('.new-preview-grid');
+
+    fileInput.onchange = () => {
+      newPreviewGrid.innerHTML = '';
+      const files = Array.from(fileInput.files);
+      files.forEach(f => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const card = document.createElement('div');
+          card.className = 'rf-photo-card';
+          card.innerHTML = `
+            <img src="${e.target.result}" alt="${f.name}">
+            <div class="rf-photo-card-body">
+              <span style="font-size:11px;color:#94adc8;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${f.name}</span>
+            </div>
+          `;
+          newPreviewGrid.appendChild(card);
+        };
+        reader.readAsDataURL(f);
+      });
+    };
+
+    el.querySelector('.btn-remove-sec').onclick = () => {
+      if (confirm('¿Deseas quitar esta sección?')) {
+        el.remove();
+        reindexSections();
+      }
+    };
+
+    el.querySelector('.move-up').onclick = () => {
+      const prev = el.previousElementSibling;
+      if (prev) {
+        container.insertBefore(el, prev);
+        reindexSections();
+      }
+    };
+
+    el.querySelector('.move-down').onclick = () => {
+      const next = el.nextElementSibling;
+      if (next) {
+        container.insertBefore(next, el);
+        reindexSections();
+      }
+    };
+
+    return el;
+  };
+
+  const reindexSections = () => {
+    const cards = container.querySelectorAll('.rf-section-card');
+    countInput.value = cards.length;
+    cards.forEach((card, idx) => {
+      card.querySelector('.rf-section-num-label').textContent = `Sección ${idx + 1}`;
+      card.querySelector('.sec-title-input').name = `section_title_${idx}`;
+      card.querySelector('.sec-cols-select').name = `section_columns_${idx}`;
+      card.querySelector('.sec-desc-input').name = `section_description_${idx}`;
+      card.querySelector('.sec-file-input').name = `section_photos_${idx}`;
+      card.querySelector('.sec-captions-input').name = `section_captions_${idx}`;
+
+      card.querySelectorAll('.existing-sec-input').forEach(inp => {
+        inp.value = idx;
+      });
+    });
+    if (window.lucide) {
+      lucide.createIcons();
+    }
+  };
+
+  document.getElementById('btnAddSection').onclick = () => {
+    const card = createSectionEl({ title: '', columns: 2 });
+    container.appendChild(card);
+    reindexSections();
+  };
+
+  if (rawSections && rawSections.length) {
+    rawSections.forEach(s => container.appendChild(createSectionEl(s)));
+  } else {
+    container.appendChild(createSectionEl({ title: '1. Diagnóstico y estado inicial', columns: 2 }));
+    container.appendChild(createSectionEl({ title: '2. Proceso de instalación y ejecución', columns: 2 }));
+    container.appendChild(createSectionEl({ title: '3. Pruebas y entrega final', columns: 2 }));
+  }
+  reindexSections();
+})();
+
+function onSourceReportChange(select) {
+  const opt = select.selectedOptions[0];
+  if (!opt || !opt.value) return;
+  if (opt.dataset.cliente) document.getElementById('inputCliente').value = opt.dataset.cliente;
+  if (opt.dataset.direccion) document.getElementById('inputDireccion').value = opt.dataset.direccion;
+  if (opt.dataset.servicio) document.getElementById('inputServicio').value = opt.dataset.servicio;
+}
+
+function onSourceSurveyChange(select) {
+  const opt = select.selectedOptions[0];
+  if (!opt || !opt.value) return;
+  if (opt.dataset.cliente) document.getElementById('inputCliente').value = opt.dataset.cliente;
+  if (opt.dataset.direccion) document.getElementById('inputDireccion').value = opt.dataset.direccion;
+  if (opt.dataset.servicio) document.getElementById('inputServicio').value = opt.dataset.servicio;
+}
+
+function importSourcePhotos() {
+  const hid = document.getElementById('importLinkedPhotosInput');
+  if (hid) hid.value = '1';
+  alert('Las fotografías del reporte vinculado se importarán automáticamente al guardar.');
+}
+</script>
+{% endblock %}

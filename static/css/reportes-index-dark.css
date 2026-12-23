@@ -1,0 +1,360 @@
+/* Reportes tecnicos dashboard dark finish */
+
+body.gds-dark-theme:has(.reports-shell) .content-area {
+  background: transparent !important;
+}
+
+body.gds-dark-theme .reports-shell {
+  max-width: min(1500px, calc(100vw - 40px)) !important;
+  padding: 28px 0 92px !important;
+  color: #f7faff !important;
+}
+
+body.gds-dark-theme .reports-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(47, 140, 255, .055), transparent 22%, transparent 78%, rgba(47, 140, 255, .04)),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .016) 0 1px, transparent 1px 96px);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, .92), transparent 76%);
+  z-index: -1;
+}
+
+body.gds-dark-theme .reports-shell .g-reports-topbar {
+  padding: 30px 28px !important;
+  margin-bottom: 18px !important;
+  border: 1px solid rgba(142, 197, 255, .22) !important;
+  border-left: 4px solid #2f8cff !important;
+  border-radius: 24px !important;
+  background:
+    radial-gradient(circle at 88% 18%, rgba(47, 140, 255, .20), transparent 34%),
+    linear-gradient(135deg, rgba(17, 31, 51, .98), rgba(6, 13, 25, .98)) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .36), inset 0 1px 0 rgba(255, 255, 255, .06) !important;
+}
+
+body.gds-dark-theme .reports-shell .g-reports-title h1 {
+  color: #f8fbff !important;
+  font-size: clamp(32px, 3.4vw, 52px) !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.045em !important;
+  line-height: .95 !important;
+}
+
+body.gds-dark-theme .reports-shell .g-reports-title p {
+  color: #a9bad3 !important;
+  margin-top: 8px !important;
+  font-size: 15px !important;
+  font-weight: 650 !important;
+}
+
+body.gds-dark-theme .reports-shell .g-btn-primary {
+  min-height: 48px !important;
+  padding: 0 22px !important;
+  border-radius: 18px !important;
+  background: linear-gradient(135deg, #2f7df1, #24a8ee) !important;
+  border: 1px solid rgba(180, 221, 255, .38) !important;
+  color: #ffffff !important;
+  box-shadow: 0 18px 42px rgba(32, 129, 240, .32) !important;
+}
+
+body.gds-dark-theme .reports-shell .g-btn-primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+body.gds-dark-theme .reports-shell .g-notice-card {
+  background:
+    linear-gradient(135deg, rgba(47, 140, 255, .18), rgba(15, 36, 62, .88)),
+    rgba(10, 21, 38, .92) !important;
+  border: 1px solid rgba(142, 197, 255, .26) !important;
+  border-radius: 18px !important;
+  color: #cfe4ff !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, .24) !important;
+}
+
+body.gds-dark-theme .reports-shell .g-notice-card i,
+body.gds-dark-theme .reports-shell .g-notice-card svg {
+  color: #8ec5ff !important;
+  stroke: currentColor !important;
+}
+
+body.gds-dark-theme .reports-shell .reports-summary {
+  gap: 20px !important;
+  margin-bottom: 26px !important;
+}
+
+body.gds-dark-theme .reports-shell .report-metric {
+  min-height: 128px !important;
+  padding: 24px 26px !important;
+  border-radius: 24px !important;
+  background:
+    radial-gradient(circle at 88% 18%, rgba(47, 140, 255, .12), transparent 35%),
+    linear-gradient(180deg, rgba(17, 29, 48, .98), rgba(9, 17, 31, .98)) !important;
+  border: 1px solid rgba(142, 197, 255, .20) !important;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, .30), inset 0 1px 0 rgba(255, 255, 255, .045) !important;
+}
+
+body.gds-dark-theme .reports-shell .report-metric::before {
+  height: 4px !important;
+  background: linear-gradient(90deg, var(--accent-color, #2f8cff), rgba(255, 255, 255, .18)) !important;
+}
+
+body.gds-dark-theme .reports-shell .report-metric-icon {
+  width: 56px !important;
+  height: 56px !important;
+  border-radius: 18px !important;
+  background: rgba(47, 140, 255, .16) !important;
+  border: 1px solid rgba(142, 197, 255, .30) !important;
+  color: #8ec5ff !important;
+}
+
+body.gds-dark-theme .reports-shell .report-metric-icon.is-success {
+  background: rgba(35, 197, 123, .14) !important;
+  border-color: rgba(35, 197, 123, .28) !important;
+  color: #72e4ad !important;
+}
+
+body.gds-dark-theme .reports-shell .report-metric-icon.is-warm {
+  background: rgba(251, 188, 4, .14) !important;
+  border-color: rgba(251, 188, 4, .28) !important;
+  color: #ffd36a !important;
+}
+
+body.gds-dark-theme .reports-shell .report-metric-value {
+  color: #f8fbff !important;
+  font-size: 38px !important;
+  font-weight: 900 !important;
+}
+
+body.gds-dark-theme .reports-shell .report-metric-label {
+  color: #a9bad3 !important;
+  font-size: 12px !important;
+  letter-spacing: .08em !important;
+}
+
+body.gds-dark-theme .reports-shell .reports-board {
+  border-radius: 24px !important;
+  background:
+    linear-gradient(180deg, rgba(18, 30, 49, .98), rgba(8, 16, 30, .98)),
+    #0b1423 !important;
+  border: 1px solid rgba(142, 197, 255, .20) !important;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .05) !important;
+  overflow: hidden !important;
+}
+
+body.gds-dark-theme .reports-shell .reports-board-head {
+  padding: 24px 28px !important;
+  background:
+    linear-gradient(135deg, rgba(27, 43, 67, .88), rgba(10, 19, 34, .95)),
+    #111d30 !important;
+  border-bottom: 1px solid rgba(142, 197, 255, .16) !important;
+}
+
+body.gds-dark-theme .reports-shell .reports-board-icon,
+body.gds-dark-theme .reports-shell .report-item-icon {
+  background: rgba(47, 140, 255, .16) !important;
+  border: 1px solid rgba(142, 197, 255, .30) !important;
+  color: #8ec5ff !important;
+}
+
+body.gds-dark-theme .reports-shell .reports-board-title h2 {
+  color: #f8fbff !important;
+  font-size: 18px !important;
+  font-weight: 850 !important;
+}
+
+body.gds-dark-theme .reports-shell .reports-board-title p {
+  color: #9fb2ce !important;
+  font-size: 13px !important;
+  font-weight: 650 !important;
+}
+
+body.gds-dark-theme .reports-shell .reports-board-count {
+  min-height: 34px !important;
+  padding: 0 14px !important;
+  background: rgba(47, 140, 255, .14) !important;
+  border: 1px solid rgba(142, 197, 255, .25) !important;
+  color: #b9d8ff !important;
+}
+
+body.gds-dark-theme .reports-shell .report-item {
+  grid-template-columns: 52px minmax(0, 1fr) auto !important;
+  gap: 18px !important;
+  padding: 20px 28px !important;
+  background: rgba(8, 16, 30, .46) !important;
+  border-bottom: 1px solid rgba(142, 197, 255, .12) !important;
+}
+
+body.gds-dark-theme .reports-shell .report-item:hover {
+  background: rgba(47, 140, 255, .09) !important;
+}
+
+body.gds-dark-theme .reports-shell .report-item-icon {
+  width: 52px !important;
+  height: 52px !important;
+  border-radius: 18px !important;
+}
+
+body.gds-dark-theme .reports-shell .report-item-title {
+  color: #f7faff !important;
+  font-size: 16px !important;
+  font-weight: 850 !important;
+  letter-spacing: -.01em !important;
+}
+
+body.gds-dark-theme .reports-shell .report-item-meta {
+  color: #a9bad3 !important;
+  font-size: 12.5px !important;
+  gap: 8px !important;
+}
+
+body.gds-dark-theme .reports-shell .report-chip,
+body.gds-dark-theme .reports-shell .report-location {
+  min-height: 24px !important;
+  padding: 3px 10px !important;
+  border-radius: 999px !important;
+  background: rgba(47, 140, 255, .14) !important;
+  border: 1px solid rgba(142, 197, 255, .24) !important;
+  color: #b9d8ff !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04) !important;
+}
+
+body.gds-dark-theme .reports-shell .report-address-chip {
+  min-height: 24px !important;
+  padding: 3px 10px !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  background: rgba(251, 188, 4, .13) !important;
+  border: 1px solid rgba(251, 188, 4, .30) !important;
+  color: #ffd36b !important;
+  font-size: 11px !important;
+  font-weight: 850 !important;
+}
+
+body.gds-dark-theme .reports-shell .report-address-chip.is-validada {
+  background: rgba(35, 197, 123, .14) !important;
+  border-color: rgba(35, 197, 123, .34) !important;
+  color: #8ff0c4 !important;
+}
+
+body.gds-dark-theme .reports-shell .report-address-chip.is-rechazada {
+  background: rgba(251, 113, 133, .14) !important;
+  border-color: rgba(251, 113, 133, .38) !important;
+  color: #ffc2cb !important;
+}
+
+body.gds-dark-theme .reports-shell .report-address-chip svg {
+  color: currentColor !important;
+  stroke: currentColor !important;
+}
+
+body.gds-dark-theme .reports-shell .row-actions-wrap,
+body.gds-dark-theme .reports-shell .report-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+body.gds-dark-theme .reports-shell .report-icon-btn {
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 15px !important;
+  background: rgba(47, 140, 255, .10) !important;
+  border: 1px solid rgba(142, 197, 255, .22) !important;
+  color: #b8d8ff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035) !important;
+}
+
+body.gds-dark-theme .reports-shell .report-icon-btn:hover {
+  background: rgba(47, 140, 255, .20) !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+}
+
+body.gds-dark-theme .reports-shell .report-icon-btn.is-pdf {
+  color: #ffb4bd !important;
+  border-color: rgba(255, 118, 128, .20) !important;
+}
+
+body.gds-dark-theme .reports-shell .report-icon-btn.is-pdf:hover,
+body.gds-dark-theme .reports-shell .report-icon-btn.is-danger:hover {
+  background: rgba(255, 94, 106, .15) !important;
+  border-color: rgba(255, 118, 128, .35) !important;
+  color: #ffd3d8 !important;
+}
+
+body.gds-dark-theme .reports-shell .report-icon-btn.is-memory {
+  color: #c6dcff !important;
+}
+
+body.gds-dark-theme .reports-shell .reports-empty {
+  color: #a9bad3 !important;
+  background: rgba(8, 16, 30, .36) !important;
+}
+
+body.gds-dark-theme .reports-shell .reports-empty h3 {
+  color: #f8fbff !important;
+}
+
+body.gds-dark-theme .reports-shell .reports-empty p {
+  color: #9fb2ce !important;
+}
+
+@media (max-width: 980px) {
+  body.gds-dark-theme .reports-shell {
+    max-width: calc(100vw - 28px) !important;
+  }
+
+  body.gds-dark-theme .reports-shell .reports-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 720px) {
+  body.gds-dark-theme .reports-shell {
+    max-width: calc(100vw - 18px) !important;
+    padding: 12px 0 108px !important;
+  }
+
+  body.gds-dark-theme .reports-shell .g-reports-topbar {
+    padding: 22px !important;
+    border-radius: 22px !important;
+  }
+
+  body.gds-dark-theme .reports-shell .g-reports-title h1 {
+    font-size: 34px !important;
+  }
+
+  body.gds-dark-theme .reports-shell .reports-summary {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  body.gds-dark-theme .reports-shell .report-metric {
+    min-height: 96px !important;
+    padding: 18px !important;
+  }
+
+  body.gds-dark-theme .reports-shell .reports-board-head {
+    padding: 18px !important;
+  }
+
+  body.gds-dark-theme .reports-shell .report-item {
+    grid-template-columns: 52px minmax(0, 1fr) !important;
+    padding: 16px 18px !important;
+  }
+
+  body.gds-dark-theme .reports-shell .row-actions-wrap,
+  body.gds-dark-theme .reports-shell .report-actions {
+    grid-column: 1 / -1 !important;
+    justify-content: flex-start !important;
+    padding-left: 70px !important;
+    margin-top: 2px !important;
+  }
+}

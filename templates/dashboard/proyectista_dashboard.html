@@ -1,0 +1,1135 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+
+{% block title %}Mis Site Surveys | GDS{% endblock %}
+{% block header_title %}Mis Site Surveys{% endblock %}
+{% block header_subtitle %}Proyectista{% endblock %}
+
+{% block styles %}
+<style>
+  /* ══════════════════════════════════════════════════════════════
+     PROYECTISTA DASHBOARD · BASE & DESKTOP STYLES
+  ══════════════════════════════════════════════════════════════ */
+  .project-home {
+    min-height: 100vh;
+    padding: clamp(18px, 3vw, 36px);
+    color: #f8fbff;
+    background:
+      radial-gradient(circle at 12% 0%, rgba(47, 140, 255, .10), transparent 28%),
+      linear-gradient(160deg, #070e1c 0%, #0a1525 60%, #0c1a2e 100%);
+  }
+
+  .project-home-shell {
+    width: min(100%, 1260px);
+    margin: 0 auto;
+    display: grid;
+    gap: 16px;
+  }
+
+  .mobile-module-proyectista {
+    display: none;
+  }
+
+  .project-home-head {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 24px;
+    align-items: center;
+    min-height: 180px;
+    padding: clamp(20px, 3vw, 32px) clamp(20px, 3.5vw, 36px);
+    border-radius: 16px;
+    border: 1px solid rgba(142, 197, 255, .16);
+    background: linear-gradient(135deg, rgba(14, 32, 58, .98), rgba(8, 18, 34, .99));
+    box-shadow: 0 4px 24px rgba(0, 0, 0, .22);
+  }
+
+  .project-home-head::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background: linear-gradient(180deg, #2f8cff, #1a7ae0);
+    border-radius: 4px 0 0 4px;
+  }
+
+  .project-hero-copy,
+  .project-hero-side {
+    position: relative;
+    z-index: 1;
+  }
+
+  .project-home-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    width: fit-content;
+    min-height: 28px;
+    padding: 0 12px;
+    margin-bottom: 12px;
+    border-radius: 6px;
+    color: #7db8f7;
+    background: rgba(47, 140, 255, .10);
+    border: 1px solid rgba(142, 197, 255, .20);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+  }
+
+  .project-home-title {
+    margin: 0;
+    color: #f0f6ff !important;
+    font-size: clamp(22px, 2.8vw, 36px);
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -.02em;
+  }
+
+  .project-home-subtitle {
+    max-width: 640px;
+    margin: 10px 0 0;
+    color: #94adc8 !important;
+    font-size: clamp(13px, 1.1vw, 15px);
+    line-height: 1.55;
+    font-weight: 500;
+  }
+
+  .project-hero-side {
+    display: grid;
+    gap: 10px;
+  }
+
+  .project-create-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 20px;
+    border-radius: 10px;
+    color: #fff !important;
+    text-decoration: none !important;
+    background: linear-gradient(135deg, #2672e0, #1f9ce0);
+    box-shadow: 0 2px 10px rgba(38, 114, 224, .28);
+    font-weight: 700;
+    font-size: 14px;
+    white-space: nowrap;
+    transition: filter .15s, box-shadow .15s;
+  }
+
+  .project-create-btn:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 4px 16px rgba(38, 114, 224, .38);
+  }
+
+  .project-create-btn i {
+    width: 18px;
+    height: 18px;
+  }
+
+  .project-hero-note {
+    display: grid;
+    gap: 4px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: rgba(5, 14, 28, .70);
+    border: 1px solid rgba(142, 197, 255, .16);
+  }
+
+  .project-hero-note small {
+    color: #6b92b8;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+  }
+
+  .project-hero-note strong {
+    color: #f0f6ff !important;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .project-hero-note span {
+    color: #8aaac4 !important;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .project-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .project-summary-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+    min-height: 82px;
+    padding: 16px 18px;
+    border-radius: 12px;
+    background: rgba(10, 22, 42, .92);
+    border: 1px solid rgba(142, 197, 255, .16);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .14);
+  }
+
+  .project-summary-icon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    color: #7db8f7;
+    background: rgba(47, 140, 255, .12);
+    border: 1px solid rgba(142, 197, 255, .18);
+  }
+
+  .project-summary-icon i {
+    width: 20px;
+    height: 20px;
+  }
+
+  .project-summary-card strong {
+    display: block;
+    color: #f0f6ff !important;
+    font-size: 26px;
+    line-height: 1;
+    font-weight: 800;
+  }
+
+  .project-summary-card span {
+    display: block;
+    margin-top: 4px;
+    color: #7a9cbd !important;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+  }
+
+  .project-list-panel {
+    overflow: hidden;
+    border-radius: 14px;
+    border: 1px solid rgba(142, 197, 255, .14);
+    background: rgba(9, 20, 37, .96);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, .18);
+  }
+
+  .project-list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 18px clamp(16px, 2.5vw, 24px);
+    border-bottom: 1px solid rgba(142, 197, 255, .10);
+    background: rgba(12, 26, 46, .60);
+  }
+
+  .project-list-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .project-list-title i,
+  .project-survey-icon {
+    width: 40px;
+    height: 40px;
+    padding: 10px;
+    border-radius: 10px;
+    color: #7db8f7;
+    background: rgba(47, 140, 255, .12);
+    border: 1px solid rgba(142, 197, 255, .18);
+  }
+
+  .project-list-title h2 {
+    margin: 0;
+    color: #f0f6ff !important;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .project-list-title small {
+    color: #7a9cbd !important;
+    font-weight: 500;
+    font-size: 13px;
+  }
+
+  .project-count-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 0 12px;
+    border-radius: 6px;
+    color: #7db8f7;
+    background: rgba(47, 140, 255, .10);
+    border: 1px solid rgba(142, 197, 255, .18);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    white-space: nowrap;
+  }
+
+  .project-filter-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 210px auto auto;
+    gap: 10px;
+    align-items: end;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(142, 197, 255, .14);
+    background: rgba(10, 22, 42, .92);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .14);
+  }
+
+  .project-filter-field {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .project-filter-field label {
+    color: #6b92b8 !important;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .project-filter-control {
+    width: 100%;
+    min-height: 42px;
+    padding: 0 13px;
+    border-radius: 8px;
+    color: #e8f1fc !important;
+    background: rgba(5, 14, 26, .80);
+    border: 1px solid rgba(142, 197, 255, .18);
+    outline: none;
+    font-weight: 500;
+    font-size: 13.5px;
+  }
+
+  .project-filter-control::placeholder {
+    color: #5a7a98;
+  }
+
+  .project-filter-control:focus {
+    border-color: rgba(47, 140, 255, .55);
+    box-shadow: 0 0 0 3px rgba(47, 140, 255, .10);
+  }
+
+  .project-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 42px;
+    padding: 0 16px;
+    border-radius: 8px;
+    border: 1px solid rgba(47, 140, 255, .40);
+    color: #ffffff !important;
+    text-decoration: none !important;
+    background: linear-gradient(135deg, #2672e0, #1f9ce0);
+    font-weight: 700;
+    font-size: 14px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: filter .12s;
+  }
+
+  .project-filter-btn:hover {
+    filter: brightness(1.08);
+  }
+
+  .project-filter-btn.is-clear {
+    color: #94adc8 !important;
+    background: transparent;
+    border-color: rgba(142, 197, 255, .18);
+  }
+
+  .project-filter-btn.is-clear:hover {
+    background: rgba(142, 197, 255, .08);
+    filter: none;
+  }
+
+  .project-filter-btn i {
+    width: 16px;
+    height: 16px;
+  }
+
+  .project-survey-list {
+    display: grid;
+    gap: 1px;
+    padding: 0;
+  }
+
+  .project-survey-row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 16px;
+    align-items: center;
+    min-height: 72px;
+    padding: 13px clamp(16px, 2.5vw, 24px);
+    color: #e8f1fc !important;
+    text-decoration: none !important;
+    border-bottom: 1px solid rgba(142, 197, 255, .08);
+    background: transparent;
+    transition: background .12s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .project-survey-row:last-child {
+    border-bottom: none;
+  }
+
+  .project-survey-row::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: rgba(142, 197, 255, .25);
+  }
+
+  .project-survey-row.age-green::before { background: #2dd484; }
+  .project-survey-row.age-blue::before  { background: #2f8cff; }
+  .project-survey-row.age-yellow::before { background: #f59e0b; }
+  .project-survey-row.age-red::before   { background: #ef4444; }
+
+  .project-survey-row:hover {
+    background: rgba(47, 140, 255, .055);
+  }
+
+  .project-survey-main h3 {
+    margin: 0 0 5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #f0f6ff !important;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .project-survey-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 10px;
+    color: #7a9cbd !important;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .project-survey-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .project-survey-meta i {
+    width: 13px;
+    height: 13px;
+    color: #8ec5ff;
+  }
+
+  .project-survey-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  /* ── Project Survey Options Badges (PSO) ─────────────── */
+  .project-survey-options {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .pso-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 800;
+    color: #6b8aab;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-right: 2px;
+  }
+  .pso-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .pso-badge-letter {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9.5px;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+  .pso-badge-status {
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 5px;
+  }
+  /* Root (Opción A) — accented blue */
+  .pso-badge--root {
+    background: rgba(47,140,255,0.2);
+    color: #93c5fd;
+    border: 1px solid rgba(47,140,255,0.32);
+  }
+  .pso-badge--root .pso-badge-letter {
+    background: rgba(47,140,255,0.35);
+    color: #bfdbfe;
+  }
+  .pso-badge--root .pso-badge-status {
+    background: rgba(47,140,255,0.25);
+    color: #bfdbfe;
+  }
+  /* Child options (Opción B / C) — neutral */
+  .pso-badge--child {
+    background: rgba(255,255,255,0.06);
+    color: #cbd5e1;
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .pso-badge--child:hover {
+    background: rgba(47,140,255,0.14);
+    border-color: rgba(47,140,255,0.28);
+    color: #93c5fd;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+  }
+  .pso-badge--child .pso-badge-letter {
+    background: rgba(255,255,255,0.1);
+    color: #94a3b8;
+  }
+  .pso-badge--child .pso-badge-status {
+    background: rgba(255,255,255,0.07);
+    color: #64748b;
+  }
+  /* Create new option — dashed sky blue */
+  .pso-badge--create {
+    background: rgba(56,189,248,0.07);
+    color: #38bdf8;
+    border: 1px dashed rgba(56,189,248,0.38);
+  }
+  .pso-badge--create:hover {
+    background: rgba(56,189,248,0.14);
+    border-color: rgba(56,189,248,0.6);
+    border-style: solid;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(56,189,248,0.15);
+  }
+
+
+  .project-status {
+    display: inline-flex;
+    align-items: center;
+
+    justify-content: center;
+    min-height: 26px;
+    padding: 0 10px;
+    border-radius: 5px;
+    color: #9dbfdf !important;
+    background: rgba(47, 140, 255, .14);
+    border: 1px solid rgba(142, 197, 255, .20);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .project-age-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 24px;
+    padding: 0 9px;
+    border-radius: 5px;
+    color: #7a9cbd !important;
+    background: transparent;
+    border: 1px solid rgba(142, 197, 255, .16);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    white-space: nowrap;
+  }
+
+  .project-age-pill.age-green {
+    color: #6fd9a6 !important;
+    border-color: rgba(35, 197, 123, .24);
+  }
+
+  .project-age-pill.age-blue {
+    color: #7db8f7 !important;
+    border-color: rgba(47, 140, 255, .24);
+  }
+
+  .project-age-pill.age-yellow {
+    color: #e6b94a !important;
+    border-color: rgba(245, 158, 11, .28);
+  }
+
+  .project-age-pill.age-red {
+    color: #e08090 !important;
+    border-color: rgba(220, 80, 96, .28);
+  }
+
+  .project-open-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #7db8f7 !important;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  .project-open-hint i {
+    width: 16px;
+    height: 16px;
+  }
+
+  .project-empty {
+    min-height: 240px;
+    display: grid;
+    place-items: center;
+    padding: 32px;
+    text-align: center;
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     ULTRA-COMPACT MOBILE STYLES (< 768px)
+     Designed for maximum efficiency, speed & elegance on phones
+  ══════════════════════════════════════════════════════════════ */
+  @media (max-width: 768px) {
+    body.gds-dark-theme .project-home {
+      padding: 8px 10px calc(106px + env(safe-area-inset-bottom, 0px)) !important;
+      background: #060d18 !important;
+    }
+    body.gds-light-theme .project-home,
+    body:not(.gds-dark-theme) .project-home {
+      padding: 8px 10px calc(106px + env(safe-area-inset-bottom, 0px)) !important;
+      background: #f0f4f9 !important;
+    }
+
+    .project-home-shell {
+      gap: 10px !important;
+    }
+
+    /* Ocultar hero pesado de desktop en móvil */
+    .project-home-head,
+    .project-summary-grid {
+      display: none !important;
+    }
+
+    /* Activar tarjeta de comando móvil ligera */
+    .mobile-module-proyectista {
+      display: block !important;
+      margin-bottom: 4px !important;
+    }
+
+    /* Panel de lista móvil transparente y compacto */
+    .project-list-panel {
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+    }
+
+    .project-filter-panel {
+      grid-template-columns: 1fr !important;
+      gap: 9px !important;
+      padding: 10px !important;
+      border-radius: 18px !important;
+      background: rgba(15, 33, 57, .94) !important;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, .22) !important;
+    }
+
+    .project-filter-field label {
+      font-size: 10px !important;
+    }
+
+    .project-filter-control,
+    .project-filter-btn {
+      min-height: 44px !important;
+      border-radius: 14px !important;
+      font-size: 13px !important;
+    }
+
+    .project-list-head {
+      padding: 6px 4px 10px !important;
+      border: none !important;
+      background: transparent !important;
+    }
+
+    .project-list-title i,
+    .project-list-title small {
+      display: none !important;
+    }
+
+    .project-list-title h2 {
+      font-size: 16px !important;
+      font-weight: 900 !important;
+      color: #f8fbff !important;
+    }
+
+    .project-count-pill {
+      min-height: 26px !important;
+      padding: 0 10px !important;
+      font-size: 10.5px !important;
+      border-radius: 999px !important;
+    }
+
+    /* Filas de Survey Ultra-Compactas (56px de alto) */
+    .project-survey-list {
+      padding: 0 !important;
+      gap: 8px !important;
+    }
+
+    .project-survey-row {
+      display: grid !important;
+      grid-template-columns: 38px minmax(0, 1fr) auto !important;
+      align-items: center !important;
+      min-height: 56px !important;
+      padding: 10px 12px !important;
+      border-radius: 16px !important;
+      gap: 10px !important;
+      background: rgba(15, 33, 57, .94) !important;
+      border: 1px solid rgba(142, 197, 255, .16) !important;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .22) !important;
+    }
+
+    .project-survey-row:active {
+      background: rgba(28, 58, 96, .98) !important;
+      border-color: rgba(142, 197, 255, .34) !important;
+    }
+
+    .project-survey-icon {
+      display: flex !important;
+      width: 38px !important;
+      height: 38px !important;
+      padding: 9px !important;
+      border-radius: 12px !important;
+      background: rgba(47, 140, 255, .15) !important;
+      border: 1px solid rgba(142, 197, 255, .24) !important;
+      color: #8ec5ff !important;
+      flex-shrink: 0 !important;
+    }
+
+    .project-survey-main {
+      min-width: 0 !important;
+    }
+
+    .project-survey-main h3 {
+      font-size: 14px !important;
+      font-weight: 800 !important;
+      line-height: 1.2 !important;
+      margin: 0 0 3px !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+
+    .project-survey-meta {
+      display: flex !important;
+      align-items: center !important;
+      gap: 4px !important;
+      font-size: 11px !important;
+      color: #9eb5ce !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+
+    .project-survey-meta span {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 3px !important;
+    }
+
+    .project-survey-meta i {
+      width: 11px !important;
+      height: 11px !important;
+      color: #72a8e2 !important;
+    }
+
+    .project-survey-meta span:not(:last-child)::after {
+      content: "•";
+      margin-left: 4px;
+      color: rgba(158, 181, 206, .4);
+    }
+
+    .project-survey-side {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 8px !important;
+      padding: 0 !important;
+      border: none !important;
+      width: auto !important;
+    }
+
+    .project-status {
+      min-height: 24px !important;
+      padding: 0 8px !important;
+      font-size: 10px !important;
+      font-weight: 900 !important;
+      border-radius: 999px !important;
+      max-width: 105px !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+    }
+
+    .project-age-pill {
+      display: none !important;
+    }
+
+    .project-open-hint {
+      display: inline-flex !important;
+      font-size: 0 !important;
+      color: #8ec5ff !important;
+    }
+
+    .project-open-hint i {
+      width: 16px !important;
+      height: 16px !important;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .project-survey-row {
+      grid-template-columns: 34px minmax(0, 1fr) auto !important;
+      padding: 9px 10px !important;
+    }
+
+    .project-survey-icon {
+      width: 34px !important;
+      height: 34px !important;
+      padding: 8px !important;
+    }
+
+    .project-survey-main h3 {
+      font-size: 13.5px !important;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="project-home">
+  <div class="project-home-shell">
+
+    {# ── TARJETA MÓVIL RESPONSIVA (Solo Móvil < 768px) ── #}
+    <section class="mobile-module-home mobile-module-proyectista" aria-label="Resumen movil proyectista">
+      <div class="mobile-command-card module-command-card">
+        <div class="mobile-command-top">
+          <div class="mobile-command-copy">
+            <span class="mobile-online-pill">
+              <i data-lucide="clipboard-list" style="width:12px;height:12px;"></i>
+              Proyectista
+            </span>
+            <h2>Mis Site Surveys</h2>
+            <p>Levantamientos asignados y en proceso</p>
+          </div>
+          <div class="mobile-command-avatar">{{ project_surveys_count }}</div>
+        </div>
+
+        <a href="{% url 'site_survey.create' %}" class="mobile-primary-action">
+          <span>
+            <strong>Nuevo Site Survey</strong>
+            <small>Captura datos y evidencias en campo.</small>
+          </span>
+          <i data-lucide="plus" style="width:20px;height:20px;"></i>
+        </a>
+
+        <div class="mobile-metrics-strip">
+          <div class="mobile-metric">
+            <strong>{{ project_surveys_count }}</strong>
+            <span>En proceso</span>
+          </div>
+          <div class="mobile-metric">
+            <strong>OK</strong>
+            <span>Asignados</span>
+          </div>
+          <div class="mobile-metric">
+            <strong>Flujo</strong>
+            <span>Activo</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {# ── BANNER DE ESCRITORIO (Oculto en Móvil) ── #}
+    <header class="project-home-head">
+      <div class="project-hero-copy">
+        <span class="project-home-kicker">
+          <i data-lucide="clipboard-list" style="width:16px;height:16px;"></i>
+          Proyectista
+        </span>
+        <h1 class="project-home-title">Mis Site Surveys</h1>
+        <p class="project-home-subtitle">
+          Consulta tus levantamientos activos, continua capturas pendientes y revisa el avance operativo de cada site.
+        </p>
+      </div>
+      <aside class="project-hero-side" aria-label="Accion principal">
+        <a href="{% url 'site_survey.create' %}" class="project-create-btn">
+          <i data-lucide="plus"></i>
+          Crear Site Survey
+        </a>
+        <div class="project-hero-note">
+          <small>Bandeja actual</small>
+          <strong>{{ project_surveys_count }}</strong>
+          <span>Site{{ project_surveys_count|pluralize:"s" }} en proceso asignado{{ project_surveys_count|pluralize:"s" }} a tu usuario.</span>
+        </div>
+      </aside>
+    </header>
+
+    {# ── TARJETAS KPI DE ESCRITORIO (Ocultas en Móvil) ── #}
+    <section class="project-summary-grid" aria-label="Resumen de trabajo">
+      <article class="project-summary-card">
+        <span class="project-summary-icon"><i data-lucide="clipboard-list"></i></span>
+        <div>
+          <strong>{{ project_surveys_count }}</strong>
+          <span>En proceso</span>
+        </div>
+      </article>
+      <article class="project-summary-card">
+        <span class="project-summary-icon"><i data-lucide="route"></i></span>
+        <div>
+          <strong>Seguimiento</strong>
+          <span>Vista operativa</span>
+        </div>
+      </article>
+      <article class="project-summary-card">
+        <span class="project-summary-icon"><i data-lucide="file-check-2"></i></span>
+        <div>
+          <strong>Validacion</strong>
+          <span>Flujo activo</span>
+        </div>
+      </article>
+    </section>
+
+    {% if project_pending_reports %}
+    <section class="project-list-panel" style="margin-bottom:18px;">
+      <div class="project-list-head">
+        <div class="project-list-title">
+          <i data-lucide="file-clock"></i>
+          <div>
+            <h2>Visitas técnicas pendientes</h2>
+            <small>Reportes en los que participas como personal de una visita programada.</small>
+          </div>
+        </div>
+        <span class="project-count-pill">{{ project_pending_reports|length }} pendiente(s)</span>
+      </div>
+      <div class="project-survey-list">
+        {% for report in project_pending_reports %}
+        <a class="project-survey-row" href="{% url 'reportes.edit' report.id %}">
+          <i data-lucide="file-clock" class="project-survey-icon"></i>
+          <div class="project-survey-main">
+            <h3>{{ report.cliente|default:'Reporte técnico' }}</h3>
+            <div class="project-survey-meta">
+              <span>#{{ report.id }}</span>
+              <span>{{ report.tipo_servicio|default:'Servicio técnico' }}</span>
+              {% if report.fecha %}<span>{{ report.fecha|date:'d/m/Y' }}</span>{% endif %}
+            </div>
+          </div>
+          <span class="project-open-hint"><i data-lucide="chevron-right"></i></span>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <form id="projectSurveyFilterForm" class="project-filter-panel" method="get" action="{% url 'dashboard' %}" aria-label="Filtros de Site Surveys">
+      <div class="project-filter-field">
+        <label for="projectSurveySearch">Nombre del site o cliente</label>
+        <input
+          type="search"
+          id="projectSurveySearch"
+          name="q"
+          class="project-filter-control"
+          value="{{ project_survey_filters.q }}"
+          placeholder="Ej. Cerco electrico, Cliente Demo..."
+        >
+      </div>
+      <div class="project-filter-field">
+        <label for="projectSurveyDate">Fecha</label>
+        <input
+          type="date"
+          id="projectSurveyDate"
+          name="fecha"
+          class="project-filter-control"
+          value="{{ project_survey_filters.fecha }}"
+        >
+      </div>
+      <button type="submit" class="project-filter-btn">
+        <i data-lucide="search"></i>
+        Filtrar
+      </button>
+      {% if project_survey_filters_active %}
+        <a href="{% url 'dashboard' %}" class="project-filter-btn is-clear">
+          <i data-lucide="x"></i>
+          Limpiar
+        </a>
+      {% endif %}
+    </form>
+
+    {# ── LISTA DE SITES (Optimizada Móvil & Desktop) ── #}
+    <section class="project-list-panel">
+      <div class="project-list-head">
+        <div class="project-list-title">
+          <i data-lucide="list-checks"></i>
+          <div>
+            <h2>Sites en proceso</h2>
+            <small>Abre un registro para ver seguimiento, continuar captura o revisar observaciones.</small>
+          </div>
+        </div>
+        <span class="project-count-pill">
+          {% if project_survey_filters_active %}
+            {{ project_surveys_count }} de {{ project_surveys_total_count }}
+          {% else %}
+            {{ project_surveys_count }} en proceso
+          {% endif %}
+        </span>
+      </div>
+
+      <div class="project-survey-list">
+        {% for survey in project_surveys %}
+          <a class="project-survey-row age-{{ survey.age_alert_level }}" href="{% url 'site_survey.seguimiento' survey.id %}">
+            <i data-lucide="clipboard-list" class="project-survey-icon"></i>
+            <div class="project-survey-main">
+              <h3>{{ survey.titulo_proyecto|default:survey.cliente_nombre|default:"Site Survey sin titulo" }}</h3>
+              <div class="project-survey-meta">
+                <span>#{{ survey.id }}</span>
+                <span>{{ survey.cliente_nombre|default:"Sin cliente" }}</span>
+                {% if survey.ciudad %}
+                  <span>{{ survey.ciudad }}</span>
+                {% endif %}
+                {% if survey.fecha %}
+                  <span>{{ survey.fecha|date:"d/m/Y" }}</span>
+                {% endif %}
+                <span>Creado hace {{ survey.created_at|timesince }}</span>
+                <span>Actualizado hace {{ survey.updated_at|timesince }}</span>
+              </div>
+              <div class="project-survey-options" onclick="event.stopPropagation()">
+                <span class="pso-label">
+                  <i data-lucide="layers" style="width:10px;height:10px;"></i>
+                  Opciones:
+                </span>
+                <span class="pso-badge pso-badge--root">
+                  <span class="pso-badge-letter">{{ survey.opcion }}</span>
+                  {{ survey.opcion_label }}
+                  <span class="pso-badge-status">{{ survey.status_label }}</span>
+                </span>
+                {% for child in survey.opciones_hijas.all %}
+                  <a href="{% url 'site_survey.seguimiento' child.id %}" class="pso-badge pso-badge--child">
+                    <span class="pso-badge-letter">{{ child.opcion }}</span>
+                    {{ child.opcion_label }}
+                    <span class="pso-badge-status">{{ child.status_label }}</span>
+                  </a>
+                {% endfor %}
+                {% if survey.next_available_option %}
+                  <a href="{% url 'site_survey.createVariant' survey.id %}" title="Crear Opción {{ survey.next_available_option }}" class="pso-badge pso-badge--create">
+                    <i data-lucide="plus" style="width:10px;height:10px;"></i> Opción {{ survey.next_available_option }}
+                  </a>
+                {% endif %}
+              </div>
+            </div>
+            <div class="project-survey-side">
+              <span class="project-age-pill age-{{ survey.age_alert_level }}">{{ survey.age_alert_label }} &middot; {{ survey.age_alert_message }}</span>
+              <span class="project-status">{{ survey.status_label }}</span>
+              <span class="project-open-hint"><i data-lucide="chevron-right"></i></span>
+            </div>
+          </a>
+        {% empty %}
+          <div class="project-empty">
+            <div>
+              <i data-lucide="{% if project_survey_filters_active %}search-x{% else %}clipboard-plus{% endif %}"></i>
+              {% if project_survey_filters_active %}
+                <h3>No hay resultados con esos filtros</h3>
+                <p>Prueba con otro nombre de site, cliente o fecha.</p>
+                <a href="{% url 'dashboard' %}" class="project-create-btn">
+                  <i data-lucide="x"></i>
+                  Limpiar filtros
+                </a>
+              {% else %}
+                <h3>Aun no tienes Site Surveys en proceso</h3>
+                <p>Crea tu primer levantamiento para iniciar el flujo de revision y validacion.</p>
+                <a href="{% url 'site_survey.create' %}" class="project-create-btn">
+                  <i data-lucide="plus"></i>
+                  Crear Site Survey
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const form = document.getElementById('projectSurveyFilterForm');
+    if (!form) return;
+
+    const searchInput = form.querySelector('input[name="q"]');
+    const dateInput = form.querySelector('input[name="fecha"]');
+    const initialQuery = searchInput ? searchInput.value : '';
+    const initialDate = dateInput ? dateInput.value : '';
+    let submitTimer = null;
+
+    function submitFilters(delay) {
+      window.clearTimeout(submitTimer);
+      submitTimer = window.setTimeout(function () {
+        const currentQuery = searchInput ? searchInput.value.trim() : '';
+        const currentDate = dateInput ? dateInput.value : '';
+
+        if (currentQuery === initialQuery && currentDate === initialDate) return;
+
+        if (form.requestSubmit) {
+          form.requestSubmit();
+        } else {
+          form.submit();
+        }
+      }, delay);
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener('input', function () {
+        submitFilters(420);
+      });
+    }
+
+    if (dateInput) {
+      dateInput.addEventListener('change', function () {
+        submitFilters(80);
+      });
+    }
+  })();
+</script>
+{% endblock %}

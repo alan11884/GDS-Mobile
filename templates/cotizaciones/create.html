@@ -1,0 +1,1046 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+
+{% block title %}Nueva Cotización | GDS{% endblock %}
+{% block header_title %}Nueva Cotización{% endblock %}
+{% block header_subtitle %}Propuesta Económica{% endblock %}
+
+{% block styles %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════════════════════
+   GDS NUEVA COTIZACIÓN · GOOGLE / MATERIAL DESIGN 3
+══════════════════════════════════════════════════════════════ */
+
+
+.quote-create-shell {
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 24px 16px 80px;
+}
+
+.quote-workspace {
+  display: grid;
+  gap: 18px;
+}
+
+/* ── Hero Card ─────────────────────────────────────────────── */
+.quote-command-hero {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 22px;
+  align-items: center;
+  padding: 22px 26px;
+  border-radius: var(--g-radius-lg);
+  border: 1px solid var(--g-border);
+  background: var(--g-surface);
+  box-shadow: var(--g-shadow-1);
+}
+
+.quote-command-hero::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0;
+  width: 4px; height: 100%;
+  background: linear-gradient(180deg, var(--g-primary), #43a6df);
+}
+
+.quote-command-titlewrap {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.quote-command-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: var(--g-radius-md);
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  color: var(--g-primary);
+  background: var(--g-blue-bg);
+  border: 1px solid #c5d6f9;
+}
+
+.quote-command-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  padding: 4px 10px;
+  border-radius: 50px;
+  background: var(--g-blue-bg);
+  border: 1px solid #c5d6f9;
+  color: var(--g-primary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+.quote-command-title {
+  margin: 0;
+  color: var(--g-text);
+  font-size: clamp(20px, 2.2vw, 26px);
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.quote-command-copy {
+  margin: 6px 0 0;
+  max-width: 660px;
+  color: var(--g-text-sub);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.quote-command-side {
+  display: grid;
+  gap: 8px;
+  min-width: 190px;
+}
+
+.quote-process-pill {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 14px;
+  border-radius: var(--g-radius-md);
+  background: #f8f9fa;
+  border: 1px solid var(--g-border);
+  color: var(--g-text-sub);
+  font-weight: 500;
+  font-size: 12px;
+}
+
+.quote-process-pill i {
+  width: 15px;
+  height: 15px;
+  color: var(--g-primary);
+}
+
+/* ── Form Layout ─────────────────────────────────────────── */
+.quote-create-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) 340px;
+  gap: 18px;
+  align-items: start;
+}
+
+/* ── Cards ──────────────────────────────────────────────── */
+.quote-create-card,
+.quote-summary-card {
+  border-radius: var(--g-radius-lg);
+  border: 1px solid var(--g-border);
+  background: var(--g-surface);
+  box-shadow: var(--g-shadow-1);
+  overflow: hidden;
+}
+
+.quote-summary-card {
+  position: sticky;
+  top: 94px;
+}
+
+.quote-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #f1f3f4;
+  background: var(--g-surface);
+}
+
+.quote-card-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.quote-card-title-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--g-radius-sm);
+  display: grid;
+  place-items: center;
+  color: var(--g-primary);
+  background: var(--g-blue-bg);
+  border: 1px solid #c5d6f9;
+  flex-shrink: 0;
+}
+
+.quote-card-title h2,
+.quote-summary-card h3 {
+  margin: 0;
+  color: var(--g-text);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.quote-card-title p,
+.quote-summary-card p {
+  margin: 2px 0 0;
+  color: var(--g-text-sub);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.quote-step-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 50px;
+  color: #137333;
+  background: var(--g-green-bg);
+  border: 1px solid #a8d5b5;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  white-space: nowrap;
+}
+
+/* ── Form Fields ──────────────────────────────────────────── */
+.quote-form-body {
+  padding: 20px;
+}
+
+.quote-section {
+  display: grid;
+  gap: 14px;
+}
+
+.quote-section + .quote-section {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #f1f3f4;
+}
+
+.quote-section-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--g-text-sub);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+.quote-section-label i {
+  width: 13px;
+  height: 13px;
+  color: var(--g-primary);
+}
+
+.quote-field-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, .42fr);
+  gap: 14px;
+}
+
+.quote-field {
+  display: grid;
+  gap: 6px;
+}
+
+.quote-field label {
+  color: var(--g-text-sub) !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: .03em !important;
+  margin: 0 !important;
+}
+
+.quote-control,
+.quote-field .input,
+.quote-field select,
+.quote-field textarea {
+  width: 100% !important;
+  min-height: 46px !important;
+  border-radius: var(--g-radius-md) !important;
+  border: 1.5px solid var(--g-border) !important;
+  background: var(--g-surface) !important;
+  color: var(--g-text) !important;
+  box-shadow: none !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  font-family: inherit !important;
+  padding: 0 14px !important;
+  transition: border-color .15s, box-shadow .15s !important;
+  color-scheme: light !important;
+}
+
+.quote-field textarea {
+  min-height: 110px !important;
+  resize: vertical;
+  line-height: 1.5;
+  padding: 12px 14px !important;
+}
+
+.quote-control:focus,
+.quote-field .input:focus,
+.quote-field select:focus,
+.quote-field textarea:focus {
+  border-color: var(--g-primary) !important;
+  box-shadow: 0 0 0 3px rgba(26,115,232,.12) !important;
+  outline: none !important;
+}
+
+/* ── Survey Context ──────────────────────────────────────── */
+.quote-survey-context {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--g-radius-md);
+  background: var(--g-blue-bg);
+  border: 1px solid #c5d6f9;
+}
+
+.quote-survey-context-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.quote-survey-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+  color: var(--g-primary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+.quote-survey-context h3 {
+  margin: 0;
+  color: var(--g-text);
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+.quote-survey-context p {
+  margin: 4px 0 0;
+  color: var(--g-text-sub);
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+.quote-survey-status {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 50px;
+  color: var(--g-primary);
+  background: var(--g-surface);
+  border: 1px solid #c5d6f9;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.quote-survey-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.quote-survey-meta-item {
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: var(--g-radius-sm);
+  background: var(--g-surface);
+  border: 1px solid var(--g-border);
+}
+
+.quote-survey-meta-item span {
+  display: block;
+  color: var(--g-text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.quote-survey-meta-item strong {
+  display: block;
+  margin-top: 3px;
+  color: var(--g-text);
+  font-size: 12.5px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quote-survey-brief-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.quote-survey-brief {
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: var(--g-radius-sm);
+  background: var(--g-surface);
+  border: 1px solid var(--g-border);
+}
+
+.quote-survey-brief-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  color: var(--g-text-sub);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.quote-survey-brief-title i {
+  width: 13px;
+  height: 13px;
+  color: var(--g-primary);
+}
+
+.quote-survey-brief-text {
+  max-height: 130px;
+  overflow: auto;
+  color: var(--g-text);
+  font-size: 12.5px;
+  line-height: 1.5;
+  font-weight: 500;
+  white-space: pre-wrap;
+}
+
+/* ── Upload Zone ─────────────────────────────────────────── */
+.quote-upload-zone {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border-radius: var(--g-radius-md);
+  border: 1.5px dashed #c5d6f9;
+  background: var(--g-blue-bg);
+  transition: border-color .15s, background .15s;
+}
+
+.quote-upload-zone:hover {
+  border-color: var(--g-primary);
+  background: #dbe8fd;
+}
+
+.quote-upload-top {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.quote-upload-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: var(--g-radius-sm);
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  color: var(--g-primary);
+  background: var(--g-surface);
+  border: 1px solid #c5d6f9;
+}
+
+.quote-upload-top strong {
+  display: block;
+  color: var(--g-text);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.quote-upload-top span {
+  display: block;
+  margin-top: 2px;
+  color: var(--g-text-sub);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.quote-file-input {
+  position: absolute;
+  width: 1px; height: 1px;
+  opacity: 0; pointer-events: none;
+}
+
+.quote-upload-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.quote-upload-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 50px;
+  color: #ffffff;
+  background: var(--g-primary);
+  border: none;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(26,115,232,.3);
+  transition: background .15s;
+}
+
+.quote-upload-button:hover { background: var(--g-primary-dk); }
+
+.quote-file-name {
+  min-width: 0;
+  color: var(--g-text-sub);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.quote-file-rules {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.quote-rule {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 50px;
+  background: var(--g-surface);
+  border: 1px solid var(--g-border);
+  color: var(--g-text-sub);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.quote-rule i {
+  width: 12px;
+  height: 12px;
+  color: #137333;
+}
+
+/* ── Summary Sidebar ─────────────────────────────────────── */
+.quote-summary-body {
+  padding: 18px;
+  display: grid;
+  gap: 14px;
+}
+
+.quote-summary-preview {
+  padding: 14px 16px;
+  border-radius: var(--g-radius-md);
+  background: var(--g-blue-bg);
+  border: 1px solid #c5d6f9;
+}
+
+.quote-summary-preview span {
+  display: block;
+  color: var(--g-text-sub);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.quote-summary-preview strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 800;
+  color: var(--g-text);
+}
+
+.quote-summary-list {
+  display: grid;
+  gap: 8px;
+}
+
+.quote-summary-item {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: var(--g-radius-sm);
+  background: #f8f9fa;
+  border: 1px solid var(--g-border);
+}
+
+.quote-summary-item i {
+  width: 34px;
+  height: 34px;
+  padding: 8px;
+  border-radius: var(--g-radius-sm);
+  color: var(--g-primary);
+  background: var(--g-blue-bg);
+}
+
+.quote-summary-item span {
+  display: block;
+  color: var(--g-text-muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+.quote-summary-item strong {
+  display: block;
+  margin-top: 2px;
+  color: var(--g-text);
+  font-size: 12.5px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quote-checklist {
+  display: grid;
+  gap: 7px;
+  padding: 12px 14px;
+  border-radius: var(--g-radius-sm);
+  background: var(--g-green-bg);
+  border: 1px solid #a8d5b5;
+}
+
+.quote-check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #137333;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.quote-check i {
+  width: 14px;
+  height: 14px;
+  color: #137333;
+  flex-shrink: 0;
+}
+
+/* ── Form Actions ────────────────────────────────────────── */
+.quote-form-actions {
+  display: grid !important;
+  grid-template-columns: minmax(130px, .36fr) minmax(200px, 1fr) !important;
+  gap: 12px !important;
+  margin-top: 20px !important;
+  padding-top: 20px !important;
+  border-top: 1px solid #f1f3f4 !important;
+}
+
+.quote-form-actions .btn {
+  min-height: 44px !important;
+  border-radius: 50px !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  font-family: inherit !important;
+}
+
+.quote-form-actions .btn-outline {
+  background: var(--g-surface) !important;
+  color: var(--g-text-sub) !important;
+  border: 1.5px solid var(--g-border) !important;
+}
+
+.quote-form-actions .btn-primary {
+  background: var(--g-primary) !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 1px 3px rgba(26,115,232,.3) !important;
+}
+
+.quote-form-actions .btn-primary:hover {
+  background: var(--g-primary-dk) !important;
+}
+
+/* ── Responsive ──────────────────────────────────────────── */
+@media (max-width: 1020px) {
+  .quote-create-layout,
+  .quote-command-hero { grid-template-columns: 1fr; }
+  .quote-summary-card { position: static; }
+  .quote-command-side { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 720px) {
+  .quote-command-hero,
+  .quote-form-body,
+  .quote-summary-body { padding: 16px; }
+
+  .quote-command-side,
+  .quote-field-grid,
+  .quote-survey-meta,
+  .quote-survey-brief-grid,
+  .quote-file-rules,
+  .quote-form-actions { grid-template-columns: 1fr !important; }
+
+  .quote-card-head { align-items: flex-start; flex-direction: column; }
+  .quote-survey-context-head { flex-direction: column; }
+  .quote-survey-status { width: fit-content; }
+}
+</style>
+<link rel="stylesheet" href="{% static 'css/cotizaciones-create-dark.css' %}?v=20260806-bg-cabling3">
+{% endblock %}
+
+{% block content %}
+<div class="shell quote-create-shell">
+  <div class="quote-workspace">
+    <section class="quote-command-hero animate-in">
+      <div class="quote-command-titlewrap">
+        <div class="quote-command-icon">
+          <i data-lucide="file-plus-2" style="width:24px;height:24px;"></i>
+        </div>
+        <div>
+          <div class="quote-command-eyebrow">
+            <i data-lucide="workflow" style="width:13px;height:13px;"></i>
+            Alta de propuesta
+          </div>
+          <h1 class="quote-command-title">Nueva Cotización</h1>
+          <p class="quote-command-copy">Registra una propuesta económica, adjunta el archivo formal y vincúlala al levantamiento técnico correspondiente.</p>
+        </div>
+      </div>
+
+      <div class="quote-command-side" aria-label="Flujo de revisión">
+        <div class="quote-process-pill">
+          <i data-lucide="upload-cloud"></i>
+          Carga de archivo
+        </div>
+        <div class="quote-process-pill">
+          <i data-lucide="clipboard-check"></i>
+          Revisión técnica
+        </div>
+        <div class="quote-process-pill">
+          <i data-lucide="shield-check"></i>
+          Validación final
+        </div>
+      </div>
+    </section>
+
+    <form method="POST" action="{% url 'cotizaciones.store' %}" enctype="multipart/form-data" autocomplete="off" class="quote-create-layout">
+      {% csrf_token %}
+
+      <section class="quote-create-card animate-in">
+        <div class="quote-card-head">
+          <div class="quote-card-title">
+            <div class="quote-card-title-icon">
+              <i data-lucide="receipt-text" style="width:20px;height:20px;"></i>
+            </div>
+            <div>
+              <h2>Datos de la cotización</h2>
+              <p>Completa la información base para iniciar el flujo de aprobación.</p>
+            </div>
+          </div>
+          <span class="quote-step-badge">
+            <i data-lucide="sparkles" style="width:13px;height:13px;"></i>
+            Nuevo registro
+          </span>
+        </div>
+
+        <div class="quote-form-body">
+          <div class="quote-section">
+            <div class="quote-section-label">
+              <i data-lucide="map-pinned"></i>
+              Levantamiento vinculado
+            </div>
+
+            <div class="quote-field-grid">
+              <div class="quote-field">
+                <label for="siteSurveySelect">Site Survey *</label>
+                <select id="siteSurveySelect" name="site_survey_id" class="input quote-control" required>
+                  <option value="" data-title="Sin seleccionar" data-client="Selecciona un levantamiento">Seleccionar levantamiento</option>
+                  {% for ss in surveys %}
+                    <option
+                      value="{{ ss.id }}"
+                      data-title="{{ ss.titulo_proyecto|default:'Sin proyecto' }} ({{ ss.opcion_label }})"
+                      data-client="{{ ss.cliente_nombre|default:'Sin cliente' }}"
+                      {% if preloaded_survey and preloaded_survey.id == ss.id %}selected{% endif %}
+                    >
+                      #{{ ss.id }} &bull; {{ ss.opcion_label }} &bull; {{ ss.cliente_nombre|default:"Sin cliente" }} / {{ ss.titulo_proyecto|default:"Sin proyecto" }}
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+
+            </div>
+
+            <div class="quote-survey-context" id="quoteSurveyContext">
+              <div class="quote-survey-context-head">
+                <div>
+                  <div class="quote-survey-kicker">
+                    <i data-lucide="clipboard-list" style="width:13px;height:13px;"></i>
+                    Contexto para cotizar
+                  </div>
+                  <h3 id="surveyContextTitle">Selecciona un Site Survey</h3>
+                  <p id="surveyContextDescription">Al seleccionar un levantamiento verás aquí los datos técnicos, materiales y servicios que deben considerarse para la cotización.</p>
+                </div>
+                <span class="quote-survey-status" id="surveyContextStatus">
+                  <i data-lucide="circle-dashed" style="width:13px;height:13px;"></i>
+                  Pendiente
+                </span>
+              </div>
+
+              <div class="quote-survey-meta">
+                <div class="quote-survey-meta-item">
+                  <span>Cliente</span>
+                  <strong id="surveyContextClient">Pendiente</strong>
+                </div>
+                <div class="quote-survey-meta-item">
+                  <span>Contacto</span>
+                  <strong id="surveyContextContact">Pendiente</strong>
+                </div>
+                <div class="quote-survey-meta-item">
+                  <span>Proyectista</span>
+                  <strong id="surveyContextOwner">Pendiente</strong>
+                </div>
+                <div class="quote-survey-meta-item">
+                  <span>Dirección</span>
+                  <strong id="surveyContextAddress">Pendiente</strong>
+                </div>
+                <div class="quote-survey-meta-item">
+                  <span>Ciudad</span>
+                  <strong id="surveyContextCity">Pendiente</strong>
+                </div>
+                <div class="quote-survey-meta-item">
+                  <span>Fecha</span>
+                  <strong id="surveyContextDate">Pendiente</strong>
+                </div>
+              </div>
+
+              <div class="quote-survey-brief-grid">
+                <div class="quote-survey-brief">
+                  <div class="quote-survey-brief-title">
+                    <i data-lucide="boxes"></i>
+                    Materiales sugeridos
+                  </div>
+                  <div class="quote-survey-brief-text" id="surveyContextMaterials">Selecciona un levantamiento para ver los materiales.</div>
+                </div>
+                <div class="quote-survey-brief">
+                  <div class="quote-survey-brief-title">
+                    <i data-lucide="wrench"></i>
+                    Servicios propuestos
+                  </div>
+                  <div class="quote-survey-brief-text" id="surveyContextServices">Selecciona un levantamiento para ver los servicios.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="quote-section">
+            <div class="quote-section-label">
+              <i data-lucide="paperclip"></i>
+              Archivo y comentarios
+            </div>
+
+            <div class="quote-upload-zone">
+              <div class="quote-upload-top">
+                <div class="quote-upload-icon">
+                  <i data-lucide="file-up" style="width:22px;height:22px;"></i>
+                </div>
+                <div>
+                  <strong>Adjunta el documento de cotización</strong>
+                  <span>Usa el archivo formal que será revisado por proyectista y administración.</span>
+                </div>
+              </div>
+
+              <input id="quoteFileInput" type="file" name="archivo" class="quote-file-input" accept=".pdf,application/pdf" required>
+              <div class="quote-upload-actions">
+                <label for="quoteFileInput" class="quote-upload-button">
+                  <i data-lucide="folder-open" style="width:15px;height:15px;"></i>
+                  Seleccionar archivo
+                </label>
+                <span id="quoteFileName" class="quote-file-name">Ningún archivo seleccionado</span>
+              </div>
+
+              <div class="quote-file-rules">
+                <span class="quote-rule"><i data-lucide="file-text"></i> PDF</span>
+                <span class="quote-rule"><i data-lucide="table"></i> Excel / Word</span>
+                <span class="quote-rule"><i data-lucide="hard-drive"></i> Máx. 20 MB</span>
+              </div>
+            </div>
+
+            <div class="quote-field">
+              <label for="quoteComments">Comentarios internos</label>
+              <textarea id="quoteComments" name="comentarios" class="input quote-control" rows="4" placeholder="Notas para revisión, alcance, condiciones comerciales o aclaraciones relevantes..."></textarea>
+            </div>
+          </div>
+
+          <div class="quote-form-actions">
+            <a href="{% url 'cotizaciones.index' %}" class="btn btn-outline">
+              Cancelar
+            </a>
+            <button type="submit" class="btn btn-primary">
+              <i data-lucide="save" style="width:16px;height:16px;"></i>
+              Guardar Cotización
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="quote-summary-card animate-in">
+        <div class="quote-card-head">
+          <div class="quote-card-title">
+            <div class="quote-card-title-icon">
+              <i data-lucide="panel-right" style="width:20px;height:20px;"></i>
+            </div>
+            <div>
+              <h3>Resumen</h3>
+              <p>Vista rápida antes de guardar.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="quote-summary-body">
+          <div class="quote-summary-list">
+            <div class="quote-summary-item">
+              <i data-lucide="building-2"></i>
+              <div>
+                <span>Cliente</span>
+                <strong id="quoteClientPreview">{% if preloaded_survey %}{{ preloaded_survey.cliente_nombre|default:"Sin cliente" }}{% else %}Pendiente{% endif %}</strong>
+              </div>
+            </div>
+
+            <div class="quote-summary-item">
+              <i data-lucide="briefcase-business"></i>
+              <div>
+                <span>Proyecto</span>
+                <strong id="quoteProjectPreview">{% if preloaded_survey %}{{ preloaded_survey.titulo_proyecto|default:"Sin proyecto" }}{% else %}Pendiente{% endif %}</strong>
+              </div>
+            </div>
+
+            <div class="quote-summary-item">
+              <i data-lucide="file-check-2"></i>
+              <div>
+                <span>Documento</span>
+                <strong id="quoteDocPreview">Por adjuntar</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="quote-checklist">
+            <div class="quote-check"><i data-lucide="check-circle-2"></i> Vincula la cotización a un Site Survey.</div>
+            <div class="quote-check"><i data-lucide="check-circle-2"></i> Adjunta el archivo formal de presupuesto.</div>
+            <div class="quote-check"><i data-lucide="check-circle-2"></i> Agrega comentarios si hay condiciones especiales.</div>
+          </div>
+        </div>
+      </aside>
+    </form>
+  </div>
+</div>
+{{ survey_context|json_script:"survey-context-data" }}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const surveyDataElement = document.getElementById('survey-context-data');
+    const surveyData = surveyDataElement ? JSON.parse(surveyDataElement.textContent) : [];
+    const surveysById = new Map(surveyData.map((survey) => [String(survey.id), survey]));
+
+    const fileInput = document.getElementById('quoteFileInput');
+    const fileName = document.getElementById('quoteFileName');
+    const docPreview = document.getElementById('quoteDocPreview');
+    const surveySelect = document.getElementById('siteSurveySelect');
+    const clientPreview = document.getElementById('quoteClientPreview');
+    const projectPreview = document.getElementById('quoteProjectPreview');
+    const contextTitle = document.getElementById('surveyContextTitle');
+    const contextDescription = document.getElementById('surveyContextDescription');
+    const contextStatus = document.getElementById('surveyContextStatus');
+    const contextClient = document.getElementById('surveyContextClient');
+    const contextContact = document.getElementById('surveyContextContact');
+    const contextOwner = document.getElementById('surveyContextOwner');
+    const contextAddress = document.getElementById('surveyContextAddress');
+    const contextCity = document.getElementById('surveyContextCity');
+    const contextDate = document.getElementById('surveyContextDate');
+    const contextMaterials = document.getElementById('surveyContextMaterials');
+    const contextServices = document.getElementById('surveyContextServices');
+
+    function updateSurvey() {
+      const selected = surveySelect.options[surveySelect.selectedIndex];
+      const survey = surveysById.get(String(surveySelect.value));
+
+      clientPreview.textContent = selected?.dataset.client || 'Pendiente';
+      projectPreview.textContent = selected?.dataset.title || 'Pendiente';
+
+      if (!survey) {
+        contextTitle.textContent = 'Selecciona un Site Survey';
+        contextDescription.textContent = 'Al seleccionar un levantamiento verás aquí los datos técnicos, materiales y servicios que deben considerarse para la cotización.';
+        contextStatus.innerHTML = '<i data-lucide="circle-dashed" style="width:13px;height:13px;"></i>Pendiente';
+        contextStatus.style.color = '#8ec5ff';
+        contextStatus.style.background = 'rgba(47, 140, 255, .14)';
+        contextStatus.style.borderColor = 'rgba(142, 197, 255, .34)';
+        contextClient.textContent = 'Pendiente';
+        contextContact.textContent = 'Pendiente';
+        contextOwner.textContent = 'Pendiente';
+        contextAddress.textContent = 'Pendiente';
+        contextCity.textContent = 'Pendiente';
+        contextDate.textContent = 'Pendiente';
+        contextMaterials.textContent = 'Selecciona un levantamiento para ver los materiales.';
+        contextServices.textContent = 'Selecciona un levantamiento para ver los servicios.';
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      contextTitle.textContent = survey.titulo_proyecto || 'Sin proyecto';
+      contextDescription.textContent = survey.descripcion || 'Sin descripción registrada.';
+      contextStatus.innerHTML = '<i data-lucide="badge-check" style="width:13px;height:13px;"></i>' + (survey.status_label || 'Apto para cotizar');
+      contextStatus.style.color = survey.status_color || '#1a73e8';
+      contextStatus.style.background = (survey.status_color || '#1a73e8') + '14';
+      contextStatus.style.borderColor = (survey.status_color || '#1a73e8') + '33';
+      contextClient.textContent = survey.cliente_nombre || 'Sin cliente';
+      contextContact.textContent = [survey.cliente_contacto, survey.cliente_telefono].filter(Boolean).join(' / ') || 'Sin contacto';
+      contextOwner.textContent = survey.proyectista || 'Sin proyectista';
+      contextAddress.textContent = survey.cliente_direccion || 'Sin dirección';
+      contextCity.textContent = survey.ciudad || 'Sin ciudad';
+      contextDate.textContent = survey.fecha || 'Sin fecha';
+      contextMaterials.textContent = survey.materiales_sugeridos || 'Sin materiales sugeridos registrados.';
+      contextServices.textContent = survey.servicios_propuestos || 'Sin servicios propuestos registrados.';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    fileInput.addEventListener('change', function () {
+      const selectedFile = fileInput.files && fileInput.files[0];
+      const label = selectedFile ? selectedFile.name : 'Ningún archivo seleccionado';
+      fileName.textContent = label;
+      docPreview.textContent = selectedFile ? selectedFile.name : 'Por adjuntar';
+    });
+
+    surveySelect.addEventListener('change', updateSurvey);
+
+    updateSurvey();
+  })();
+</script>
+{% endblock %}

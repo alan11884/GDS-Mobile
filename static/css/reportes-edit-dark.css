@@ -1,0 +1,898 @@
+/* Reportes edit - dark design layer aligned with current GDS theme */
+
+body.gds-dark-theme:has(#formReporte) {
+  background:
+    radial-gradient(900px 520px at 14% -8%, rgba(47, 140, 255, .18), transparent 62%),
+    radial-gradient(760px 460px at 100% 0%, rgba(33, 167, 255, .10), transparent 58%),
+    linear-gradient(180deg, #07111f 0%, #050b14 100%) !important;
+}
+
+body.gds-dark-theme:has(#formReporte) .content-area {
+  background:
+    radial-gradient(820px 520px at 12% 4%, rgba(47, 140, 255, .13), transparent 64%),
+    linear-gradient(180deg, rgba(8, 17, 31, .72), rgba(5, 11, 20, .92)) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) {
+  max-width: min(1500px, calc(100vw - 44px)) !important;
+  padding: 26px 0 118px !important;
+  color: #f7fbff !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-topbar {
+  align-items: center !important;
+  gap: 18px !important;
+  margin-bottom: 24px !important;
+  padding: clamp(22px, 3vw, 34px) !important;
+  border-radius: 24px !important;
+  border: 1px solid rgba(125, 190, 255, .22) !important;
+  border-left: 4px solid #2f8cff !important;
+  background:
+    radial-gradient(circle at 88% 8%, rgba(45, 155, 255, .22), transparent 34%),
+    linear-gradient(135deg, #08111f 0%, #0c182b 54%, #102f52 100%) !important;
+  box-shadow: 0 26px 70px rgba(0, 0, 0, .36), inset 0 1px 0 rgba(255, 255, 255, .04) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-topbar-left h1 {
+  color: #ffffff !important;
+  font-size: clamp(28px, 3vw, 44px) !important;
+  line-height: 1.02 !important;
+  font-weight: 900 !important;
+  letter-spacing: 0 !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-topbar-left p {
+  color: #b8c7dc !important;
+  font-size: 14px !important;
+  font-weight: 650 !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-action-btn {
+  min-height: 42px !important;
+  padding: 0 16px !important;
+  border-radius: 14px !important;
+  color: #dbeafe !important;
+  background: rgba(255, 255, 255, .055) !important;
+  border: 1px solid rgba(142, 197, 255, .22) !important;
+  box-shadow: none !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-action-btn:hover {
+  color: #ffffff !important;
+  background: rgba(47, 140, 255, .16) !important;
+  border-color: rgba(142, 197, 255, .38) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-action-btn.pdf {
+  color: #ffb4b8 !important;
+  background: rgba(239, 68, 68, .10) !important;
+  border-color: rgba(248, 113, 113, .26) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-action-btn.ficha {
+  color: #9fd0ff !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-topbar [style*="background:#e6f4ea"] {
+  min-height: 42px !important;
+  background: rgba(38, 208, 124, .12) !important;
+  border: 1px solid rgba(38, 208, 124, .28) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-topbar [style*="color:#137333"] {
+  color: #8ee6b4 !important;
+  font-weight: 900 !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px) !important;
+  gap: 24px !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-section,
+body.gds-dark-theme .g-shell:has(#formReporte) .g-side-card {
+  overflow: hidden !important;
+  border-radius: 22px !important;
+  color: #f7fbff !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .018)),
+    #0b1424 !important;
+  border: 1px solid rgba(125, 190, 255, .22) !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, .28) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-section:hover {
+  border-color: rgba(142, 197, 255, .32) !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, .28) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-sec-head {
+  min-height: 76px !important;
+  padding: 18px 24px !important;
+  background:
+    radial-gradient(circle at 94% 0%, rgba(47, 140, 255, .14), transparent 34%),
+    linear-gradient(180deg, rgba(15, 31, 52, .96), rgba(10, 20, 36, .96)) !important;
+  border-bottom: 1px solid rgba(142, 197, 255, .16) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-sec-body {
+  padding: clamp(18px, 2vw, 26px) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-sec-step {
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 15px !important;
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #2f8cff, #23a8ff) !important;
+  border: 1px solid rgba(142, 197, 255, .30) !important;
+  box-shadow: 0 14px 30px rgba(47, 140, 255, .16) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-sec-step.optional {
+  color: #8ec5ff !important;
+  background: rgba(47, 140, 255, .16) !important;
+  box-shadow: none !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-sec-title {
+  color: #f8fbff !important;
+  font-size: 20px !important;
+  line-height: 1.12 !important;
+  font-weight: 900 !important;
+  letter-spacing: 0 !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-sec-sub,
+body.gds-dark-theme .g-shell:has(#formReporte) .g-field label,
+body.gds-dark-theme .g-shell:has(#formReporte) .g-helper,
+body.gds-dark-theme .g-shell:has(#formReporte) .g-day-label,
+body.gds-dark-theme .g-shell:has(#formReporte) p[style*="var(--g-text-sub)"] {
+  color: #a9bad3 !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-field label {
+  font-size: 11px !important;
+  font-weight: 900 !important;
+  letter-spacing: .08em !important;
+  text-transform: uppercase !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .req,
+body.gds-dark-theme .g-shell:has(#formReporte) .g-field .req {
+  color: #ff8792 !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-chip,
+body.gds-dark-theme .g-shell:has(#formReporte) .g-chip-req,
+body.gds-dark-theme .g-shell:has(#formReporte) .g-chip-opt,
+body.gds-dark-theme .g-shell:has(#formReporte) .badge {
+  min-height: 26px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 0 11px !important;
+  border-radius: 999px !important;
+  color: #8ec5ff !important;
+  background: rgba(47, 140, 255, .14) !important;
+  border: 1px solid rgba(142, 197, 255, .28) !important;
+  font-size: 11px !important;
+  font-weight: 900 !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-grid-2,
+body.gds-dark-theme .g-shell:has(#formReporte) .g-grid-3 {
+  gap: 16px !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-input,
+body.gds-dark-theme .g-shell:has(#formReporte) .g-select,
+body.gds-dark-theme .g-shell:has(#formReporte) .g-textarea,
+body.gds-dark-theme .g-shell:has(#formReporte) input[type="file"] {
+  width: 100% !important;
+  min-height: 48px !important;
+  border-radius: 14px !important;
+  color: #f7fbff !important;
+  background: #07111f !important;
+  border: 1px solid rgba(142, 197, 255, .25) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-textarea {
+  min-height: 106px !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-input::placeholder,
+body.gds-dark-theme .g-shell:has(#formReporte) .g-textarea::placeholder {
+  color: #7488a3 !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-input:focus,
+body.gds-dark-theme .g-shell:has(#formReporte) .g-select:focus,
+body.gds-dark-theme .g-shell:has(#formReporte) .g-textarea:focus {
+  border-color: #5aa9ff !important;
+  box-shadow: 0 0 0 3px rgba(47, 140, 255, .20) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) select option {
+  color: #f7fbff !important;
+  background: #07111f !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-day-row,
+body.gds-dark-theme .g-shell:has(#formReporte) .conditional,
+body.gds-dark-theme .g-shell:has(#formReporte) .g-mat-row,
+body.gds-dark-theme .g-shell:has(#formReporte) .g-mat-list,
+body.gds-dark-theme .g-shell:has(#formReporte) .g-photo-card {
+  color: #f7fbff !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .050), rgba(255, 255, 255, .024)),
+    rgba(6, 13, 25, .72) !important;
+  border: 1px solid rgba(142, 197, 255, .18) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-day-row,
+body.gds-dark-theme .g-shell:has(#formReporte) .conditional {
+  border-radius: 18px !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-day-head {
+  border-bottom: 1px solid rgba(142, 197, 255, .15) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-seg {
+  width: 100% !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  padding: 6px !important;
+  border-radius: 18px !important;
+  background: rgba(5, 12, 24, .72) !important;
+  border: 1px solid rgba(142, 197, 255, .18) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-seg-btn {
+  min-height: 46px !important;
+  justify-content: center !important;
+  color: #a9bad3 !important;
+  border-radius: 14px !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-seg-btn.active {
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #2476f2, #25a8f7) !important;
+  box-shadow: 0 12px 26px rgba(47, 140, 255, .25) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-gps-btn,
+body.gds-dark-theme .g-shell:has(#formReporte) .g-picker-btn,
+body.gds-dark-theme .g-shell:has(#formReporte) .g-photo-btn-outline,
+body.gds-dark-theme .g-shell:has(#formReporte) .g-ai-btn,
+body.gds-dark-theme .g-shell:has(#formReporte) .g-add-day-btn,
+body.gds-dark-theme .g-shell:has(#formReporte) .picker-wide {
+  color: #dbeafe !important;
+  background: rgba(47, 140, 255, .10) !important;
+  border: 1px solid rgba(142, 197, 255, .22) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-gps-btn:hover,
+body.gds-dark-theme .g-shell:has(#formReporte) .g-picker-btn:hover,
+body.gds-dark-theme .g-shell:has(#formReporte) .g-photo-btn-outline:hover,
+body.gds-dark-theme .g-shell:has(#formReporte) .g-ai-btn:hover,
+body.gds-dark-theme .g-shell:has(#formReporte) .g-add-day-btn:hover {
+  color: #ffffff !important;
+  background: rgba(47, 140, 255, .20) !important;
+  border-color: rgba(142, 197, 255, .45) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-submit-btn,
+body.gds-dark-theme .g-shell:has(#formReporte) .g-photo-btn-primary {
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #2476f2, #25a8f7) !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 18px 36px rgba(47, 140, 255, .28) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .chips {
+  width: 100% !important;
+  min-height: 0 !important;
+  margin-top: 12px !important;
+  padding: 0 !important;
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 9px !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .chip {
+  width: 100% !important;
+  min-height: 42px !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 34px !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 5px 6px 5px 14px !important;
+  border-radius: 15px !important;
+  color: #f7fbff !important;
+  background:
+    linear-gradient(135deg, rgba(47, 140, 255, .18), rgba(142, 197, 255, .07)),
+    rgba(8, 18, 32, .88) !important;
+  border: 1px solid rgba(142, 197, 255, .30) !important;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, .18) !important;
+  overflow: hidden !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .chip span {
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  color: #f7fbff !important;
+  font-weight: 850 !important;
+  opacity: 1 !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .chip button,
+body.gds-dark-theme .g-shell:has(#formReporte) .chip-remove {
+  width: 32px !important;
+  height: 32px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  border-radius: 12px !important;
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, .10) !important;
+  border: 1px solid rgba(255, 255, 255, .12) !important;
+  font-size: 18px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .chip button:hover,
+body.gds-dark-theme .g-shell:has(#formReporte) .chip-remove:hover {
+  background: rgba(248, 113, 113, .22) !important;
+  border-color: rgba(248, 113, 113, .42) !important;
+  transform: scale(.96) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-mat-list {
+  padding: 2px !important;
+  gap: 10px !important;
+  max-height: none !important;
+  overflow: visible !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .material-item {
+  display: grid !important;
+  grid-template-columns: minmax(220px, 1fr) 138px 46px !important;
+  align-items: center !important;
+  gap: 12px !important;
+  min-height: 74px !important;
+  padding: 12px !important;
+  border-radius: 18px !important;
+  color: #f7fbff !important;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, .045), rgba(47, 140, 255, .045)),
+    rgba(5, 12, 24, .76) !important;
+  border: 1px solid rgba(142, 197, 255, .20) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .material-item:hover {
+  border-color: rgba(142, 197, 255, .34) !important;
+  background:
+    linear-gradient(135deg, rgba(47, 140, 255, .09), rgba(255, 255, 255, .035)),
+    rgba(5, 12, 24, .84) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .mat-info {
+  min-width: 0 !important;
+  display: grid !important;
+  grid-template-columns: 24px minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .mat-info svg {
+  color: #8ec5ff !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .mat-info input.input {
+  width: 100% !important;
+  height: 46px !important;
+  min-height: 46px !important;
+  padding: 0 14px !important;
+  border-radius: 14px !important;
+  color: #ffffff !important;
+  background: #07111f !important;
+  border: 1px solid rgba(142, 197, 255, .24) !important;
+  font-weight: 850 !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .mat-qty {
+  width: 138px !important;
+  height: 46px !important;
+  display: grid !important;
+  grid-template-columns: 36px 1fr 36px !important;
+  align-items: center !important;
+  overflow: hidden !important;
+  border-radius: 14px !important;
+  background: rgba(7, 17, 31, .95) !important;
+  border: 1px solid rgba(142, 197, 255, .24) !important;
+  box-shadow: none !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .qty-btn {
+  width: 36px !important;
+  height: 44px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #8ec5ff !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .qty-btn:hover {
+  color: #ffffff !important;
+  background: rgba(47, 140, 255, .18) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .qty-input {
+  width: 100% !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 0 !important;
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, .08) !important;
+  border: 0 !important;
+  border-left: 1px solid rgba(142, 197, 255, .14) !important;
+  border-right: 1px solid rgba(142, 197, 255, .14) !important;
+  border-radius: 0 !important;
+  text-align: center !important;
+  font-weight: 900 !important;
+  box-shadow: none !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .material-item button.rm {
+  width: 46px !important;
+  height: 46px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 14px !important;
+  color: #ffb4b8 !important;
+  background: rgba(239, 68, 68, .10) !important;
+  border: 1px solid rgba(248, 113, 113, .22) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .material-item button.rm:hover {
+  color: #ffffff !important;
+  background: rgba(239, 68, 68, .24) !important;
+  border-color: rgba(248, 113, 113, .45) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-existing-photos,
+body.gds-dark-theme .g-shell:has(#formReporte) .photos {
+  gap: 14px !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-photo-card {
+  overflow: hidden !important;
+  border-radius: 18px !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .22) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-photo-meta {
+  background: rgba(5, 12, 24, .82) !important;
+  border-top: 1px solid rgba(142, 197, 255, .15) !important;
+  color: #94a3b8 !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-photo-author {
+  color: #e2e8f0 !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-photo-time {
+  color: #94a3b8 !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-photo-desc {
+  background: rgba(5, 12, 24, .72) !important;
+  border-top: 1px solid rgba(142, 197, 255, .15) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-submit-bar {
+  position: sticky !important;
+  bottom: 18px !important;
+  z-index: 25 !important;
+  margin-top: 18px !important;
+  padding: 10px !important;
+  border-radius: 20px !important;
+  background: rgba(5, 12, 24, .84) !important;
+  border: 1px solid rgba(142, 197, 255, .22) !important;
+  box-shadow: 0 24px 58px rgba(0, 0, 0, .38) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-submit-info {
+  color: #b8c7dc !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-submit-bar a {
+  color: #dbeafe !important;
+  background: rgba(255, 255, 255, .055) !important;
+  border: 1px solid rgba(142, 197, 255, .22) !important;
+  border-radius: 14px !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-sidebar {
+  position: sticky !important;
+  top: 104px !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-side-card {
+  padding: 20px !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-side-label {
+  color: #b8c7dc !important;
+  border-bottom-color: rgba(142, 197, 255, .16) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-side-item {
+  min-height: 42px !important;
+  border-radius: 13px !important;
+  color: #a9bad3 !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-side-item:hover,
+body.gds-dark-theme .g-shell:has(#formReporte) .g-side-item.active {
+  color: #ffffff !important;
+  background: rgba(47, 140, 255, .16) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-side-dot {
+  color: #8ec5ff !important;
+  background: rgba(47, 140, 255, .16) !important;
+  border: 1px solid rgba(142, 197, 255, .24) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-side-divider,
+body.gds-dark-theme .g-shell:has(#formReporte) div[style*="background:var(--g-border)"] {
+  background: rgba(142, 197, 255, .16) !important;
+}
+
+@media (max-width: 1180px) {
+  body.gds-dark-theme .g-shell:has(#formReporte) {
+    max-width: min(100%, calc(100vw - 24px)) !important;
+    padding: 18px 0 132px !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-layout {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-sidebar {
+    display: none !important;
+  }
+}
+
+@media (max-width: 760px) {
+  body.gds-dark-theme .g-shell:has(#formReporte) {
+    max-width: 100% !important;
+    padding: 14px 12px 132px !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-topbar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 14px !important;
+    padding: 18px !important;
+    border-radius: 20px !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-topbar-left h1 {
+    font-size: 25px !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-topbar-left p {
+    font-size: 12px !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-topbar > div:last-child,
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-topbar-actions {
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-action-btn {
+    justify-content: center !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-section {
+    border-radius: 18px !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-sec-head {
+    min-height: 64px !important;
+    padding: 13px 14px !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-sec-step {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 13px !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-sec-title {
+    font-size: 18px !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-sec-sub {
+    font-size: 11.5px !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-sec-body {
+    padding: 14px !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-grid-2,
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-grid-3,
+  body.gds-dark-theme .g-shell:has(#formReporte) .visita-fields {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-input,
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-select,
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-textarea {
+    min-height: 46px !important;
+    border-radius: 13px !important;
+    font-size: 13px !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-textarea {
+    min-height: 96px !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-seg {
+    grid-template-columns: 1fr !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-existing-photos,
+  body.gds-dark-theme .g-shell:has(#formReporte) .photos,
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-photo-actions,
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-mat-row {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .material-item {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+    padding: 12px !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .mat-qty {
+    width: 100% !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .material-item button.rm {
+    width: 100% !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-submit-bar {
+    left: 12px !important;
+    right: 12px !important;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+    border-radius: 18px !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-submit-bar > div:last-child {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    width: 100% !important;
+  }
+}
+
+/* Visits: shared compact schedule cards for edit mode */
+body.gds-dark-theme .g-shell:has(#formReporte) #visitasContainer {
+  display: grid !important;
+  gap: 14px !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-day-row {
+  position: relative !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 22px !important;
+  background:
+    radial-gradient(520px 180px at 100% 0%, rgba(47, 140, 255, .14), transparent 64%),
+    linear-gradient(180deg, rgba(12, 27, 48, .94), rgba(5, 13, 26, .90)) !important;
+  border: 1px solid rgba(142, 197, 255, .24) !important;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(255, 255, 255, .045) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-day-row::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 auto 0 0 !important;
+  width: 4px !important;
+  background: linear-gradient(180deg, #2f8cff, #8ec5ff) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-day-head {
+  min-height: 58px !important;
+  margin: 0 !important;
+  padding: 16px 18px 14px 22px !important;
+  border-bottom: 1px solid rgba(142, 197, 255, .16) !important;
+  background: rgba(47, 140, 255, .08) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-day-label {
+  color: #f7faff !important;
+  font-size: 14px !important;
+  font-weight: 950 !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .btn-remove-visita {
+  color: #dceaff !important;
+  background: rgba(142, 197, 255, .10) !important;
+  border: 1px solid rgba(142, 197, 255, .24) !important;
+  border-radius: 999px !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .g-day-row > .g-grid-3,
+body.gds-dark-theme .g-shell:has(#formReporte) .visita-fields {
+  padding: 18px 18px 0 22px !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .visit-personnel-field {
+  margin: 16px 18px 18px 22px !important;
+  padding: 14px !important;
+  border-radius: 18px !important;
+  background: rgba(142, 197, 255, .06) !important;
+  border: 1px solid rgba(142, 197, 255, .18) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .visit-personnel-field label {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  margin-bottom: 10px !important;
+  color: #dceaff !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .visit-personnel-picker {
+  width: 100% !important;
+  min-height: 50px !important;
+  border-radius: 15px !important;
+  background: rgba(5, 13, 26, .76) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .visit-personnel-chips {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  margin-top: 10px !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .visit-personnel-chips .visit-chip {
+  width: auto !important;
+  min-height: 34px !important;
+  display: inline-grid !important;
+  grid-template-columns: minmax(0, auto) 24px !important;
+  align-items: center !important;
+  gap: 7px !important;
+  padding: 4px 5px 4px 13px !important;
+  border-radius: 12px !important;
+  background: linear-gradient(180deg, rgba(47, 140, 255, .18), rgba(18, 38, 64, .58)) !important;
+  border-color: rgba(142, 197, 255, .30) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .045) !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .visit-personnel-chips .visit-chip button {
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  padding: 0 !important;
+  border-radius: 8px !important;
+  background: rgba(255, 255, 255, .055) !important;
+  border: 1px solid rgba(142, 197, 255, .16) !important;
+  color: #cfe4ff !important;
+  font-size: 16px !important;
+  line-height: 1 !important;
+  box-shadow: none !important;
+}
+
+body.gds-dark-theme .g-shell:has(#formReporte) .visit-personnel-chips .visit-chip button:hover {
+  background: rgba(142, 197, 255, .16) !important;
+  border-color: rgba(142, 197, 255, .30) !important;
+  color: #ffffff !important;
+  transform: none !important;
+}
+
+@media (max-width: 760px) {
+  body.gds-dark-theme .g-shell:has(#formReporte) {
+    padding: 8px 10px calc(180px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-sec-body {
+    padding: 14px !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-input,
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-select,
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-textarea,
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-picker-btn {
+    min-height: 48px !important;
+    font-size: 16px !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .mobile-section-nav {
+    background: #0b1424 !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .24) !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .mobile-section-nav a {
+    color: #cfe4ff !important;
+    background: #101f34 !important;
+    border-color: rgba(142, 197, 255, .25) !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-submit-bar {
+    position: fixed !important;
+    right: 12px !important;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+    left: 12px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    grid-template-columns: none !important;
+    margin: 0 !important;
+    padding: 10px !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-submit-info {
+    display: none !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-submit-bar > div:last-child {
+    display: flex !important;
+    width: 100% !important;
+    flex-direction: row !important;
+    grid-template-columns: none !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-submit-bar > div:last-child > a {
+    width: auto !important;
+    min-width: 86px !important;
+    min-height: 48px !important;
+  }
+
+  body.gds-dark-theme .g-shell:has(#formReporte) .g-submit-bar .g-submit-btn {
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 48px !important;
+    flex: 1 1 auto !important;
+    font-size: 14px !important;
+    white-space: nowrap !important;
+  }
+}

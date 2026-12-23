@@ -1,0 +1,481 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+
+{% block title %}Gastos administrativos | Reporte #{{ report.id }}{% endblock %}
+{% block header_title %}Gastos administrativos{% endblock %}
+{% block header_subtitle %}Reporte #{{ report.id }} · Uso exclusivo de administración{% endblock %}
+
+{% block styles %}
+<style>
+  .expense-shell {
+    width: min(1120px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 24px 0 120px;
+  }
+  .expense-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 20px;
+  }
+  .expense-heading h2 { margin: 0; font-size: 24px; color: var(--text); }
+  .expense-heading p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+  .expense-back {
+    display: inline-flex; align-items: center; gap: 7px; padding: 10px 14px;
+    border: 1px solid var(--border); border-radius: 12px; color: var(--text);
+    text-decoration: none; background: var(--surface); font-size: 13px; font-weight: 700;
+  }
+  .expense-grid { display: grid; grid-template-columns: minmax(0, 390px) minmax(0, 1fr); gap: 18px; align-items: start; }
+  .expense-panel {
+    background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+    box-shadow: var(--shadow2); overflow: hidden;
+  }
+  .expense-panel-head { padding: 18px 20px; border-bottom: 1px solid var(--border); }
+  .expense-panel-head h3 { margin: 0; color: var(--text); font-size: 16px; }
+  .expense-panel-head p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+  .expense-form { padding: 20px; display: grid; gap: 15px; }
+  .expense-field { display: grid; gap: 7px; }
+  .expense-field label { color: var(--muted); font-size: 11px; font-weight: 800; text-transform: uppercase; }
+  .expense-field input,
+  .expense-field select,
+  .expense-field textarea {
+    width: 100%; border: 1px solid var(--border); border-radius: 12px;
+    background: var(--surface); color: var(--text); padding: 11px 12px;
+    font: inherit; font-size: 14px; outline: none;
+  }
+  .expense-field input:focus,
+  .expense-field select:focus,
+  .expense-field textarea:focus { border-color: var(--primary); box-shadow: var(--glow); }
+  .expense-field-error { color: var(--danger); font-size: 12px; font-weight: 700; }
+  .expense-form-actions { display: flex; gap: 9px; align-items: center; }
+  .expense-save {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 43px; padding: 0 17px; border: 0; border-radius: 12px;
+    background: var(--primary); color: #fff; font-weight: 800; cursor: pointer;
+  }
+  .expense-cancel { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 700; }
+  .expense-private {
+    display: flex; gap: 9px; align-items: flex-start; margin: 0 20px 20px;
+    padding: 12px; border-radius: 12px; background: rgba(26,95,255,.08);
+    color: var(--muted); font-size: 12px; line-height: 1.45;
+  }
+  .expense-total {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 18px 20px; border-bottom: 1px solid var(--border);
+  }
+  .expense-total span { color: var(--muted); font-size: 12px; font-weight: 800; text-transform: uppercase; }
+  .expense-total strong { color: var(--text); font-size: 24px; }
+  .expense-list { padding: 8px 14px 14px; }
+  .expense-item {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px;
+    padding: 16px 6px; border-bottom: 1px solid var(--border);
+  }
+  .expense-item:last-child { border-bottom: 0; }
+  .expense-item-main { min-width: 0; }
+  .expense-item-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .expense-item-title strong { color: var(--text); font-size: 14px; }
+  .expense-category {
+    padding: 4px 8px; border-radius: 999px; background: rgba(26,95,255,.10);
+    color: var(--primary2); font-size: 10px; font-weight: 800; text-transform: uppercase;
+  }
+  .expense-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 7px; color: var(--muted); font-size: 12px; }
+  .expense-notes { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; white-space: pre-line; }
+  .expense-amount { color: var(--text); font-size: 18px; font-weight: 900; text-align: right; white-space: nowrap; }
+  .expense-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 9px; }
+  .expense-action {
+    width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+    color: var(--muted); text-decoration: none; cursor: pointer;
+  }
+  .expense-action.danger { color: var(--danger); }
+  .expense-empty { padding: 48px 20px; text-align: center; color: var(--muted); }
+  .expense-empty svg { opacity: .4; margin-bottom: 8px; }
+  .expense-empty strong { display: block; color: var(--text); margin-bottom: 5px; }
+  .remove-receipt { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+  .remove-receipt input { width: auto; }
+  .expense-right-col { display: grid; gap: 18px; }
+  .expense-badge-ext {
+    padding: 4px 8px; border-radius: 999px; background: rgba(16,185,129,.12);
+    color: #10b981; font-size: 10px; font-weight: 800; text-transform: uppercase;
+  }
+  .ext-sync-body { padding: 18px 20px; display: grid; gap: 12px; }
+  .ext-sync-row { display: grid; grid-template-columns: minmax(0, 1fr) 140px 140px; gap: 10px; }
+  .ext-sync-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+  .ext-sync-filters .expense-field { flex: 1; min-width: 150px; }
+  .ext-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    min-height: 41px; padding: 0 15px; border-radius: 12px; font-weight: 800;
+    font-size: 13px; cursor: pointer; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text);
+  }
+  .ext-btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .ext-status {
+    padding: 10px 12px; border-radius: 12px; font-size: 12px; font-weight: 600;
+    background: rgba(26,95,255,.08); color: var(--muted); display: none;
+  }
+  .ext-status.is-error { background: rgba(239,68,68,.12); color: var(--danger); display: block; }
+  .ext-status.is-ok { background: rgba(16,185,129,.12); color: #10b981; display: block; }
+  .ext-status.is-info { display: block; }
+  .ext-results { display: grid; gap: 8px; max-height: 320px; overflow-y: auto; }
+  .ext-item {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px;
+    align-items: center; padding: 11px 12px; border: 1px solid var(--border);
+    border-radius: 12px; background: var(--surface);
+  }
+  .ext-item.is-imported { opacity: .68; }
+  .ext-item-title { font-size: 13px; font-weight: 700; color: var(--text); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .ext-item-meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  .ext-item-amt { font-size: 15px; font-weight: 900; color: var(--text); white-space: nowrap; }
+  .ext-import-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 4px; }
+  @media (max-width: 860px) {
+    .ext-sync-row { grid-template-columns: 1fr; }
+    .expense-grid { grid-template-columns: 1fr; }
+    .expense-heading { flex-direction: column; }
+    .expense-back { order: -1; }
+  }
+  @media (max-width: 520px) {
+    .expense-shell { width: calc(100% - 24px); padding-top: 14px; }
+    .expense-item { grid-template-columns: 1fr; }
+    .expense-amount { text-align: left; }
+    .expense-actions { justify-content: flex-start; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="expense-shell">
+  <div class="expense-heading">
+    <div>
+      <h2>{{ report.cliente|default:'Reporte sin cliente' }}</h2>
+      <p>Reporte #{{ report.id }}{% if report.tipo_servicio %} · {{ report.tipo_servicio }}{% endif %}</p>
+    </div>
+    <a class="expense-back" href="{% url 'reportes.edit' report.id %}">
+      <i data-lucide="arrow-left" style="width:16px;"></i> Volver al reporte
+    </a>
+  </div>
+
+  <div class="expense-grid">
+    <section class="expense-panel">
+      <div class="expense-panel-head">
+        <h3>{% if editing_expense %}Editar gasto{% else %}Registrar gasto{% endif %}</h3>
+        <p>Todos los campos, excepto los marcados como opcionales, son necesarios.</p>
+      </div>
+      <form class="expense-form" method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% if editing_expense %}<input type="hidden" name="expense_id" value="{{ editing_expense.id }}">{% endif %}
+
+        {% if expense_form.non_field_errors %}
+          <div class="expense-field-error">{{ expense_form.non_field_errors|striptags }}</div>
+        {% endif %}
+
+        <div class="expense-field">
+          <label for="id_category">Categoría</label>
+          {{ expense_form.category }}
+          {% for error in expense_form.category.errors %}<span class="expense-field-error">{{ error }}</span>{% endfor %}
+        </div>
+        <div class="expense-field">
+          <label for="id_concept">Concepto</label>
+          {{ expense_form.concept }}
+          {% for error in expense_form.concept.errors %}<span class="expense-field-error">{{ error }}</span>{% endfor %}
+        </div>
+        <div class="expense-field">
+          <label for="id_amount">Monto</label>
+          {{ expense_form.amount }}
+          {% for error in expense_form.amount.errors %}<span class="expense-field-error">{{ error }}</span>{% endfor %}
+        </div>
+        <div class="expense-field">
+          <label for="id_expense_date">Fecha</label>
+          {{ expense_form.expense_date }}
+          {% for error in expense_form.expense_date.errors %}<span class="expense-field-error">{{ error }}</span>{% endfor %}
+        </div>
+        <div class="expense-field">
+          <label for="id_recipient">Entregado a <span style="text-transform:none;font-weight:600;">(opcional)</span></label>
+          {{ expense_form.recipient }}
+          {% for error in expense_form.recipient.errors %}<span class="expense-field-error">{{ error }}</span>{% endfor %}
+        </div>
+        <div class="expense-field">
+          <label for="id_notes">Notas <span style="text-transform:none;font-weight:600;">(opcional)</span></label>
+          {{ expense_form.notes }}
+          {% for error in expense_form.notes.errors %}<span class="expense-field-error">{{ error }}</span>{% endfor %}
+        </div>
+        <div class="expense-field">
+          <label for="id_receipt">Comprobante <span style="text-transform:none;font-weight:600;">(opcional, máximo 5 MB)</span></label>
+          {{ expense_form.receipt }}
+          {% for error in expense_form.receipt.errors %}<span class="expense-field-error">{{ error }}</span>{% endfor %}
+          {% if editing_expense.receipt %}
+            <label class="remove-receipt"><input type="checkbox" name="remove_receipt" value="1"> Quitar comprobante actual</label>
+          {% endif %}
+        </div>
+
+        <div class="expense-form-actions">
+          <button class="expense-save" type="submit">
+            <i data-lucide="{% if editing_expense %}save{% else %}plus{% endif %}" style="width:16px;"></i>
+            {% if editing_expense %}Guardar cambios{% else %}Registrar gasto{% endif %}
+          </button>
+          {% if editing_expense %}<a class="expense-cancel" href="{% url 'reportes.admin_expenses' report.id %}">Cancelar edición</a>{% endif %}
+        </div>
+      </form>
+      <div class="expense-private">
+        <i data-lucide="shield-check" style="width:18px;flex-shrink:0;color:var(--primary2);"></i>
+        <span>Información administrativa privada. No aparece en el reporte técnico, PDF, memoria técnica ni vistas de otros roles.</span>
+      </div>
+    </section>
+
+    <div class="expense-right-col">
+      <section class="expense-panel" id="externalExpensesPanel">
+        <div class="expense-panel-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+          <div>
+            <h3>Jalar TAGs y Casetas (Sistema externo)</h3>
+            <p>Endpoint: <code>GET {{ external_api_path }}</code> · Token Bearer: {% if external_api_has_token %}<strong style="color:#10b981;">Configurado</strong>{% else %}<strong style="color:var(--danger);">Pendiente en .env</strong>{% endif %}</p>
+          </div>
+        </div>
+        <div class="ext-sync-body">
+          <div class="ext-sync-row">
+            <div class="expense-field">
+              <label for="extBaseUrl">URL base del otro sistema</label>
+              <input id="extBaseUrl" type="url" value="{{ external_api_base_url }}" placeholder="Ej. http://192.168.1.50:8000 o https://flotilla.empresa.com">
+            </div>
+            <div class="expense-field">
+              <label for="extFechaInicio">Desde</label>
+              <input id="extFechaInicio" type="date">
+            </div>
+            <div class="expense-field">
+              <label for="extFechaFin">Hasta</label>
+              <input id="extFechaFin" type="date">
+            </div>
+          </div>
+          <div class="ext-sync-filters">
+            <div class="expense-field">
+              <label for="extToken">Token Bearer <span style="text-transform:none;font-weight:600;">(opcional, usa el de .env si se deja vacío)</span></label>
+              <input id="extToken" type="password" placeholder="Pega el token en texto si deseas probar otro..." autocomplete="off">
+            </div>
+            <div class="expense-field">
+              <label for="extQuery">Filtrar (TAG, caseta, placas o persona)</label>
+              <input id="extQuery" type="text" placeholder="Opcional...">
+            </div>
+            <button type="button" class="ext-btn ext-btn-primary" id="btnFetchExternalExpenses">
+              <i data-lucide="refresh-cw" style="width:15px;"></i> Consultar comprobaciones
+            </button>
+          </div>
+          <div id="extSyncStatus" class="ext-status"></div>
+          <div id="extResultsWrap" style="display:none;gap:10px;">
+            <div id="extResultsList" class="ext-results"></div>
+            <div class="ext-import-bar">
+              <span id="extSelectedCount" style="font-size:12px;color:var(--muted);font-weight:700;">0 seleccionados</span>
+              <button type="button" class="ext-btn ext-btn-primary" id="btnImportExternalExpenses">
+                <i data-lucide="download" style="width:15px;"></i> Importar seleccionados al reporte
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="expense-panel">
+        <div class="expense-total">
+          <span>Total registrado</span>
+          <strong>${{ expenses_total|floatformat:2 }}</strong>
+        </div>
+        {% if expenses %}
+          <div class="expense-list">
+            {% for expense in expenses %}
+              <article class="expense-item">
+                <div class="expense-item-main">
+                  <div class="expense-item-title">
+                    <strong>{{ expense.concept }}</strong>
+                    <span class="expense-category">{{ expense.get_category_display }}</span>
+                    {% if expense.is_external %}<span class="expense-badge-ext">API Externa</span>{% endif %}
+                  </div>
+                  <div class="expense-meta">
+                    <span><i data-lucide="calendar" style="width:12px;"></i> {{ expense.expense_date|date:'d/m/Y' }}</span>
+                    {% if expense.recipient %}<span><i data-lucide="user" style="width:12px;"></i> {{ expense.recipient }}</span>{% endif %}
+                    {% if expense.created_by %}<span>Registró {{ expense.created_by.name }}</span>{% endif %}
+                  </div>
+                  {% if expense.notes %}<p class="expense-notes">{{ expense.notes }}</p>{% endif %}
+                </div>
+                <div>
+                  <div class="expense-amount">${{ expense.amount|floatformat:2 }}</div>
+                  <div class="expense-actions">
+                    {% if expense.receipt %}
+                      <a class="expense-action" href="{% url 'reportes.admin_expense_receipt' report.id expense.id %}" title="Descargar comprobante">
+                        <i data-lucide="paperclip" style="width:15px;"></i>
+                      </a>
+                    {% endif %}
+                    <a class="expense-action" href="{% url 'reportes.admin_expenses' report.id %}?edit={{ expense.id }}" title="Editar gasto">
+                      <i data-lucide="pencil" style="width:15px;"></i>
+                    </a>
+                    <form method="post" action="{% url 'reportes.admin_expense_delete' report.id expense.id %}" onsubmit="return confirm('¿Eliminar este gasto administrativo?');">
+                      {% csrf_token %}
+                      <button class="expense-action danger" type="submit" title="Eliminar gasto">
+                        <i data-lucide="trash-2" style="width:15px;"></i>
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="expense-empty">
+            <i data-lucide="wallet-cards" style="width:34px;height:34px;"></i>
+            <strong>Sin gastos registrados</strong>
+            <span>Este reporte continúa funcionando normalmente sin información administrativa.</span>
+          </div>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(() => {
+  const previewUrl = "{% url 'reportes.admin_expenses_external_preview' report.id %}";
+  const importUrl = "{% url 'reportes.admin_expenses_external_import' report.id %}";
+  const csrfToken = "{{ csrf_token }}";
+
+  const baseUrlInput = document.getElementById('extBaseUrl');
+  const tokenInput = document.getElementById('extToken');
+  const fechaInicioInput = document.getElementById('extFechaInicio');
+  const fechaFinInput = document.getElementById('extFechaFin');
+  const queryInput = document.getElementById('extQuery');
+  const btnFetch = document.getElementById('btnFetchExternalExpenses');
+  const btnImport = document.getElementById('btnImportExternalExpenses');
+  const statusBox = document.getElementById('extSyncStatus');
+  const resultsWrap = document.getElementById('extResultsWrap');
+  const resultsList = document.getElementById('extResultsList');
+  const countLabel = document.getElementById('extSelectedCount');
+
+  let loadedItems = [];
+
+  const escapeHtml = (val) => String(val || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+  const setStatus = (msg, mode = 'info') => {
+    if (!statusBox) return;
+    statusBox.className = 'ext-status';
+    if (!msg) return;
+    statusBox.textContent = msg;
+    statusBox.classList.add(mode === 'error' ? 'is-error' : (mode === 'ok' ? 'is-ok' : 'is-info'));
+  };
+
+  const updateSelectedCount = () => {
+    const checked = resultsList ? resultsList.querySelectorAll('input[type="checkbox"]:checked').length : 0;
+    if (countLabel) countLabel.textContent = `${checked} seleccionado(s)`;
+    if (btnImport) btnImport.disabled = checked === 0;
+  };
+
+  const renderItems = (items) => {
+    loadedItems = items || [];
+    if (!resultsList || !resultsWrap) return;
+    if (!loadedItems.length) {
+      resultsWrap.style.display = 'none';
+      resultsList.innerHTML = '';
+      setStatus('No se encontraron comprobaciones externas con esos filtros.', 'info');
+      return;
+    }
+
+    resultsList.innerHTML = loadedItems.map((item, idx) => {
+      const disabled = item.already_imported ? 'disabled' : '';
+      const importedBadge = item.already_imported
+        ? `<span class="expense-badge-ext">Ya importado (Reporte #${escapeHtml(item.imported_report_id)})</span>`
+        : '';
+      return `
+        <label class="ext-item ${item.already_imported ? 'is-imported' : ''}">
+          <input type="checkbox" data-ext-idx="${idx}" ${disabled}>
+          <div style="min-width:0;">
+            <div class="ext-item-title">
+              <span>${escapeHtml(item.concept)}</span>
+              <span class="expense-category">${escapeHtml(item.category_label)}</span>
+              ${importedBadge}
+            </div>
+            <div class="ext-item-meta">
+              ${escapeHtml(item.expense_date)}${item.recipient ? ' · ' + escapeHtml(item.recipient) : ''} · ID #${escapeHtml(item.external_id)}
+            </div>
+          </div>
+          <div class="ext-item-amt">$${escapeHtml(Number(item.amount || 0).toFixed(2))}</div>
+        </label>
+      `;
+    }).join('');
+
+    resultsWrap.style.display = 'grid';
+    updateSelectedCount();
+  };
+
+  resultsList?.addEventListener('change', updateSelectedCount);
+
+  btnFetch?.addEventListener('click', async () => {
+    const payload = {
+      base_url: baseUrlInput?.value.trim() || '',
+      token: tokenInput?.value.trim() || '',
+      fecha_inicio: fechaInicioInput?.value || '',
+      fecha_fin: fechaFinInput?.value || '',
+      q: queryInput?.value.trim() || '',
+    };
+
+    setStatus('Consultando sistema externo...', 'info');
+    btnFetch.disabled = true;
+    try {
+      const res = await fetch(previewUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': csrfToken,
+          'X-Requested-With': 'XMLHttpRequest',
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        resultsWrap.style.display = 'none';
+        setStatus(data.error || 'No se pudo consultar el sistema externo.', 'error');
+        return;
+      }
+      setStatus(`Se encontraron ${data.count} comprobación(es) en ${data.endpoint_url}.`, 'ok');
+      renderItems(data.items);
+    } catch (err) {
+      setStatus('Error de red al consultar la API externa.', 'error');
+    } finally {
+      btnFetch.disabled = false;
+    }
+  });
+
+  btnImport?.addEventListener('click', async () => {
+    const selected = Array.from(resultsList.querySelectorAll('input[type="checkbox"]:checked'))
+      .map(cb => loadedItems[Number(cb.dataset.extIdx)])
+      .filter(Boolean);
+    if (!selected.length) return;
+
+    btnImport.disabled = true;
+    setStatus('Guardando comprobaciones seleccionadas...', 'info');
+    try {
+      const res = await fetch(importUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': csrfToken,
+          'X-Requested-With': 'XMLHttpRequest',
+        },
+        body: JSON.stringify({ items: selected }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setStatus(data.error || 'No se pudieron importar los gastos.', 'error');
+        btnImport.disabled = false;
+        return;
+      }
+      setStatus(data.message || 'Gastos importados.', 'ok');
+      window.location.reload();
+    } catch (err) {
+      setStatus('Error de conexión al guardar los gastos importados.', 'error');
+      btnImport.disabled = false;
+    }
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,534 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+
+{% block title %}Monitoreo de Cuadrillas en Vivo | GDS{% endblock %}
+{% block header_title %}Monitoreo de Servicios en Vivo{% endblock %}
+{% block header_subtitle %}Supervisión en tiempo real de cuadrillas y técnicos en campo{% endblock %}
+
+{% block styles %}
+<style>
+  /* ══════════════════════════════════════════════════════════════
+     GDS · TABLERO DE MONITOREO DE SERVICIOS EN VIVO
+  ══════════════════════════════════════════════════════════════ */
+  .live-dash-shell {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 24px 20px 80px;
+  }
+
+  /* ── Hero Banner (Compatible Tema Claro & Oscuro GDS) ── */
+  .live-hero-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 24px 28px;
+    border-radius: 16px;
+    background: #ffffff;
+    border: 1px solid rgba(16, 32, 51, 0.08);
+    border-left: 4px solid #ef4444;
+    box-shadow: 0 10px 30px rgba(16, 32, 51, 0.05);
+    margin-bottom: 28px;
+    transition: all 0.2s ease;
+  }
+
+  body.gds-dark-theme .live-hero-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+    border: 1px solid rgba(142, 197, 255, 0.16) !important;
+    border-left: 4px solid #ef4444 !important;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3) !important;
+  }
+
+  .live-hero-title h1 {
+    font-size: 22px;
+    font-weight: 800;
+    margin: 0 0 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #0f172a !important;
+    letter-spacing: -0.01em;
+  }
+
+  body.gds-dark-theme .live-hero-title h1 {
+    color: #f8fafc !important;
+  }
+
+  .live-hero-title p {
+    font-size: 13.5px;
+    color: #64748b !important;
+    margin: 0;
+  }
+
+  body.gds-dark-theme .live-hero-title p {
+    color: #94a3b8 !important;
+  }
+
+  /* ── Stat Pill ── */
+  .live-stat-pill {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 18px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+  }
+
+  body.gds-dark-theme .live-stat-pill {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .live-stat-num {
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1;
+    color: #2563eb;
+  }
+
+  body.gds-dark-theme .live-stat-num {
+    color: #38bdf8;
+  }
+
+  .live-stat-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    line-height: 1.25;
+  }
+
+  body.gds-dark-theme .live-stat-label {
+    color: #cbd5e1 !important;
+  }
+
+  /* ── Section Title ──────────────────────────────────────── */
+  .section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .section-heading h2 {
+    font-size: 18px;
+    font-weight: 800;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text, #0f172a);
+  }
+
+  body.gds-dark-theme .section-heading h2 {
+    color: #f8fafc !important;
+  }
+
+  .live-refresh-note {
+    font-size: 12px;
+    color: #64748b;
+    font-weight: 600;
+  }
+
+  body.gds-dark-theme .live-refresh-note {
+    color: #a9bad3 !important;
+  }
+
+  /* ── Cards Grid ─────────────────────────────────────────── */
+  .live-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 20px;
+    margin-bottom: 40px;
+  }
+
+  .field-service-card {
+    background: var(--card-bg, #ffffff);
+    border: 1px solid var(--card-border, #e2e8f0);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+  }
+
+  body.gds-dark-theme .field-service-card {
+    background: #1e293b;
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .field-service-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+  }
+
+  .card-top-strip {
+    height: 4px;
+    background: linear-gradient(90deg, #ef4444, #f97316);
+  }
+
+  .card-header-box {
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 1px solid var(--card-border, #f1f5f9);
+  }
+
+  body.gds-dark-theme .card-header-box {
+    border-color: rgba(255, 255, 255, 0.06);
+  }
+
+  .client-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text, #0f172a);
+    margin: 0 0 4px;
+  }
+
+  body.gds-dark-theme .client-title {
+    color: #f8fafc;
+  }
+
+  .client-service {
+    font-size: 12px;
+    color: #64748b;
+    margin: 0;
+  }
+
+  body.gds-dark-theme .client-service {
+    color: #a9bad3 !important;
+  }
+
+  .badge-live-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    background: rgba(239, 68, 68, 0.12);
+    color: #ef4444;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .card-body-box {
+    padding: 18px 20px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: #475569;
+  }
+
+  body.gds-dark-theme .card-meta-row {
+    color: #94a3b8;
+  }
+
+  .card-meta-row strong {
+    color: var(--text, #0f172a);
+  }
+
+  body.gds-dark-theme .card-meta-row strong {
+    color: #f8fafc;
+  }
+
+  .counters-strip {
+    display: flex;
+    gap: 12px;
+    margin-top: 6px;
+    padding: 10px 14px;
+    background: rgba(100, 116, 139, 0.05);
+    border-radius: 10px;
+  }
+
+  .mini-counter {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+  }
+
+  body.gds-dark-theme .mini-counter {
+    color: #a9bad3 !important;
+  }
+
+  .mini-counter strong {
+    color: var(--text, #0f172a);
+  }
+
+  body.gds-dark-theme .mini-counter strong {
+    color: #f8fafc;
+  }
+
+  .card-footer-box {
+    padding: 14px 20px;
+    background: rgba(100, 116, 139, 0.03);
+    border-top: 1px solid var(--card-border, #f1f5f9);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  body.gds-dark-theme .card-footer-box {
+    background: rgba(0, 0, 0, 0.2);
+    border-color: rgba(255, 255, 255, 0.06);
+  }
+
+  .btn-monitor-live {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  .btn-monitor-live:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(239, 68, 68, 0.35);
+    color: #fff;
+  }
+
+  /* ── Empty State ────────────────────────────────────────── */
+  .live-empty-card {
+    text-align: center;
+    padding: 60px 20px;
+    background: var(--card-bg, #ffffff);
+    border: 1px dashed var(--card-border, #cbd5e1);
+    border-radius: 20px;
+    color: #64748b;
+  }
+
+  body.gds-dark-theme .live-empty-card {
+    background: #1e293b;
+    border-color: rgba(255, 255, 255, 0.12);
+    color: #b8c7db !important;
+  }
+
+  .live-empty-icon {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 12px;
+    color: #94a3b8;
+    opacity: .7;
+  }
+
+  body.gds-dark-theme .live-empty-icon {
+    color: #8ec5ff !important;
+    opacity: .78;
+  }
+
+  .live-empty-title {
+    margin: 0 0 6px;
+    color: #0f172a;
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  body.gds-dark-theme .live-empty-title {
+    color: #f8fafc !important;
+  }
+
+  .live-empty-copy {
+    max-width: 500px;
+    margin: 0 auto 16px;
+    color: #64748b;
+    font-size: 13px;
+  }
+
+  body.gds-dark-theme .live-empty-copy {
+    color: #b8c7db !important;
+  }
+
+  body.gds-dark-theme .live-empty-card .btn-outline {
+    color: #e4efff !important;
+    background: rgba(47, 140, 255, .10) !important;
+    border-color: rgba(142, 197, 255, .30) !important;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="live-dash-shell">
+
+  {# ── BANNER SUPERIOR ── #}
+  <div class="live-hero-banner">
+    <div class="live-hero-title">
+      <h1>
+        <i data-lucide="radio" style="width:28px;height:28px;color:#ef4444;"></i>
+        Monitoreo de Cuadrillas en Vivo
+      </h1>
+      <p>Supervisa en tiempo real las actividades, fotos y materiales que los técnicos suben desde campo.</p>
+    </div>
+
+    <div style="display:flex;gap:16px;align-items:center;">
+      <div class="live-stat-pill">
+        <span class="live-stat-num">{{ en_progreso_count }}</span>
+        <div class="live-stat-label">
+          Servicios<br>en Sitio Ahora
+        </div>
+      </div>
+
+      <a href="{% url 'reportes.create' %}" class="btn btn-primary" style="border-radius:12px;padding:12px 18px;font-size:13px;display:flex;align-items:center;gap:8px;">
+        <i data-lucide="plus" style="width:16px;height:16px;"></i> Iniciar Reporte
+      </a>
+    </div>
+  </div>
+
+  {# ── SERVICIOS ACTIVOS EN CURSO ── #}
+  <div class="section-heading">
+    <h2>
+      <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#ef4444;box-shadow:0 0 10px #ef4444;"></span>
+      Técnicos Trabajando en Sitio ({{ en_progreso_count }})
+    </h2>
+    <span class="live-refresh-note">Se actualiza en tiempo real</span>
+  </div>
+
+  {% if en_progreso %}
+  <div class="live-cards-grid">
+    {% for report in en_progreso %}
+    <div class="field-service-card">
+      <div class="card-top-strip"></div>
+      <div class="card-header-box">
+        <div>
+          <h3 class="client-title">{{ report.cliente|default:"Cliente en Sitio" }}</h3>
+          <p class="client-service">{{ report.tipo_servicio|default:"Servicio Técnico" }} · Folio #{{ report.id }}</p>
+        </div>
+        <span class="badge-live-tag">
+          <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#ef4444;"></span>
+          En Sitio
+        </span>
+      </div>
+
+      <div class="card-body-box">
+        <div class="card-meta-row">
+          <i data-lucide="user-check" style="width:16px;height:16px;color:#2563eb;"></i>
+          <span>Técnico: <strong>{{ report.tecnicos|default:report.created_by.name }}</strong></span>
+        </div>
+
+        <div class="card-meta-row">
+          <i data-lucide="map-pin" style="width:16px;height:16px;color:#ef4444;"></i>
+          <span>{{ report.direccion|default:report.ciudad|default:"Ubicación no especificada" }}</span>
+        </div>
+
+        <div class="card-meta-row">
+          <i data-lucide="clock" style="width:16px;height:16px;color:#10b981;"></i>
+          <span>Inició: <strong>{{ report.hora_inicio|time:"H:i"|default:"Registrado" }}</strong> ({{ report.created_at|timesince }} atrás)</span>
+        </div>
+
+        <div class="counters-strip">
+          <div class="mini-counter">
+            <i data-lucide="camera" style="width:14px;height:14px;color:#2563eb;"></i>
+            <span><strong>{{ report.photos.count }}</strong> fotos</span>
+          </div>
+          <div class="mini-counter">
+            <i data-lucide="package" style="width:14px;height:14px;color:#8b5cf6;"></i>
+            <span><strong>{{ report.materials.count }}</strong> materiales</span>
+          </div>
+          {% if report.vehicle %}
+          <div class="mini-counter">
+            <i data-lucide="truck" style="width:14px;height:14px;color:#f59e0b;"></i>
+            <span>{{ report.vehicle.nombre }}</span>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card-footer-box">
+        <a href="{% url 'reportes.live_monitor' report.id %}" class="btn-monitor-live">
+          <i data-lucide="eye" style="width:16px;height:16px;"></i>
+          Monitorear en Tiempo Real
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="live-empty-card">
+    <i data-lucide="radio" class="live-empty-icon"></i>
+    <h3 class="live-empty-title">No hay técnicos con servicios en curso en este momento</h3>
+    <p class="live-empty-copy">En cuanto un técnico comience a levantar un servicio desde su celular, aparecerá automáticamente aquí para supervisión.</p>
+    <a href="{% url 'reportes.index' %}" class="btn btn-outline" style="border-radius:10px;padding:8px 16px;font-size:12px;">
+      Ver Historial de Reportes
+    </a>
+  </div>
+  {% endif %}
+
+  {# ── SERVICIOS COMPLETADOS HOY ── #}
+  {% if completados_hoy %}
+  <div class="section-heading" style="margin-top:40px;">
+    <h2>
+      <i data-lucide="check-circle-2" style="width:20px;height:20px;color:#10b981;"></i>
+      Servicios Finalizados Hoy ({{ completados_hoy|length }})
+    </h2>
+  </div>
+
+  <div style="background:var(--card-bg, #fff);border:1px solid var(--card-border, #e2e8f0);border-radius:16px;overflow:hidden;">
+    <table style="width:100%;border-collapse:collapse;font-size:13px;">
+      <thead>
+        <tr style="background:rgba(100,116,139,0.05);border-bottom:1px solid var(--card-border, #e2e8f0);text-align:left;">
+          <th style="padding:12px 16px;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;">Folio</th>
+          <th style="padding:12px 16px;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;">Cliente</th>
+          <th style="padding:12px 16px;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;">Técnico</th>
+          <th style="padding:12px 16px;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;">Servicio</th>
+          <th style="padding:12px 16px;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;text-align:center;">Fotos</th>
+          <th style="padding:12px 16px;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;text-align:right;">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in completados_hoy %}
+        <tr style="border-bottom:1px solid var(--card-border, #e2e8f0);">
+          <td style="padding:12px 16px;font-weight:700;">#{{ r.id }}</td>
+          <td style="padding:12px 16px;font-weight:600;">{{ r.cliente }}</td>
+          <td style="padding:12px 16px;color:#64748b;">{{ r.tecnicos|default:r.created_by.name }}</td>
+          <td style="padding:12px 16px;color:#64748b;">{{ r.tipo_servicio|default:"Servicio" }}</td>
+          <td style="padding:12px 16px;text-align:center;font-weight:700;">📸 {{ r.photos.count }}</td>
+          <td style="padding:12px 16px;text-align:right;">
+            <a href="{% url 'reportes.live_monitor' r.id %}" class="btn btn-sm btn-outline" style="border-radius:8px;padding:4px 10px;font-size:11px;">
+              Ver Reporte
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Auto-recarga suave de la lista cada 15 segundos para mostrar nuevas cuadrillas
+  setTimeout(function() {
+    location.reload();
+  }, 15000);
+</script>
+{% endblock %}
+
