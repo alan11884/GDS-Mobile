@@ -88,7 +88,9 @@ def snapshot(r, user):
             'fields':{f:getattr(r,f) or '' for f in FIELDS}, 'tecnicos':r.tecnicos,'proyectista':r.proyectista,'fecha_limite_entrega':r.fecha_limite_entrega,
             'visit_id':active.pk if active else None, 'fecha_real':active.fecha_real if active else None,'hora_inicio_real':active.hora_inicio_real if active else None,'hora_fin_real':active.hora_fin_real if active else None,
             'visitas':list(r.visitas.order_by('fecha','id').values('id','fecha','hora_inicio','hora_fin','personal','colaboradores_externos','fecha_salida_oficina','hora_salida_oficina','fecha_regreso_oficina','hora_regreso_oficina','estado_documentacion')),
-            'materials':list(r.materials.order_by('id').values('nombre','cantidad')), 'photo_count':active_photo_count(r,active), 'has_signature':bool(r.firma_cliente)}
+            'materials':list(r.materials.order_by('id').values('nombre','cantidad')), 'photo_count':active_photo_count(r,active),
+            'photos':[{'id':p.pk,'descripcion':p.descripcion or '','created_at':p.created_at.isoformat()} for p in r.photos.filter(descartada=False).order_by('-id')[:60]],
+            'has_signature':bool(r.firma_cliente)}
 
 @endpoint('GET',authenticated=True)
 def form(request,pk):

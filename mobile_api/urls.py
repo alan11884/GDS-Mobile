@@ -28,6 +28,8 @@ urlpatterns += [
     path('operations/<str:module>/<int:pk>/', project12.menu, name='operations09_menu'),
     path('operations/<str:module>/<int:pk>/execute/', project12.execute, name='operations09_execute'),
     path('reportes/<int:pk>/monitor/', operations09.report_monitor, name='operations09_monitor'),
+    path('reportes/<int:pk>/fotos/<int:photo>/', operations09.report_photo, name='operations09_report_photo'),
+    path('monitoreo/', operations09.live_monitor_list, name='operations09_monitor_list'),
 ]
 
 from . import documents09
