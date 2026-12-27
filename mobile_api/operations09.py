@@ -64,10 +64,10 @@ def target(user,module,pk,lock=False):
     obj=(base.select_for_update() if lock else base).filter(pk=pk).first()
     return obj if qs.filter(pk=pk).exists() else None
 
-def visit_fields():
-    return [field('tecnico','Personal técnico',options=choices(TECH,True),required=True,multiple=True),
-            field('fecha','Fecha prevista AAAA-MM-DD',timezone.localdate(),required=True),
-            field('inicio','Inicio HH:mm',required=True),field('fin','Fin HH:mm',required=True),
+def visit_fields(required=True):
+    return [field('tecnico','Personal técnico',options=choices(TECH,True),required=required,multiple=True),
+            field('fecha','Fecha prevista AAAA-MM-DD',timezone.localdate() if required else '',required=required),
+            field('inicio','Inicio HH:mm',required=required),field('fin','Fin HH:mm',required=required),
             field('colaboradores','Colaboradores externos')]
 
 def actions(user,module,obj):
@@ -76,11 +76,11 @@ def actions(user,module,obj):
     if module=='reportes' and obj is None and role in assign_roles:
         create_fields=[
             field('cliente','Cliente',required=True),
-            field('direccion','Dirección',required=True),
+            field('direccion','Dirección'),
             field('ciudad','Ciudad'),
             field('cliente_telefono','Teléfono del cliente'),
             field('cliente_contacto','Contacto del cliente'),
-            field('tipo','Tipo de servicio',options=[{'value':'Programado','label':'Programado'},{'value':'Falla','label':'Falla'}],required=True),
+            field('tipo','Tipo de servicio',options=[{'value':'','label':'Sin especificar'},{'value':'Programado','label':'Programado'},{'value':'Falla','label':'Falla'}]),
             field('cotizacion_numero','N.º de cotización'),
             field('forma_pago','Forma de pago'),
             field('inst_especificacion','Especificación técnica'),
@@ -95,8 +95,8 @@ def actions(user,module,obj):
             field('proyectista','Proyectista',options=[{'value':'','label':'Sin asignar'}]+choices(PROJECT,True)),
         ]
         if role==ADMIN:
-            create_fields.append(field('plazo','Entrega (AAAA-MM-DDTHH:mm-06:00; opcional)'))
-        return [action('crear','Crear servicio y asignar visita',*create_fields,*visit_fields())]
+            create_fields.append(field('plazo','Entrega (AAAA-MM-DDTHH:mm; opcional)'))
+        return [action('crear','Crear servicio y asignar visita',*create_fields,*visit_fields(required=False))]
     if obj is None: return []
     if module=='usuarios':
         if role!=ADMIN or obj.pk==user.pk or obj.role==ADMIN or obj.is_superuser or obj.is_staff: return []
@@ -147,14 +147,38 @@ def actions(user,module,obj):
         if role==ADMIN and obj.status=='validada_proyectista': return [action('quote_final','Aprobar definitivamente',field('nota','Observaciones')),action('quote_no','Rechazar cotización',field('nota','Motivo',required=True))]
     return []
 
+def _parse_optional_visit(data, required=True):
+    raw_techs = text(data, 'tecnico', 500, required)
+    users = []
+    if raw_techs:
+        ids = [x.strip() for x in raw_techs.split(',') if x.strip()]
+        if not 1 <= len(ids) <= 20 or len(set(ids)) != len(ids):
+            raise Invalid('tecnicos')
+        users = [person({'tecnico': i}, 'tecnico', TECH) for i in ids]
+        if any(',' in u.name or u.name.startswith('[') or normalize_assignment(u.name) not in unique_keys(u) for u in users):
+            raise Invalid('tecnico_ambiguo')
+    raw_fecha = text(data, 'fecha', 10, required)
+    raw_st = text(data, 'inicio', 8, required)
+    raw_en = text(data, 'fin', 8, required)
+    date = parse_date(raw_fecha) if raw_fecha else None
+    st = parse_time(raw_st) if raw_st else None
+    en = parse_time(raw_en) if raw_en else None
+    if (raw_fecha and not date) or (raw_st and not st) or (raw_en and not en):
+        raise Invalid('horarios')
+    if (st and st.tzinfo) or (en and en.tzinfo):
+        raise Invalid('horarios')
+    if st and en and en <= st:
+        raise Invalid('horarios')
+    return users, dict(
+        fecha=date,
+        hora_inicio=st,
+        hora_fin=en,
+        personal=', '.join(u.name for u in users) if users else None,
+        colaboradores_externos=text(data, 'colaboradores', 1000) or None,
+    )
+
 def parse_visit(data):
-    ids=text(data,'tecnico',500,True).split(',')
-    if not 1<=len(ids)<=20 or len(set(ids))!=len(ids): raise Invalid('tecnicos')
-    users=[person({'tecnico':i},'tecnico',TECH) for i in ids]
-    if any(',' in u.name or u.name.startswith('[') or normalize_assignment(u.name) not in unique_keys(u) for u in users): raise Invalid('tecnico_ambiguo')
-    date=parse_date(text(data,'fecha',10,True)); st=parse_time(text(data,'inicio',5,True)); en=parse_time(text(data,'fin',5,True))
-    if not date or not st or not en or en<=st or st.tzinfo or en.tzinfo: raise Invalid('horarios')
-    return users,dict(fecha=date,hora_inicio=st,hora_fin=en,personal=', '.join(u.name for u in users),colaboradores_externos=text(data,'colaboradores',1000))
+    return _parse_optional_visit(data, required=True)
 
 def notify(actor, users, module, obj, title, message='', level='info'):
     target_type={'reportes':'reporte','levantamientos':'site_survey','cotizaciones':'cotizacion'}[module]
@@ -162,33 +186,40 @@ def notify(actor, users, module, obj, title, message='', level='info'):
     notify_users(users,title=title,body=message,link_url=link,level=level,category='site_survey' if module=='levantamientos' else module,target_type=target_type,target_id=obj.pk,actor=actor,exclude_actor=True)
 
 def create_report(user,data,event):
-    techs,v=parse_visit(data)
+    techs,v= _parse_optional_visit(data, required=False)
     deadline=text(data,'plazo',50) if user.role==ADMIN else ''
     dt=parse_datetime(deadline) if deadline else None
-    if deadline and (not dt or timezone.is_naive(dt) or dt<=timezone.now()): raise Invalid('plazo')
-    tipo=text(data,'tipo',255,True)
-    if tipo not in ('Programado','Falla'): raise Invalid('tipo')
+    if deadline and not dt:
+        d_only = parse_date(deadline)
+        if d_only:
+            from datetime import datetime, time
+            dt = datetime.combine(d_only, time(23, 59))
+    if dt and timezone.is_naive(dt):
+        dt = timezone.make_aware(dt, timezone.get_current_timezone())
+    if deadline and (not dt or dt<=timezone.now()): raise Invalid('plazo')
+    tipo=text(data,'tipo',255,False)
+    if tipo and tipo not in ('Programado','Falla'): raise Invalid('tipo')
     proj_id=text(data,'proyectista',20)
     proj_user=person({'proyectista':proj_id},'proyectista',PROJECT) if proj_id else None
     r=Report.objects.create(
         **client_coordinates(data),
         cliente=text(data,'cliente',255,True),
-        direccion=text(data,'direccion',1500,True),
-        ciudad=text(data,'ciudad'),
-        cliente_telefono=text(data,'cliente_telefono'),
-        cliente_contacto=text(data,'cliente_contacto'),
-        tipo_servicio=tipo,
-        cotizacion_numero=text(data,'cotizacion_numero'),
-        forma_pago=text(data,'forma_pago'),
-        inst_especificacion=text(data,'inst_especificacion',4000),
-        inst_descripcion=text(data,'descripcion',4000),
-        falla_comun=text(data,'falla_comun'),
-        falla_otro=text(data,'falla_otro'),
-        solucion=text(data,'solucion',4000),
-        materiales_extras=text(data,'materiales_extras',4000),
-        validado_por=text(data,'validado_por'),
-        validado_ref=text(data,'validado_ref'),
-        notas=text(data,'notas',4000),
+        direccion=text(data,'direccion',1500,False) or None,
+        ciudad=text(data,'ciudad') or None,
+        cliente_telefono=text(data,'cliente_telefono') or None,
+        cliente_contacto=text(data,'cliente_contacto') or None,
+        tipo_servicio=tipo or None,
+        cotizacion_numero=text(data,'cotizacion_numero') or None,
+        forma_pago=text(data,'forma_pago') or None,
+        inst_especificacion=text(data,'inst_especificacion',4000) or None,
+        inst_descripcion=text(data,'descripcion',4000) or None,
+        falla_comun=text(data,'falla_comun') or None,
+        falla_otro=text(data,'falla_otro') or None,
+        solucion=text(data,'solucion',4000) or None,
+        materiales_extras=text(data,'materiales_extras',4000) or None,
+        validado_por=text(data,'validado_por') or None,
+        validado_ref=text(data,'validado_ref') or None,
+        notas=text(data,'notas',4000) or None,
         proyectista=proj_user.name if proj_user else None,
         tecnicos=v['personal'],
         fecha=v['fecha'],
@@ -198,7 +229,8 @@ def create_report(user,data,event):
         ultima_actividad=timezone.now(),
     )
     register_report_client(r)
-    ReporteVisita.objects.create(reporte=r,**v)
+    if any(v.values()):
+        ReporteVisita.objects.create(reporte=r,**v)
     result={'status':'ok','id':r.pk}
     ReportOfflineEvent.objects.create(event_id=event,report=r,user=user,event_type='mobile_admin_create',result=result,captured_at=timezone.now())
     recipients=admins_and(techs + ([proj_user] if proj_user else []))
@@ -345,7 +377,10 @@ def execute(request,module,pk):
                     Cotizacion.objects.filter(site_survey_id=q.site_survey_id).exclude(pk=q.pk).update(is_authorized=False); q.is_authorized=True
                 q.save(); _notify_cotizacion_status(q,user,q.status)
             return reply(result)
-    except (Invalid,ValueError,TypeError,KeyError,AttributeError,OverflowError,RequestDataTooBig): return error('invalid_action_payload',400)
+    except Invalid as exc:
+        detail = str(exc).strip()
+        return error(f'invalid_{detail}' if detail else 'invalid_action_payload', 400)
+    except (ValueError,TypeError,KeyError,AttributeError,OverflowError,RequestDataTooBig): return error('invalid_action_payload',400)
     except IntegrityError: return error('event_conflict',409)
 
 @endpoint('GET', authenticated=True)
@@ -356,4 +391,105 @@ def report_monitor(request,pk):
     if not r: return error('not_found',404)
     points=list(r.gps_pings.order_by('-captured_at','-id').values('lat','lng','captured_at','created_at','user__name')[:200]); points.reverse()
     visits=list(r.visitas.order_by('fecha','id').values('id','fecha','hora_inicio','hora_fin','personal','fecha_salida_oficina','hora_salida_oficina','fecha_regreso_oficina','hora_regreso_oficina','estado_documentacion'))
-    return reply({'status':r.status,'last_activity':r.ultima_actividad,'deadline':r.fecha_limite_entrega,'personnel':r.tecnicos,'visits':visits,'points':points})
+    materials=list(r.materials.order_by('id').values('nombre','cantidad')[:100])
+    photos=[
+        {
+            'id':p.pk,
+            'descripcion':p.descripcion or '',
+            'created_at':p.created_at,
+            'autor':(p.user.name if p.user else '') or '',
+        }
+        for p in r.photos.select_related('user').filter(descartada=False).order_by('-id')[:80]
+    ]
+    return reply({
+        'id':r.pk,
+        'cliente':r.cliente or '',
+        'direccion':r.direccion or '',
+        'ciudad':r.ciudad or '',
+        'cliente_telefono':r.cliente_telefono or '',
+        'cliente_contacto':r.cliente_contacto or '',
+        'tipo_servicio':r.tipo_servicio or '',
+        'cotizacion_numero':r.cotizacion_numero or '',
+        'inst_especificacion':r.inst_especificacion or '',
+        'inst_descripcion':r.inst_descripcion or '',
+        'falla_comun':r.falla_comun or '',
+        'falla_otro':r.falla_otro or '',
+        'solucion':r.solucion or '',
+        'materiales_extras':r.materiales_extras or '',
+        'validado_por':r.validado_por or '',
+        'validado_ref':r.validado_ref or '',
+        'notas':r.notas or '',
+        'has_signature':bool(r.firma_cliente),
+        'dest_lat':str(r.lat) if r.lat is not None else '',
+        'dest_lng':str(r.lng) if r.lng is not None else '',
+        'status':r.status,
+        'last_activity':r.ultima_actividad,
+        'deadline':r.fecha_limite_entrega,
+        'personnel':r.tecnicos or '',
+        'proyectista':r.proyectista or '',
+        'photos_count':len(photos),
+        'photos':photos,
+        'materials':materials,
+        'visits':visits,
+        'points':points,
+    })
+
+
+@endpoint('GET', authenticated=True)
+def report_photo(request, pk, photo):
+    import base64
+    from django.core.files.storage import default_storage
+    from django.http import FileResponse, HttpResponse
+    user = request.mobile_user
+    r = report_scope(user).filter(pk=pk).first()
+    if not r:
+        return error('not_found', 404)
+    if photo == 0:
+        sig = r.firma_cliente or ''
+        if not sig.startswith(('data:image/png;base64,', 'data:image/jpeg;base64,', 'data:image/webp;base64,')):
+            return error('not_found', 404)
+        header, b64 = sig.split(',', 1)
+        ctype = 'image/png' if 'png' in header else 'image/webp' if 'webp' in header else 'image/jpeg'
+        try:
+            raw = base64.b64decode(b64, validate=True)
+        except Exception:
+            return error('not_found', 404)
+        resp = HttpResponse(raw, content_type=ctype)
+        resp['Cache-Control'] = 'no-store'
+        return resp
+    p = r.photos.filter(pk=photo, descartada=False).first()
+    if not p or not p.path or not default_storage.exists(p.path):
+        return error('not_found', 404)
+    lower = p.path.lower()
+    ctype = 'image/png' if lower.endswith('.png') else 'image/webp' if lower.endswith('.webp') else 'image/jpeg'
+    fh = default_storage.open(p.path, 'rb')
+    resp = FileResponse(fh, content_type=ctype)
+    resp['Cache-Control'] = 'no-store'
+    return resp
+
+
+@endpoint('GET', authenticated=True)
+def live_monitor_list(request):
+    user=request.mobile_user
+    if user.role not in ('admin','admin_ventas','soporte_tecnico'): return error('forbidden',403)
+    qs=report_scope(user).exclude(status=Report.STATUS_CANCELADO).order_by('-ultima_actividad','-id')
+    items=[]
+    for r in qs[:60]:
+        last_ping=r.gps_pings.order_by('-captured_at','-id').values('lat','lng','captured_at','created_at','user__name').first()
+        items.append({
+            'id':r.pk,
+            'status':r.status,
+            'cliente':r.cliente or 'Sin cliente',
+            'direccion':r.direccion or '',
+            'ciudad':r.ciudad or '',
+            'tecnicos':r.tecnicos or '',
+            'tipo_servicio':r.tipo_servicio or '',
+            'ultima_actividad':r.ultima_actividad,
+            'fecha_limite_entrega':r.fecha_limite_entrega,
+            'dest_lat':str(r.lat) if r.lat is not None else '',
+            'dest_lng':str(r.lng) if r.lng is not None else '',
+            'last_ping':last_ping,
+            'photos_count':r.photos.filter(descartada=False).count(),
+            'materials_count':r.materials.count(),
+        })
+    return reply({'results':items})
