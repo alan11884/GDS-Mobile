@@ -1,4 +1,6 @@
 import json
+import ssl
+import http.client
 import re
 import urllib.error
 import urllib.parse
@@ -23,29 +25,13 @@ class ExternalExpensesError(Exception):
 
 def resolve_endpoint_url(base_url=None, filters=None):
     """Construye y valida la URL completa hacia /api/v1/comprobaciones-viaje/."""
-    raw_base = (base_url or getattr(settings, 'EXTERNAL_EXPENSES_API_BASE_URL', '') or '').strip().rstrip('/')
-    if not raw_base:
-        raise ExternalExpensesError(
-            'Falta la URL base del otro sistema (por ejemplo https://sistema.empresa.com o http://192.168.x.x:8000). '
-            'Captúrala arriba o configúrala en EXTERNAL_EXPENSES_API_BASE_URL dentro de .env.'
-        )
-
-    parsed = urllib.parse.urlparse(raw_base)
-    if parsed.scheme not in ('http', 'https') or not parsed.netloc:
-        raise ExternalExpensesError(
-            'La URL base del sistema externo debe incluir http:// o https:// y un host válido.'
-        )
-
-    path = (getattr(settings, 'EXTERNAL_EXPENSES_API_PATH', '') or '/api/v1/comprobaciones-viaje/').strip()
-    if not path.startswith('/'):
-        path = f'/{path}'
-
-    # Si ya pegaron la ruta completa en el campo base, evitar duplicarla.
-    base_path = parsed.path.rstrip('/')
-    if base_path.endswith(path.rstrip('/')):
-        full_base = raw_base
-    else:
-        full_base = f'{raw_base}{path}'
+    if base_url is not None:
+        raise ExternalExpensesError('No se permite cambiar la URL de integración.')
+    raw_base = getattr(settings, 'EXTERNAL_EXPENSES_API_BASE_URL', '').rstrip('/')
+    path = getattr(settings, 'EXTERNAL_EXPENSES_API_PATH', '')
+    if raw_base != 'https://parque-api-interna' or path != '/api/v1/comprobaciones-viaje/':
+        raise ExternalExpensesError('Destino de integración no autorizado.')
+    full_base = raw_base + path
 
     query_params = {
         k: str(v).strip()
@@ -228,41 +214,35 @@ def _extract_http_error_detail(exc):
 def fetch_external_expenses(base_url=None, filters=None, token=None):
     """Consulta GET /api/v1/comprobaciones-viaje/ con Bearer token y normaliza resultados."""
     endpoint_url = resolve_endpoint_url(base_url=base_url, filters=filters)
-    resolved_token = (token or getattr(settings, 'EXTERNAL_EXPENSES_API_TOKEN', '') or '').strip()
+    if token is not None:
+        raise ExternalExpensesError('No se permite cambiar el token de integración.')
+    resolved_token = getattr(settings, 'EXTERNAL_EXPENSES_API_TOKEN', '').strip()
     if not resolved_token:
         raise ExternalExpensesError(
             'No está configurado el token EXTERNAL_EXPENSES_API_TOKEN en .env.'
         )
 
     timeout = int(getattr(settings, 'EXTERNAL_EXPENSES_API_TIMEOUT', 15) or 15)
-    req = urllib.request.Request(
-        endpoint_url,
-        headers={
-            'Authorization': f'Bearer {resolved_token}',
-            'Accept': 'application/json',
-        },
-        method='GET',
-    )
-
+    # HTTPSConnection no sigue redirecciones ni usa proxies del entorno.
+    conn = None
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            raw_body = resp.read().decode('utf-8', errors='replace')
-    except urllib.error.HTTPError as exc:
-        detail = _extract_http_error_detail(exc)
-        detail_suffix = f' ({detail})' if detail else ''
-        if exc.code in (401, 403):
-            raise ExternalExpensesError(
-                f'El sistema externo rechazó el token Bearer (HTTP {exc.code}){detail_suffix}. Verifica el token copiado en texto.'
-            ) from exc
-        raise ExternalExpensesError(
-            f'El sistema externo respondió con error HTTP {exc.code}{detail_suffix}.'
-        ) from exc
-    except urllib.error.URLError as exc:
-        raise ExternalExpensesError(
-            f'No se pudo conectar con el sistema externo ({exc.reason}). Verifica que la URL y red sean accesibles.'
-        ) from exc
-    except Exception as exc:
-        raise ExternalExpensesError(f'Error al consultar la API externa: {exc}') from exc
+        context = ssl.create_default_context(cafile='/etc/gds-tls/parque-api.crt')
+        parsed = urllib.parse.urlsplit(endpoint_url)
+        conn = http.client.HTTPSConnection('parque-api-interna', 443, timeout=timeout, context=context)
+        target = parsed.path + ('?' + parsed.query if parsed.query else '')
+        conn.request('GET', target, headers={'Authorization': 'Bearer ' + resolved_token, 'Accept': 'application/json'})
+        with conn.getresponse() as resp:
+            if resp.status != 200:
+                raise ExternalExpensesError(f'Parque Vehicular respondió HTTP {resp.status}.')
+            body = resp.read(8 * 1024 * 1024 + 1)
+            if len(body) > 8 * 1024 * 1024:
+                raise ExternalExpensesError('Respuesta demasiado grande.')
+            raw_body = body.decode('utf-8')
+    except (OSError, http.client.HTTPException, UnicodeError, ValueError) as exc:
+        raise ExternalExpensesError('No se pudo consultar Parque Vehicular mediante HTTPS seguro.') from exc
+    finally:
+        if conn is not None:
+            conn.close()
 
     try:
         payload = json.loads(raw_body or '[]')

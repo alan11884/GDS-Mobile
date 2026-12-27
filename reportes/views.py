@@ -1657,16 +1657,16 @@ def admin_expenses_external_preview(request, pk):
             body = json.loads(request.body.decode('utf-8') or '{}')
         except (json.JSONDecodeError, UnicodeDecodeError):
             body = {}
-        base_url = str(body.get('base_url') or '').strip() or None
-        token = str(body.get('token') or '').strip() or None
+        if not isinstance(body, dict) or 'base_url' in body or 'token' in body:
+            return JsonResponse({'success': False, 'error': 'Configuración externa no permitida.'}, status=400)
         filters = {
             'fecha_inicio': str(body.get('fecha_inicio') or '').strip(),
             'fecha_fin': str(body.get('fecha_fin') or '').strip(),
             'q': str(body.get('q') or '').strip(),
         }
     else:
-        base_url = request.GET.get('base_url', '').strip() or None
-        token = request.headers.get('X-External-Token', '').strip() or None
+        if 'base_url' in request.GET or 'token' in request.GET or 'X-External-Token' in request.headers:
+            return JsonResponse({'success': False, 'error': 'Configuración externa no permitida.'}, status=400)
         filters = {
             'fecha_inicio': request.GET.get('fecha_inicio', '').strip(),
             'fecha_fin': request.GET.get('fecha_fin', '').strip(),
@@ -1674,7 +1674,7 @@ def admin_expenses_external_preview(request, pk):
         }
 
     try:
-        result = fetch_external_expenses(base_url=base_url, filters=filters, token=token)
+        result = fetch_external_expenses(filters=filters)
         return JsonResponse({
             'success': True,
             'endpoint_url': result['endpoint_url'],
@@ -1691,6 +1691,8 @@ def admin_expenses_external_import(request, pk):
         return JsonResponse({'success': False, 'error': 'Solo el administrador puede importar gastos externos.'}, status=403)
     if request.method != 'POST':
         return JsonResponse({'success': False, 'error': 'Método no permitido.'}, status=405)
+
+    return JsonResponse({'success': False, 'error': 'Importación temporalmente deshabilitada hasta INT-03.'}, status=503)
 
     report = get_object_or_404(Report.objects.all(), pk=pk)
     from .external_expenses import ExternalExpensesError, import_external_items

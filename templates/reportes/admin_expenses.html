@@ -226,16 +226,12 @@
       <section class="expense-panel" id="externalExpensesPanel">
         <div class="expense-panel-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
           <div>
-            <h3>Jalar TAGs y Casetas (Sistema externo)</h3>
+            <h3>Consultar gastos de Parque Vehicular (INT-01)</h3>
             <p>Endpoint: <code>GET {{ external_api_path }}</code> · Token Bearer: {% if external_api_has_token %}<strong style="color:#10b981;">Configurado</strong>{% else %}<strong style="color:var(--danger);">Pendiente en .env</strong>{% endif %}</p>
           </div>
         </div>
         <div class="ext-sync-body">
           <div class="ext-sync-row">
-            <div class="expense-field">
-              <label for="extBaseUrl">URL base del otro sistema</label>
-              <input id="extBaseUrl" type="url" value="{{ external_api_base_url }}" placeholder="Ej. http://192.168.1.50:8000 o https://flotilla.empresa.com">
-            </div>
             <div class="expense-field">
               <label for="extFechaInicio">Desde</label>
               <input id="extFechaInicio" type="date">
@@ -246,10 +242,6 @@
             </div>
           </div>
           <div class="ext-sync-filters">
-            <div class="expense-field">
-              <label for="extToken">Token Bearer <span style="text-transform:none;font-weight:600;">(opcional, usa el de .env si se deja vacío)</span></label>
-              <input id="extToken" type="password" placeholder="Pega el token en texto si deseas probar otro..." autocomplete="off">
-            </div>
             <div class="expense-field">
               <label for="extQuery">Filtrar (TAG, caseta, placas o persona)</label>
               <input id="extQuery" type="text" placeholder="Opcional...">
@@ -335,8 +327,6 @@
   const importUrl = "{% url 'reportes.admin_expenses_external_import' report.id %}";
   const csrfToken = "{{ csrf_token }}";
 
-  const baseUrlInput = document.getElementById('extBaseUrl');
-  const tokenInput = document.getElementById('extToken');
   const fechaInicioInput = document.getElementById('extFechaInicio');
   const fechaFinInput = document.getElementById('extFechaFin');
   const queryInput = document.getElementById('extQuery');
@@ -411,8 +401,6 @@
 
   btnFetch?.addEventListener('click', async () => {
     const payload = {
-      base_url: baseUrlInput?.value.trim() || '',
-      token: tokenInput?.value.trim() || '',
       fecha_inicio: fechaInicioInput?.value || '',
       fecha_fin: fechaFinInput?.value || '',
       q: queryInput?.value.trim() || '',
