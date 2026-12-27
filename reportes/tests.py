@@ -1771,81 +1771,57 @@ class ExternalExpensesImportTests(TestCase):
             ]
         }
 
-        class _DummyHTTPResp:
-            def __init__(self, body_bytes):
-                self._body = body_bytes
+        from .external_expenses import import_external_items
 
-            def read(self):
-                return self._body
-
-            def __enter__(self):
-                return self
-
-            def __exit__(self, exc_type, exc, tb):
-                return False
-
-        captured = {}
-
-        def _fake_urlopen(req, timeout=15):
-            captured['url'] = req.full_url
-            captured['auth'] = req.get_header('Authorization')
-            return _DummyHTTPResp(json.dumps(mock_payload).encode('utf-8'))
-
+        preview = reverse('reportes.admin_expenses_external_preview', args=[self.report.id])
+        endpoint = reverse('reportes.admin_expenses_external_import', args=[self.report.id])
         with override_settings(
-            EXTERNAL_EXPENSES_API_BASE_URL='https://flotilla.ejemplo.com',
+            EXTERNAL_EXPENSES_API_BASE_URL='https://parque-api-interna',
             EXTERNAL_EXPENSES_API_PATH='/api/v1/comprobaciones-viaje/',
             EXTERNAL_EXPENSES_API_TOKEN='token-demo-123',
-        ):
-            with patch('reportes.external_expenses.urllib.request.urlopen', side_effect=_fake_urlopen):
-                prev_res = self.client.get(
-                    reverse('reportes.admin_expenses_external_preview', args=[self.report.id]),
-                    {'fecha_inicio': '2026-12-01'},
-                )
-                self.assertEqual(prev_res.status_code, 200)
-                self.assertEqual(captured['auth'], 'Bearer token-demo-123')
-                self.assertIn('/api/v1/comprobaciones-viaje/?fecha_inicio=2026-12-01', captured['url'])
+            EXTERNAL_EXPENSES_API_TIMEOUT=15,
+        ), patch('reportes.external_expenses.ssl.create_default_context') as tls, patch(
+            'reportes.external_expenses.http.client.HTTPSConnection'
+        ) as https:
+            conn = https.return_value
+            response = conn.getresponse.return_value.__enter__.return_value
+            response.status = 200
+            response.read.return_value = json.dumps(mock_payload).encode()
+            result = self.client.get(preview, {'fecha_inicio': '2026-12-01'})
+            self.assertEqual(result.status_code, 200)
+            tls.assert_called_once_with(cafile='/etc/gds-tls/parque-api.crt')
+            https.assert_called_once_with('parque-api-interna', 443, timeout=15, context=tls.return_value)
+            conn.request.assert_called_once_with(
+                'GET', '/api/v1/comprobaciones-viaje/?fecha_inicio=2026-12-01',
+                headers={'Authorization': 'Bearer token-demo-123', 'Accept': 'application/json'})
+            data = result.json()
+            self.assertTrue(data['success'])
+            self.assertEqual(data['count'], 2)
+            items = data['items']
+            self.assertEqual(items[0]['category'], ReportExpense.CATEGORY_TOLLS)
+            self.assertEqual(items[1]['category'], ReportExpense.CATEGORY_FUEL)
+            self.assertFalse(items[0]['already_imported'])
 
-                prev_data = prev_res.json()
-                self.assertTrue(prev_data['success'])
-                self.assertEqual(prev_data['count'], 2)
-                self.assertEqual(prev_data['items'][0]['category'], ReportExpense.CATEGORY_TOLLS)
-                self.assertEqual(prev_data['items'][1]['category'], ReportExpense.CATEGORY_FUEL)
-                self.assertFalse(prev_data['items'][0]['already_imported'])
+            # INT-01 mantiene la importación HTTP deshabilitada hasta INT-03.
+            blocked = self.client.post(endpoint, {'items': items}, content_type='application/json')
+            self.assertEqual(blocked.status_code, 503)
+            self.assertFalse(ReportExpense.objects.filter(report=self.report).exists())
 
-                # Importar ambos gastos
-                imp_res = self.client.post(
-                    reverse('reportes.admin_expenses_external_import', args=[self.report.id]),
-                    data=json.dumps({'items': prev_data['items']}),
-                    content_type='application/json',
-                )
-                self.assertEqual(imp_res.status_code, 200)
-                imp_data = imp_res.json()
-                self.assertEqual(imp_data['created_count'], 2)
-                self.assertEqual(imp_data['skipped_count'], 0)
-                self.assertEqual(ReportExpense.objects.filter(report=self.report).count(), 2)
+            # Probar por separado la deduplicación interna en la BD temporal.
+            for created, skipped in [(2, 0), (0, 2)]:
+                summary = import_external_items(self.report, items, self.admin)
+                self.assertEqual(summary['created_count'], created)
+                self.assertEqual(summary['skipped_count'], skipped)
+            self.assertEqual(ReportExpense.objects.filter(report=self.report).count(), 2)
+            again = self.client.get(preview).json()['items'][0]
+            self.assertTrue(again['already_imported'])
+            self.assertEqual(again['imported_report_id'], self.report.id)
 
-                # Re-importar mismos registros: debe omitir duplicados
-                imp_dup = self.client.post(
-                    reverse('reportes.admin_expenses_external_import', args=[self.report.id]),
-                    data=json.dumps({'items': prev_data['items']}),
-                    content_type='application/json',
-                )
-                self.assertEqual(imp_dup.status_code, 200)
-                self.assertEqual(imp_dup.json()['created_count'], 0)
-                self.assertEqual(imp_dup.json()['skipped_count'], 2)
-
-                # Nueva vista previa debe marcarlos ya importados
-                prev_again = self.client.get(
-                    reverse('reportes.admin_expenses_external_preview', args=[self.report.id])
-                )
-                self.assertTrue(prev_again.json()['items'][0]['already_imported'])
-                self.assertEqual(prev_again.json()['items'][0]['imported_report_id'], self.report.id)
-
-                # Preview vía POST con token explícito funciona también
-                post_prev = self.client.post(
-                    reverse('reportes.admin_expenses_external_preview', args=[self.report.id]),
-                    data=json.dumps({'base_url': 'https://flotilla.ejemplo.com', 'token': 'token-ui-test'}),
-                    content_type='application/json',
-                )
-                self.assertEqual(post_prev.status_code, 200)
-                self.assertEqual(captured['auth'], 'Bearer token-ui-test')
+    def test_preview_rejects_connection_overrides(self):
+        self.client.force_login(self.admin)
+        preview = reverse('reportes.admin_expenses_external_preview', args=[self.report.id])
+        with patch('reportes.external_expenses.fetch_external_expenses') as fetch:
+            for fields in ({'token': 'test'}, {'base_url': 'https://example.org'}):
+                self.assertEqual(self.client.get(preview, fields).status_code, 400)
+                self.assertEqual(self.client.post(preview, fields, content_type='application/json').status_code, 400)
+            fetch.assert_not_called()
