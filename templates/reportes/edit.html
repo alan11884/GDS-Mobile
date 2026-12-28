@@ -261,9 +261,41 @@
 
 /* ── Day Row (visitas) ──────────────────────────────────── */
 .g-day-row {
+  box-sizing: border-box;
+  width: 100%;
   border: 1px solid var(--g-border);
   border-radius: var(--g-radius-md);
   padding: 16px 18px; margin-bottom: 10px; background: #fafafa;
+}
+.g-visit-driver-box {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--g-border);
+  background: var(--g-surface-2, #f8fafc);
+  box-sizing: border-box;
+}
+.g-visit-label-row {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px !important;
+}
+.g-visit-label-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.visit-driver-select {
+  height: 44px;
+  padding: 0 36px 0 14px !important;
+  cursor: pointer;
+}
+body.gds-dark-theme .g-visit-driver-box {
+  background: rgba(15, 29, 52, 0.68) !important;
+  border-color: rgba(91, 156, 255, 0.22) !important;
 }
 .visit-schedule-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:14px; }
 .g-day-head {
@@ -1537,8 +1569,14 @@ body:not(.gds-dark-theme) .time-stamp-btn.is-marked .time-stamp-copy small {
           <div class="chips visit-personnel-chips" style="margin-top:8px;"></div>
           <input type="hidden" name="visita_personal" class="visit-personnel-input" value="{{ visita.personal|default:'' }}">
         </div>
-        <div class="g-field" style="margin:14px 0 0;">
-          <label>Conductor de esta visita <span class="g-chip g-chip-opt" style="margin-left:6px;">Opcional</span></label>
+        <div class="g-field g-visit-driver-box">
+          <label class="g-visit-label-row">
+            <span class="g-visit-label-title">
+              <i data-lucide="car" style="width:14px;height:14px;color:var(--g-primary,#1a73e8);"></i>
+              Conductor de esta visita
+            </span>
+            <span class="g-chip g-chip-opt">Opcional</span>
+          </label>
           <select name="visita_conductor_id" class="g-input visit-driver-select" data-selected="{{ visita.conductor_id|default:'' }}">
             <option value="">Sin conductor asignado</option>
             {% for conductor in conductores %}
@@ -1666,8 +1704,14 @@ body:not(.gds-dark-theme) .time-stamp-btn.is-marked .time-stamp-copy small {
           <div class="chips visit-personnel-chips" style="margin-top:8px;"></div>
           <input type="hidden" name="visita_personal" class="visit-personnel-input">
         </div>
-        <div class="g-field" style="margin:14px 0 0;">
-          <label>Conductor de esta visita <span class="g-chip g-chip-opt" style="margin-left:6px;">Opcional</span></label>
+        <div class="g-field g-visit-driver-box">
+          <label class="g-visit-label-row">
+            <span class="g-visit-label-title">
+              <i data-lucide="car" style="width:14px;height:14px;color:var(--g-primary,#1a73e8);"></i>
+              Conductor de esta visita
+            </span>
+            <span class="g-chip g-chip-opt">Opcional</span>
+          </label>
           <select name="visita_conductor_id" class="g-input visit-driver-select">
             <option value="">Sin conductor asignado</option>
             {% for conductor in conductores %}

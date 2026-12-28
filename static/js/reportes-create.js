@@ -819,30 +819,42 @@
                 return parts.join(', ');
             };
             const applyBestPosition = async (position) => {
-                const lat = position.coords.latitude.toFixed(8);
-                const lng = position.coords.longitude.toFixed(8);
+                const lat = position.coords.latitude.toFixed(6);
+                const lng = position.coords.longitude.toFixed(6);
                 const accuracy = position.coords.accuracy;
                 const generatedFallback = fallbackAddress(lat, lng, accuracy);
 
                 if (latInput) latInput.value = lat;
                 if (lngInput) lngInput.value = lng;
+                if (typeof window.__gdsSyncReportMapPin === 'function') {
+                    window.__gdsSyncReportMapPin(lat, lng);
+                }
 
                 const shouldFillAddress = direccionField && !direccionField.value.trim();
+                const ciudadField = document.querySelector('[name="ciudad"]');
+                const shouldFillCity = ciudadField && !ciudadField.value.trim();
                 if (shouldFillAddress) direccionField.value = generatedFallback;
                 updateProgress();
 
                 setStatus(`Coordenadas capturadas. Precision aprox.: ${Math.round(accuracy || 0)} m.`);
 
-                if (!shouldFillAddress) return;
+                if (!shouldFillAddress && !shouldFillCity) return;
 
                 setButtonLabel('Buscando direccion...');
                 try {
                     const response = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&addressdetails=1`);
                     const data = await response.json();
-                    const resolved = data && data.address ? readableAddress(data.address) : '';
-                    if (resolved) {
+                    const addr = data && data.address ? data.address : null;
+                    const resolved = addr ? readableAddress(addr) : '';
+                    const city = addr ? (addr.city || addr.town || addr.village || addr.municipality || addr.county || '') : '';
+                    if (shouldFillAddress && resolved) {
                         direccionField.value = resolved;
-                        updateProgress();
+                    }
+                    if (shouldFillCity && city) {
+                        ciudadField.value = city;
+                    }
+                    updateProgress();
+                    if (resolved || city) {
                         setStatus(`Direccion sugerida por GPS. Coordenadas exactas: ${lat}, ${lng}.`);
                     }
                 } catch (error) {
@@ -901,60 +913,345 @@
             setTimeout(finish, 22000);
         }, true);
 
-        // GPS
-        $('#btnGPS')?.addEventListener('click', function () {
-            if (!navigator.geolocation) return alert('GPS no disponible');
-            this.textContent = "Obteniendo...";
-            this.disabled = true;
-            const btn = this;
-            navigator.geolocation.getCurrentPosition((pos) => {
-                const lat = pos.coords.latitude.toFixed(6);
-                const lng = pos.coords.longitude.toFixed(6);
-                $('#lat').value = lat;
-                $('#lng').value = lng;
-                btn.textContent = "📍 Ubicación OK";
-                btn.disabled = false;
-                updateProgress();
+        // ===== Ubicación interactiva en mapa + Historial de clientes (igual que app móvil) =====
+        (function setupReportLocationAndClientHistory() {
+            const latInput = $('#lat');
+            const lngInput = $('#lng');
+            const clienteInput = document.querySelector('input[name="cliente"]');
+            const direccionInput = document.querySelector('input[name="direccion"]');
+            const ciudadInput = document.querySelector('input[name="ciudad"]');
+            const telefonoInput = document.querySelector('input[name="cliente_telefono"]');
+            const contactoInput = document.querySelector('input[name="cliente_contacto"]');
+            const mapHint = $('#mapLookupStatus');
+            const mapEl = $('#reportLocationMap');
+            const btnSearchMap = $('#btnSearchAddressMap');
+            const btnOpenMaps = $('#btnOpenExternalMaps');
+            const btnClearPin = $('#btnClearPin');
+            const defaultHint = 'Escribe la dirección y ciudad para ubicar el pin o toca el mapa para completar ambos campos.';
 
-                // Geocodificación inversa: auto-completar dirección si está vacía
-                const direccionField = document.querySelector('[name="direccion"]');
-                if (direccionField && !direccionField.value.trim()) {
-                    btn.textContent = "🔍 Buscando dirección...";
-                    fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&addressdetails=1`, {
-                        headers: { 'User-Agent': 'GDS-Technical-Reporting-App' }
-                    })
-                    .then(r => r.json())
-                    .then(data => {
-                        if (data && data.address) {
-                            const a = data.address;
-                            const parts = [];
-                            // Calle y número
-                            if (a.road) parts.push(a.road + (a.house_number ? ' ' + a.house_number : ''));
-                            // Colonia
-                            const colonia = a.neighbourhood || a.suburb || a.residential || a.quarter;
-                            if (colonia) parts.push('Col. ' + colonia);
-                            // Ciudad
-                            const ciudad = a.city || a.town || a.village || a.municipality;
-                            if (ciudad) parts.push(ciudad);
-                            // Estado (abreviado) + CP
-                            const estado = a.state || '';
-                            const cp = a.postcode || '';
-                            if (estado || cp) parts.push([estado, cp].filter(Boolean).join(' '));
+            let map = null;
+            let marker = null;
+            let forwardTimer = null;
+            let lookupToken = 0;
 
-                            direccionField.value = parts.join(', ');
-                            updateProgress();
-                        }
-                        btn.textContent = "✅ Dirección capturada";
-                    })
-                    .catch(() => {
-                        btn.textContent = "📍 Ubicación OK";
+            const parsePoint = (latRaw, lngRaw) => {
+                const y = Number.parseFloat(String(latRaw || '').trim());
+                const x = Number.parseFloat(String(lngRaw || '').trim());
+                if (!Number.isFinite(y) || !Number.isFinite(x)) return null;
+                if (y < -90 || y > 90 || x < -180 || x > 180) return null;
+                return { lat: y, lng: x };
+            };
+
+            const setHint = (text, warn = false) => {
+                if (!mapHint) return;
+                mapHint.textContent = text || defaultHint;
+                mapHint.classList.toggle('is-warn', Boolean(warn));
+            };
+
+            const updateMapActionButtons = () => {
+                const pt = parsePoint(latInput?.value, lngInput?.value);
+                if (btnOpenMaps) {
+                    if (pt) {
+                        btnOpenMaps.href = `https://www.google.com/maps?q=${pt.lat.toFixed(6)},${pt.lng.toFixed(6)}`;
+                        btnOpenMaps.style.display = 'inline-flex';
+                    } else {
+                        btnOpenMaps.href = '#';
+                        btnOpenMaps.style.display = 'none';
+                    }
+                }
+                if (btnClearPin) {
+                    btnClearPin.style.display = pt ? 'inline-flex' : 'none';
+                }
+            };
+
+            const syncMapPin = (latVal, lngVal, pan = true) => {
+                const pt = parsePoint(latVal, lngVal);
+                updateMapActionButtons();
+                if (!map) return;
+                if (!pt) {
+                    if (marker) {
+                        map.removeLayer(marker);
+                        marker = null;
+                    }
+                    return;
+                }
+                if (marker) {
+                    marker.setLatLng([pt.lat, pt.lng]);
+                } else {
+                    marker = L.marker([pt.lat, pt.lng], { draggable: true }).addTo(map);
+                    marker.on('dragend', () => {
+                        const pos = marker.getLatLng().wrap();
+                        const newLat = pos.lat.toFixed(6);
+                        const newLng = pos.lng.toFixed(6);
+                        if (latInput) latInput.value = newLat;
+                        if (lngInput) lngInput.value = newLng;
+                        updateMapActionButtons();
+                        updateProgress();
+                        reverseGeocode(pos.lat, pos.lng, false);
                     });
                 }
-            }, () => {
-                btn.textContent = "Error GPS";
-                btn.disabled = false;
-            }, { enableHighAccuracy: true, timeout: 15000 });
-        });
+                if (pan) map.setView([pt.lat, pt.lng], Math.max(map.getZoom(), 16));
+            };
+
+            window.__gdsSyncReportMapPin = syncMapPin;
+
+            const buildAddressString = (addr) => {
+                if (!addr) return '';
+                const parts = [];
+                if (addr.road) {
+                    const num = addr.house_number ? ` ${addr.house_number}` : '';
+                    parts.push(`${addr.road}${num}`);
+                }
+                const area = addr.neighbourhood || addr.suburb || addr.residential || addr.quarter;
+                if (area) parts.push(area);
+                return parts.join(', ');
+            };
+
+            const reverseGeocode = async (lat, lng, missingOnly = false) => {
+                const token = ++lookupToken;
+                setHint('Buscando dirección y ciudad del punto seleccionado…');
+                try {
+                    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&format=json&addressdetails=1&accept-language=es`);
+                    if (token !== lookupToken) return;
+                    const data = await res.json();
+                    const addr = data && data.address ? data.address : {};
+                    const road = buildAddressString(addr) || (data && data.display_name ? String(data.display_name).split(',').slice(0, 2).join(', ').trim() : '');
+                    const city = addr.city || addr.town || addr.village || addr.municipality || addr.county || '';
+
+                    if (direccionInput && road && (!missingOnly || !direccionInput.value.trim())) {
+                        direccionInput.value = road;
+                    }
+                    if (ciudadInput && city && (!missingOnly || !ciudadInput.value.trim())) {
+                        ciudadInput.value = city;
+                    }
+                    updateProgress();
+                    if (road && city) {
+                        setHint('');
+                    } else {
+                        setHint('Se fijó el punto. Revisa y completa la dirección y la ciudad.', true);
+                    }
+                } catch (_) {
+                    if (token !== lookupToken) return;
+                    setHint('Búsqueda no disponible. Revisa el pin y la dirección antes de guardar.', true);
+                }
+            };
+
+            const buildClientQuery = (address, city) => {
+                const street = String(address || '').trim();
+                const town = String(city || '').trim();
+                if (street.length < 3) return null;
+                return (!town || street.toLowerCase().includes(town.toLowerCase())) ? street : `${street}, ${town}`;
+            };
+
+            const forwardGeocode = async (query, fillCity = false) => {
+                if (!query) return;
+                const token = ++lookupToken;
+                setHint('Buscando la dirección en el mapa…');
+                try {
+                    const res = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&addressdetails=1&limit=3&countrycodes=mx&accept-language=es`);
+                    if (token !== lookupToken) return;
+                    const rows = await res.json();
+                    const first = Array.isArray(rows) ? rows[0] : null;
+                    const pt = first ? parsePoint(first.lat, first.lon) : null;
+                    if (!pt) {
+                        setHint('No se encontró la dirección. Revisa la ciudad o marca el punto en el mapa.', true);
+                        return;
+                    }
+                    if (latInput) latInput.value = pt.lat.toFixed(6);
+                    if (lngInput) lngInput.value = pt.lng.toFixed(6);
+                    const addr = first.address || {};
+                    const city = addr.city || addr.town || addr.village || addr.municipality || addr.county || '';
+                    if (fillCity && ciudadInput && !ciudadInput.value.trim() && city) {
+                        ciudadInput.value = city;
+                    }
+                    syncMapPin(pt.lat, pt.lng, true);
+                    updateProgress();
+                    setHint('');
+                } catch (_) {
+                    if (token !== lookupToken) return;
+                    setHint('Búsqueda no disponible. Revisa el pin y la dirección antes de guardar.', true);
+                }
+            };
+
+            const scheduleForwardLookup = () => {
+                clearTimeout(forwardTimer);
+                const query = buildClientQuery(direccionInput?.value, ciudadInput?.value);
+                if (!query) {
+                    setHint('');
+                    return;
+                }
+                forwardTimer = setTimeout(() => {
+                    forwardGeocode(query, !ciudadInput?.value?.trim());
+                }, 700);
+            };
+
+            if (mapEl && window.L) {
+                const initialPt = parsePoint(latInput?.value, lngInput?.value);
+                map = L.map(mapEl).setView(initialPt ? [initialPt.lat, initialPt.lng] : [19.4326, -99.1332], initialPt ? 16 : 12);
+                map.attributionControl.setPrefix(false);
+                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '&copy; OpenStreetMap'
+                }).addTo(map);
+                if (initialPt) syncMapPin(initialPt.lat, initialPt.lng, true);
+
+                map.on('click', (e) => {
+                    const p = e.latlng.wrap();
+                    const newLat = p.lat.toFixed(6);
+                    const newLng = p.lng.toFixed(6);
+                    if (latInput) latInput.value = newLat;
+                    if (lngInput) lngInput.value = newLng;
+                    syncMapPin(p.lat, p.lng, false);
+                    updateProgress();
+                    reverseGeocode(p.lat, p.lng, false);
+                });
+                setTimeout(() => map && map.invalidateSize(), 250);
+            }
+
+            updateMapActionButtons();
+
+            [latInput, lngInput].forEach((inp) => {
+                inp?.addEventListener('input', () => {
+                    clearTimeout(forwardTimer);
+                    syncMapPin(latInput?.value, lngInput?.value, true);
+                });
+            });
+
+            [direccionInput, ciudadInput].forEach((inp) => {
+                inp?.addEventListener('input', () => {
+                    if (latInput) latInput.value = '';
+                    if (lngInput) lngInput.value = '';
+                    syncMapPin('', '', false);
+                    scheduleForwardLookup();
+                });
+            });
+
+            btnSearchMap?.addEventListener('click', () => {
+                clearTimeout(forwardTimer);
+                const query = buildClientQuery(direccionInput?.value, ciudadInput?.value);
+                if (!query) {
+                    setHint('Escribe al menos la calle o dirección antes de buscar en el mapa.', true);
+                    return;
+                }
+                forwardGeocode(query, !ciudadInput?.value?.trim());
+            });
+
+            btnClearPin?.addEventListener('click', () => {
+                clearTimeout(forwardTimer);
+                lookupToken++;
+                if (latInput) latInput.value = '';
+                if (lngInput) lngInput.value = '';
+                syncMapPin('', '', false);
+                setHint('');
+                updateProgress();
+            });
+
+            // Autocompletado de historial de clientes (cliente / dirección)
+            const applyClientRow = (row) => {
+                clearTimeout(forwardTimer);
+                if (clienteInput) clienteInput.value = row.cliente || '';
+                if (direccionInput) direccionInput.value = row.direccion || '';
+                if (ciudadInput) ciudadInput.value = row.ciudad || '';
+                if (telefonoInput) telefonoInput.value = row.cliente_telefono || '';
+                if (contactoInput) contactoInput.value = row.cliente_contacto || '';
+
+                const saved = parsePoint(row.lat, row.lng);
+                if (latInput) latInput.value = saved ? saved.lat.toFixed(6) : '';
+                if (lngInput) lngInput.value = saved ? saved.lng.toFixed(6) : '';
+                syncMapPin(saved ? saved.lat : '', saved ? saved.lng : '', true);
+                updateProgress();
+
+                if (!saved) {
+                    const q = buildClientQuery(row.direccion, row.ciudad);
+                    if (q) forwardGeocode(q, !String(row.ciudad || '').trim());
+                    else setHint('Completa la dirección o selecciona el punto en el mapa.', true);
+                } else if (!row.ciudad || !row.direccion) {
+                    reverseGeocode(saved.lat, saved.lng, true);
+                } else {
+                    setHint('');
+                }
+            };
+
+            const setupClientAutocomplete = (inputEl, menuEl, field) => {
+                if (!inputEl || !menuEl || !window.CLIENT_SUGGESTIONS_URL) return;
+                let timer = null;
+                let reqSeq = 0;
+
+                const closeMenu = () => {
+                    menuEl.classList.remove('is-open');
+                    menuEl.innerHTML = '';
+                };
+
+                inputEl.addEventListener('input', () => {
+                    clearTimeout(timer);
+                    const q = inputEl.value.trim();
+                    if (q.length < 2) {
+                        closeMenu();
+                        return;
+                    }
+                    timer = setTimeout(async () => {
+                        const seq = ++reqSeq;
+                        try {
+                            const url = `${window.CLIENT_SUGGESTIONS_URL}?field=${encodeURIComponent(field)}&q=${encodeURIComponent(q)}`;
+                            const res = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                            if (!res.ok || seq !== reqSeq) return;
+                            const payload = await res.json();
+                            const items = Array.isArray(payload.items) ? payload.items : [];
+                            if (!items.length) {
+                                closeMenu();
+                                return;
+                            }
+                            menuEl.innerHTML = '';
+                            items.forEach((row) => {
+                                const btn = document.createElement('button');
+                                btn.type = 'button';
+                                btn.className = 'g-client-suggestion-item';
+                                const title = document.createElement('span');
+                                title.className = 'g-client-suggestion-title';
+                                title.textContent = row.cliente || 'Cliente';
+                                const sub = document.createElement('span');
+                                sub.className = 'g-client-suggestion-sub';
+                                const place = [row.direccion, row.ciudad].filter(Boolean).join(', ');
+                                sub.textContent = place || 'Sin dirección registrada';
+                                btn.appendChild(title);
+                                btn.appendChild(sub);
+                                btn.addEventListener('mousedown', (e) => {
+                                    e.preventDefault();
+                                    closeMenu();
+                                    applyClientRow(row);
+                                });
+                                menuEl.appendChild(btn);
+                            });
+                            menuEl.classList.add('is-open');
+                        } catch (_) {
+                            closeMenu();
+                        }
+                    }, 350);
+                });
+
+                inputEl.addEventListener('blur', () => setTimeout(closeMenu, 150));
+                inputEl.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') closeMenu();
+                });
+            };
+
+            setupClientAutocomplete(clienteInput, $('#clienteSuggestions'), 'cliente');
+            setupClientAutocomplete(direccionInput, $('#direccionSuggestions'), 'direccion');
+
+            window.__gdsApplySurveyLocation = (latVal, lngVal, direccion, ciudad) => {
+                const saved = parsePoint(latVal, lngVal);
+                if (saved) {
+                    if (latInput) latInput.value = saved.lat.toFixed(6);
+                    if (lngInput) lngInput.value = saved.lng.toFixed(6);
+                    syncMapPin(saved.lat, saved.lng, true);
+                    if (!direccion || !ciudad) reverseGeocode(saved.lat, saved.lng, true);
+                } else {
+                    syncMapPin('', '', false);
+                    const q = buildClientQuery(direccion, ciudad);
+                    if (q) forwardGeocode(q, !String(ciudad || '').trim());
+                }
+            };
+        })();
 
         // Helper de compresión de imagen
         const compressImage = (file, maxWidth = 1280, maxHeight = 1280, quality = 0.7) => {
@@ -1237,8 +1534,14 @@
                     <div class="chips visit-personnel-chips" style="margin-top:8px;"></div>
                     <input type="hidden" name="visita_personal[]" class="visit-personnel-input">
                 </div>
-                <div class="g-field" style="margin:14px 0 0;">
-                    <label>Conductor de esta visita <span class="g-chip g-chip-opt" style="margin-left:6px;">Opcional</span></label>
+                <div class="g-field g-visit-driver-box">
+                    <label class="g-visit-label-row">
+                        <span class="g-visit-label-title">
+                            <i data-lucide="car" style="width:14px;height:14px;color:var(--g-primary,#1a73e8);"></i>
+                            Conductor de esta visita
+                        </span>
+                        <span class="g-chip g-chip-opt">Opcional</span>
+                    </label>
                     <select name="visita_conductor_id[]" class="g-input visit-driver-select">
                         <option value="">Sin conductor asignado</option>
                     </select>
@@ -1470,6 +1773,9 @@
             const inputLng = $('#lng');
             if (inputLat) inputLat.value = data.lat || '';
             if (inputLng) inputLng.value = data.lng || '';
+            if (typeof window.__gdsApplySurveyLocation === 'function') {
+                window.__gdsApplySurveyLocation(data.lat, data.lng, data.cliente_direccion, data.ciudad);
+            }
 
             // 2. Personnel
             selections.proyectista.clear();

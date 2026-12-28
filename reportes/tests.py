@@ -1955,3 +1955,53 @@ class ExternalExpensesImportTests(TestCase):
                 self.assertEqual(self.client.get(preview, fields).status_code, 400)
                 self.assertEqual(self.client.post(preview, fields, content_type='application/json').status_code, 400)
             fetch.assert_not_called()
+
+
+class ReportCreateLocationTests(TestCase):
+    def setUp(self):
+        self.client = Client()
+        self.admin = CustomUser.objects.create_user(
+            email='admin_loc@test.com',
+            username='admin_loc',
+            password='password123',
+            name='Admin Loc',
+            role='admin',
+        )
+        Report.objects.create(
+            cliente='Empresa Ubicada SA',
+            direccion='Av. Xalapa 120',
+            ciudad='Xalapa',
+            cliente_telefono='2281112233',
+            cliente_contacto='Laura Perez',
+            lat=Decimal('19.5408600'),
+            lng=Decimal('-96.9136540'),
+            created_by=self.admin,
+        )
+
+    def test_create_page_renders_map_and_client_autocomplete(self):
+        self.client.force_login(self.admin)
+        res = self.client.get(reverse('reportes.create'))
+        self.assertEqual(res.status_code, 200)
+        html = res.content.decode('utf-8')
+        self.assertIn('id="reportLocationMap"', html)
+        self.assertIn('id="clienteSuggestions"', html)
+        self.assertIn('id="direccionSuggestions"', html)
+        self.assertIn('CLIENT_SUGGESTIONS_URL', html)
+
+    def test_web_client_suggestions_returns_matching_locations(self):
+        self.client.force_login(self.admin)
+        url = reverse('reportes.client_suggestions')
+        res = self.client.get(url, {'field': 'cliente', 'q': 'Ubicada'})
+        self.assertEqual(res.status_code, 200)
+        payload = res.json()
+        self.assertTrue(payload['success'])
+        self.assertEqual(len(payload['items']), 1)
+        item = payload['items'][0]
+        self.assertEqual(item['cliente'], 'Empresa Ubicada SA')
+        self.assertEqual(item['direccion'], 'Av. Xalapa 120')
+        self.assertEqual(item['ciudad'], 'Xalapa')
+        self.assertTrue(item['lat'].startswith('19.54086'))
+        self.assertTrue(item['lng'].startswith('-96.913654'))
+
+        bad = self.client.get(url, {'field': 'cliente', 'q': 'a'})
+        self.assertEqual(bad.status_code, 400)

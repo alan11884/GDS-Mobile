@@ -4985,3 +4985,29 @@ def live_gps_ping(request, pk):
         )
 
     return JsonResponse(response_data)
+
+
+@login_required
+def client_suggestions(request):
+    user = request.user
+    if not _can_create_report(user):
+        return JsonResponse({'success': False, 'error': 'forbidden'}, status=403)
+
+    if request.method == 'POST':
+        try:
+            payload = json.loads(request.body.decode('utf-8') or '{}')
+        except (ValueError, UnicodeDecodeError):
+            payload = {}
+        field = (payload.get('field') or '').strip()
+        query = (payload.get('query') or '').strip()
+    elif request.method == 'GET':
+        field = (request.GET.get('field') or '').strip()
+        query = (request.GET.get('q') or request.GET.get('query') or '').strip()
+    else:
+        return JsonResponse({'success': False, 'error': 'method_not_allowed'}, status=405)
+
+    if field not in ('cliente', 'direccion') or not (2 <= len(query) <= 1500):
+        return JsonResponse({'success': False, 'error': 'invalid_search'}, status=400)
+
+    from mobile_api.client_history import history
+    return JsonResponse({'success': True, 'items': history(user, field, query)})

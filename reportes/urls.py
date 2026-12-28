@@ -24,6 +24,7 @@ urlpatterns = [
     path('reportes-fotograficos/<int:pk>/fotos/<int:photo_id>/delete/', views.fotografico_delete_photo, name='reportes.fotografico.delete_photo'),
     path('reportes-fotograficos/<int:pk>/export/', views.fotografico_export, name='reportes.fotografico.export'),
     path('reportes/create/',        views.create,     name='reportes.create'),
+    path('reportes/clientes/sugerencias/', views.client_suggestions, name='reportes.client_suggestions'),
     path('reportes/store/',         views.store,      name='reportes.store'),
     path('reportes/site-survey/<int:survey_id>/cotizacion-materiales/', views.quote_materials, name='reportes.quote_materials'),
     path('reportes/<int:pk>/gastos-administrativos/', views.admin_expenses, name='reportes.admin_expenses'),
