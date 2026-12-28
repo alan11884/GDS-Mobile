@@ -211,6 +211,62 @@ def _extract_http_error_detail(exc):
     return raw[:220]
 
 
+def _money(value):
+    if not re.fullmatch(r'-?[0-9]{1,15}(?:[.][0-9]{1,2})?', str(value)):
+        raise ExternalExpensesError('Importe inválido en la comprobación.')
+    return Decimal(str(value)).quantize(Decimal('0.01'))
+
+
+def _positive_id(value):
+    if type(value) is not int or not 0 < value < 2**63:
+        raise ExternalExpensesError('Identificador inválido en Parque Vehicular.')
+    return value
+
+
+def _trip_preview(records):
+    trips, items, seen = [], [], set()
+    for record in records:
+        if not isinstance(record, dict) or not isinstance(record.get('gastos'), list):
+            raise ExternalExpensesError('Comprobación sin desglose válido.')
+        trip_id = _positive_id(record.get('viaje_id'))
+        receipt = _positive_id(record.get('id'))
+        funds = record.get('fondos_entregados')
+        if not isinstance(funds, dict):
+            raise ExternalExpensesError('Fondos del viaje inválidos.')
+        total = _money(record.get('gasto_total'))
+        detail = Decimal('0.00')
+        for row in record['gastos']:
+            if not isinstance(row, dict) or row.get('origen') not in (
+                'recarga', 'gasto', 'caseta_anterior', 'viatico_anterior'
+            ):
+                raise ExternalExpensesError('Origen de gasto no reconocido.')
+            key = f"{row['origen']}:{_positive_id(row.get('id'))}"
+            if key in seen:
+                raise ExternalExpensesError('Gasto duplicado en la página de comprobaciones.')
+            seen.add(key)
+            amount = _money(row.get('monto'))
+            try:
+                date = parse_date(str(row.get('fecha')))
+            except ValueError:
+                date = None
+            if not date or amount <= 0:
+                raise ExternalExpensesError('Revisa la fecha y el monto del gasto en Parque Vehicular.')
+            item = _normalize_external_item({**row, 'id': key, 'monto': amount}, 0)
+            item.update(receipt_id=receipt, trip_id=trip_id, origin=row['origen'],
+                        payment=row.get('forma_pago'), source_category=row.get('categoria'))
+            items.append(item)
+            detail += amount
+        trips.append({
+            'id': receipt, 'trip_id': trip_id, 'plates': record.get('placas'),
+            'departure': record.get('fecha_salida'), 'state': record.get('estado_viaje'),
+            'funds': str(_money(funds.get('efectivo')) + _money(funds.get('transferencia'))),
+            'total': str(total), 'balance': str(_money(record.get('saldo'))),
+            'legacy_fuel': str(_money(record.get('gasolina_del_formato_anterior') or 0)),
+            'detail': str(detail), 'difference': str(total - detail),
+        })
+    return trips, items
+
+
 def fetch_external_expenses(base_url=None, filters=None, token=None):
     """Consulta GET /api/v1/comprobaciones-viaje/ con Bearer token y normaliza resultados."""
     endpoint_url = resolve_endpoint_url(base_url=base_url, filters=filters)
@@ -250,11 +306,18 @@ def fetch_external_expenses(base_url=None, filters=None, token=None):
         raise ExternalExpensesError('La respuesta del sistema externo no es JSON válido.') from exc
 
     records = _extract_records(payload)
-    normalized = []
-    for index, raw in enumerate(records):
-        item = _normalize_external_item(raw, index)
-        if item:
-            normalized.append(item)
+    trips, cursor = [], None
+    if isinstance(payload, dict) and 'comprobaciones' in payload:
+        if payload.get('moneda') != 'MXN' or not isinstance(payload['comprobaciones'], list):
+            raise ExternalExpensesError('Se esperaba una lista de comprobaciones en MXN.')
+        trips, normalized = _trip_preview(payload['comprobaciones'])
+        cursor = payload.get('siguiente_despues_de')
+        if cursor is not None:
+            if _positive_id(cursor) <= int((filters or {}).get('despues_de', 0)) or not trips or cursor != trips[-1]['id']:
+                raise ExternalExpensesError('Paginación inválida en Parque Vehicular.')
+    else:
+        normalized = [item for index, raw in enumerate(records)
+                      if (item := _normalize_external_item(raw, index))]
 
     ext_ids = [item['external_id'] for item in normalized]
     existing_map = dict(
@@ -271,7 +334,7 @@ def fetch_external_expenses(base_url=None, filters=None, token=None):
 
     return {
         'endpoint_url': endpoint_url,
-        'items': normalized,
+        'items': normalized, 'trips': trips, 'next_cursor': str(cursor) if cursor else None,
     }
 
 

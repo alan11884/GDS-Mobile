@@ -100,7 +100,13 @@
     color: #10b981; font-size: 10px; font-weight: 800; text-transform: uppercase;
   }
   .ext-sync-body { padding: 18px 20px; display: grid; gap: 12px; }
-  .ext-sync-row { display: grid; grid-template-columns: minmax(0, 1fr) 140px 140px; gap: 10px; }
+  #externalExpensesPanel [hidden] { display: none; }
+  .ext-trip { border: 1px solid var(--border); border-radius: 12px; padding: 12px; overflow-wrap: anywhere; }
+  .ext-trip summary { cursor: pointer; font-size: 14px; font-weight: 800; }
+  .ext-trip summary span { float: right; color: var(--primary2); }
+  .ext-trip p { font-size: 12px; margin: 8px 0; }
+  .ext-trip .ext-item { grid-template-columns: minmax(0,1fr) auto; margin-top: 6px; }
+  .ext-trip .ext-warning { color: var(--danger); font-weight: 700; }
   .ext-sync-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
   .ext-sync-filters .expense-field { flex: 1; min-width: 150px; }
   .ext-btn {
@@ -129,7 +135,7 @@
   .ext-item-amt { font-size: 15px; font-weight: 900; color: var(--text); white-space: nowrap; }
   .ext-import-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 4px; }
   @media (max-width: 860px) {
-    .ext-sync-row { grid-template-columns: 1fr; }
+
     .expense-grid { grid-template-columns: 1fr; }
     .expense-heading { flex-direction: column; }
     .expense-back { order: -1; }
@@ -226,40 +232,24 @@
       <section class="expense-panel" id="externalExpensesPanel">
         <div class="expense-panel-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
           <div>
-            <h3>Consultar gastos de Parque Vehicular (INT-01)</h3>
-            <p>Endpoint: <code>GET {{ external_api_path }}</code> · Token Bearer: {% if external_api_has_token %}<strong style="color:#10b981;">Configurado</strong>{% else %}<strong style="color:var(--danger);">Pendiente en .env</strong>{% endif %}</p>
+            <h3>Parque Vehicular</h3>
+            <p>Vista previa en MXN · Consultar un viaje no agrega gastos al reporte.</p>
           </div>
+          <button type="button" class="ext-btn ext-btn-primary" id="extLoad">Consultar viajes</button>
         </div>
         <div class="ext-sync-body">
-          <div class="ext-sync-row">
-            <div class="expense-field">
-              <label for="extFechaInicio">Desde</label>
-              <input id="extFechaInicio" type="date">
-            </div>
-            <div class="expense-field">
-              <label for="extFechaFin">Hasta</label>
-              <input id="extFechaFin" type="date">
-            </div>
-          </div>
-          <div class="ext-sync-filters">
-            <div class="expense-field">
-              <label for="extQuery">Filtrar (TAG, caseta, placas o persona)</label>
-              <input id="extQuery" type="text" placeholder="Opcional...">
-            </div>
-            <button type="button" class="ext-btn ext-btn-primary" id="btnFetchExternalExpenses">
-              <i data-lucide="refresh-cw" style="width:15px;"></i> Consultar comprobaciones
-            </button>
-          </div>
-          <div id="extSyncStatus" class="ext-status"></div>
-          <div id="extResultsWrap" style="display:none;gap:10px;">
-            <div id="extResultsList" class="ext-results"></div>
-            <div class="ext-import-bar">
-              <span id="extSelectedCount" style="font-size:12px;color:var(--muted);font-weight:700;">0 seleccionados</span>
-              <button type="button" class="ext-btn ext-btn-primary" id="btnImportExternalExpenses">
-                <i data-lucide="download" style="width:15px;"></i> Importar seleccionados al reporte
-              </button>
+          <div id="extStatus" class="ext-status" role="status"></div>
+          <div id="extFilters" hidden>
+            <div class="ext-sync-filters">
+              <div class="expense-field"><label for="extQuery">Buscar en viajes cargados</label>
+                <input id="extQuery" type="search" placeholder="Viaje, placas, concepto o pago">
+              </div>
+              <div class="expense-field"><label for="extStart">Gastos desde</label><input id="extStart" type="date"></div>
+              <div class="expense-field"><label for="extEnd">Hasta</label><input id="extEnd" type="date"></div>
             </div>
           </div>
+          <div id="extList" class="ext-results"></div>
+          <button type="button" class="ext-btn" id="extMore" hidden>Ver más viajes</button>
         </div>
       </section>
 
@@ -324,146 +314,93 @@
 <script>
 (() => {
   const previewUrl = "{% url 'reportes.admin_expenses_external_preview' report.id %}";
-  const importUrl = "{% url 'reportes.admin_expenses_external_import' report.id %}";
-  const csrfToken = "{{ csrf_token }}";
-
-  const fechaInicioInput = document.getElementById('extFechaInicio');
-  const fechaFinInput = document.getElementById('extFechaFin');
-  const queryInput = document.getElementById('extQuery');
-  const btnFetch = document.getElementById('btnFetchExternalExpenses');
-  const btnImport = document.getElementById('btnImportExternalExpenses');
-  const statusBox = document.getElementById('extSyncStatus');
-  const resultsWrap = document.getElementById('extResultsWrap');
-  const resultsList = document.getElementById('extResultsList');
-  const countLabel = document.getElementById('extSelectedCount');
-
-  let loadedItems = [];
-
-  const escapeHtml = (val) => String(val || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-
-  const setStatus = (msg, mode = 'info') => {
-    if (!statusBox) return;
-    statusBox.className = 'ext-status';
-    if (!msg) return;
-    statusBox.textContent = msg;
-    statusBox.classList.add(mode === 'error' ? 'is-error' : (mode === 'ok' ? 'is-ok' : 'is-info'));
+  const el = id => document.getElementById('ext' + id);
+  const currency = new Intl.NumberFormat('es-MX', {style: 'currency', currency: 'MXN'});
+  const money = value => currency.format(value);
+  const notice = (message, kind = 'info') => {
+    el('Status').className = 'ext-status is-' + kind;
+    el('Status').textContent = message;
   };
-
-  const updateSelectedCount = () => {
-    const checked = resultsList ? resultsList.querySelectorAll('input[type="checkbox"]:checked').length : 0;
-    if (countLabel) countLabel.textContent = `${checked} seleccionado(s)`;
-    if (btnImport) btnImport.disabled = checked === 0;
-  };
-
-  const renderItems = (items) => {
-    loadedItems = items || [];
-    if (!resultsList || !resultsWrap) return;
-    if (!loadedItems.length) {
-      resultsWrap.style.display = 'none';
-      resultsList.innerHTML = '';
-      setStatus('No se encontraron comprobaciones externas con esos filtros.', 'info');
-      return;
-    }
-
-    resultsList.innerHTML = loadedItems.map((item, idx) => {
-      const disabled = item.already_imported ? 'disabled' : '';
-      const importedBadge = item.already_imported
-        ? `<span class="expense-badge-ext">Ya importado (Reporte #${escapeHtml(item.imported_report_id)})</span>`
-        : '';
-      return `
-        <label class="ext-item ${item.already_imported ? 'is-imported' : ''}">
-          <input type="checkbox" data-ext-idx="${idx}" ${disabled}>
-          <div style="min-width:0;">
-            <div class="ext-item-title">
-              <span>${escapeHtml(item.concept)}</span>
-              <span class="expense-category">${escapeHtml(item.category_label)}</span>
-              ${importedBadge}
-            </div>
-            <div class="ext-item-meta">
-              ${escapeHtml(item.expense_date)}${item.recipient ? ' · ' + escapeHtml(item.recipient) : ''} · ID #${escapeHtml(item.external_id)}
-            </div>
-          </div>
-          <div class="ext-item-amt">$${escapeHtml(Number(item.amount || 0).toFixed(2))}</div>
-        </label>
-      `;
-    }).join('');
-
-    resultsWrap.style.display = 'grid';
-    updateSelectedCount();
-  };
-
-  resultsList?.addEventListener('change', updateSelectedCount);
-
-  btnFetch?.addEventListener('click', async () => {
-    const payload = {
-      fecha_inicio: fechaInicioInput?.value || '',
-      fecha_fin: fechaFinInput?.value || '',
-      q: queryInput?.value.trim() || '',
-    };
-
-    setStatus('Consultando sistema externo...', 'info');
-    btnFetch.disabled = true;
-    try {
-      const res = await fetch(previewUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRFToken': csrfToken,
-          'X-Requested-With': 'XMLHttpRequest',
-        },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        resultsWrap.style.display = 'none';
-        setStatus(data.error || 'No se pudo consultar el sistema externo.', 'error');
-        return;
+  function add(parent, tag, text, css = '') {
+    const node = document.createElement(tag);
+    node.className = css;
+    node.textContent = text;
+    parent.append(node);
+    return node;
+  }
+  let trips = [], cursor = null;
+  function render() {
+    const list = el('List');
+    list.replaceChildren();
+    const start = el('Start').value, end = el('End').value;
+    const query = el('Query').value.trim().toLowerCase();
+    if (end && start > end) return notice('La fecha inicial supera la final.', 'error');
+    let count = 0;
+    for (const trip of trips) {
+      const title = trip.id ? 'Viaje #' + trip.trip_id + ' · ' + (trip.plates || 'Sin placas') : 'Gastos externos';
+      const matches = trip.rows.filter(row =>
+        (!start || row.expense_date >= start) && (!end || row.expense_date <= end) &&
+        [title, row.concept, row.payment, row.category_label, row.source_category]
+          .join(' ').toLowerCase().includes(query));
+      if (!matches.length && (start || end || !title.toLowerCase().includes(query))) continue;
+      const card = add(list, 'details', '', 'ext-trip');
+      card.open = trips.length === 1 || Boolean(query || start || end);
+      const summary = add(card, 'summary', title);
+      if (trip.id) {
+        add(summary, 'span', money(trip.total));
+        add(card, 'p', ['Comprobación #' + trip.id, trip.state, trip.departure?.slice(0,10)].filter(Boolean).join(' · '));
+        add(card, 'p', 'Viaje completo · Fondos ' + money(trip.funds) + ' · Saldo ' + money(trip.balance));
+        if (+trip.legacy_fuel) add(card, 'p', 'Gasolina anterior informada: ' + money(trip.legacy_fuel));
+        if (+trip.difference) add(card, 'p', 'El desglose suma ' + money(trip.detail) +
+          '. Diferencia con el total: ' + money(trip.difference), 'ext-warning');
       }
-      setStatus(`Se encontraron ${data.count} comprobación(es) en ${data.endpoint_url}.`, 'ok');
-      renderItems(data.items);
-    } catch (err) {
-      setStatus('Error de red al consultar la API externa.', 'error');
+      if (!matches.length) add(card, 'p', 'Sin gastos desglosados.');
+      for (const row of matches) {
+        const line = add(card, 'div', '', 'ext-item');
+        const info = add(line, 'div', '');
+        add(info, 'div', row.concept, 'ext-item-title');
+        add(info, 'div', [row.expense_date, row.source_category || row.category_label, row.payment,
+          row.already_imported && 'Ya registrado'].filter(Boolean).join(' · '), 'ext-item-meta');
+        add(line, 'strong', money(row.amount), 'ext-item-amt');
+        count++;
+      }
+    }
+    notice(!trips.length ? 'No hay comprobaciones disponibles.' : !list.children.length ?
+      'Sin coincidencias en los viajes cargados.' : 'Viajes visibles: ' + list.children.length + ' · Gastos visibles: ' + count);
+  }
+  async function load(more) {
+    el('Load').disabled = el('More').disabled = true;
+    notice('Consultando Parque Vehicular…');
+    try {
+      const url = new URL(previewUrl, location.href);
+      url.searchParams.set('limite', '5');
+      if (more) url.searchParams.set('despues_de', cursor);
+      const response = await fetch(url, {cache: 'no-store'});
+      const data = await response.json();
+      if (!response.ok || !data.success) return notice(data.error || 'Consulta no disponible.', 'error');
+      const page = data.trips.map(t => ({...t, rows: data.items.filter(r => r.receipt_id === t.id)}));
+      if (!page.length && data.items.length) page.push({rows: data.items});
+      if (more) {
+        const seen = new Set(trips.flatMap(t => t.rows.map(row => row.external_id)));
+        if (data.items.some(row => seen.has(row.external_id))) {
+          return notice('Gastos repetidos entre páginas. Actualiza los viajes.', 'error');
+        }
+      }
+      trips = more ? trips.concat(page) : page;
+      cursor = data.next_cursor;
+      el('More').hidden = !cursor;
+      el('Filters').hidden = !trips.length;
+      el('Load').textContent = 'Actualizar viajes';
+      render();
+    } catch {
+      notice('No se pudo consultar Parque Vehicular. Puedes registrar gastos manualmente.', 'error');
     } finally {
-      btnFetch.disabled = false;
+      el('Load').disabled = el('More').disabled = false;
     }
-  });
-
-  btnImport?.addEventListener('click', async () => {
-    const selected = Array.from(resultsList.querySelectorAll('input[type="checkbox"]:checked'))
-      .map(cb => loadedItems[Number(cb.dataset.extIdx)])
-      .filter(Boolean);
-    if (!selected.length) return;
-
-    btnImport.disabled = true;
-    setStatus('Guardando comprobaciones seleccionadas...', 'info');
-    try {
-      const res = await fetch(importUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRFToken': csrfToken,
-          'X-Requested-With': 'XMLHttpRequest',
-        },
-        body: JSON.stringify({ items: selected }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        setStatus(data.error || 'No se pudieron importar los gastos.', 'error');
-        btnImport.disabled = false;
-        return;
-      }
-      setStatus(data.message || 'Gastos importados.', 'ok');
-      window.location.reload();
-    } catch (err) {
-      setStatus('Error de conexión al guardar los gastos importados.', 'error');
-      btnImport.disabled = false;
-    }
-  });
+  }
+  el('Load').onclick = () => load(false);
+  el('More').onclick = () => load(true);
+  el('Filters').oninput = render;
 })();
 </script>
 {% endblock %}

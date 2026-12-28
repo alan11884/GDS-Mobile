@@ -1734,6 +1734,83 @@ class ExternalExpensesImportTests(TestCase):
             created_by=self.admin,
         )
 
+    def _preview_page(self, records, cursor=None, **params):
+        self.client.force_login(self.admin)
+        with override_settings(
+            EXTERNAL_EXPENSES_API_BASE_URL='https://parque-api-interna',
+            EXTERNAL_EXPENSES_API_PATH='/api/v1/comprobaciones-viaje/',
+            EXTERNAL_EXPENSES_API_TOKEN='simulado',
+        ), patch('reportes.external_expenses.ssl.create_default_context'), patch(
+            'reportes.external_expenses.http.client.HTTPSConnection'
+        ) as https:
+            conn = https.return_value
+            response = conn.getresponse.return_value.__enter__.return_value
+            response.status = 200
+            response.read.return_value = json.dumps({
+                'moneda': 'MXN', 'siguiente_despues_de': cursor, 'comprobaciones': records,
+            }).encode()
+            result = self.client.get(reverse('reportes.admin_expenses_external_preview',
+                                             args=[self.report.id]), params)
+            if params == {'despues_de': 5, 'limite': 5}:
+                self.assertEqual(conn.request.call_args.args[1],
+                                 '/api/v1/comprobaciones-viaje/?despues_de=5&limite=5')
+            self.assertFalse(ReportExpense.objects.exists())
+            return result
+
+    def _trip(self):
+        return {
+            'id': 6, 'viaje_id': 154, 'placas': 'ABC-123', 'estado_viaje': 'FINALIZADO',
+            'fecha_salida': '2026-12-24T12:00:00-06:00',
+            'fondos_entregados': {'efectivo': '500.00', 'transferencia': '69.00'},
+            'gasto_total': '268.99', 'saldo': '300.01', 'gasolina_del_formato_anterior': '0',
+            'gastos': [
+                {'id': 1, 'origen': origin, 'categoria': category, 'concepto': category,
+                 'forma_pago': payment, 'fecha': '2026-12-24', 'monto': amount}
+                for origin, category, payment, amount in [
+                    ('recarga', 'GASOLINA', 'EFECTIVO', '199.99'),
+                    ('gasto', 'CASETA', 'TAG', '50.00'),
+                    ('caseta_anterior', 'CASETA', None, '10.00'),
+                    ('viatico_anterior', 'ALIMENTOS', 'EFECTIVO', '9.00'),
+                ]
+            ],
+        }
+
+    def test_trip_preview_with_four_sources(self):
+        response = self._preview_page([self._trip()], 6, despues_de=5, limite=5)
+        self.assertIn('no-store', response['Cache-Control'])
+        data = response.json()
+        self.assertEqual(data['next_cursor'], '6')
+        self.assertEqual(data['count'], 4)
+        self.assertEqual(len({row['external_id'] for row in data['items']}), 4)
+        self.assertEqual(data['items'][1]['payment'], 'TAG')
+        trip = data['trips'][0]
+        self.assertEqual((trip['funds'], trip['detail'], trip['difference']), ('569.00', '268.99', '0.00'))
+
+    def test_trip_preview_legacy_fuel_is_not_an_extra_row(self):
+        trip = self._trip()
+        trip.update(gasto_total='288.99', gasolina_del_formato_anterior='20.00')
+        data = self._preview_page([trip]).json()
+        self.assertEqual(data['trips'][0]['difference'], '20.00')
+        self.assertEqual(data['count'], 4)
+
+    def test_trip_preview_empty_and_invalid_pages(self):
+        self.assertEqual(self._preview_page([]).json()['trips'], [])
+        self.assertEqual(self._preview_page([], limite=51).status_code, 400)
+        self.assertEqual(self._preview_page([self._trip()], 6, despues_de=6).status_code, 400)
+        trip = self._trip()
+        trip['gastos'].append(trip['gastos'][0])
+        self.assertEqual(self._preview_page([trip]).status_code, 400)
+        for field, value in [('fecha', '2026-02-30'), ('monto', 'abc1')]:
+            trip = self._trip()
+            trip['gastos'][0][field] = value
+            self.assertEqual(self._preview_page([trip]).status_code, 400)
+
+    def test_trip_panel_read_only(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse('reportes.admin_expenses', args=[self.report.id]))
+        self.assertContains(response, 'Consultar viajes')
+        self.assertNotContains(response, 'btnImportExternalExpenses')
+
     def test_non_admin_cannot_preview_or_import_external_expenses(self):
         self.client.login(email=self.tecnico.email, password='password123')
         prev_res = self.client.get(reverse('reportes.admin_expenses_external_preview', args=[self.report.id]))
@@ -1792,7 +1869,7 @@ class ExternalExpensesImportTests(TestCase):
             tls.assert_called_once_with(cafile='/etc/gds-tls/parque-api.crt')
             https.assert_called_once_with('parque-api-interna', 443, timeout=15, context=tls.return_value)
             conn.request.assert_called_once_with(
-                'GET', '/api/v1/comprobaciones-viaje/?fecha_inicio=2026-12-01',
+                'GET', '/api/v1/comprobaciones-viaje/',
                 headers={'Authorization': 'Bearer token-demo-123', 'Accept': 'application/json'})
             data = result.json()
             self.assertTrue(data['success'])

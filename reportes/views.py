@@ -1659,28 +1659,22 @@ def admin_expenses_external_preview(request, pk):
             body = {}
         if not isinstance(body, dict) or 'base_url' in body or 'token' in body:
             return JsonResponse({'success': False, 'error': 'Configuración externa no permitida.'}, status=400)
-        filters = {
-            'fecha_inicio': str(body.get('fecha_inicio') or '').strip(),
-            'fecha_fin': str(body.get('fecha_fin') or '').strip(),
-            'q': str(body.get('q') or '').strip(),
-        }
     else:
-        if 'base_url' in request.GET or 'token' in request.GET or 'X-External-Token' in request.headers:
-            return JsonResponse({'success': False, 'error': 'Configuración externa no permitida.'}, status=400)
-        filters = {
-            'fecha_inicio': request.GET.get('fecha_inicio', '').strip(),
-            'fecha_fin': request.GET.get('fecha_fin', '').strip(),
-            'q': request.GET.get('q', '').strip(),
-        }
-
+        body = request.GET
+    if 'base_url' in body or 'token' in body or 'X-External-Token' in request.headers:
+        return JsonResponse({'success': False, 'error': 'Configuración externa no permitida.'}, status=400)
+    filters = {}
+    for name, low, high in (('despues_de', 0, 2**63 - 1), ('limite', 1, 50)):
+        if name in body:
+            value = str(body[name])
+            if not value.isascii() or not value.isdigit() or len(value) > 19 or not low <= int(value) <= high:
+                return JsonResponse({'success': False, 'error': 'Paginación inválida.'}, status=400)
+            filters[name] = int(value)
     try:
         result = fetch_external_expenses(filters=filters)
-        return JsonResponse({
-            'success': True,
-            'endpoint_url': result['endpoint_url'],
-            'count': len(result['items']),
-            'items': result['items'],
-        })
+        response = JsonResponse({'success': True, 'count': len(result['items']), **result})
+        response['Cache-Control'] = 'private, no-store'
+        return response
     except ExternalExpensesError as exc:
         return JsonResponse({'success': False, 'error': str(exc)}, status=400)
 
