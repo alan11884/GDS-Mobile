@@ -1805,11 +1805,64 @@ class ExternalExpensesImportTests(TestCase):
             trip['gastos'][0][field] = value
             self.assertEqual(self._preview_page([trip]).status_code, 400)
 
-    def test_trip_panel_read_only(self):
+    def test_trip_panel_requires_selection(self):
         self.client.force_login(self.admin)
         response = self.client.get(reverse('reportes.admin_expenses', args=[self.report.id]))
         self.assertContains(response, 'Consultar viajes')
-        self.assertNotContains(response, 'btnImportExternalExpenses')
+        self.assertContains(response, 'Importar al reporte')
+
+    def _selected(self):
+        rows = self._preview_page([self._trip()]).json()['items']
+        return {'receipt': 6, 'selection': {r['external_id']: r['signature'] for r in rows[:2]}}
+
+    def _submit(self, payload, trip, report=None):
+        with override_settings(
+            EXTERNAL_EXPENSES_API_BASE_URL='https://parque-api-interna',
+            EXTERNAL_EXPENSES_API_PATH='/api/v1/comprobaciones-viaje/',
+            EXTERNAL_EXPENSES_API_TOKEN='simulado',
+        ), patch('reportes.external_expenses.ssl.create_default_context'), patch(
+            'reportes.external_expenses.http.client.HTTPSConnection'
+        ) as https:
+            conn = https.return_value
+            response = conn.getresponse.return_value.__enter__.return_value
+            response.status = 200
+            response.read.return_value = json.dumps({
+                'moneda': 'MXN', 'comprobaciones': [trip] if trip else [],
+            }).encode()
+            url = reverse('reportes.admin_expenses_external_import', args=[(report or self.report).id])
+            result = self.client.post(url, payload, content_type='application/json')
+            self.assertEqual(conn.request.call_args.args[1],
+                             '/api/v1/comprobaciones-viaje/?despues_de=5&limite=1')
+            return result
+
+    def test_import_selected_rows_only_once(self):
+        payload = self._selected()
+        result = self._submit(payload, self._trip())
+        self.assertEqual(result.json()['created_count'], 2)
+        rows = ReportExpense.objects.filter(report=self.report, created_by=self.admin)
+        self.assertEqual(set(rows.values_list('external_id', flat=True)), {'recarga:1', 'gasto:1'})
+        self.assertEqual(str(sum(r.amount for r in rows)), '249.99')
+        self.assertIn('Viaje #154', rows.first().notes)
+        self.assertEqual(self._submit(payload, self._trip()).json()['skipped_count'], 2)
+        self.assertEqual(ReportExpense.objects.count(), 2)
+
+    def test_import_rejects_modified_or_missing_rows_atomically(self):
+        payload = self._selected()
+        trip = self._trip()
+        trip['gastos'][1]['monto'] = '45.00'
+        self.assertEqual(self._submit(payload, trip).status_code, 400)
+        self.assertEqual(self._submit(payload, None).status_code, 400)
+        other = Report.objects.create(cliente='Otro', created_by=self.admin)
+        self.assertEqual(self._submit(payload, self._trip(), other).status_code, 400)
+        payload['selection']['gasto:1'] = 'falsificada'
+        self.assertEqual(self._submit(payload, self._trip()).status_code, 400)
+        self.assertFalse(ReportExpense.objects.exists())
+
+    def test_import_expired_selection(self):
+        payload = self._selected()
+        with patch('django.core.signing.time.time', return_value=4102444800):
+            self.assertEqual(self._submit(payload, self._trip()).status_code, 400)
+        self.assertFalse(ReportExpense.objects.exists())
 
     def test_non_admin_cannot_preview_or_import_external_expenses(self):
         self.client.login(email=self.tecnico.email, password='password123')
@@ -1879,9 +1932,9 @@ class ExternalExpensesImportTests(TestCase):
             self.assertEqual(items[1]['category'], ReportExpense.CATEGORY_FUEL)
             self.assertFalse(items[0]['already_imported'])
 
-            # INT-01 mantiene la importación HTTP deshabilitada hasta INT-03.
+            # El servidor rechaza montos enviados directamente por el navegador.
             blocked = self.client.post(endpoint, {'items': items}, content_type='application/json')
-            self.assertEqual(blocked.status_code, 503)
+            self.assertEqual(blocked.status_code, 400)
             self.assertFalse(ReportExpense.objects.filter(report=self.report).exists())
 
             # Probar por separado la deduplicación interna en la BD temporal.

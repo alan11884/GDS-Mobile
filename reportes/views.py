@@ -1650,7 +1650,7 @@ def admin_expenses_external_preview(request, pk):
         return JsonResponse({'success': False, 'error': 'Método no permitido.'}, status=405)
 
     get_object_or_404(Report.objects.all(), pk=pk)
-    from .external_expenses import ExternalExpensesError, fetch_external_expenses
+    from .external_expenses import ExternalExpensesError, fetch_external_expenses, selection_signature
 
     if request.method == 'POST':
         try:
@@ -1672,6 +1672,9 @@ def admin_expenses_external_preview(request, pk):
             filters[name] = int(value)
     try:
         result = fetch_external_expenses(filters=filters)
+        for item in result['items']:
+            if item.get('receipt_id') and not item['already_imported']:
+                item['signature'] = selection_signature(pk, request.user.pk, item)
         response = JsonResponse({'success': True, 'count': len(result['items']), **result})
         response['Cache-Control'] = 'private, no-store'
         return response
@@ -1686,10 +1689,8 @@ def admin_expenses_external_import(request, pk):
     if request.method != 'POST':
         return JsonResponse({'success': False, 'error': 'Método no permitido.'}, status=405)
 
-    return JsonResponse({'success': False, 'error': 'Importación temporalmente deshabilitada hasta INT-03.'}, status=503)
-
     report = get_object_or_404(Report.objects.all(), pk=pk)
-    from .external_expenses import ExternalExpensesError, import_external_items
+    from .external_expenses import ExternalExpensesError, import_selection
 
     try:
         payload = json.loads(request.body.decode('utf-8') or '{}')
@@ -1697,7 +1698,7 @@ def admin_expenses_external_import(request, pk):
         return JsonResponse({'success': False, 'error': 'Payload JSON inválido.'}, status=400)
 
     try:
-        summary = import_external_items(report, payload.get('items'), request.user)
+        summary = import_selection(report, request.user, payload)
         return JsonResponse({
             'success': True,
             **summary,

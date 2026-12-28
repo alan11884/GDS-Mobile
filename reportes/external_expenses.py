@@ -8,7 +8,8 @@ import urllib.request
 from decimal import Decimal, InvalidOperation
 
 from django.conf import settings
-from django.db import IntegrityError, transaction
+from django.core import signing
+from django.db import transaction
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
 
@@ -254,6 +255,10 @@ def _trip_preview(records):
             item = _normalize_external_item({**row, 'id': key, 'monto': amount}, 0)
             item.update(receipt_id=receipt, trip_id=trip_id, origin=row['origen'],
                         payment=row.get('forma_pago'), source_category=row.get('categoria'))
+            item['notes'] += (
+                f"\nViaje #{trip_id} · Comprobación #{receipt} · Placas {record.get('placas') or '—'}"
+                f"\nPago: {row.get('forma_pago') or 'Sin especificar'}"
+            )
             items.append(item)
             detail += amount
         trips.append({
@@ -338,6 +343,42 @@ def fetch_external_expenses(base_url=None, filters=None, token=None):
     }
 
 
+def selection_data(report_id, user_id, item):
+    fields = ('receipt_id', 'trip_id', 'external_id', 'amount', 'expense_date',
+              'concept', 'category', 'source_category', 'payment', 'notes')
+    return [report_id, user_id, *[item[k] for k in fields]]
+
+
+def selection_signature(report_id, user_id, item):
+    return signing.dumps(selection_data(report_id, user_id, item), salt='reportes.expense-selection')
+
+
+def import_selection(report, user, payload):
+    if not isinstance(payload, dict) or set(payload) != {'receipt', 'selection'}:
+        raise ExternalExpensesError('Selecciona los gastos desde la vista previa.')
+    receipt = _positive_id(payload['receipt'])
+    selection = payload['selection']
+    if not isinstance(selection, dict) or not selection:
+        raise ExternalExpensesError('Selecciona al menos un gasto.')
+    page = fetch_external_expenses(filters={'despues_de': receipt - 1, 'limite': 1})
+    current = {row['external_id']: row for row in page['items'] if row.get('receipt_id') == receipt}
+    items = []
+    for key, signature in selection.items():
+        row = current.get(key)
+        if row is None or not isinstance(signature, str):
+            raise ExternalExpensesError('Gasto no disponible. Actualiza los viajes.')
+        try:
+            original = signing.loads(signature, salt='reportes.expense-selection', max_age=900)
+        except signing.BadSignature as exc:
+            raise ExternalExpensesError('Selección inválida o vencida. Actualiza los viajes.') from exc
+        if original != selection_data(report.pk, user.pk, row):
+            raise ExternalExpensesError('La selección cambió. Actualiza los viajes antes de importar.')
+        if _money(row['amount']) > Decimal('9999999999.99'):
+            raise ExternalExpensesError('El importe supera el máximo permitido para el reporte.')
+        items.append(row)
+    return import_external_items(report, items, user)
+
+
 def import_external_items(report, items, user):
     """Guarda las comprobaciones seleccionadas en ReportExpense evitando duplicados."""
     if not isinstance(items, list) or not items:
@@ -357,13 +398,6 @@ def import_external_items(report, items, user):
                 skipped_count += 1
                 continue
 
-            if ReportExpense.objects.filter(
-                external_source=EXTERNAL_SOURCE,
-                external_id=ext_id,
-            ).exists():
-                skipped_count += 1
-                continue
-
             amount = _parse_amount(raw_item.get('amount'))
             if amount is None or amount <= 0:
                 skipped_count += 1
@@ -378,21 +412,14 @@ def import_external_items(report, items, user):
             recipient = str(raw_item.get('recipient') or '').strip()[:255] or None
             notes = str(raw_item.get('notes') or '').strip() or None
 
-            try:
-                expense = ReportExpense.objects.create(
-                    report=report,
-                    category=category,
-                    concept=concept,
-                    amount=amount,
-                    expense_date=expense_date,
-                    recipient=recipient,
-                    notes=notes,
-                    external_source=EXTERNAL_SOURCE,
-                    external_id=ext_id,
-                    created_by=user,
-                )
+            expense, created = ReportExpense.objects.get_or_create(
+                external_source=EXTERNAL_SOURCE, external_id=ext_id,
+                defaults=dict(report=report, category=category, concept=concept, amount=amount,
+                              expense_date=expense_date, recipient=recipient, notes=notes, created_by=user),
+            )
+            if created:
                 created_ids.append(expense.id)
-            except IntegrityError:
+            else:
                 skipped_count += 1
 
     return {

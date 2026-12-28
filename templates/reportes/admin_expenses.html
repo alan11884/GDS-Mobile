@@ -106,6 +106,11 @@
   .ext-trip summary span { float: right; color: var(--primary2); }
   .ext-trip p { font-size: 12px; margin: 8px 0; }
   .ext-trip .ext-item { grid-template-columns: minmax(0,1fr) auto; margin-top: 6px; }
+  .ext-trip label.ext-item { grid-template-columns: auto minmax(0,1fr) auto; cursor: pointer; }
+  .ext-trip input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--primary); }
+  .ext-trip label:has(input:checked) { border-color: var(--primary); }
+  .ext-trip .ext-import-bar { position: sticky; bottom: 0; background: var(--surface); padding: 8px; font-size: 13px; }
+  .ext-btn:disabled { opacity: .55; cursor: default; }
   .ext-trip .ext-warning { color: var(--danger); font-weight: 700; }
   .ext-sync-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
   .ext-sync-filters .expense-field { flex: 1; min-width: 150px; }
@@ -233,7 +238,7 @@
         <div class="expense-panel-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
           <div>
             <h3>Parque Vehicular</h3>
-            <p>Vista previa en MXN · Consultar un viaje no agrega gastos al reporte.</p>
+            <p>Selecciona gastos de un viaje para agregarlos a este reporte en MXN.</p>
           </div>
           <button type="button" class="ext-btn ext-btn-primary" id="extLoad">Consultar viajes</button>
         </div>
@@ -253,7 +258,7 @@
         </div>
       </section>
 
-      <section class="expense-panel">
+      <section class="expense-panel" id="registeredExpenses">
         <div class="expense-total">
           <span>Total registrado</span>
           <strong>${{ expenses_total|floatformat:2 }}</strong>
@@ -329,6 +334,64 @@
     return node;
   }
   let trips = [], cursor = null;
+  const panel = document.getElementById('externalExpensesPanel');
+  const importUrl = "{% url 'reportes.admin_expenses_external_import' report.id %}";
+  async function save(trip, rows, total) {
+    if (!rows.length || !confirm('¿Importar ' + rows.length + ' gasto(s) del viaje #' +
+        trip.trip_id + ' por ' + total + ' al reporte #{{ report.id }}?')) return;
+    panel.inert = true;
+    notice('Verificando gastos con Parque Vehicular…');
+    try {
+      const selection = Object.fromEntries(rows.map(row => [row.external_id, row.signature]));
+      const response = await fetch(importUrl, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}'},
+        body: JSON.stringify({receipt: trip.id, selection})
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) return notice(data.error || 'No se pudo importar.', 'error');
+      rows.forEach(row => { row.already_imported = true; delete row.signature; });
+      render();
+      notice(data.message, 'ok');
+      try {
+        const refreshed = await fetch(location.href, {cache: 'no-store'});
+        const doc = new DOMParser().parseFromString(await refreshed.text(), 'text/html');
+        const section = doc.getElementById('registeredExpenses');
+        if (!refreshed.ok || !section) throw Error();
+        document.getElementById('registeredExpenses').replaceWith(section);
+        window.lucide?.createIcons();
+      } catch {
+        notice(data.message + ' Recarga para actualizar el total registrado.');
+      }
+    } catch {
+      notice('No se pudo confirmar el resultado. Actualiza los viajes antes de reintentar.', 'error');
+    } finally {
+      panel.inert = false;
+    }
+  }
+  function selectionBar(card, trip, choices) {
+    const bar = add(card, 'div', '', 'ext-import-bar');
+    const all = add(bar, 'button', 'Seleccionar visibles', 'ext-btn');
+    const label = add(bar, 'strong', '');
+    const submit = add(bar, 'button', 'Importar al reporte', 'ext-btn ext-btn-primary');
+    all.type = submit.type = 'button';
+    function update() {
+      const rows = choices.filter(c => c.box.checked).map(c => c.row);
+      const cents = rows.reduce((sum, row) => sum + Math.round(Number(row.amount) * 100), 0);
+      const total = money(cents / 100);
+      label.textContent = rows.length + ' seleccionados · ' + total;
+      submit.disabled = !rows.length;
+      submit.onclick = () => save(trip, rows, total);
+      const full = rows.length === choices.length;
+      all.textContent = full ? 'Quitar selección' : 'Seleccionar visibles';
+      all.onclick = () => {
+        choices.forEach(c => { c.box.checked = !full; });
+        update();
+      };
+    }
+    choices.forEach(c => { c.box.onchange = update; });
+    update();
+  }
   function render() {
     const list = el('List');
     list.replaceChildren();
@@ -355,8 +418,14 @@
           '. Diferencia con el total: ' + money(trip.difference), 'ext-warning');
       }
       if (!matches.length) add(card, 'p', 'Sin gastos desglosados.');
+      const choices = [];
       for (const row of matches) {
-        const line = add(card, 'div', '', 'ext-item');
+        const line = add(card, row.signature ? 'label' : 'div', '', 'ext-item');
+        if (row.signature) {
+          const box = add(line, 'input', '');
+          box.type = 'checkbox';
+          choices.push({box, row});
+        }
         const info = add(line, 'div', '');
         add(info, 'div', row.concept, 'ext-item-title');
         add(info, 'div', [row.expense_date, row.source_category || row.category_label, row.payment,
@@ -364,11 +433,13 @@
         add(line, 'strong', money(row.amount), 'ext-item-amt');
         count++;
       }
+      if (choices.length) selectionBar(card, trip, choices);
     }
     notice(!trips.length ? 'No hay comprobaciones disponibles.' : !list.children.length ?
       'Sin coincidencias en los viajes cargados.' : 'Viajes visibles: ' + list.children.length + ' · Gastos visibles: ' + count);
   }
   async function load(more) {
+    panel.inert = true;
     el('Load').disabled = el('More').disabled = true;
     notice('Consultando Parque Vehicular…');
     try {
@@ -395,6 +466,7 @@
     } catch {
       notice('No se pudo consultar Parque Vehicular. Puedes registrar gastos manualmente.', 'error');
     } finally {
+      panel.inert = false;
       el('Load').disabled = el('More').disabled = false;
     }
   }
