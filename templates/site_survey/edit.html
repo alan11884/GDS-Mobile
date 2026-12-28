@@ -2012,31 +2012,38 @@
                 </div>
 
                 {% if survey.materiales_sugeridos %}
-                  <div style="margin-top:16px;padding:14px;border-radius:14px;border:1px solid rgba(77,127,255,.24);background:rgba(77,127,255,.06);">
-                    <p style="margin:0 0 8px;font-size:11px;font-weight:900;letter-spacing:.7px;text-transform:uppercase;color:#6da8ff;">Materiales a revisar</p>
-                    <p style="margin:0;white-space:pre-line;color:var(--text);font-size:13px;line-height:1.55;">{{ survey.materiales_sugeridos }}</p>
+                  <div id="supportChecklistWrap" style="margin-top:16px;padding:16px;border-radius:16px;border:1px solid rgba(77,127,255,.26);background:rgba(77,127,255,.06);">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+                      <div>
+                        <p style="margin:0;font-size:11.5px;font-weight:900;letter-spacing:.7px;text-transform:uppercase;color:#6da8ff;">Lista de equipos y materiales</p>
+                        <span id="supportItemsCounter" style="font-size:12px;color:var(--muted);">Revisa cada equipo y agrega observaciones puntuales si se requieren cambios.</span>
+                      </div>
+                    </div>
+                    <div id="supportItemsList" style="display:grid;gap:10px;"></div>
+                    <textarea id="supportRawMaterialsSource" hidden>{{ survey.materiales_sugeridos }}</textarea>
                   </div>
                 {% endif %}
 
                 {% if survey.soporte_materiales_notas %}
                   <div style="margin-top:14px;padding:14px;border-radius:14px;border:1px solid rgba(245,158,11,.28);background:rgba(245,158,11,.08);">
-                    <p style="margin:0 0 8px;font-size:11px;font-weight:900;letter-spacing:.7px;text-transform:uppercase;color:#fbbf24;">Notas de soporte</p>
+                    <p style="margin:0 0 8px;font-size:11px;font-weight:900;letter-spacing:.7px;text-transform:uppercase;color:#fbbf24;">Resumen de observaciones de soporte</p>
                     <p style="margin:0;white-space:pre-line;color:var(--text);font-size:13px;line-height:1.55;">{{ survey.soporte_materiales_notas }}</p>
                   </div>
                 {% endif %}
 
                 {% if request.user.role == 'admin' or request.user.role == 'soporte_tecnico' %}
                   <div style="margin-top:16px;display:grid;gap:10px;">
-                    <textarea id="supportMaterialsNotes" class="input" placeholder="Sugerencias de equipo, modelos alternativos, observaciones tecnicas..." style="min-height:86px;">{{ survey.soporte_materiales_notas|default:'' }}</textarea>
+                    <label for="supportMaterialsNotes" style="font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);">Observación general (opcional)</label>
+                    <textarea id="supportMaterialsNotes" class="input" placeholder="Sugerencias generales de equipo, compatibilidad, modelos alternativos o notas adicionales..." style="min-height:80px;">{{ survey.soporte_materiales_notas|default:'' }}</textarea>
                     <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
-                      <form action="{% url 'site_survey.solicitarCambiosMaterialesSoporte' survey.id %}" method="POST" onsubmit="this.querySelector('[name=soporte_materiales_notas]').value=document.getElementById('supportMaterialsNotes').value;">
+                      <form action="{% url 'site_survey.solicitarCambiosMaterialesSoporte' survey.id %}" method="POST" onsubmit="this.querySelector('[name=soporte_materiales_notas]').value=(window.__gdsBuildSupportNotes ? window.__gdsBuildSupportNotes() : document.getElementById('supportMaterialsNotes').value);">
                         {% csrf_token %}
                         <input type="hidden" name="soporte_materiales_notas">
                         <button type="submit" class="btn btn-outline" style="color:#f87171;border-color:rgba(239,68,68,.35);">
                           <i data-lucide="message-square-warning" style="width:15px;"></i> Solicitar cambios
                         </button>
                       </form>
-                      <form action="{% url 'site_survey.validarMaterialesSoporte' survey.id %}" method="POST" onsubmit="this.querySelector('[name=soporte_materiales_notas]').value=document.getElementById('supportMaterialsNotes').value;">
+                      <form action="{% url 'site_survey.validarMaterialesSoporte' survey.id %}" method="POST" onsubmit="this.querySelector('[name=soporte_materiales_notas]').value=(window.__gdsBuildSupportNotes ? window.__gdsBuildSupportNotes() : document.getElementById('supportMaterialsNotes').value);">
                         {% csrf_token %}
                         <input type="hidden" name="soporte_materiales_notas">
                         <button type="submit" class="btn btn-primary" style="background:#22c55e;">
@@ -2046,6 +2053,98 @@
                     </div>
                   </div>
                 {% endif %}
+                <script>
+                (function() {
+                  const srcEl = document.getElementById('supportRawMaterialsSource');
+                  const listEl = document.getElementById('supportItemsList');
+                  const counterEl = document.getElementById('supportItemsCounter');
+                  const generalEl = document.getElementById('supportMaterialsNotes');
+                  if (!srcEl || !listEl) return;
+
+                  const canEditNotes = Boolean(generalEl);
+                  const raw = String(srcEl.value || '').trim();
+                  const items = raw
+                    .split(/\r?\n|;/)
+                    .map(line => line.replace(/^\s*(?:[-*•]+|\d+[.)\]])\s*/, '').trim())
+                    .filter(Boolean);
+
+                  if (counterEl) {
+                    counterEl.textContent = items.length === 1
+                      ? '1 equipo / material listado'
+                      : `${items.length} equipos / materiales listados`;
+                  }
+
+                  const existingText = generalEl ? String(generalEl.value || '') : '';
+                  const perItemNotes = new Map();
+                  const remainingLines = [];
+                  if (existingText) {
+                    existingText.split(/\r?\n/).forEach(line => {
+                      const m = line.match(/^\[#(\d+)\s+([^\]]+)\]:\s*(.+)$/);
+                      if (m) {
+                        perItemNotes.set(Number(m[1]), m[3].trim());
+                      } else if (line.trim() && !line.startsWith('Observación general:')) {
+                        remainingLines.push(line);
+                      } else if (line.startsWith('Observación general:')) {
+                        const rest = line.replace(/^Observación general:\s*/, '').trim();
+                        if (rest) remainingLines.push(rest);
+                      }
+                    });
+                    if (generalEl && perItemNotes.size > 0) {
+                      generalEl.value = remainingLines.join('\n').trim();
+                    }
+                  }
+
+                  const itemInputs = [];
+                  items.forEach((itemText, idx) => {
+                    const num = idx + 1;
+                    const card = document.createElement('div');
+                    card.style.cssText = 'padding:12px 14px;border-radius:12px;border:1px solid rgba(148,163,184,.24);background:rgba(15,23,42,.22);display:grid;gap:8px;';
+
+                    const header = document.createElement('div');
+                    header.style.cssText = 'display:flex;align-items:flex-start;gap:10px;';
+
+                    const badge = document.createElement('span');
+                    badge.textContent = `#${num}`;
+                    badge.style.cssText = 'flex:0 0 auto;min-width:28px;height:24px;padding:0 8px;border-radius:8px;background:rgba(59,130,246,.18);border:1px solid rgba(96,165,250,.35);color:#93c5fd;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;';
+
+                    const title = document.createElement('div');
+                    title.textContent = itemText;
+                    title.style.cssText = 'font-size:13.5px;font-weight:600;color:var(--text);line-height:1.45;';
+
+                    header.appendChild(badge);
+                    header.appendChild(title);
+                    card.appendChild(header);
+
+                    if (canEditNotes) {
+                      const inp = document.createElement('input');
+                      inp.type = 'text';
+                      inp.className = 'input';
+                      inp.placeholder = `Observación para equipo #${num} (opcional)...`;
+                      inp.value = perItemNotes.get(num) || '';
+                      inp.style.cssText = 'min-height:38px;font-size:13px;';
+                      card.appendChild(inp);
+                      itemInputs.push({ num, name: itemText, input: inp });
+                    }
+                    listEl.appendChild(card);
+                  });
+
+                  window.__gdsBuildSupportNotes = () => {
+                    const lines = [];
+                    itemInputs.forEach(({ num, name, input }) => {
+                      const note = (input.value || '').trim();
+                      if (note) {
+                        const shortName = name.length > 48 ? name.slice(0, 48).trim() + '…' : name;
+                        lines.push(`[#${num} ${shortName}]: ${note}`);
+                      }
+                    });
+                    const gen = (generalEl?.value || '').trim();
+                    if (gen) {
+                      lines.push(lines.length ? `Observación general: ${gen}` : gen);
+                    }
+                    return lines.join('\n');
+                  };
+                })();
+                </script>
               </div>
             </div>
           {% endif %}
