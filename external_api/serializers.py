@@ -328,3 +328,90 @@ def report_location(report):
         'updated_at': iso_datetime(report.updated_at),
         'detail_url': f'/reportes/{report.id}/edit/',
     }
+
+
+def parque_pending_report_summary(report, visit=None):
+    driver = visit.conductor if visit else None
+    vehicle = report.vehicle
+    fecha = visit.fecha if visit else report.fecha
+    hora_inicio = visit.hora_inicio if visit else report.hora_inicio
+    hora_fin = visit.hora_fin if visit else report.hora_fin
+    personal_raw = (visit.personal if visit and visit.personal else report.tecnicos)
+    updated_at = max(visit.updated_at, report.updated_at) if visit else report.updated_at
+
+    return {
+        'id': report.id,
+        'type': 'report',
+        'folio': f'GDS-RT-{report.id:05d}',
+        'visit_id': visit.id if visit else None,
+        'title': report.tipo_servicio or report.cliente or f'Reporte #{report.id}',
+        'client': report.cliente,
+        'location': {
+            'city': report.ciudad,
+            'address': report.direccion,
+            'lat': decimal_float(report.lat),
+            'lng': decimal_float(report.lng),
+        },
+        'schedule': {
+            'date': iso_date(fecha),
+            'start_time': iso_time(hora_inicio),
+            'end_time': iso_time(hora_fin),
+        },
+        'assigned_personnel': {
+            'technicians': split_names(personal_raw),
+            'external_collaborators': split_names(visit.colaboradores_externos) if visit and visit.colaboradores_externos else [],
+            'project_manager': report.proyectista,
+        },
+        'vehicle': {
+            'id': vehicle.id,
+            'name': vehicle.nombre,
+            'plates': vehicle.placas,
+        } if vehicle else None,
+        'driver': {
+            'id': driver.id,
+            'name': getattr(driver, 'name', '') or driver.username,
+        } if driver else None,
+        'status': {
+            'code': report.status,
+            'label': report.get_status_display(),
+            'visit_status': visit.estado_documentacion if visit else None,
+            'visit_status_label': visit.get_estado_documentacion_display() if visit else None,
+        },
+        'updated_at': iso_datetime(updated_at),
+    }
+
+
+def parque_pending_site_survey_summary(survey):
+    return {
+        'id': survey.id,
+        'type': 'site_survey',
+        'folio': f'SS-{survey.id:05d}',
+        'visit_id': None,
+        'title': survey.titulo_proyecto or survey.cliente_nombre or f'Site Survey #{survey.id}',
+        'client': survey.cliente_nombre,
+        'location': {
+            'city': survey.ciudad,
+            'address': survey.cliente_direccion,
+            'lat': decimal_float(survey.lat),
+            'lng': decimal_float(survey.lng),
+        },
+        'schedule': {
+            'date': iso_date(survey.fecha),
+            'start_time': iso_time(survey.hora_inicio),
+            'end_time': iso_time(survey.hora_fin),
+        },
+        'assigned_personnel': {
+            'technicians': split_names(survey.tecnico_nombre),
+            'attendees': split_names(survey.asistentes_levantamiento),
+            'project_manager': survey.proyectista,
+        },
+        'vehicle': None,
+        'driver': None,
+        'status': {
+            'code': survey.status,
+            'label': survey.status_label(),
+            'visit_status': None,
+            'visit_status_label': None,
+        },
+        'updated_at': iso_datetime(survey.updated_at),
+    }

@@ -4,7 +4,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from dashboard.models import Report, ReporteVisita, Vehicle
+from dashboard.models import Report, ReporteVisita, SiteSurvey, Vehicle
 
 
 @override_settings(GDS_EXTERNAL_API_TOKEN='integration-test-token')
@@ -138,3 +138,137 @@ class PendingServicesApiTests(TestCase):
         item = result.json()['data'][0]
         self.assertEqual(item['destination']['city'], 'Destino nuevo')
         self.assertEqual(item['updated_at'], changed.isoformat())
+
+
+@override_settings(
+    GDS_EXTERNAL_API_TOKEN='integration-test-token',
+    GDS_PARQUE_SERVICES_TOKEN='parque-test-only',
+)
+class ParquePendingListApiTests(TestCase):
+    def setUp(self):
+        self.driver = get_user_model().objects.create_user(
+            email='parque_driver@example.test',
+            username='parque_driver',
+            name='Carlos Chofer',
+            role='tecnicos',
+            password='test-password',
+        )
+        self.vehicle = Vehicle.objects.create(nombre='Camioneta 01', placas='GDS-101')
+        self.report_with_visit = Report.objects.create(
+            status=Report.STATUS_ASIGNADO,
+            cliente='Cliente Reporte Visita',
+            direccion='Av. Reforma 100',
+            ciudad='CDMX',
+            tipo_servicio='Instalación CCTV',
+            tecnicos='Juan Perez',
+            proyectista='Ana Proyectista',
+            lat='19.43260800',
+            lng='-99.13320900',
+            vehicle=self.vehicle,
+        )
+        self.visit = ReporteVisita.objects.create(
+            reporte=self.report_with_visit,
+            conductor=self.driver,
+            personal='Juan Perez, Luis Gomez',
+            fecha=date(2026, 12, 20),
+            hora_inicio=time(9, 0),
+            hora_fin=time(13, 0),
+            estado_documentacion=ReporteVisita.ESTADO_PENDIENTE,
+        )
+        self.report_no_visit = Report.objects.create(
+            status=Report.STATUS_EN_PROGRESO,
+            cliente='Cliente Sin Visita',
+            direccion='Calle Norte 55',
+            ciudad='Monterrey',
+            tipo_servicio='Mantenimiento',
+            tecnicos='Pedro Tecnico',
+            fecha=date(2026, 12, 21),
+            hora_inicio=time(10, 0),
+            hora_fin=time(12, 0),
+            lat='25.68661400',
+            lng='-100.31611300',
+        )
+        Report.objects.create(
+            status=Report.STATUS_COMPLETADO,
+            cliente='Cliente Completado',
+            fecha=date(2026, 12, 19),
+        )
+        self.pending_survey = SiteSurvey.objects.create(
+            titulo_proyecto='Levantamiento Nave B',
+            cliente_nombre='Cliente Survey',
+            cliente_direccion='Parque Industrial 8',
+            ciudad='Guadalajara',
+            fecha=date(2026, 12, 22),
+            hora_inicio=time(8, 30),
+            hora_fin=time(11, 30),
+            proyectista='Sofia Proyectista',
+            tecnico_nombre='Mario Tecnico',
+            asistentes_levantamiento='Mario Tecnico, Elena Aux',
+            lat='20.6596990',
+            lng='-103.3496090',
+            status=SiteSurvey.STATUS_BORRADOR,
+        )
+        SiteSurvey.objects.create(
+            titulo_proyecto='Levantamiento Validado',
+            cliente_nombre='Cliente Validado',
+            status=SiteSurvey.STATUS_VALIDADO,
+        )
+
+    def parque_get(self, query=''):
+        return self.client.get(
+            reverse('external_api:parque_pending.list') + query,
+            HTTP_AUTHORIZATION='Bearer parque-test-only',
+        )
+
+    def test_requires_token_and_allows_parque_token(self):
+        unauth = self.client.get(reverse('external_api:parque_pending.list'))
+        self.assertEqual(unauth.status_code, 401)
+
+        res = self.parque_get()
+        self.assertEqual(res.status_code, 200)
+        self.assertIn('no-store', res['Cache-Control'])
+        payload = res.json()
+        self.assertEqual(payload['pagination']['total_items'], 3)
+
+        types = [item['type'] for item in payload['data']]
+        self.assertEqual(types, ['report', 'report', 'site_survey'])
+
+        first = payload['data'][0]
+        self.assertEqual(first['client'], 'Cliente Reporte Visita')
+        self.assertEqual(first['location']['city'], 'CDMX')
+        self.assertEqual(first['location']['address'], 'Av. Reforma 100')
+        self.assertEqual(first['location']['lat'], 19.432608)
+        self.assertEqual(first['schedule'], {'date': '2026-12-20', 'start_time': '09:00:00', 'end_time': '13:00:00'})
+        self.assertEqual(first['assigned_personnel']['technicians'], ['Juan Perez', 'Luis Gomez'])
+        self.assertEqual(first['vehicle'], {'id': self.vehicle.id, 'name': 'Camioneta 01', 'plates': 'GDS-101'})
+        self.assertEqual(first['driver'], {'id': self.driver.id, 'name': 'Carlos Chofer'})
+        self.assertEqual(first['status']['code'], Report.STATUS_ASIGNADO)
+        self.assertEqual(first['status']['visit_status'], ReporteVisita.ESTADO_PENDIENTE)
+
+        second = payload['data'][1]
+        self.assertEqual(second['client'], 'Cliente Sin Visita')
+        self.assertIsNone(second['visit_id'])
+        self.assertIsNone(second['vehicle'])
+        self.assertIsNone(second['driver'])
+
+        third = payload['data'][2]
+        self.assertEqual(third['type'], 'site_survey')
+        self.assertEqual(third['client'], 'Cliente Survey')
+        self.assertEqual(third['location']['city'], 'Guadalajara')
+        self.assertEqual(third['assigned_personnel']['technicians'], ['Mario Tecnico'])
+        self.assertEqual(third['assigned_personnel']['project_manager'], 'Sofia Proyectista')
+        self.assertIsNone(third['vehicle'])
+        self.assertIsNone(third['driver'])
+        self.assertEqual(third['status']['code'], SiteSurvey.STATUS_BORRADOR)
+
+    def test_type_and_date_filters(self):
+        surveys_only = self.parque_get('?type=site_survey').json()
+        self.assertEqual(surveys_only['pagination']['total_items'], 1)
+        self.assertEqual(surveys_only['data'][0]['id'], self.pending_survey.id)
+
+        reports_only = self.parque_get('?type=report&scheduled_from=2026-12-21&scheduled_to=2026-12-21').json()
+        self.assertEqual(reports_only['pagination']['total_items'], 1)
+        self.assertEqual(reports_only['data'][0]['id'], self.report_no_visit.id)
+
+        invalid = self.parque_get('?type=unknown')
+        self.assertEqual(invalid.status_code, 400)

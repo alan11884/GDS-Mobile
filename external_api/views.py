@@ -10,6 +10,8 @@ from django.views.decorators.http import require_GET
 from dashboard.models import Cotizacion, Report, ReporteVisita, SiteSurvey
 from .auth import require_api_token
 from .serializers import (
+    parque_pending_report_summary,
+    parque_pending_site_survey_summary,
     quote_site_survey_summary,
     pending_service_visit_summary,
     report_location,
@@ -302,6 +304,102 @@ def pending_services_list(request):
         ))
     except ValidationError as exc:
         return JsonResponse({'success': False, 'error': 'invalid_filter', 'message': str(exc)}, status=400)
+
+
+@never_cache
+@require_GET
+@require_api_token(allow_parque=True)
+def parque_pending_list(request):
+    try:
+        item_type = request.GET.get('type', 'all').strip().lower()
+        if item_type not in ('all', 'report', 'reports', 'reportes', 'site_survey', 'site_surveys', 'surveys'):
+            raise ValidationError('type solo admite all, report o site_survey.')
+
+        start = parse_date(request.GET.get('scheduled_from', ''))
+        end = parse_date(request.GET.get('scheduled_to', ''))
+        updated_after = _parse_updated_after(request.GET.get('updated_after'))
+        if (request.GET.get('scheduled_from') and not start) or (request.GET.get('scheduled_to') and not end):
+            raise ValidationError('Usa el formato YYYY-MM-DD para las fechas programadas.')
+        if start and end and start > end:
+            raise ValidationError('El inicio debe ser anterior o igual al fin.')
+    except (ValueError, OverflowError):
+        return JsonResponse({'success': False, 'error': 'invalid_filter', 'message': 'Fecha de consulta inválida.'}, status=400)
+    except ValidationError as exc:
+        return JsonResponse({'success': False, 'error': 'invalid_filter', 'message': str(exc)}, status=400)
+
+    items = []
+
+    if item_type in ('all', 'report', 'reports', 'reportes'):
+        pending_visits = (
+            ReporteVisita.objects
+            .select_related('reporte__vehicle', 'conductor')
+            .filter(
+                reporte__status__in=(Report.STATUS_ASIGNADO, Report.STATUS_EN_PROGRESO),
+                estado_documentacion__in=(
+                    ReporteVisita.ESTADO_PENDIENTE,
+                    ReporteVisita.ESTADO_EN_PROGRESO,
+                ),
+            )
+        )
+        if start:
+            pending_visits = pending_visits.filter(fecha__gte=start)
+        if end:
+            pending_visits = pending_visits.filter(fecha__lte=end)
+        if updated_after:
+            pending_visits = pending_visits.filter(
+                Q(updated_at__gte=updated_after) | Q(reporte__updated_at__gte=updated_after)
+            )
+        for visit in pending_visits:
+            items.append(parque_pending_report_summary(visit.reporte, visit=visit))
+
+        reports_without_pending_visits = (
+            Report.objects
+            .select_related('vehicle')
+            .filter(status__in=(Report.STATUS_ASIGNADO, Report.STATUS_EN_PROGRESO))
+            .exclude(
+                visitas__estado_documentacion__in=(
+                    ReporteVisita.ESTADO_PENDIENTE,
+                    ReporteVisita.ESTADO_EN_PROGRESO,
+                )
+            )
+        )
+        if start:
+            reports_without_pending_visits = reports_without_pending_visits.filter(fecha__gte=start)
+        if end:
+            reports_without_pending_visits = reports_without_pending_visits.filter(fecha__lte=end)
+        if updated_after:
+            reports_without_pending_visits = reports_without_pending_visits.filter(updated_at__gte=updated_after)
+        for report in reports_without_pending_visits:
+            items.append(parque_pending_report_summary(report, visit=None))
+
+    if item_type in ('all', 'site_survey', 'site_surveys', 'surveys'):
+        pending_surveys = SiteSurvey.objects.filter(
+            status__in=(
+                SiteSurvey.STATUS_BORRADOR,
+                SiteSurvey.STATUS_REVISION,
+                SiteSurvey.STATUS_RECHAZADO,
+            )
+        )
+        if start:
+            pending_surveys = pending_surveys.filter(fecha__gte=start)
+        if end:
+            pending_surveys = pending_surveys.filter(fecha__lte=end)
+        if updated_after:
+            pending_surveys = pending_surveys.filter(updated_at__gte=updated_after)
+        for survey in pending_surveys:
+            items.append(parque_pending_site_survey_summary(survey))
+
+    items.sort(
+        key=lambda item: (
+            item['schedule']['date'] is None,
+            item['schedule']['date'] or '',
+            item['schedule']['start_time'] or '',
+            item['type'],
+            item['id'],
+        )
+    )
+
+    return JsonResponse(_paginate(request, items, lambda item: item))
 
 
 @require_GET
