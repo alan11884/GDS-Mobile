@@ -13,7 +13,7 @@ if not re.fullmatch(r'[a-z0-9][a-z0-9.-]*[a-z0-9]', host) or '..' in host:
 addr = ipaddress.IPv4Address(os.environ['GDS_BIND_IP'])
 if not addr.is_private or addr.is_unspecified or addr.is_multicast:
     raise ImproperlyConfigured('Usa la IPv4 privada de la interfaz del servidor.')
-ALLOWED_HOSTS = [host]
+ALLOWED_HOSTS = [host, 'gds-mobile-prod-web-1']
 CSRF_TRUSTED_ORIGINS = []  # Same origin only, including the external port.
 SECRET_KEY = os.environ['SECRET_KEY']
 if len(SECRET_KEY) < 50 or len(set(SECRET_KEY)) < 10 or SECRET_KEY.startswith('django-insecure-'):
