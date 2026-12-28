@@ -39,7 +39,8 @@ SECRET_KEY = os.environ['SECRET_KEY']
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DEBUG', 'True').strip().lower() in ('true', '1', 'yes')
 
-_internal_hosts = ['localhost', '127.0.0.1', '0.0.0.0', 'nginx', 'web', 'gds-nginx', 'gds-web']
+_internal_hosts = ['localhost', '127.0.0.1', '0.0.0.0', 'nginx', 'web', 'gds-nginx', 'gds-web', 'gds-mobile-prod-web-1']
+SECURE_REDIRECT_EXEMPT = [r'^api/v1/parque/pendientes/?$']
 _allowed_hosts_env = os.environ.get('ALLOWED_HOSTS', '').strip()
 if _allowed_hosts_env:
     ALLOWED_HOSTS = [h.strip() for h in _allowed_hosts_env.split(',') if h.strip()]

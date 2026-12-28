@@ -346,6 +346,9 @@ def parque_pending_report_summary(report, visit=None):
         'visit_id': visit.id if visit else None,
         'title': report.tipo_servicio or report.cliente or f'Reporte #{report.id}',
         'client': report.cliente,
+        'address': report.direccion,
+        'lat': decimal_float(report.lat),
+        'lng': decimal_float(report.lng),
         'location': {
             'city': report.ciudad,
             'address': report.direccion,
@@ -389,6 +392,9 @@ def parque_pending_site_survey_summary(survey):
         'visit_id': None,
         'title': survey.titulo_proyecto or survey.cliente_nombre or f'Site Survey #{survey.id}',
         'client': survey.cliente_nombre,
+        'address': survey.cliente_direccion,
+        'lat': decimal_float(survey.lat),
+        'lng': decimal_float(survey.lng),
         'location': {
             'city': survey.ciudad,
             'address': survey.cliente_direccion,
