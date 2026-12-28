@@ -97,6 +97,32 @@ class Admin11Tests(TestCase):
         self.assertIsNone(first.conductor_id)
         self.assertEqual(second.conductor_id, self.tech.pk)
 
+    def test_parque_preview_read_only(self):
+        from unittest.mock import patch
+        from reportes.external_expenses import ExternalExpensesError
+        url = reverse('mobile_api:parque_preview', args=[self.r.pk])
+        def get(actor, cursor='0'):
+            return self.client.get(url, {'despues_de': cursor}, secure=True, **self.headers(actor))
+        with patch('reportes.external_expenses.fetch_external_expenses') as fetch:
+            self.assertEqual(get(self.tech).status_code, 403)
+            self.assertEqual(get(self.admin, '-1').status_code, 400)
+            fetch.assert_not_called()
+            fetch.return_value = dict(trips=[dict(id=7, trip_id=12)], next_cursor='7',
+                                      items=[dict(receipt_id=7, amount='69.00', imported_report_id=42,
+                                                  signature='private', notes='private')])
+            response = get(self.admin)
+            self.assertIn('no-store', response['Cache-Control'])
+            row = response.json()['trips'][0]['expenses'][0]
+            self.assertEqual(row['amount'], '69.00')
+            self.assertEqual(row['imported_report_id'], 42)
+            self.assertNotContains(response, 'private')
+            fetch.return_value = dict(trips=[], items=[], next_cursor=None)
+            self.assertEqual(get(self.admin, response.json()['next_cursor']).json()['trips'], [])
+            fetch.assert_called_with(filters={'limite': 5, 'despues_de': 7})
+            fetch.side_effect = ExternalExpensesError('private')
+            self.assertNotContains(get(self.admin), 'private', status_code=502)
+            self.assertFalse(ReportExpense.objects.exists())
+
     def test_no_privilege_escalation(self):
         self.assertEqual(self.execute(self.tech,'usuarios',0,'a11_user_create',{},version='').status_code,403)
         self.assertEqual(self.execute(self.admin,'usuarios',0,'a11_user_create',dict(role='admin',email='a@test.invalid',name='New admin',username='newadmin',password='strong-test-pass-923')).status_code,400)

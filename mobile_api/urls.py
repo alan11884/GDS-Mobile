@@ -53,6 +53,7 @@ urlpatterns += [
 ]
 
 urlpatterns += [
+    path('admin/reportes/<int:pk>/gastos/parque/', admin11.parque_preview, name='parque_preview'),
     path('admin/reportes/<int:pk>/gastos/', admin11.expenses, name='admin11_expenses'),
     path('admin/documentos/<str:module>/<int:pk>/<int:visit>/word/', project12.word, name='admin11_word'),
     path('admin/usuarios/<int:pk>/foto/', admin11.user_photo, name='admin11_user_photo'),

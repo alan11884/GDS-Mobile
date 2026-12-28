@@ -341,6 +341,35 @@ def execute(request,module,pk):
     except (ValueError,TypeError,KeyError,AttributeError,OverflowError,InvalidOperation,ObjectDoesNotExist):return error('invalid_action_payload',400)
     except IntegrityError:return error('duplicate_or_conflict',409)
 
+@endpoint('GET', authenticated=True)
+def parque_preview(request, pk):
+    from reportes.external_expenses import ExternalExpensesError, fetch_external_expenses
+
+    if request.mobile_user.role != 'admin':
+        return error('forbidden', 403)
+    if not Report.objects.filter(pk=pk).exists():
+        return error('not_found', 404)
+    cursor = request.GET.get('despues_de', '0')
+    if not (cursor.isascii() and cursor.isdigit() and len(cursor) <= 19 and int(cursor) < 2**63):
+        return error('invalid_cursor', 400)
+    try:
+        page = fetch_external_expenses(filters={'limite': 5, 'despues_de': int(cursor)})
+    except ExternalExpensesError:
+        return error('parque_unavailable', 502)
+
+    # Only expose display fields. Import signatures stay on the web.
+    trips = {t['id']: {**t, 'expenses': []} for t in page['trips']}
+    for item in page['items']:
+        trip = trips.get(item.get('receipt_id'))
+        if trip is None:
+            return error('parque_invalid_response', 502)
+        expense = {key: item.get(key) for key in (
+            'concept', 'category_label', 'expense_date', 'amount', 'payment', 'imported_report_id'
+        )}
+        trip['expenses'].append(expense)
+    return reply({'trips': list(trips.values()), 'next_cursor': page['next_cursor']})
+
+
 @endpoint('GET',authenticated=True)
 def expenses(request,pk):
     if request.mobile_user.role!='admin':return error('forbidden',403)
