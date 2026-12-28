@@ -2012,14 +2012,237 @@
                 </div>
 
                 {% if survey.materiales_sugeridos %}
-                  <div id="supportChecklistWrap" style="margin-top:16px;padding:16px;border-radius:16px;border:1px solid rgba(77,127,255,.26);background:rgba(77,127,255,.06);">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+                  <style>
+                    .gds-sup-wrap {
+                      margin-top: 16px;
+                      padding: 18px;
+                      border-radius: 16px;
+                      border: 1px solid #dbe4f0;
+                      background: #f8fafc;
+                    }
+                    .gds-sup-head {
+                      display: flex;
+                      align-items: center;
+                      justify-content: space-between;
+                      gap: 10px;
+                      flex-wrap: wrap;
+                      margin-bottom: 14px;
+                    }
+                    .gds-sup-title {
+                      margin: 0 0 2px;
+                      font-size: 12px;
+                      font-weight: 900;
+                      letter-spacing: 0.7px;
+                      text-transform: uppercase;
+                      color: #1d4ed8;
+                    }
+                    .gds-sup-sub {
+                      font-size: 12.5px;
+                      color: #64748b;
+                    }
+                    .gds-sup-list {
+                      display: grid;
+                      gap: 8px;
+                    }
+                    .gds-sup-cat {
+                      margin: 8px 0 2px;
+                      padding: 4px 2px;
+                      font-size: 11px;
+                      font-weight: 800;
+                      letter-spacing: 0.8px;
+                      text-transform: uppercase;
+                      color: #475569;
+                      display: flex;
+                      align-items: center;
+                      gap: 10px;
+                    }
+                    .gds-sup-cat:first-child { margin-top: 0; }
+                    .gds-sup-cat::after {
+                      content: "";
+                      flex: 1;
+                      height: 1px;
+                      background: #cbd5e1;
+                    }
+                    .gds-sup-card {
+                      padding: 11px 14px;
+                      border-radius: 12px;
+                      border: 1px solid #e2e8f0;
+                      background: #ffffff;
+                      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+                      display: grid;
+                      gap: 10px;
+                      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+                    }
+                    .gds-sup-card:hover {
+                      border-color: #93c5fd;
+                      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+                    }
+                    .gds-sup-card.has-note {
+                      border-color: #f59e0b;
+                      background: #fffbeb;
+                    }
+                    .gds-sup-row {
+                      display: flex;
+                      align-items: center;
+                      gap: 12px;
+                      flex-wrap: wrap;
+                    }
+                    .gds-sup-badge {
+                      flex: 0 0 auto;
+                      min-width: 32px;
+                      height: 26px;
+                      padding: 0 8px;
+                      border-radius: 8px;
+                      background: #eff6ff;
+                      border: 1px solid #bfdbfe;
+                      color: #1d4ed8;
+                      font-size: 12px;
+                      font-weight: 800;
+                      display: inline-flex;
+                      align-items: center;
+                      justify-content: center;
+                    }
+                    .gds-sup-name {
+                      flex: 1 1 200px;
+                      font-size: 13.5px;
+                      font-weight: 600;
+                      color: #0f172a;
+                      line-height: 1.45;
+                    }
+                    .gds-sup-toggle {
+                      padding: 6px 12px;
+                      font-size: 12px;
+                      font-weight: 700;
+                      min-height: 32px;
+                      border-radius: 8px;
+                      border: 1px solid #cbd5e1;
+                      background: #ffffff;
+                      color: #334155;
+                      cursor: pointer;
+                      transition: all 0.15s ease;
+                    }
+                    .gds-sup-toggle:hover {
+                      border-color: #2563eb;
+                      color: #1d4ed8;
+                      background: #eff6ff;
+                    }
+                    .gds-sup-toggle.is-active {
+                      border-color: #93c5fd;
+                      background: #eff6ff;
+                      color: #1d4ed8;
+                    }
+                    .gds-sup-toggle.has-note {
+                      border-color: #f59e0b;
+                      background: #fef3c7;
+                      color: #b45309;
+                    }
+                    .gds-sup-preview {
+                      font-size: 12.5px;
+                      color: #92400e;
+                      background: #fef3c7;
+                      border: 1px solid #fde68a;
+                      border-radius: 8px;
+                      padding: 6px 10px;
+                      line-height: 1.4;
+                    }
+                    .gds-sup-input {
+                      width: 100%;
+                      min-height: 40px;
+                      padding: 8px 12px;
+                      border-radius: 9px;
+                      border: 1.5px solid #cbd5e1;
+                      background: #ffffff;
+                      color: #0f172a;
+                      font-size: 13px;
+                      font-family: inherit;
+                      outline: none;
+                      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+                    }
+                    .gds-sup-input:focus {
+                      border-color: #2563eb;
+                      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+                    }
+                    .gds-sup-count-pill {
+                      padding: 4px 10px;
+                      border-radius: 999px;
+                      background: #eff6ff;
+                      border: 1px solid #bfdbfe;
+                      color: #1d4ed8;
+                      font-size: 11.5px;
+                      font-weight: 800;
+                    }
+                    /* Dark mode */
+                    body.gds-dark-theme .gds-sup-wrap {
+                      background: rgba(15, 29, 52, 0.65);
+                      border-color: rgba(96, 165, 250, 0.24);
+                    }
+                    body.gds-dark-theme .gds-sup-title { color: #93c5fd; }
+                    body.gds-dark-theme .gds-sup-sub { color: #94a3b8; }
+                    body.gds-dark-theme .gds-sup-cat { color: #94a3b8; }
+                    body.gds-dark-theme .gds-sup-cat::after { background: rgba(148, 163, 184, 0.22); }
+                    body.gds-dark-theme .gds-sup-card {
+                      background: rgba(8, 17, 31, 0.85);
+                      border-color: rgba(148, 163, 184, 0.2);
+                      box-shadow: none;
+                    }
+                    body.gds-dark-theme .gds-sup-card:hover {
+                      border-color: rgba(96, 165, 250, 0.45);
+                    }
+                    body.gds-dark-theme .gds-sup-card.has-note {
+                      border-color: rgba(245, 158, 11, 0.55);
+                      background: rgba(120, 53, 15, 0.18);
+                    }
+                    body.gds-dark-theme .gds-sup-badge {
+                      background: rgba(59, 130, 246, 0.18);
+                      border-color: rgba(96, 165, 250, 0.35);
+                      color: #93c5fd;
+                    }
+                    body.gds-dark-theme .gds-sup-name { color: #f1f5f9; }
+                    body.gds-dark-theme .gds-sup-toggle {
+                      background: rgba(15, 23, 42, 0.85);
+                      border-color: rgba(148, 163, 184, 0.3);
+                      color: #cbd5e1;
+                    }
+                    body.gds-dark-theme .gds-sup-toggle:hover,
+                    body.gds-dark-theme .gds-sup-toggle.is-active {
+                      border-color: rgba(96, 165, 250, 0.5);
+                      background: rgba(37, 99, 235, 0.2);
+                      color: #bfdbfe;
+                    }
+                    body.gds-dark-theme .gds-sup-toggle.has-note {
+                      border-color: rgba(245, 158, 11, 0.5);
+                      background: rgba(245, 158, 11, 0.18);
+                      color: #fcd34d;
+                    }
+                    body.gds-dark-theme .gds-sup-preview {
+                      color: #fde68a;
+                      background: rgba(245, 158, 11, 0.14);
+                      border-color: rgba(245, 158, 11, 0.35);
+                    }
+                    body.gds-dark-theme .gds-sup-input {
+                      background: rgba(5, 12, 24, 0.85);
+                      border-color: rgba(148, 163, 184, 0.28);
+                      color: #f8fafc;
+                    }
+                    body.gds-dark-theme .gds-sup-input:focus {
+                      border-color: #60a5fa;
+                      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
+                    }
+                    body.gds-dark-theme .gds-sup-count-pill {
+                      background: rgba(59, 130, 246, 0.18);
+                      border-color: rgba(96, 165, 250, 0.35);
+                      color: #93c5fd;
+                    }
+                  </style>
+                  <div id="supportChecklistWrap" class="gds-sup-wrap">
+                    <div class="gds-sup-head">
                       <div>
-                        <p style="margin:0;font-size:11.5px;font-weight:900;letter-spacing:.7px;text-transform:uppercase;color:#6da8ff;">Lista de equipos y materiales</p>
-                        <span id="supportItemsCounter" style="font-size:12px;color:var(--muted);">Revisa cada equipo y agrega observaciones puntuales si se requieren cambios.</span>
+                        <p class="gds-sup-title">Lista de equipos y materiales</p>
+                        <span id="supportItemsCounter" class="gds-sup-sub">Pulsa "+ Observación" únicamente en los equipos que necesiten cambios.</span>
                       </div>
+                      <span id="supportItemsCountBadge" class="gds-sup-count-pill"></span>
                     </div>
-                    <div id="supportItemsList" style="display:grid;gap:10px;"></div>
+                    <div id="supportItemsList" class="gds-sup-list"></div>
                     <textarea id="supportRawMaterialsSource" hidden>{{ survey.materiales_sugeridos }}</textarea>
                   </div>
                 {% endif %}
@@ -2057,22 +2280,24 @@
                 (function() {
                   const srcEl = document.getElementById('supportRawMaterialsSource');
                   const listEl = document.getElementById('supportItemsList');
-                  const counterEl = document.getElementById('supportItemsCounter');
+                  const badgeEl = document.getElementById('supportItemsCountBadge');
                   const generalEl = document.getElementById('supportMaterialsNotes');
                   if (!srcEl || !listEl) return;
 
                   const canEditNotes = Boolean(generalEl);
                   const raw = String(srcEl.value || '').trim();
-                  const items = raw
+                  const lines = raw
                     .split(/\r?\n|;/)
                     .map(line => line.replace(/^\s*(?:[-*•]+|\d+[.)\]])\s*/, '').trim())
                     .filter(Boolean);
 
-                  if (counterEl) {
-                    counterEl.textContent = items.length === 1
-                      ? '1 equipo / material listado'
-                      : `${items.length} equipos / materiales listados`;
-                  }
+                  const isCategoryLine = (line) => {
+                    return /^-{2,}\s*.+\s*-{2,}$/.test(line)
+                      || /-{3,}\s*$/.test(line)
+                      || /^\[.+\]$/.test(line);
+                  };
+                  const cleanCategoryTitle = (line) =>
+                    line.replace(/^[-—\s\[]+|[-—\s\]]+$/g, '').trim();
 
                   const existingText = generalEl ? String(generalEl.value || '') : '';
                   const perItemNotes = new Map();
@@ -2095,22 +2320,30 @@
                   }
 
                   const itemInputs = [];
-                  items.forEach((itemText, idx) => {
-                    const num = idx + 1;
+                  let itemCount = 0;
+                  lines.forEach((lineText) => {
+                    if (isCategoryLine(lineText)) {
+                      const cat = document.createElement('div');
+                      cat.className = 'gds-sup-cat';
+                      cat.textContent = cleanCategoryTitle(lineText) || lineText;
+                      listEl.appendChild(cat);
+                      return;
+                    }
+                    const num = ++itemCount;
                     const existingItemNote = perItemNotes.get(num) || '';
                     const card = document.createElement('div');
-                    card.style.cssText = 'padding:12px 14px;border-radius:12px;border:1px solid rgba(148,163,184,.24);background:rgba(15,23,42,.22);display:grid;gap:8px;';
+                    card.className = 'gds-sup-card' + (existingItemNote ? ' has-note' : '');
 
                     const header = document.createElement('div');
-                    header.style.cssText = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;';
+                    header.className = 'gds-sup-row';
 
                     const badge = document.createElement('span');
+                    badge.className = 'gds-sup-badge';
                     badge.textContent = `#${num}`;
-                    badge.style.cssText = 'flex:0 0 auto;min-width:28px;height:24px;padding:0 8px;border-radius:8px;background:rgba(59,130,246,.18);border:1px solid rgba(96,165,250,.35);color:#93c5fd;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;';
 
                     const title = document.createElement('div');
-                    title.textContent = itemText;
-                    title.style.cssText = 'flex:1 1 200px;font-size:13.5px;font-weight:600;color:var(--text);line-height:1.45;';
+                    title.className = 'gds-sup-name';
+                    title.textContent = lineText;
 
                     header.appendChild(badge);
                     header.appendChild(title);
@@ -2118,59 +2351,72 @@
                     if (canEditNotes) {
                       const toggleBtn = document.createElement('button');
                       toggleBtn.type = 'button';
-                      toggleBtn.className = 'btn btn-outline';
-                      toggleBtn.style.cssText = 'padding:5px 11px;font-size:11.5px;min-height:30px;border-radius:8px;';
+                      toggleBtn.className = 'gds-sup-toggle';
+
+                      const preview = document.createElement('div');
+                      preview.className = 'gds-sup-preview';
+                      preview.style.display = 'none';
 
                       const noteWrap = document.createElement('div');
-                      noteWrap.style.display = existingItemNote ? 'block' : 'none';
+                      noteWrap.style.display = 'none';
 
                       const inp = document.createElement('input');
                       inp.type = 'text';
-                      inp.className = 'input';
-                      inp.placeholder = `Escribe la observación para equipo #${num}...`;
+                      inp.className = 'gds-sup-input';
+                      inp.placeholder = `Escribe la observación para el equipo #${num}...`;
                       inp.value = existingItemNote;
-                      inp.style.cssText = 'min-height:38px;font-size:13px;';
 
-                      const syncBtnLabel = () => {
+                      const syncState = () => {
                         const isOpen = noteWrap.style.display !== 'none';
-                        const hasText = Boolean((inp.value || '').trim());
-                        toggleBtn.textContent = isOpen ? 'Ocultar' : (hasText ? 'Editar observación' : '+ Observación');
+                        const textVal = (inp.value || '').trim();
+                        const hasText = Boolean(textVal);
+                        card.classList.toggle('has-note', hasText);
+                        toggleBtn.classList.toggle('is-active', isOpen);
+                        toggleBtn.classList.toggle('has-note', hasText && !isOpen);
+                        toggleBtn.textContent = isOpen ? 'Listo' : (hasText ? 'Editar' : '+ Observación');
+                        preview.textContent = textVal;
+                        preview.style.display = (!isOpen && hasText) ? 'block' : 'none';
                       };
-                      syncBtnLabel();
+                      syncState();
 
                       toggleBtn.addEventListener('click', () => {
                         const willOpen = noteWrap.style.display === 'none';
                         noteWrap.style.display = willOpen ? 'block' : 'none';
-                        syncBtnLabel();
+                        syncState();
                         if (willOpen) inp.focus();
                       });
-                      inp.addEventListener('input', syncBtnLabel);
+                      inp.addEventListener('input', syncState);
 
                       noteWrap.appendChild(inp);
                       header.appendChild(toggleBtn);
                       card.appendChild(header);
+                      card.appendChild(preview);
                       card.appendChild(noteWrap);
-                      itemInputs.push({ num, name: itemText, input: inp });
+                      itemInputs.push({ num, name: lineText, input: inp });
                     } else {
                       card.appendChild(header);
                     }
                     listEl.appendChild(card);
                   });
 
+                  if (badgeEl) {
+                    badgeEl.textContent = itemCount === 1 ? '1 equipo' : `${itemCount} equipos`;
+                  }
+
                   window.__gdsBuildSupportNotes = () => {
-                    const lines = [];
+                    const linesOut = [];
                     itemInputs.forEach(({ num, name, input }) => {
                       const note = (input.value || '').trim();
                       if (note) {
                         const shortName = name.length > 48 ? name.slice(0, 48).trim() + '…' : name;
-                        lines.push(`[#${num} ${shortName}]: ${note}`);
+                        linesOut.push(`[#${num} ${shortName}]: ${note}`);
                       }
                     });
                     const gen = (generalEl?.value || '').trim();
                     if (gen) {
-                      lines.push(lines.length ? `Observación general: ${gen}` : gen);
+                      linesOut.push(linesOut.length ? `Observación general: ${gen}` : gen);
                     }
-                    return lines.join('\n');
+                    return linesOut.join('\n');
                   };
                 })();
                 </script>
