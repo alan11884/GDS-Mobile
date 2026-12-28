@@ -13,7 +13,7 @@ from django.conf import settings
 
 import os
 
-DEFAULT_GEMINI_MODEL = "gemini-2.0-flash"
+DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
 
 
 def _gemini_url():
@@ -360,6 +360,29 @@ TEXTO DEL LEVANTAMIENTO:
     })
 
 
+def refine_draft_text(text: str) -> tuple[str, str]:
+    _, has_key = _gemini_url()
+    if not has_key:
+        return _fallback_refine(text), 'Gemini no está configurado. Se aplicó una refinación local básica.'
+
+    prompt = (
+        "Actúa como un experto redactor técnico corporativo en telecomunicaciones y soporte de campo. "
+        "Tu tarea es profesionalizar, corregir gramática y elevar el tono del siguiente borrador para "
+        "un reporte empresarial, manteniendo todos los datos técnicos intactos pero con un lenguaje "
+        "formal y claro.\n"
+        "Responde ÚNICAMENTE con el texto refinado.\n\n"
+        f"Borrador:\n\n{text}"
+    )
+
+    response = _post_gemini({'contents': [{'parts': [{'text': prompt}]}]}, timeout=60)
+    if response:
+        refined = _extract_text(response)
+        if refined:
+            return refined.strip(), ''
+
+    return _fallback_refine(text), 'No se pudo conectar con Gemini. Se aplicó una refinación local básica.'
+
+
 @login_required
 @csrf_exempt
 def refine(request):
@@ -375,61 +398,24 @@ def refine(request):
     if not text:
         return JsonResponse({'success': False, 'message': 'No hay texto para refinar.'}, status=400)
 
-    _, has_key = _gemini_url()
-    if not has_key:
-        return JsonResponse({
-            'success': True,
-            'refined_text': _fallback_refine(text),
-            'warning': 'Gemini no está configurado. Se aplicó una refinación local básica.',
-        })
-
-    prompt = (
-        "Actúa como un experto redactor técnico corporativo en telecomunicaciones y soporte de campo. "
-        "Tu tarea es profesionalizar, corregir gramática y elevar el tono del siguiente borrador para "
-        "un reporte empresarial, manteniendo todos los datos técnicos intactos pero con un lenguaje "
-        "formal y claro.\n"
-        "Responde ÚNICAMENTE con el texto refinado.\n\n"
-        f"Borrador:\n\n{text}"
-    )
-
-    response = _post_gemini({'contents': [{'parts': [{'text': prompt}]}]}, timeout=60)
-
-    if response:
-        refined = _extract_text(response)
-        if refined:
-            return JsonResponse({'success': True, 'refined_text': refined.strip()})
-
-    return JsonResponse({
-        'success': True,
-        'refined_text': _fallback_refine(text),
-        'warning': 'No se pudo conectar con Gemini. Se aplicó una refinación local básica.',
-    })
+    refined, warning = refine_draft_text(text)
+    payload = {'success': True, 'refined_text': refined}
+    if warning:
+        payload['warning'] = warning
+    return JsonResponse(payload)
 
 
-@login_required
-@csrf_exempt
-def process_audio(request):
-    if request.method != 'POST':
-        return JsonResponse({'success': False, 'message': 'Método no permitido.'}, status=405)
-
-    if 'audio' not in request.FILES:
-        return JsonResponse({'success': False, 'message': 'No se recibió ningún archivo de audio.'}, status=400)
-
-    audio_file = request.FILES['audio']
-
+def transcribe_audio_file(audio_file) -> tuple[str | None, str | None, int]:
     if audio_file.size > 20 * 1024 * 1024:
-        return JsonResponse({'success': False, 'message': 'El audio es demasiado grande (max 20 MB).'}, status=400)
+        return None, 'El audio es demasiado grande (max 20 MB).', 400
 
     _, has_key = _gemini_url()
     if not has_key:
-        return JsonResponse({
-            'success': False,
-            'message': 'La transcripción de audio requiere configurar GEMINI_API_KEY.',
-        }, status=503)
+        return None, 'La transcripción de audio requiere configurar GEMINI_API_KEY.', 503
 
     audio_b64 = base64.b64encode(audio_file.read()).decode('utf-8')
-    raw_mime = (audio_file.content_type or '').split(';')[0].strip().lower()
-    name = (audio_file.name or '').lower()
+    raw_mime = (getattr(audio_file, 'content_type', '') or '').split(';')[0].strip().lower()
+    name = (getattr(audio_file, 'name', '') or '').lower()
 
     if raw_mime in ('audio/webm', 'video/webm'):
         mime_type = 'audio/webm'
@@ -468,7 +454,22 @@ def process_audio(request):
     if response:
         transcription = _extract_text(response)
         if transcription:
-            return JsonResponse({'success': True, 'transcription': transcription.strip()})
+            return transcription.strip(), None, 200
 
-    return JsonResponse({'success': False, 'message': 'Error al procesar el audio con la IA.'}, status=502)
+    return None, 'Error al procesar el audio con la IA.', 502
+
+
+@login_required
+@csrf_exempt
+def process_audio(request):
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'message': 'Método no permitido.'}, status=405)
+
+    if 'audio' not in request.FILES:
+        return JsonResponse({'success': False, 'message': 'No se recibió ningún archivo de audio.'}, status=400)
+
+    transcription, err_msg, status_code = transcribe_audio_file(request.FILES['audio'])
+    if err_msg:
+        return JsonResponse({'success': False, 'message': err_msg}, status=status_code)
+    return JsonResponse({'success': True, 'transcription': transcription})
 

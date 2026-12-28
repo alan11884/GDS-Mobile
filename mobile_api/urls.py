@@ -82,6 +82,12 @@ urlpatterns += [
 from .client_history import suggestions
 urlpatterns += [path('clientes/sugerencias/', suggestions, name='client_suggestions')]
 
+from . import audio as mobile_audio
+urlpatterns += [
+    path('ia/transcribir/', mobile_audio.transcribe_audio, name='mobile_ai_transcribe'),
+    path('ia/refinar/', mobile_audio.refine_text, name='mobile_ai_refine'),
+]
+
 from . import updates
 urlpatterns += [
     path('updates/', updates.latest, name='updates'),
