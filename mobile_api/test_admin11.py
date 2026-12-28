@@ -123,6 +123,44 @@ class Admin11Tests(TestCase):
             self.assertNotContains(get(self.admin), 'private', status_code=502)
             self.assertFalse(ReportExpense.objects.exists())
 
+    def test_parque_import_signed_selection(self):
+        from unittest.mock import patch
+        from reportes.external_expenses import _trip_preview
+        trips, items = _trip_preview([dict(
+            id=7, viaje_id=12, fondos_entregados=dict(efectivo='200', transferencia='0'),
+            gasto_total='138', saldo='62', gastos=[
+                dict(id=n, origen='gasto', categoria='CASETA', fecha='2026-01-01',
+                     concepto='Peaje', monto='69.00') for n in (1, 2)
+            ])])
+        for item in items:
+            item['imported_report_id'] = None
+        def submit(actor, body, report=None):
+            url = reverse('mobile_api:parque_import', args=[(report or self.r).pk])
+            return self.client.post(url, body, content_type='application/json',
+                                    secure=True, **self.headers(actor))
+        with patch('reportes.external_expenses.fetch_external_expenses',
+                   return_value=dict(trips=trips, items=items, next_cursor=None)):
+            url = reverse('mobile_api:parque_preview', args=[self.r.pk])
+            preview = self.client.get(url, secure=True, **self.headers(self.admin))
+            rows = preview.json()['trips'][0]['expenses']
+            row = rows[0]
+            body = dict(receipt=7, selection={row['external_id']: row['signature']})
+            self.assertEqual(submit(self.tech, body).status_code, 403)
+            self.assertEqual(submit(self.admin, body, Report.objects.create(cliente='Otro')).status_code, 400)
+            self.assertEqual(submit(self.admin, dict(receipt=7, selection={})).status_code, 400)
+            self.assertEqual(submit(self.admin, dict(body, amount='100')).status_code, 400)
+            items[0]['concept'] = 'Modificado'
+            self.assertEqual(submit(self.admin, body).status_code, 400)
+            items[0]['concept'] = row['concept']
+            self.assertFalse(ReportExpense.objects.exists())
+            self.assertEqual(submit(self.admin, body).json()['created_count'], 1)
+            self.assertEqual(submit(self.admin, body).json()['skipped_count'], 1)
+            expense = ReportExpense.objects.get()
+            self.assertEqual(expense.report, self.r)
+            self.assertEqual(expense.created_by, self.admin)
+            self.assertEqual(expense.amount, 69)
+            self.assertEqual(expense.external_id, row['external_id'])
+
     def test_no_privilege_escalation(self):
         self.assertEqual(self.execute(self.tech,'usuarios',0,'a11_user_create',{},version='').status_code,403)
         self.assertEqual(self.execute(self.admin,'usuarios',0,'a11_user_create',dict(role='admin',email='a@test.invalid',name='New admin',username='newadmin',password='strong-test-pass-923')).status_code,400)

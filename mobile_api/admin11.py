@@ -343,7 +343,7 @@ def execute(request,module,pk):
 
 @endpoint('GET', authenticated=True)
 def parque_preview(request, pk):
-    from reportes.external_expenses import ExternalExpensesError, fetch_external_expenses
+    from reportes.external_expenses import ExternalExpensesError, fetch_external_expenses, selection_signature
 
     if request.mobile_user.role != 'admin':
         return error('forbidden', 403)
@@ -357,7 +357,7 @@ def parque_preview(request, pk):
     except ExternalExpensesError:
         return error('parque_unavailable', 502)
 
-    # Only expose display fields. Import signatures stay on the web.
+    # Issue a report- and user-specific signature only for available expenses.
     trips = {t['id']: {**t, 'expenses': []} for t in page['trips']}
     for item in page['items']:
         trip = trips.get(item.get('receipt_id'))
@@ -366,8 +366,32 @@ def parque_preview(request, pk):
         expense = {key: item.get(key) for key in (
             'concept', 'category_label', 'expense_date', 'amount', 'payment', 'imported_report_id'
         )}
+        if not item['imported_report_id']:
+            expense['external_id'] = item['external_id']
+            expense['signature'] = selection_signature(pk, request.mobile_user.pk, item)
         trip['expenses'].append(expense)
     return reply({'trips': list(trips.values()), 'next_cursor': page['next_cursor']})
+
+
+@endpoint('POST', authenticated=True)
+def parque_import(request, pk):
+    from reportes.external_expenses import ExternalExpensesError, import_selection
+
+    user = request.mobile_user
+    if user.role != 'admin':
+        return error('forbidden', 403)
+    report = Report.objects.filter(pk=pk).first()
+    if not report:
+        return error('not_found', 404)
+    try:
+        payload = json.loads(request.body)
+    except (ValueError, RecursionError):
+        return error('invalid_json', 400)
+    try:
+        summary = import_selection(report, user, payload)
+    except ExternalExpensesError:
+        return error('parque_selection_unconfirmed', 400)
+    return reply(summary)
 
 
 @endpoint('GET',authenticated=True)
