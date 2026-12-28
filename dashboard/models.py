@@ -314,7 +314,7 @@ class SiteSurvey(models.Model):
         return labels.get(self.soporte_materiales_status, self.soporte_materiales_status)
 
     def support_review_required(self):
-        return bool((self.materiales_sugeridos or '').strip())
+        return bool((self.materiales_sugeridos or '').strip() or (self.materiales_hoja_path or '').strip())
 
     def support_review_pending(self):
         if not self.support_review_required():
@@ -345,8 +345,12 @@ class SiteSurvey(models.Model):
             )
         if user.role == 'soporte_tecnico':
             return cls.objects.filter(
-                Q(materiales_sugeridos__isnull=False)
-            ).exclude(materiales_sugeridos='').exclude(
+                Q(soporte_materiales_status=cls.SUPPORT_STATUS_REVISION)
+                | (
+                    (Q(materiales_sugeridos__isnull=False) & ~Q(materiales_sugeridos=''))
+                    | (Q(materiales_hoja_path__isnull=False) & ~Q(materiales_hoja_path=''))
+                )
+            ).exclude(
                 status=cls.STATUS_BORRADOR,
                 soporte_materiales_status=cls.SUPPORT_STATUS_PENDIENTE,
             )

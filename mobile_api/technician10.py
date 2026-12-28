@@ -26,44 +26,7 @@ def txt(data,key,maxlen=255,required=False):
 
 @endpoint('POST',authenticated=True)
 def create_survey(request):
-    u=request.mobile_user
-    if u.role not in ROLES: return error('forbidden',403)
-    try:
-        d=body(request); event=str(uuid.UUID(d['event_id']))
-        if ',' in u.name or u.name.startswith('[') or not (unique_keys(u)&assignment_keys(u.name)): return error('ambiguous_technician',409)
-        fields={k:txt(d,k,maxlen,required) for k,maxlen,required in (
-            ('titulo_proyecto',255,True),('cliente_nombre',255,True),('cliente_direccion',1000,False),('cliente_telefono',255,False),('cliente_contacto',255,False),('ciudad',255,False),('descripcion',2000,True),('materiales_sugeridos',1000,False),('servicios_propuestos',1000,False))}
-        from .client_history import client_coordinates
-        fields.update(client_coordinates(d))
-        date=txt(d,'fecha',10,True); fields['fecha']=parse_date(date)
-        if not fields['fecha']: raise ValueError('fecha')
-        for k in ('hora_inicio','hora_fin'):
-            t=txt(d,k,8); fields[k]=parse_time(t) if t else None
-            if t and (not fields[k] or fields[k].tzinfo): raise ValueError(k)
-        if fields['hora_fin'] and (not fields['hora_inicio'] or fields['hora_fin']<fields['hora_inicio']): raise ValueError('horario')
-    except (ValueError,TypeError,KeyError,AttributeError,OverflowError): return error('invalid_survey',400)
-    with transaction.atomic():
-        # Serialize retries for this creator without introducing a new database table.
-        get_user_model().objects.select_for_update().get(pk=u.pk)
-        old=SiteSurveyActivity.objects.filter(user=u,event='mobile_create',field=event).first()
-        if old: return reply({'status':'ok','id':old.site_survey_id})
-        # Original technician creation sets proyectista to the author unless
-        # explicitly chosen. Record this author in personal_ejecucion too so
-        # the existing technical scope can find their survey.
-        assigned_proj=txt(d,'proyectista',255)
-        assigned_tech=txt(d,'tecnico_nombre',255)
-        fields.update(
-            proyectista=assigned_proj or u.name,
-            tecnico_nombre=assigned_tech,
-            personal_ejecucion=u.name,
-        )
-        fields['cliente_ref']=_sync_cliente_from_site_payload(fields)
-        s=SiteSurvey.objects.create(**fields)
-        SiteSurveyActivity.objects.create(site_survey=s,user=u,event='created')
-        SiteSurveyActivity.objects.create(site_survey=s,user=u,event='mobile_create',field=event)
-        notify_users(admins_and(survey_people(s)),title=f'Nuevo Site Survey #{s.pk}',body=f'{u.name} registró un levantamiento desde Android.',link_url=f'/site-survey/{s.pk}/edit/',level='info',category='site_survey',target_type='site_survey',target_id=s.pk,actor=u,exclude_actor=True)
-        transaction.on_commit(lambda: sync_site_survey_folder(s),robust=True)
-        return reply({'status':'ok','id':s.pk},201)
+    return error('forbidden',403)
 
 
 @endpoint('POST',authenticated=True)
@@ -105,11 +68,11 @@ def material_sheet(request,pk):
 @endpoint('GET',authenticated=True)
 def survey_detail(request,pk):
     u=request.mobile_user
-    if u.role not in ROLES: return error('forbidden',403)
+    if u.role not in (*ROLES,'admin','soporte_tecnico'): return error('forbidden',403)
     s=surveys_for(u).filter(pk=pk).first()
     if not s: return error('not_found',404)
-    fields=('titulo_proyecto','fecha','hora_inicio','hora_fin','cliente_nombre','cliente_direccion','cliente_telefono','cliente_contacto','ciudad','descripcion','materiales_sugeridos','servicios_propuestos','personal_ejecucion','status','soporte_materiales_status')
-    return reply({'id':pk,'fields':{k:getattr(s,k) for k in fields},'has_sheet':bool(s.materiales_hoja_path),'can_upload_sheet':bool(unique_keys(u)&assignment_keys(s.tecnico_nombre)),'base_version':s.updated_at.isoformat()})
+    fields=('titulo_proyecto','fecha','hora_inicio','hora_fin','cliente_nombre','cliente_direccion','cliente_telefono','cliente_contacto','ciudad','descripcion','materiales_sugeridos','servicios_propuestos','personal_ejecucion','status','soporte_materiales_status','soporte_materiales_notas')
+    return reply({'id':pk,'fields':{k:getattr(s,k) for k in fields},'has_sheet':bool(s.materiales_hoja_path),'can_upload_sheet':False,'base_version':s.updated_at.isoformat()})
 
 
 @endpoint('GET',authenticated=True)
