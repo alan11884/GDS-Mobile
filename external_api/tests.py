@@ -80,3 +80,61 @@ class PendingServicesApiTests(TestCase):
         invalid = self.api_get('?status=completado')
         self.assertEqual(invalid.status_code, 400)
 
+    @override_settings(GDS_PARQUE_SERVICES_TOKEN='parque-test-only')
+    def test_scoped_parque_access(self):
+        headers = {'HTTP_AUTHORIZATION': 'Bearer parque-test-only'}
+        path = reverse('external_api:pending_services.list')
+        for url in [path, path.rstrip('/')]:
+            result = self.client.get(url, **headers)
+            self.assertEqual(result.status_code, 200)
+            self.assertIn('no-store', result['Cache-Control'])
+            self.assertEqual(result.json(), self.api_get().json())
+        for url in ['reportes/', 'site-surveys/', 'external/locations/', 'health/']:
+            self.assertEqual(self.client.get('/api/v1/' + url, **headers).status_code, 401)
+        for method in ['post', 'put', 'patch', 'delete']:
+            self.assertEqual(getattr(self.client, method)(path, **headers).status_code, 405)
+
+    @override_settings(GDS_PARQUE_SERVICES_TOKEN='')
+    def test_optional_parque_access_disabled(self):
+        path = reverse('external_api:pending_services.list')
+        result = self.client.get(path, HTTP_AUTHORIZATION='Bearer parque-test-only')
+        self.assertEqual(result.status_code, 401)
+        self.assertEqual(self.api_get().status_code, 200)
+
+    def test_multiple_visits_and_id_filters(self):
+        other = ReporteVisita.objects.create(
+            reporte=self.report, fecha=self.pending_visit.fecha,
+            hora_inicio=time(14), hora_fin=time(15),
+            estado_documentacion=ReporteVisita.ESTADO_EN_PROGRESO,
+        )
+        query = f'?service_id={self.report.pk}&limit=1'
+        first = self.api_get(query).json()
+        self.assertTrue(first['pagination']['has_next'])
+        self.assertEqual(first['data'][0]['visit_id'], self.pending_visit.pk)
+        second = self.api_get(query + '&page=2').json()
+        self.assertFalse(second['pagination']['has_next'])
+        self.assertEqual(second['data'][0]['visit_id'], other.pk)
+        self.assertIsNone(second['data'][0]['driver'])
+        self.assertEqual(self.api_get(f'?visit_id={other.pk}').json()['data'], second['data'])
+        self.assertFalse(self.api_get(f'?visit_id={other.pk}&service_id={self.report.pk + 1}').json()['data'])
+        other.estado_documentacion = ReporteVisita.ESTADO_FINALIZADA
+        other.save()
+        self.assertFalse(self.api_get(f'?visit_id={other.pk}').json()['data'])
+
+    def test_invalid_parque_filters(self):
+        for query in ('visit_id=-2', 'service_id=x', 'driver_id=99999999999999999999',
+                      'scheduled_from=2026-02-30', 'scheduled_to=invalid',
+                      'scheduled_from=2026-12-20&scheduled_to=2026-12-01',
+                      'updated_after=2026-02-30'):
+            with self.subTest(query=query):
+                self.assertEqual(self.api_get('?' + query).status_code, 400)
+
+    def test_report_change_updates_visit_sync_timestamp(self):
+        from datetime import timedelta
+        from urllib.parse import urlencode
+        changed = self.pending_visit.updated_at + timedelta(minutes=1)
+        Report.objects.filter(pk=self.report.pk).update(ciudad='Destino nuevo', updated_at=changed)
+        result = self.api_get('?' + urlencode({'updated_after': changed.isoformat()}))
+        item = result.json()['data'][0]
+        self.assertEqual(item['destination']['city'], 'Destino nuevo')
+        self.assertEqual(item['updated_at'], changed.isoformat())

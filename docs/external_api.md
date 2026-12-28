@@ -89,9 +89,27 @@ Reportes:
 ?page=1&limit=25
 ```
 
-Servicios pendientes para Parque Vehicular:
+### INT-04 · Servicios pendientes para Parque Vehicular
+
+Parque Vehicular consulta GDS por HTTPS con GET en
+`/api/v1/servicios-pendientes/`. GDS no envía datos automáticamente.
+La credencial opcional `GDS_PARQUE_SERVICES_TOKEN` permite consultar únicamente
+esta ruta, con o sin barra final. Usar un valor exclusivo y distinto del token
+general y del de gastos. Enviar en la cabecera Authorization con esquema Bearer.
+Vacío deja desactivada la credencial específica. El token general conserva su
+acceso por compatibilidad. No registrar credenciales en Git ni en las URL.
+
+Combinar los filtros según sea necesario. Los identificadores son de GDS.
+Una consulta sin coincidencias devuelve una lista vacía. Usar visit_id como
+clave de cada visita, incluso si hay varias para el mismo reporte.
+El filtro updated_after es inclusivo y contempla cambios en visita o reporte.
+Para detectar visitas finalizadas o retiradas, reconciliar periódicamente el
+listado completo recorriendo las páginas hasta has_next=false. No interpretar
+una respuesta parcial o un error como cancelación.
+
 
 ```text
+?service_id=25&visit_id=41
 ?driver_id=17
 ?status=pendiente,en_progreso
 ?scheduled_from=2026-12-01
@@ -149,14 +167,8 @@ Ejemplo sin datos personales:
 }
 ```
 
-Cuando ambos sistemas se ejecutan como contenedores en una red Docker compartida,
-la URL recomendada a traves del proxy de GDS es:
-
-```text
-http://gds_nginx:80/api/v1/servicios-pendientes/
-```
-
-El nombre `gds_nginx` depende del despliegue real y debe confirmarse en el servidor.
+La dirección HTTPS y la autoridad certificadora deben corresponder al proxy
+del entorno. Verificar el certificado y evitar redirecciones a otros destinos.
 
 Ubicaciones para mapa externo:
 

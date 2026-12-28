@@ -4,6 +4,7 @@ from django.db.models import Prefetch
 from django.db.models import Q
 from django.http import JsonResponse
 from django.utils.dateparse import parse_date, parse_datetime
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
 from dashboard.models import Cotizacion, Report, ReporteVisita, SiteSurvey
@@ -126,12 +127,12 @@ def _pending_service_visits_queryset(request):
         .order_by('fecha', 'hora_inicio', 'id')
     )
 
-    driver_id = request.GET.get('driver_id')
-    if driver_id:
-        try:
-            qs = qs.filter(conductor_id=int(driver_id))
-        except (TypeError, ValueError):
-            raise ValidationError('driver_id debe ser un identificador numerico.')
+    for param, field in (('driver_id', 'conductor_id'), ('service_id', 'reporte_id'), ('visit_id', 'pk')):
+        value = request.GET.get(param)
+        if value:
+            if not value.isascii() or not value.isdigit() or len(value) > 19 or not 0 < int(value) < 2**63:
+                raise ValidationError(f'{param} debe ser un identificador positivo.')
+            qs = qs.filter(**{field: int(value)})
 
     status = request.GET.get('status')
     if status:
@@ -144,21 +145,20 @@ def _pending_service_visits_queryset(request):
             raise ValidationError('status solo admite pendiente o en_progreso.')
         qs = qs.filter(estado_documentacion__in=statuses)
 
-    scheduled_from = request.GET.get('scheduled_from')
-    if scheduled_from:
-        parsed_from = parse_date(scheduled_from)
-        if not parsed_from:
-            raise ValidationError('scheduled_from debe tener formato YYYY-MM-DD.')
-        qs = qs.filter(fecha__gte=parsed_from)
-
-    scheduled_to = request.GET.get('scheduled_to')
-    if scheduled_to:
-        parsed_to = parse_date(scheduled_to)
-        if not parsed_to:
-            raise ValidationError('scheduled_to debe tener formato YYYY-MM-DD.')
-        qs = qs.filter(fecha__lte=parsed_to)
-
-    updated_after = _parse_updated_after(request.GET.get('updated_after'))
+    try:
+        start = parse_date(request.GET.get('scheduled_from', ''))
+        end = parse_date(request.GET.get('scheduled_to', ''))
+        updated_after = _parse_updated_after(request.GET.get('updated_after'))
+    except (ValueError, OverflowError):
+        raise ValidationError('Fecha de consulta inválida.')
+    if (request.GET.get('scheduled_from') and not start) or (request.GET.get('scheduled_to') and not end):
+        raise ValidationError('Usa el formato YYYY-MM-DD para las fechas programadas.')
+    if start and end and start > end:
+        raise ValidationError('El inicio debe ser anterior o igual al fin.')
+    if start:
+        qs = qs.filter(fecha__gte=start)
+    if end:
+        qs = qs.filter(fecha__lte=end)
     if updated_after:
         qs = qs.filter(Q(updated_at__gte=updated_after) | Q(reporte__updated_at__gte=updated_after))
 
@@ -290,8 +290,9 @@ def reports_list(request):
         return JsonResponse({'success': False, 'error': 'invalid_filter', 'message': str(exc)}, status=400)
 
 
+@never_cache
 @require_GET
-@require_api_token
+@require_api_token(allow_parque=True)
 def pending_services_list(request):
     try:
         return JsonResponse(_paginate(

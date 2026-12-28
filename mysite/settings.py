@@ -78,6 +78,7 @@ INSTALLED_APPS = [
     'mobile_api.apps.MobileApiConfig',
 ]
 
+GDS_PARQUE_SERVICES_TOKEN = os.environ.get('GDS_PARQUE_SERVICES_TOKEN', '').strip()
 GDS_EXTERNAL_API_TOKEN = os.environ.get('GDS_EXTERNAL_API_TOKEN', '').strip()
 
 MIDDLEWARE = [

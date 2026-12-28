@@ -290,7 +290,7 @@ def pending_service_visit_summary(visit):
             'name': vehicle.nombre,
             'plates': vehicle.placas,
         } if vehicle else None,
-        'updated_at': iso_datetime(visit.updated_at),
+        'updated_at': iso_datetime(max(visit.updated_at, report.updated_at)),
     }
 
 

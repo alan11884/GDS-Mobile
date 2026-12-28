@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     'cotizaciones','usuarios','ai_assistant','external_api',
 ]
 
+GDS_PARQUE_SERVICES_TOKEN = os.environ.get('GDS_PARQUE_SERVICES_TOKEN', '').strip()
 GDS_EXTERNAL_API_TOKEN = os.environ.get('GDS_EXTERNAL_API_TOKEN', '')
 
 MIDDLEWARE = [
