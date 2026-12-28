@@ -1,0 +1,4 @@
+services:
+  web:
+    image: gds-mobile-prod-web:app05-9fc4ec1
+    pull_policy: never
