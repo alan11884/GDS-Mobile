@@ -1089,9 +1089,9 @@
                 const initialPt = parsePoint(latInput?.value, lngInput?.value);
                 map = L.map(mapEl).setView(initialPt ? [initialPt.lat, initialPt.lng] : [19.4326, -99.1332], initialPt ? 16 : 12);
                 map.attributionControl.setPrefix(false);
-                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
                     maxZoom: 19,
-                    attribution: '&copy; OpenStreetMap'
+                    attribution: 'Tiles &copy; Esri'
                 }).addTo(map);
                 if (initialPt) syncMapPin(initialPt.lat, initialPt.lng, true);
 

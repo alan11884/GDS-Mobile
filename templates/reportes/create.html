@@ -2016,7 +2016,7 @@ window.CAN_ASSIGN_VISIT_PERSONNEL = {% if user.role == 'admin' or user.role == '
 window.CLIENT_SUGGESTIONS_URL = '{% url "reportes.client_suggestions" %}';
 </script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script src="{% static 'js/reportes-create.js' %}?v=location-map-v1"></script>
+<script src="{% static 'js/reportes-create.js' %}?v=location-map-v2"></script>
 <script src="{% static 'js/firma-cliente.js' %}?v=20261029-popup3"></script>
 <script>
   const CSRF_TOKEN    = '{{ csrf_token }}';
