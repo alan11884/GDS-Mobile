@@ -9,7 +9,7 @@ from .models import MobileSession
 from .client_history import register_report_client, client_coordinates
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_time, parse_datetime
-from dashboard.models import (Report, ReporteVisita, ReportOfflineEvent, SiteSurvey, Cotizacion,
+from dashboard.models import (Vehicle, Report, ReporteVisita, ReportOfflineEvent, SiteSurvey, Cotizacion,
     Notification, SiteSurveyCotizadorAssignment, SiteSurveyActivity, ReportGPSPing)
 from dashboard.notifications import admins_and, notify_users, survey_people, report_people, users_by_role
 from .views import endpoint, reply, error, body, report_scope, assignment_keys, normalize_assignment
@@ -64,6 +64,48 @@ def target(user,module,pk,lock=False):
     obj=(base.select_for_update() if lock else base).filter(pk=pk).first()
     return obj if qs.filter(pk=pk).exists() else None
 
+def vehicle_field(current=None):
+    options = [{'value': '', 'label': 'Sin vehículo'}]
+    for vehicle in Vehicle.objects.order_by('nombre', 'pk'):
+        label = f'{vehicle.nombre} · {vehicle.placas or "Sin placas"}'
+        options.append({'value': str(vehicle.pk), 'label': label})
+    return field('vehicle_id', 'Vehículo del servicio', current, options=options)
+
+
+def drivers():
+    return get_user_model().objects.filter(is_active=True).exclude(role='cliente')
+
+
+def driver_options():
+    return [{'value': '', 'label': 'Sin conductor'}] + [
+        {'value': str(u.pk), 'label': f'{u.name} ({u.username})'}
+        for u in drivers().order_by('name', 'pk')
+    ]
+
+
+def driver_field(options, visit=None):
+    current = visit.conductor_id if visit else None
+    if current and not any(o['value'] == str(current) for o in options):
+        options = [*options, {'value': str(current), 'label': 'Conductor actual no disponible'}]
+    return field('conductor_id', 'Conductor de la visita', current, options=options)
+
+
+def transport_id(data, key, current=None):
+    if key not in data:
+        return current
+    value = text(data, key, 19)
+    if not value:
+        return None
+    if not value.isascii() or not value.isdigit() or not 0 < int(value) < 2**63:
+        raise Invalid(key)
+    pk = int(value)
+    if pk != current:
+        choices = Vehicle.objects.all() if key == 'vehicle_id' else drivers()
+        if not choices.filter(pk=pk).exists():
+            raise Invalid(key)
+    return pk
+
+
 def visit_fields(required=True):
     return [field('tecnico','Personal técnico',options=choices(TECH,True),required=required,multiple=True),
             field('fecha','Fecha prevista AAAA-MM-DD',timezone.localdate() if required else '',required=required),
@@ -95,6 +137,7 @@ def actions(user,module,obj):
             field('proyectista','Proyectista',options=[{'value':'','label':'Sin asignar'}]+choices(PROJECT,True)),
         ]
         if role==ADMIN:
+            create_fields.extend([vehicle_field(), driver_field(driver_options())])
             create_fields.append(field('plazo','Entrega (AAAA-MM-DDTHH:mm; opcional)'))
         return [action('crear','Crear servicio y asignar visita',*create_fields,*visit_fields(required=False))]
     if obj is None: return []
@@ -105,7 +148,10 @@ def actions(user,module,obj):
     if module=='reportes':
         result=[]
         if role in assign_roles and obj.status in (Report.STATUS_ASIGNADO, Report.STATUS_EN_PROGRESO) and not obj.visitas.filter(hora_salida_oficina__isnull=False,hora_regreso_oficina__isnull=True).exists():
-            result.append(action('visita','Agregar visita programada',*visit_fields()))
+            fields = visit_fields()
+            if role == ADMIN:
+                fields.append(driver_field(driver_options()))
+            result.append(action('visita','Agregar visita programada',*fields))
         if role in (ADMIN,'admin_ventas') and obj.status!=Report.STATUS_CANCELADO:
             result.append(action('plazo','Otorgar prórroga documental',field('horas','Horas adicionales','24',required=True),field('motivo','Motivo',required=True)))
         if role in (ADMIN,'admin_ventas','cotizadores') and obj.status!=Report.STATUS_CANCELADO:
@@ -187,6 +233,10 @@ def notify(actor, users, module, obj, title, message='', level='info'):
 
 def create_report(user,data,event):
     techs,v= _parse_optional_visit(data, required=False)
+    vehicle_id = None
+    if user.role == ADMIN:
+        vehicle_id = transport_id(data, 'vehicle_id')
+        v['conductor_id'] = transport_id(data, 'conductor_id')
     deadline=text(data,'plazo',50) if user.role==ADMIN else ''
     dt=parse_datetime(deadline) if deadline else None
     if deadline and not dt:
@@ -202,6 +252,7 @@ def create_report(user,data,event):
     proj_id=text(data,'proyectista',20)
     proj_user=person({'proyectista':proj_id},'proyectista',PROJECT) if proj_id else None
     r=Report.objects.create(
+        vehicle_id=vehicle_id,
         **client_coordinates(data),
         cliente=text(data,'cliente',255,True),
         direccion=text(data,'direccion',1500,False) or None,
@@ -253,6 +304,8 @@ def execute(request,module,pk):
         key=data['action']; params=data['fields']; expected=data['version']; event=str(uuid.UUID(data['event_id']))
         if not isinstance(key,str) or not isinstance(params,dict) or not isinstance(expected,str): raise Invalid('payload')
         with transaction.atomic():
+            if module == 'reportes' and user.role != ADMIN and ('vehicle_id' in params or 'conductor_id' in params):
+                return error('action_not_allowed', 403)
             assign_roles=(ADMIN,*PROJECT,*TECH)
             if module=='reportes' and not pk and key=='crear' and user.role in assign_roles:
                 prior=ReportOfflineEvent.objects.filter(event_id=event).first()
@@ -277,7 +330,10 @@ def execute(request,module,pk):
                 if not obj.is_active: MobileSession.objects.filter(user=obj,revoked_at__isnull=True).update(revoked_at=timezone.now())
             elif module=='reportes':
                 if key=='visita':
-                    techs,v=parse_visit(params); visit=ReporteVisita.objects.create(reporte=obj,**v)
+                    techs,v=parse_visit(params)
+                    if user.role == ADMIN:
+                        v['conductor_id'] = transport_id(params, 'conductor_id')
+                    visit=ReporteVisita.objects.create(reporte=obj,**v)
                     # Preserve legacy assignment names and do not touch completed visits.
                     raw=obj.tecnicos or ''
                     if raw.strip().startswith('['):

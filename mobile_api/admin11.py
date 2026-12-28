@@ -65,19 +65,30 @@ def extra_actions(actor,module,obj):
         r=obj; result=[]
         if r.status!=Report.STATUS_CANCELADO:
             if r.status!=Report.STATUS_EN_PROGRESO:result.append(a('a11_deadline','Establecer fecha límite documental',f('deadline','Fecha ISO con zona horaria (vacío = sin límite)',r.fecha_limite_entrega.isoformat() if r.fecha_limite_entrega else ''),f('reason','Motivo',required=True)))
+            can_schedule = idle(r)
             # Avoid modifying the active technician's base version while in the field.
             if r.status!=Report.STATUS_EN_PROGRESO:
-                result.append(a('a11_report_edit','Editar datos del servicio',*inputs(REPORT_FIELDS,r),
+                transport = [op.vehicle_field(r.vehicle_id)]
+                if can_schedule:
+                    driver_choices = op.driver_options()
+                    visits = list(pending_visits(r).order_by('fecha', 'pk'))
+                    for visit in visits:
+                        driver = op.driver_field(driver_choices, visit)
+                        driver['key'] = f'conductor_id_{visit.pk}'
+                        driver['label'] = f'Conductor · visita #{visit.pk} · {visit.fecha or "Sin fecha"}'
+                        transport.append(driver)
+                result.append(a('a11_report_edit','Editar datos del servicio',*inputs(REPORT_FIELDS,r), *transport,
                     f('lat','Latitud',format(r.lat, 'f') if r.lat is not None else ''),
                     f('lng','Longitud',format(r.lng, 'f') if r.lng is not None else '')))
                 result.append(a('a11_report_project','Asignar proyectista',assign_field('project','Proyectista',op.PROJECT,name_id(r.proyectista,op.PROJECT))))
-            if idle(r):
+            if can_schedule:
                 if not r.visitas.filter(hora_salida_oficina__isnull=False).exists() and not r.visitas.filter(estado_documentacion=ReporteVisita.ESTADO_FINALIZADA).exists():
                     result.append(a('a11_cancel','Cancelar servicio sin iniciar',f('confirm','Escribe CANCELAR',required=True)))
-                for v in pending_visits(r):
+                for v in visits:
                     selected=','.join(c['value'] for c in op.choices(op.TECH,True) if assignment_keys(User.objects.get(pk=c['value']).name)&assignment_keys(v.personal))
                     fields=op.visit_fields(); values={'tecnico':selected,'fecha':v.fecha,'inicio':v.hora_inicio.strftime('%H:%M') if v.hora_inicio else '', 'fin':v.hora_fin.strftime('%H:%M') if v.hora_fin else '', 'colaboradores':v.colaboradores_externos or ''}
                     for field in fields:field['value']=str(values[field['key']] or '')
+                    fields.append(op.driver_field(driver_choices, v))
                     result.append(a('a11_visit_edit_'+str(v.pk),f'Reprogramar visita #{v.pk}',*fields))
         if r.status==Report.STATUS_EN_PROGRESO:return result
         if idle(r):
@@ -146,6 +157,24 @@ def apply(actor,module,obj,key,p):
         save_fields(obj,p,REPORT_FIELDS)
         if not obj.cliente:raise op.Invalid('cliente')
         changed=[*REPORT_FIELDS,'updated_at']
+        if 'vehicle_id' in p:
+            obj.vehicle_id = op.transport_id(p, 'vehicle_id', obj.vehicle_id)
+            changed.append('vehicle')
+        selected = {k for k in p if k.startswith('conductor_id_')}
+        if selected:
+            if not idle(obj):
+                raise op.Invalid('visita')
+            for visit in pending_visits(obj).select_for_update():
+                key = f'conductor_id_{visit.pk}'
+                if key not in selected:
+                    continue
+                selected.remove(key)
+                driver_id = op.transport_id(p, key, visit.conductor_id)
+                if visit.conductor_id != driver_id:
+                    visit.conductor_id = driver_id
+                    visit.save(update_fields=['conductor', 'updated_at'])
+            if selected:
+                raise op.Invalid('visita')
         if 'lat' in p or 'lng' in p:
             from .client_history import client_coordinates
             if not {'lat','lng'} <= p.keys():
@@ -171,6 +200,7 @@ def apply(actor,module,obj,key,p):
     elif key.startswith('a11_visit_edit_'):
         v=pending_visits(obj).select_for_update().get(pk=int(key.rsplit('_',1)[1])); old=op.assignment_keys(v.personal)
         techs,fields=op.parse_visit(p)
+        fields['conductor_id'] = op.transport_id(p, 'conductor_id', v.conductor_id)
         # Preserve technicians from other visits and legacy assignments not attributable to this visit.
         names=op.assignment_keys(obj.tecnicos)
         if old!=op.assignment_keys(fields['personal']):

@@ -4,7 +4,7 @@ from django.core.cache import cache
 from django.test import TestCase,override_settings
 from django.urls import reverse
 from django.utils import timezone
-from dashboard.models import Report, ReporteVisita, ReportExpense
+from dashboard.models import Report, ReporteVisita, ReportExpense, Vehicle
 from .models import AdminActionReceipt11
 
 @override_settings(MOBILE_API_ALLOW_INSECURE_DEV=False,ALLOWED_HOSTS=['testserver'])
@@ -28,6 +28,75 @@ class Admin11Tests(TestCase):
         a=self.execute(self.admin,'usuarios',0,'a11_user_create',fields,event);self.assertEqual(a.status_code,200,a.content)
         b=self.execute(self.admin,'usuarios',0,'a11_user_create',fields,event);self.assertEqual(a.json(),b.json());self.assertEqual(AdminActionReceipt11.objects.count(),1)
         self.assertTrue(get_user_model().objects.get(username='new11').check_password(fields['password']))
+    def test_optional_transport_create(self):
+        car = Vehicle.objects.create(nombre='Unidad', placas='ABC123')
+        fields = dict(cliente='Prueba', vehicle_id=str(car.pk))
+        response = self.execute(self.admin, 'reportes', 0, 'crear', fields)
+        self.assertEqual(response.status_code, 201, response.content)
+        report = Report.objects.get(pk=response.json()['id'])
+        self.assertEqual(report.vehicle_id, car.pk)
+        self.assertFalse(report.visitas.exists())
+        fields.update(conductor_id=str(self.tech.pk), tecnico=str(self.tech.pk),
+                      fecha=str(timezone.localdate()), inicio='09:00', fin='10:00')
+        response = self.execute(self.admin, 'reportes', 0, 'crear', fields)
+        self.assertEqual(response.status_code, 201, response.content)
+        report = Report.objects.get(pk=response.json()['id'])
+        self.assertEqual(report.visitas.get().conductor_id, self.tech.pk)
+        self.assertEqual(report.vehicle_id, car.pk)
+
+    def test_driver_when_scheduling_and_rescheduling(self):
+        fields = dict(tecnico=str(self.tech.pk), fecha=str(timezone.localdate()),
+                      inicio='08:00', fin='10:00', conductor_id=str(self.admin.pk))
+        result = self.execute(self.admin, 'reportes', self.r.pk, 'visita', fields)
+        self.assertEqual(result.status_code, 200, result.content)
+        visit = self.r.visitas.get()
+        self.assertEqual(visit.conductor_id, self.admin.pk)
+        fields['conductor_id'] = str(self.tech.pk)
+        result = self.execute(self.admin, 'reportes', self.r.pk, f'a11_visit_edit_{visit.pk}', fields)
+        self.assertEqual(result.status_code, 200, result.content)
+        visit.refresh_from_db()
+        self.assertEqual(visit.conductor_id, self.tech.pk)
+
+    def test_transport_permissions_and_validation(self):
+        fields = dict(cliente='Prueba', conductor_id=str(self.tech.pk))
+        self.assertEqual(self.execute(self.tech, 'reportes', 0, 'crear', fields).status_code, 403)
+        self.tech.is_active = False
+        self.tech.save()
+        for invalid in (fields, dict(cliente='Prueba', vehicle_id='9999999999999999999')):
+            self.assertEqual(self.execute(self.admin, 'reportes', 0, 'crear', invalid).status_code, 400)
+        self.assertEqual(Report.objects.count(), 1)
+
+    def test_transport_edit_by_visit_and_legacy_client(self):
+        car = Vehicle.objects.create(nombre='Unidad')
+        self.r.vehicle = car
+        self.r.save()
+        first, second = [ReporteVisita.objects.create(reporte=self.r, conductor=self.tech)
+                         for _ in range(2)]
+        action = next(a for a in self.menu(self.admin, 'reportes', self.r.pk).json()['actions']
+                      if a['key'] == 'a11_report_edit')
+        fields = {f['key']: f['value'] for f in action['fields']}
+        key = f'conductor_id_{first.pk}'
+        self.assertEqual(fields.pop('vehicle_id'), str(car.pk))
+        self.assertEqual(fields.pop(key), str(self.tech.pk))
+        fields.pop(f'conductor_id_{second.pk}')
+        def edit(**extra):
+            return self.execute(self.admin, 'reportes', self.r.pk, action['key'], {**fields, **extra})
+        self.assertEqual(edit().status_code, 200)
+        self.r.refresh_from_db()
+        first.refresh_from_db()
+        self.assertEqual(self.r.vehicle_id, car.pk)
+        self.assertEqual(first.conductor_id, self.tech.pk)
+        self.assertEqual(edit(**{key: '', 'conductor_id_99999': '1'}).status_code, 400)
+        first.refresh_from_db()
+        self.assertEqual(first.conductor_id, self.tech.pk)
+        self.assertEqual(edit(vehicle_id='', **{key: ''}).status_code, 200)
+        self.r.refresh_from_db()
+        first.refresh_from_db()
+        second.refresh_from_db()
+        self.assertIsNone(self.r.vehicle_id)
+        self.assertIsNone(first.conductor_id)
+        self.assertEqual(second.conductor_id, self.tech.pk)
+
     def test_no_privilege_escalation(self):
         self.assertEqual(self.execute(self.tech,'usuarios',0,'a11_user_create',{},version='').status_code,403)
         self.assertEqual(self.execute(self.admin,'usuarios',0,'a11_user_create',dict(role='admin',email='a@test.invalid',name='New admin',username='newadmin',password='strong-test-pass-923')).status_code,400)
