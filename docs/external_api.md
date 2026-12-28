@@ -205,3 +205,24 @@ curl -H "Authorization: Bearer ${GDS_EXTERNAL_API_TOKEN:?}" \
 ```
 
 La API solo entrega datos generales: cliente, proyecto/servicio, ubicacion, fechas, responsables y timestamps. No expone fotografias, archivos ni notas administrativas.
+
+## INT-05 · Validación local bidireccional
+
+Ejecutar en un entorno de pruebas con base aislada y OpenSSL 1.1.1 o posterior
+en PATH. Si falta el ejecutable, Django omite las tres pruebas. Verificar que
+las tres se ejecuten sin omisiones.
+
+```sh
+python manage.py test external_api.test_bidirectional
+```
+
+El cliente de Django simula a Parque Vehicular al consultar las visitas.
+La lectura de gastos usa un servidor HTTPS temporal en 127.0.0.1, con certificado
+de prueba y puerto aleatorio. El administrador elige la comprobación de forma
+manual. La API de gastos no incluye una referencia al reporte de GDS.
+
+Se comprueban paginación, importación con CSRF, reintento sin duplicados,
+total del reporte, cierre de visita, credenciales intercambiadas, rechazo de
+un certificado no confiable y recuperación tras una indisponibilidad.
+La prueba no valida la VPN, el proxy, los certificados desplegados ni el
+cliente real de Parque Vehicular.
