@@ -933,6 +933,73 @@
       color: #64748b !important;
       line-height: 1.4 !important;
     }
+    /* Dark theme overrides for Site Survey editor cards & personnel blocks */
+    body.gds-dark-theme .section > .card,
+    body.gds-dark-theme .section > form > .card {
+      background: #0d1a2d !important;
+      color: #f1f5f9 !important;
+    }
+    body.gds-dark-theme .section > .card + .card {
+      border-top: 1px solid rgba(148, 163, 184, 0.16) !important;
+    }
+    body.gds-dark-theme .field label {
+      color: #93c5fd !important;
+    }
+    body.gds-dark-theme .input,
+    body.gds-dark-theme select.input,
+    body.gds-dark-theme textarea.input {
+      background: rgba(5, 12, 24, 0.85) !important;
+      border: 1.5px solid rgba(142, 197, 255, 0.25) !important;
+      color: #f8fafc !important;
+    }
+    body.gds-dark-theme .input::placeholder,
+    body.gds-dark-theme textarea.input::placeholder {
+      color: #7085a2 !important;
+    }
+    body.gds-dark-theme .input:focus,
+    body.gds-dark-theme select.input:focus,
+    body.gds-dark-theme textarea.input:focus {
+      border-color: #60a5fa !important;
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.22) !important;
+    }
+    body.gds-dark-theme .btn.btn-outline,
+    body.gds-dark-theme .picker {
+      background: rgba(15, 29, 52, 0.9) !important;
+      border: 1.5px solid rgba(142, 197, 255, 0.28) !important;
+      color: #e2e8f0 !important;
+    }
+    body.gds-dark-theme .btn.btn-outline:hover,
+    body.gds-dark-theme .picker:hover {
+      background: rgba(37, 99, 235, 0.22) !important;
+      border-color: rgba(96, 165, 250, 0.55) !important;
+      color: #ffffff !important;
+    }
+    body.gds-dark-theme .g-personnel-block {
+      background: rgba(15, 29, 52, 0.65) !important;
+      border: 1px solid rgba(96, 165, 250, 0.22) !important;
+    }
+    body.gds-dark-theme .g-personnel-title,
+    body.gds-dark-theme .g-personnel-title strong {
+      color: #f8fafc !important;
+    }
+    body.gds-dark-theme .g-personnel-title span {
+      color: #94a3b8 !important;
+    }
+    body.gds-dark-theme .g-personnel-title > i,
+    body.gds-dark-theme .g-personnel-title > svg {
+      color: #60a5fa !important;
+    }
+    body.gds-dark-theme .chips .chip {
+      background: rgba(37, 99, 235, 0.2) !important;
+      border: 1px solid rgba(96, 165, 250, 0.4) !important;
+      color: #e0f2fe !important;
+    }
+    body.gds-dark-theme .fabbar,
+    body.gds-dark-theme:has(#formSiteSurvey) .ss-edit-shell .fabbar {
+      background: rgba(10, 22, 40, 0.94) !important;
+      border-color: rgba(96, 165, 250, 0.25) !important;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45) !important;
+    }
     .btn.btn-primary,
     .fabbar .btn.btn-primary {
       background: linear-gradient(135deg, #246fe6, #2d9ae3) !important;

@@ -14,6 +14,7 @@
     min-height: 100vh;
     padding: clamp(18px, 3vw, 36px);
     color: #f8fbff;
+    overflow-x: hidden;
     background:
       radial-gradient(circle at 12% 0%, rgba(47, 140, 255, .10), transparent 28%),
       linear-gradient(160deg, #070e1c 0%, #0a1525 60%, #0c1a2e 100%);
@@ -21,6 +22,7 @@
 
   .project-home-shell {
     width: min(100%, 1260px);
+    min-width: 0;
     margin: 0 auto;
     display: grid;
     gap: 16px;
@@ -1017,7 +1019,10 @@
 
       <div class="project-survey-list">
         {% for survey in project_surveys %}
-          <a class="project-survey-row age-{{ survey.age_alert_level }}" href="{% url 'site_survey.seguimiento' survey.id %}">
+          <div class="project-survey-row age-{{ survey.age_alert_level }}" role="link" tabindex="0" style="cursor:pointer;"
+               data-href="{% url 'site_survey.seguimiento' survey.id %}"
+               onclick="window.location=this.dataset.href"
+               onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location=this.dataset.href;}">
             <i data-lucide="clipboard-list" class="project-survey-icon"></i>
             <div class="project-survey-main">
               <h3>{{ survey.titulo_proyecto|default:survey.cliente_nombre|default:"Site Survey sin titulo" }}</h3>
@@ -1062,7 +1067,7 @@
               <span class="project-status">{{ survey.status_label }}</span>
               <span class="project-open-hint"><i data-lucide="chevron-right"></i></span>
             </div>
-          </a>
+          </div>
         {% empty %}
           <div class="project-empty">
             <div>
