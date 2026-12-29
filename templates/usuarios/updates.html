@@ -4,51 +4,456 @@
 {% block header_subtitle %}Actualizaciones de Android{% endblock %}
 {% block styles %}
 <style>
-.releases{max-width:970px;margin:auto;padding:22px 12px 80px;font:15px/1.5 system-ui}
-.releases section,.releases form{background:#102039;color:#ecf5ff;border:1px solid #304866;border-radius:16px;padding:20px;margin:14px 0}
-.releases h2{font-size:19px;margin:0 0 10px;color:#fff}
-.releases p{color:#bdd1eb;margin:8px 0}
-.releases a{color:#409fec}
-.releases label{display:block;margin:10px 0;font-weight:600}
-.releases input:not([type=checkbox]),.releases textarea{display:block;width:100%;box-sizing:border-box;color:white;background:#081628;padding:10px;border:1px solid #496480;border-radius:9px;margin-top:5px}
-.releases button{background:#1365cf;color:white;border:none;border-radius:10px;font-weight:bold;padding:12px 18px;cursor:pointer}
-.releases .row-gds{display:flex;gap:15px;align-items:center;flex-wrap:wrap}
-.releases .errorlist{color:#ffafad}
+  .upd-wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 20px 16px 80px;
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+  }
+  .upd-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 14px;
+    padding: 7px 13px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b !important;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.16s ease;
+  }
+  .upd-back:hover {
+    border-color: #2563eb;
+    color: #2563eb !important;
+    background: #eff6ff;
+  }
+  .upd-card {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 16px !important;
+    padding: 22px 24px !important;
+    margin: 0 0 16px !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05) !important;
+  }
+  .upd-hero {
+    position: relative;
+    overflow: hidden;
+  }
+  .upd-hero::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: linear-gradient(180deg, #2563eb, #0ea5e9);
+  }
+  .upd-eyebrow {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #2563eb !important;
+    margin-bottom: 4px;
+  }
+  .upd-card h2 {
+    margin: 0 0 6px !important;
+    font-size: 20px !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .upd-card p.upd-desc {
+    margin: 6px 0 0 !important;
+    font-size: 13.5px !important;
+    line-height: 1.55 !important;
+    color: #475569 !important;
+  }
+  .upd-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    background: #eff6ff;
+    color: #1d4ed8 !important;
+    border: 1px solid #bfdbfe;
+  }
+  .upd-badge.is-muted {
+    background: #f1f5f9;
+    color: #475569 !important;
+    border-color: #cbd5e1;
+  }
+  .upd-badge.is-green {
+    background: #ecfdf5;
+    color: #047857 !important;
+    border-color: #6ee7b7;
+  }
+  .upd-badge.is-amber {
+    background: #fffbeb;
+    color: #b45309 !important;
+    border-color: #fcd34d;
+  }
+  .upd-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .upd-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .upd-grid-2 .upd-field {
+    margin-top: 0;
+  }
+  .upd-label {
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.06em !important;
+    color: #334155 !important;
+    margin: 0 !important;
+  }
+  .upd-hint {
+    font-size: 12px !important;
+    color: #64748b !important;
+    margin: 2px 0 0 !important;
+  }
+  .upd-input,
+  .upd-textarea,
+  .upd-file {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    border-radius: 10px !important;
+    border: 1.5px solid #cbd5e1 !important;
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    padding: 10px 12px !important;
+    font: inherit !important;
+    font-size: 14px !important;
+    outline: none !important;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease !important;
+  }
+  .upd-input:focus,
+  .upd-textarea:focus,
+  .upd-file:focus {
+    border-color: #2563eb !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16) !important;
+  }
+  .upd-file::file-selector-button {
+    margin-right: 12px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .upd-actions-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid #e2e8f0;
+  }
+  .upd-checks {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .upd-check {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin: 0 !important;
+    padding: 8px 14px !important;
+    border-radius: 10px !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #f8fafc !important;
+    color: #1e293b !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+    user-select: none;
+  }
+  .upd-check input[type="checkbox"] {
+    width: 16px !important;
+    height: 16px !important;
+    margin: 0 !important;
+    accent-color: #2563eb;
+    cursor: pointer;
+  }
+  .upd-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 40px;
+    padding: 0 20px;
+    border: 0 !important;
+    border-radius: 10px !important;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9) !important;
+    color: #ffffff !important;
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+    transition: filter 0.15s ease;
+  }
+  .upd-btn:hover {
+    filter: brightness(1.06);
+  }
+  .upd-errors {
+    margin: 12px 0 0;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    color: #b91c1c;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .upd-list-title {
+    margin: 22px 0 10px;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+  }
+
+  /* ── Dark Theme ─────────────────────────────────────────── */
+  body.gds-dark-theme .upd-back {
+    background: rgba(15, 29, 52, 0.9);
+    border-color: rgba(96, 165, 250, 0.28);
+    color: #e2e8f0 !important;
+  }
+  body.gds-dark-theme .upd-back:hover {
+    background: rgba(37, 99, 235, 0.22);
+    border-color: #60a5fa;
+    color: #ffffff !important;
+  }
+  body.gds-dark-theme .upd-card {
+    background: rgba(12, 24, 44, 0.94) !important;
+    border-color: rgba(96, 165, 250, 0.24) !important;
+    color: #f1f5f9 !important;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.36) !important;
+  }
+  body.gds-dark-theme .upd-eyebrow {
+    color: #60a5fa !important;
+  }
+  body.gds-dark-theme .upd-card h2 {
+    color: #f8fafc !important;
+  }
+  body.gds-dark-theme .upd-card p.upd-desc {
+    color: #cbd5e1 !important;
+  }
+  body.gds-dark-theme .upd-label {
+    color: #93c5fd !important;
+  }
+  body.gds-dark-theme .upd-hint {
+    color: #94a3b8 !important;
+  }
+  body.gds-dark-theme .upd-input,
+  body.gds-dark-theme .upd-textarea,
+  body.gds-dark-theme .upd-file {
+    background: rgba(5, 12, 24, 0.88) !important;
+    border-color: rgba(142, 197, 255, 0.28) !important;
+    color: #f8fafc !important;
+  }
+  body.gds-dark-theme .upd-input::placeholder,
+  body.gds-dark-theme .upd-textarea::placeholder {
+    color: #7085a2 !important;
+  }
+  body.gds-dark-theme .upd-input:focus,
+  body.gds-dark-theme .upd-textarea:focus,
+  body.gds-dark-theme .upd-file:focus {
+    background: rgba(7, 17, 34, 0.96) !important;
+    border-color: #60a5fa !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.22) !important;
+  }
+  body.gds-dark-theme .upd-file::file-selector-button {
+    background: rgba(37, 99, 235, 0.28);
+    color: #dbeafe;
+  }
+  body.gds-dark-theme .upd-actions-row {
+    border-top-color: rgba(148, 163, 184, 0.18);
+  }
+  body.gds-dark-theme .upd-check {
+    background: rgba(15, 29, 52, 0.85) !important;
+    border-color: rgba(148, 163, 184, 0.28) !important;
+    color: #e2e8f0 !important;
+  }
+  body.gds-dark-theme .upd-badge {
+    background: rgba(59, 130, 246, 0.18);
+    border-color: rgba(96, 165, 250, 0.4);
+    color: #93c5fd !important;
+  }
+  body.gds-dark-theme .upd-badge.is-muted {
+    background: rgba(148, 163, 184, 0.14);
+    border-color: rgba(148, 163, 184, 0.3);
+    color: #cbd5e1 !important;
+  }
+  body.gds-dark-theme .upd-badge.is-green {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: rgba(52, 211, 153, 0.38);
+    color: #6ee7b7 !important;
+  }
+  body.gds-dark-theme .upd-badge.is-amber {
+    background: rgba(245, 158, 11, 0.16);
+    border-color: rgba(251, 191, 36, 0.38);
+    color: #fcd34d !important;
+  }
+  body.gds-dark-theme .upd-errors {
+    background: rgba(239, 68, 68, 0.14);
+    border-color: rgba(248, 113, 113, 0.4);
+    color: #fecaca;
+  }
+  body.gds-dark-theme .upd-list-title {
+    color: #94a3b8;
+  }
+
+  @media (max-width: 640px) {
+    .upd-grid-2 { grid-template-columns: 1fr; }
+    .upd-card { padding: 18px 16px !important; }
+    .upd-btn { width: 100%; }
+  }
 </style>
 {% endblock %}
+
 {% block content %}
-<main class="releases">
-<a href="{% url 'usuarios.index' %}">← Usuarios</a>
-<section><h2>Versión disponible · {{ latest|default:"Sin publicar" }}</h2>
-<p>Se ofrece la versión publicada con mayor código. Una versión obligatoria anterior sigue exigiendo actualizar a quienes estén por debajo de ella.</p>
-<p>Desmarca Publicada y guarda para retirar una versión. Los teléfonos que ya la instalaron conservarán esa versión.</p></section>
-<form method="post" enctype="multipart/form-data">{% csrf_token %}
-<h2>Registrar versión de Android</h2>
-<p>Usa los valores exactos del APK firmado. El archivo y su código quedan fijos al guardar.</p>
-{% for field, errors in form.errors.items %}{% for error in errors %}<p class="errorlist">{{ field }} · {{ error }}</p>{% endfor %}{% endfor %}
-<div class="row-gds">
-<label>Código (versionCode)<input required type="number" min="1" name="code" value="{{ form.code.value|default:'' }}"></label>
-<label>Versión (versionName)<input required maxlength="40" name="version" placeholder="1.0.1" value="{{ form.version.value|default:'' }}"></label>
-</div>
-<label>Novedades<textarea name="notes" rows="3" maxlength="1500">{{ form.notes.value|default:'' }}</textarea></label>
-<label>APK firmado · hasta 100 MB<input required type="file" name="apk" accept=".apk"></label>
-<div class="row-gds">
-<label><input type="checkbox" name="mandatory" {% if form.mandatory.value %}checked{% endif %}> Obligatoria</label>
-<label><input type="checkbox" name="published" {% if form.published.value %}checked{% endif %}> Publicada</label>
-<button type="submit">Guardar versión</button></div>
-<p>Si dejas Obligatoria sin marcar, el usuario podrá elegir «Más tarde» cuando cumpla el mínimo vigente.</p>
-</form>
-{% for item in releases %}
-<form method="post">{% csrf_token %}
-<input type="hidden" name="release_id" value="{{ item.pk }}">
-<h2>{{ item }} · {{ item.size|filesizeformat }}</h2>
-<p>{{ item.notes|linebreaksbr }}</p>
-<div class="row-gds">
-<label><input type="checkbox" name="mandatory" {% if item.mandatory %}checked{% endif %}> Obligatoria</label>
-<label><input type="checkbox" name="published" {% if item.published %}checked{% endif %}> Publicada</label>
-<button type="submit">Guardar cambios</button>
-</div></form>
-{% endfor %}
+<main class="upd-wrap">
+  <a class="upd-back" href="{% url 'usuarios.index' %}">← Volver a Usuarios</a>
+
+  <section class="upd-card upd-hero">
+    <div class="upd-eyebrow">Distribución de la app Android</div>
+    <h2>
+      <span>Versión disponible</span>
+      {% if latest %}
+        <span class="upd-badge is-green">{{ latest }}</span>
+      {% else %}
+        <span class="upd-badge is-muted">Sin publicar</span>
+      {% endif %}
+    </h2>
+    <p class="upd-desc">
+      Desde aquí publicas nuevas versiones del APK de <strong>GDS Móvil</strong> para que los teléfonos se actualicen automáticamente sin pasar archivos manualmente.
+    </p>
+    <p class="upd-desc">
+      Siempre se ofrece la versión <strong>Publicada</strong> con el código más alto. Si desmarcas <em>Publicada</em> y guardas, se retira la actualización (los teléfonos que ya la instalaron la conservan).
+    </p>
+  </section>
+
+  <form class="upd-card" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="upd-eyebrow">Nueva publicación</div>
+    <h2>Registrar versión de Android</h2>
+    <p class="upd-desc">Ingresa los valores exactos del APK firmado (<code>versionCode</code> y <code>versionName</code>). El archivo y su código quedan fijos al guardar.</p>
+
+    {% if form.errors %}
+      <div class="upd-errors">
+        {% for field, errors in form.errors.items %}
+          {% for error in errors %}
+            <div>{{ field }} · {{ error }}</div>
+          {% endfor %}
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="upd-grid-2">
+      <div class="upd-field">
+        <label class="upd-label" for="upd-code">Código (versionCode)</label>
+        <input id="upd-code" class="upd-input" required type="number" min="1" name="code" placeholder="Ej. 16" value="{{ form.code.value|default:'' }}">
+      </div>
+      <div class="upd-field">
+        <label class="upd-label" for="upd-version">Versión (versionName)</label>
+        <input id="upd-version" class="upd-input" required maxlength="40" name="version" placeholder="Ej. 0.13.1" value="{{ form.version.value|default:'' }}">
+      </div>
+    </div>
+
+    <div class="upd-field">
+      <label class="upd-label" for="upd-notes">Novedades</label>
+      <textarea id="upd-notes" class="upd-textarea" name="notes" rows="3" maxlength="1500" placeholder="Describe brevemente las mejoras o correcciones de esta versión…">{{ form.notes.value|default:'' }}</textarea>
+    </div>
+
+    <div class="upd-field">
+      <label class="upd-label" for="upd-apk">APK firmado · hasta 100 MB</label>
+      <input id="upd-apk" class="upd-file" required type="file" name="apk" accept=".apk">
+      <span class="upd-hint">Solo archivos <code>.apk</code> válidos y firmados.</span>
+    </div>
+
+    <div class="upd-actions-row">
+      <div class="upd-checks">
+        <label class="upd-check">
+          <input type="checkbox" name="mandatory" {% if form.mandatory.value %}checked{% endif %}>
+          <span>Obligatoria</span>
+        </label>
+        <label class="upd-check">
+          <input type="checkbox" name="published" {% if form.published.value %}checked{% endif %}>
+          <span>Publicada</span>
+        </label>
+      </div>
+      <button class="upd-btn" type="submit">Guardar versión</button>
+    </div>
+    <p class="upd-hint" style="margin-top:10px !important;">
+      Si dejas <strong>Obligatoria</strong> sin marcar, el usuario podrá elegir «Más tarde» y seguir usando la app hasta actualizar.
+    </p>
+  </form>
+
+  {% if releases %}
+    <div class="upd-list-title">Historial de versiones registradas ({{ releases|length }})</div>
+    {% for item in releases %}
+      <form class="upd-card" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="release_id" value="{{ item.pk }}">
+        <h2>
+          <span>{{ item }}</span>
+          <span class="upd-badge is-muted">{{ item.size|filesizeformat }}</span>
+          {% if item.published %}
+            <span class="upd-badge is-green">Publicada</span>
+          {% else %}
+            <span class="upd-badge is-muted">Oculta</span>
+          {% endif %}
+          {% if item.mandatory %}
+            <span class="upd-badge is-amber">Obligatoria</span>
+          {% endif %}
+        </h2>
+        {% if item.notes %}
+          <p class="upd-desc">{{ item.notes|linebreaksbr }}</p>
+        {% endif %}
+        <div class="upd-actions-row">
+          <div class="upd-checks">
+            <label class="upd-check">
+              <input type="checkbox" name="mandatory" {% if item.mandatory %}checked{% endif %}>
+              <span>Obligatoria</span>
+            </label>
+            <label class="upd-check">
+              <input type="checkbox" name="published" {% if item.published %}checked{% endif %}>
+              <span>Publicada</span>
+            </label>
+          </div>
+          <button class="upd-btn" type="submit">Guardar cambios</button>
+        </div>
+      </form>
+    {% endfor %}
+  {% endif %}
 </main>
 {% endblock %}
-
