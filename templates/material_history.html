@@ -1,42 +1,97 @@
 {% extends "warehouse.html" %}
+{% block title %}Materiales #{{ id }} · GDS Almacén{% endblock %}
 {% block work %}
-<a style="display:inline-block;margin-top:14px" href="{% url 'warehouse' %}">← Servicios</a>
-<h1>#{{ id }} · {{ client }}</h1>
-<p>Recepción y devoluciones de materiales · El registro es opcional y no condiciona el cierre del servicio.</p>
-{% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}
-{% for v in versions %}
-<article>
-<div class="line"><h2>{% if forloop.first %}Lista vigente{% else %}Lista anterior{% endif %} · {{ v.date }}</h2>
-<a href="{% url 'warehouse_file' id %}?document={{ v.id }}">Descargar lista</a></div>
-{% if v.receive %}
-<form method="post">{% csrf_token %}
-<input type="hidden" name="document" value="{{ v.id }}">
-<button name="action" value="receive">Confirmar que recibí los materiales</button>
-</form>
-{% endif %}
-{% if v.giveback %}
-<form method="post">{% csrf_token %}
-<input type="hidden" name="document" value="{{ v.id }}"><input type="hidden" name="event" value="{{ v.event }}">
-<label>Material<br><input name="material" placeholder="Cable UTP" maxlength="160" required></label>
-<label>Cantidad<br><input type="number" min="0.001" max="999999999.999" step="0.001" name="quantity" required></label>
-<label>Unidad<br><input name="unit" placeholder="metros, piezas…" maxlength="30" required></label>
-<button name="action" value="return">Registrar devolución</button>
-</form>
-<p>Registra cada material que devolviste a Almacén por separado.</p>
-{% endif %}
-{% for r in v.receipts %}
-<p class="notice"><b>{{ r.name }}</b> · Recibido el {{ r.date }}</p>
-{% for entry in r.entries %}<p style="overflow-wrap:anywhere">↳ {{ entry.material }} · <b>{{ entry.quantity }} {{ entry.unit }}</b> · {{ entry.date }}</p>
-{% if entry.confirmed_at %}
-<p class="notice">Recibido en Almacén por <b>{{ entry.confirmed_by }}</b> · {{ entry.confirmed_at }}</p>
-{% elif entry.can_confirm %}
-<form method="post" onsubmit="return confirm('¿Ya recibiste físicamente la cantidad indicada de este material?')">
-{% csrf_token %}<input type="hidden" name="entry" value="{{ entry.id }}">
-<button name="action" value="confirm_return">Confirmar recepción física</button>
-</form>
-{% else %}<small>Sin confirmación de Almacén</small>{% endif %}
-{% empty %}<small>Sin devoluciones registradas</small>{% endfor %}
-{% empty %}<p>Sin recepción registrada</p>{% endfor %}
-</article>
-{% empty %}<article>Almacén todavía no ha subido la lista.</article>{% endfor %}
+<div style="margin-bottom:14px">
+  <a class="wh-btn" href="{% url 'warehouse' %}">← Volver a servicios</a>
+</div>
+
+<section class="wh-hero">
+  <div class="wh-eyebrow">Historial de materiales</div>
+  <h1>#{{ id }} · {{ client }}</h1>
+  <p>Recepción y devoluciones de materiales · El registro es opcional y no condiciona el cierre del servicio.</p>
+</section>
+
+{% for message in messages %}
+  <div class="wh-notice" role="status">{{ message }}</div>
+{% endfor %}
+
+<div class="wh-list">
+  {% for v in versions %}
+    <article class="wh-card {% if forloop.first %}has-list{% endif %}">
+      <div class="wh-card-head">
+        <h2 class="wh-card-title">
+          <span class="wh-folio">{% if forloop.first %}Vigente{% else %}Anterior{% endif %}</span>
+          <span>Cargada el {{ v.date }}</span>
+        </h2>
+        <a class="wh-btn" href="{% url 'warehouse_file' id %}?document={{ v.id }}">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+          Descargar lista
+        </a>
+      </div>
+
+      {% if v.receive %}
+        <form method="post" style="margin:10px 0 0">
+          {% csrf_token %}
+          <input type="hidden" name="document" value="{{ v.id }}">
+          <button class="wh-btn wh-btn-primary" name="action" value="receive">Confirmar que recibí los materiales</button>
+        </form>
+      {% endif %}
+
+      {% if v.giveback %}
+        <form method="post" class="mh-form">
+          {% csrf_token %}
+          <input type="hidden" name="document" value="{{ v.id }}">
+          <input type="hidden" name="event" value="{{ v.event }}">
+          <label>Material
+            <input name="material" placeholder="Cable UTP" maxlength="160" required>
+          </label>
+          <label>Cantidad
+            <input type="number" min="0.001" max="999999999.999" step="0.001" name="quantity" placeholder="0.00" required>
+          </label>
+          <label>Unidad
+            <input name="unit" placeholder="metros, piezas…" maxlength="30" required>
+          </label>
+          <button class="wh-btn wh-btn-primary" name="action" value="return">Registrar devolución</button>
+        </form>
+        <span class="wh-upload-hint">Registra cada material que devolviste a Almacén por separado.</span>
+      {% endif %}
+
+      {% for r in v.receipts %}
+        <div class="mh-receipt">
+          <div style="font-weight:700;font-size:13.5px">
+            Recibió <strong>{{ r.name }}</strong> · <span style="color:var(--muted);font-weight:600">{{ r.date }}</span>
+          </div>
+          {% for entry in r.entries %}
+            <div class="mh-return-row">
+              <div style="overflow-wrap:anywhere">
+                <strong>{{ entry.material }}</strong> · {{ entry.quantity }} {{ entry.unit }}
+                <div style="font-size:12px;color:var(--muted)">Registrado: {{ entry.date }}</div>
+              </div>
+              {% if entry.confirmed_at %}
+                <span class="wh-badge done">Recibido por {{ entry.confirmed_by }} · {{ entry.confirmed_at }}</span>
+              {% elif entry.can_confirm %}
+                <form method="post" onsubmit="return confirm('¿Ya recibiste físicamente la cantidad indicada de este material?')">
+                  {% csrf_token %}
+                  <input type="hidden" name="entry" value="{{ entry.id }}">
+                  <button class="wh-btn wh-btn-primary" name="action" value="confirm_return">Confirmar recepción física</button>
+                </form>
+              {% else %}
+                <span class="wh-badge">Sin confirmación de Almacén</span>
+              {% endif %}
+            </div>
+          {% empty %}
+            <p style="margin:6px 0 0;font-size:13px;color:var(--muted)">Sin devoluciones registradas.</p>
+          {% endfor %}
+        </div>
+      {% empty %}
+        <p style="margin:10px 0 0;font-size:13.5px;color:var(--muted)">Sin recepción registrada para esta versión.</p>
+      {% endfor %}
+    </article>
+  {% empty %}
+    <div class="wh-empty">
+      <h3>Sin lista cargada</h3>
+      <p style="margin:0">Almacén todavía no ha subido la lista para este servicio.</p>
+    </div>
+  {% endfor %}
+</div>
 {% endblock %}

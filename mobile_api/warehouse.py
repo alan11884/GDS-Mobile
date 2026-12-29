@@ -123,7 +123,20 @@ def download_list(user, pk, version=None):
 def panel(request):
     if request.user.role not in ('almacen', 'admin', 'tecnico', 'tecnicos'):
         return error('forbidden', 403)
-    return render(request, 'warehouse.html', queue(request.user, request.GET))
+    context = queue(request.user, request.GET)
+    active_qs = visible(request.user).filter(status__in=ACTIVE)
+    latest = MaterialList.objects.filter(report_id=OuterRef('pk'))
+    active_annotated = active_qs.annotate(ext=Subquery(latest.values('extension')[:1]))
+    context['stats'] = {
+        'active': active_qs.count(),
+        'pending': active_annotated.filter(ext__isnull=True).count(),
+        'ready': active_annotated.filter(ext__isnull=False).count(),
+        'closed': visible(request.user).filter(
+            status=Report.STATUS_COMPLETADO,
+            pk__in=MaterialList.objects.values('report_id')
+        ).count(),
+    }
+    return render(request, 'warehouse.html', context)
 
 
 @login_required

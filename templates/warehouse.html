@@ -1,53 +1,913 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Almacén · GDS</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Almacén · GDS{% endblock %}</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#081322;color:#f1f6ff;font:15px/1.45 system-ui,sans-serif;color-scheme:dark}
-main{max-width:960px;margin:auto;padding:0 16px 48px}
-header,nav,form,.line,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,nav,.line,footer{justify-content:space-between}
-header{padding:20px 0;border-bottom:1px solid #29405c}b{color:#83caff}header b{font-size:22px;letter-spacing:1px}
-h1{font-size:25px;margin:22px 0 4px}h2{font-size:18px;margin:0}p{margin:6px 0;color:#b5c8dd;overflow-wrap:anywhere}
-a,button,input,select{font:inherit;color:inherit;border-radius:10px;padding:10px 14px;border:1px solid #34506e;background:#0b192a;text-decoration:none;max-width:100%}
-button,a{cursor:pointer;font-weight:600}a{color:#99d5ff}button{border-color:#2375dc;background:#155ec1}
-form{margin:14px 0 0}input[type=search]{flex:1;min-width:180px}input[type=file]{flex:1;padding:7px;min-width:210px}
-article{margin:12px 0;padding:16px;border:1px solid #2a405c;border-radius:16px;background:#111f32}
-span{border-radius:20px;background:#3f311e;color:#ffd38a;padding:5px 11px;font-size:13px;font-weight:600}
-.done{color:#71e0ba;background:#133932}small{font-size:13px;color:#9cb4d1}footer{margin-top:16px}
-.notice{padding:10px;border-left:3px solid #52afff;background:#12304b;color:white}
-</style></head>
-<body><main>
-<header><b>GDS · Almacén</b><nav>{{ request.user.name }}
-{% if request.user.role != 'almacen' %}<a href="{% url 'dashboard' %}">Inicio</a>{% endif %}
-<a href="{% url 'logout' %}">Cerrar sesión</a></nav></header>
-{% block work %}
-<h1>Materiales por servicio</h1>
-<p>{% if state == 'closed' %}Completados con lista{% else %}Reportes asignados y en progreso{% endif %} · {{ count }} resultados</p>
-{% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}
-<form method="get"><input type="search" name="q" placeholder="Folio, cliente o técnico" aria-label="Buscar reporte" value="{{ q }}">
-<select name="state" aria-label="Estado de la lista"><option value="">Activos</option><option value="closed" {% if state == 'closed' %}selected{% endif %}>Completados</option>
-<option value="pending" {% if state == 'pending' %}selected{% endif %}>Sin lista</option>
-<option value="ready" {% if state == 'ready' %}selected{% endif %}>Con lista</option></select>
-<button>Filtrar</button><a href="{% url 'warehouse' %}">Limpiar</a></form>
-{% for row in items %}
-<article>
-<div class="line"><h2><b>#{{ row.id }}</b> · {{ row.client }}</h2>
-{% if row.ext %}<span class="done">Lista disponible · {{ row.ext|upper }}</span>{% else %}<span>Sin lista</span>{% endif %}</div>
-<p>{{ row.date|date:"d/m/Y"|default:"Sin fecha" }} · {{ row.status }} · {{ row.service }}</p>
-<p>Personal · {{ row.team|default:"Sin asignar" }}</p>
-{% if row.ext %}<div class="line"><small>Actualizada el {{ row.uploaded|date:"d/m/Y H:i" }}</small><a href="{% url 'warehouse_file' row.id %}">Descargar lista</a></div>{% endif %}
-{% if row.ext %}<a style="display:inline-block;margin-top:10px" href="{% url 'material_history' row.id %}">Recepción y devoluciones</a>{% endif %}
-{% if request.user.role == 'almacen' and state != 'closed' %}
-<form method="post" enctype="multipart/form-data" action="{% url 'warehouse_upload' row.id %}">{% csrf_token %}
-<input name="file" type="file" aria-label="Lista del reporte {{ row.id }}" accept=".jpg,.jpeg,.png,.pdf" required>
-<button>{% if row.ext %}Reemplazar lista{% else %}Subir lista{% endif %}</button></form>
-<small>PDF, JPG o PNG · Máximo 10 MB</small>
-{% endif %}
-</article>
-{% empty %}<article>Sin servicios para estos filtros.</article>{% endfor %}
-<footer>
-{% if page > 1 %}<a href="?page={{ page|add:'-1' }}&amp;q={{ q|urlencode }}&amp;state={{ state|urlencode }}">Anterior</a>{% endif %}
-Página {{ page }} de {{ pages }}
-{% if page < pages %}<a href="?page={{ page|add:'1' }}&amp;q={{ q|urlencode }}&amp;state={{ state|urlencode }}">Ver más</a>{% endif %}
-</footer>{% endblock %}</main></body></html>
+  :root {
+    --bg: #f1f5f9;
+    --bg-accent: radial-gradient(circle at 12% 0%, rgba(37, 99, 235, 0.08), transparent 42%),
+                 radial-gradient(circle at 88% 8%, rgba(14, 165, 233, 0.07), transparent 36%);
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --primary-border: #bfdbfe;
+    --amber: #b45309;
+    --amber-bg: #fffbeb;
+    --amber-border: #fcd34d;
+    --green: #047857;
+    --green-bg: #ecfdf5;
+    --green-border: #6ee7b7;
+    --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+    color-scheme: light;
+  }
+
+  html[data-theme="dark"] {
+    --bg: #07111e;
+    --bg-accent: radial-gradient(circle at 15% 0%, rgba(37, 99, 235, 0.18), transparent 45%),
+                 radial-gradient(circle at 88% 12%, rgba(14, 165, 233, 0.12), transparent 38%);
+    --surface: #0e1c31;
+    --surface-2: #0a1526;
+    --border: rgba(148, 163, 184, 0.2);
+    --border-strong: rgba(96, 165, 250, 0.34);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --primary-soft: rgba(59, 130, 246, 0.14);
+    --primary-border: rgba(96, 165, 250, 0.42);
+    --amber: #fbbf24;
+    --amber-bg: rgba(245, 158, 11, 0.14);
+    --amber-border: rgba(245, 158, 11, 0.36);
+    --green: #34d399;
+    --green-bg: rgba(16, 185, 129, 0.14);
+    --green-border: rgba(52, 211, 153, 0.36);
+    --shadow: 0 14px 36px rgba(0, 0, 0, 0.36);
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.24);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: var(--bg);
+    background-image: var(--bg-accent);
+    color: var(--text);
+    font: 14.5px/1.5 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .wh-shell {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 18px 56px;
+  }
+
+  /* ── Topbar ── */
+  .wh-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    margin: 0 -18px 22px;
+    padding: 14px 18px;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .wh-topbar-inner {
+    max-width: 1044px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .wh-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: inherit;
+  }
+  .wh-brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+    flex-shrink: 0;
+  }
+  .wh-brand-title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+  .wh-brand-sub {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--primary);
+  }
+  .wh-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .wh-user-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .wh-user-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+  }
+
+  /* ── Buttons & inputs ── */
+  .wh-btn, a.wh-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.16s ease;
+  }
+  .wh-btn:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-2);
+  }
+  .wh-btn-primary, button.wh-btn-primary {
+    border: 0;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+  }
+  .wh-btn-primary:hover {
+    filter: brightness(1.06);
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+  }
+  .wh-btn-soft {
+    border-color: var(--primary-border);
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .wh-btn-soft:hover {
+    filter: brightness(0.97);
+  }
+  .wh-btn-icon {
+    width: 38px;
+    padding: 0;
+  }
+
+  /* ── Hero ── */
+  .wh-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 22px 24px;
+    border-radius: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .wh-hero::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: linear-gradient(180deg, #2563eb, #0ea5e9);
+  }
+  .wh-hero-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .wh-eyebrow {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--primary);
+    margin-bottom: 4px;
+  }
+  .wh-hero h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .wh-hero p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* ── Stats grid ── */
+  .wh-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 18px;
+  }
+  .wh-stat {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 14px;
+    border-radius: 13px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.16s ease, transform 0.16s ease;
+  }
+  .wh-stat:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+  }
+  .wh-stat.is-current {
+    border-color: var(--primary-border);
+    background: var(--primary-soft);
+  }
+  .wh-stat-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .wh-stat-icon.blue { background: var(--primary-soft); color: var(--primary); }
+  .wh-stat-icon.amber { background: var(--amber-bg); color: var(--amber); }
+  .wh-stat-icon.green { background: var(--green-bg); color: var(--green); }
+  .wh-stat-icon.slate { background: rgba(100, 116, 139, 0.14); color: var(--muted); }
+  .wh-stat-value {
+    font-size: 21px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .wh-stat-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  /* ── Notices ── */
+  .wh-notice, .notice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 14px;
+    padding: 12px 15px;
+    border-radius: 12px;
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-border);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 13.5px;
+  }
+
+  /* ── Filter Bar ── */
+  .wh-filter-card {
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 18px;
+  }
+  .wh-pills {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .wh-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.15s ease;
+  }
+  .wh-pill:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+  .wh-pill.is-active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24);
+  }
+  .wh-search-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .wh-search-wrap {
+    position: relative;
+    flex: 1 1 240px;
+    min-width: 200px;
+  }
+  .wh-search-wrap svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .wh-input, .wh-select {
+    width: 100%;
+    height: 40px;
+    padding: 0 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .wh-search-wrap .wh-input {
+    padding-left: 38px;
+  }
+  .wh-input:focus, .wh-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+  }
+  .wh-select-wrap {
+    width: 170px;
+    flex-shrink: 0;
+  }
+
+  /* ── Service cards ── */
+  .wh-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .wh-card, article {
+    position: relative;
+    overflow: hidden;
+    padding: 18px 20px;
+    border-radius: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .wh-card:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow);
+  }
+  .wh-card::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: #f59e0b;
+  }
+  .wh-card.has-list::before {
+    background: #10b981;
+  }
+  .wh-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .wh-card-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .wh-folio {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 8px;
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-border);
+    color: var(--primary);
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+  .wh-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    border: 1px solid var(--amber-border);
+    background: var(--amber-bg);
+    color: var(--amber);
+    white-space: nowrap;
+  }
+  .wh-badge.done {
+    border-color: var(--green-border);
+    background: var(--green-bg);
+    color: var(--green);
+  }
+  .wh-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .wh-meta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .wh-meta-chip strong {
+    color: var(--text);
+    font-weight: 700;
+  }
+  .wh-card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .wh-updated {
+    font-size: 12.5px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .wh-btn-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* ── Upload bar ── */
+  .wh-upload {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1.5px dashed var(--border-strong);
+    background: var(--surface-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .wh-upload-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 260px;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .wh-file-input {
+    flex: 1 1 220px;
+    max-width: 100%;
+    font: inherit;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 6px 10px;
+  }
+  .wh-file-input::file-selector-button {
+    margin-right: 10px;
+    padding: 5px 10px;
+    border: 0;
+    border-radius: 7px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .wh-upload-hint {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+    margin-top: 6px;
+    display: block;
+  }
+
+  /* ── Empty state ── */
+  .wh-empty {
+    text-align: center;
+    padding: 40px 20px;
+    border-radius: 16px;
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    color: var(--muted);
+  }
+  .wh-empty svg {
+    margin-bottom: 10px;
+    opacity: 0.65;
+  }
+  .wh-empty h3 {
+    margin: 0 0 4px;
+    color: var(--text);
+    font-size: 16px;
+  }
+
+  /* ── Pagination ── */
+  .wh-pagination {
+    margin-top: 20px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  /* ── Material history helper styles ── */
+  .mh-form {
+    display: grid;
+    grid-template-columns: minmax(180px, 2fr) minmax(110px, 1fr) minmax(130px, 1fr) auto;
+    gap: 10px;
+    align-items: end;
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+  .mh-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .mh-form input {
+    height: 38px;
+    padding: 0 11px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 13.5px;
+  }
+  .mh-receipt {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+  .mh-return-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  @media (max-width: 820px) {
+    .wh-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mh-form { grid-template-columns: 1fr 1fr; }
+    .mh-form button { grid-column: 1 / -1; }
+  }
+  @media (max-width: 520px) {
+    .wh-stats { grid-template-columns: 1fr; }
+    .wh-select-wrap { width: 100%; }
+    .mh-form { grid-template-columns: 1fr; }
+  }
+</style>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('gds-warehouse-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'dark'));
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  })();
+</script>
+</head>
+<body>
+<div class="wh-shell">
+  <header class="wh-topbar">
+    <div class="wh-topbar-inner">
+      <a href="{% url 'warehouse' %}" class="wh-brand">
+        <div class="wh-brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+        </div>
+        <div>
+          <div class="wh-brand-title">GDS · Almacén</div>
+          <div class="wh-brand-sub">Control de listas de materiales</div>
+        </div>
+      </a>
+      <nav class="wh-nav">
+        <span class="wh-user-pill"><span class="wh-user-dot"></span>{{ request.user.name }}</span>
+        {% if request.user.role != 'almacen' %}
+          <a class="wh-btn" href="{% url 'dashboard' %}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            Inicio
+          </a>
+        {% endif %}
+        <button type="button" class="wh-btn wh-btn-icon" id="whThemeToggle" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">
+          <svg id="whIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg id="whIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <a class="wh-btn" href="{% url 'logout' %}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          Cerrar sesión
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {% block work %}
+    <section class="wh-hero">
+      <div class="wh-hero-top">
+        <div>
+          <div class="wh-eyebrow">Panel operativo</div>
+          <h1>Materiales por servicio</h1>
+          <p>{% if state == 'closed' %}Servicios completados con lista de materiales cargada{% else %}Reportes asignados y en progreso listos para despacho de almacén{% endif %} · <strong>{{ count }}</strong> {% if count == 1 %}resultado{% else %}resultados{% endif %}</p>
+        </div>
+      </div>
+
+      {% if stats %}
+      <div class="wh-stats">
+        <a class="wh-stat {% if not state %}is-current{% endif %}" href="?{% if q %}q={{ q|urlencode }}{% endif %}">
+          <div class="wh-stat-icon blue">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+          </div>
+          <div>
+            <div class="wh-stat-value">{{ stats.active }}</div>
+            <div class="wh-stat-label">Activos</div>
+          </div>
+        </a>
+        <a class="wh-stat {% if state == 'pending' %}is-current{% endif %}" href="?state=pending{% if q %}&amp;q={{ q|urlencode }}{% endif %}">
+          <div class="wh-stat-icon amber">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div>
+            <div class="wh-stat-value">{{ stats.pending }}</div>
+            <div class="wh-stat-label">Sin lista</div>
+          </div>
+        </a>
+        <a class="wh-stat {% if state == 'ready' %}is-current{% endif %}" href="?state=ready{% if q %}&amp;q={{ q|urlencode }}{% endif %}">
+          <div class="wh-stat-icon green">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div>
+            <div class="wh-stat-value">{{ stats.ready }}</div>
+            <div class="wh-stat-label">Con lista</div>
+          </div>
+        </a>
+        <a class="wh-stat {% if state == 'closed' %}is-current{% endif %}" href="?state=closed{% if q %}&amp;q={{ q|urlencode }}{% endif %}">
+          <div class="wh-stat-icon slate">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>
+          <div>
+            <div class="wh-stat-value">{{ stats.closed }}</div>
+            <div class="wh-stat-label">Completados</div>
+          </div>
+        </a>
+      </div>
+      {% endif %}
+    </section>
+
+    {% for message in messages %}
+      <div class="wh-notice" role="status">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+        <span>{{ message }}</span>
+      </div>
+    {% endfor %}
+
+    <section class="wh-filter-card">
+      <div class="wh-pills">
+        <a class="wh-pill {% if not state %}is-active{% endif %}" href="?{% if q %}q={{ q|urlencode }}{% endif %}">Activos</a>
+        <a class="wh-pill {% if state == 'pending' %}is-active{% endif %}" href="?state=pending{% if q %}&amp;q={{ q|urlencode }}{% endif %}">Sin lista</a>
+        <a class="wh-pill {% if state == 'ready' %}is-active{% endif %}" href="?state=ready{% if q %}&amp;q={{ q|urlencode }}{% endif %}">Con lista</a>
+        <a class="wh-pill {% if state == 'closed' %}is-active{% endif %}" href="?state=closed{% if q %}&amp;q={{ q|urlencode }}{% endif %}">Completados</a>
+      </div>
+      <form method="get" class="wh-search-row">
+        <div class="wh-search-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input class="wh-input" type="search" name="q" placeholder="Buscar por folio, cliente o técnico…" aria-label="Buscar reporte" value="{{ q }}">
+        </div>
+        <div class="wh-select-wrap">
+          <select class="wh-select" name="state" aria-label="Estado de la lista">
+            <option value="">Activos</option>
+            <option value="pending" {% if state == 'pending' %}selected{% endif %}>Sin lista</option>
+            <option value="ready" {% if state == 'ready' %}selected{% endif %}>Con lista</option>
+            <option value="closed" {% if state == 'closed' %}selected{% endif %}>Completados</option>
+          </select>
+        </div>
+        <button type="submit" class="wh-btn wh-btn-primary">Filtrar</button>
+        {% if q or state %}
+          <a class="wh-btn" href="{% url 'warehouse' %}">Limpiar</a>
+        {% endif %}
+      </form>
+    </section>
+
+    <div class="wh-list">
+      {% for row in items %}
+        <article class="wh-card {% if row.ext %}has-list{% endif %}">
+          <div class="wh-card-head">
+            <h2 class="wh-card-title">
+              <span class="wh-folio">#{{ row.id }}</span>
+              <span>{{ row.client }}</span>
+            </h2>
+            {% if row.ext %}
+              <span class="wh-badge done">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                Lista disponible · {{ row.ext|upper }}
+              </span>
+            {% else %}
+              <span class="wh-badge">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                Sin lista
+              </span>
+            {% endif %}
+          </div>
+
+          <div class="wh-meta">
+            <span class="wh-meta-chip">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+              <strong>{{ row.date|date:"d/m/Y"|default:"Sin fecha" }}</strong>
+            </span>
+            <span class="wh-meta-chip">
+              <strong>{{ row.status }}</strong>
+            </span>
+            {% if row.service %}
+              <span class="wh-meta-chip">{{ row.service }}</span>
+            {% endif %}
+            <span class="wh-meta-chip">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              Personal: <strong>{{ row.team|default:"Sin asignar" }}</strong>
+            </span>
+          </div>
+
+          {% if row.ext %}
+            <div class="wh-card-actions">
+              <span class="wh-updated">Última carga: {{ row.uploaded|date:"d/m/Y H:i" }}</span>
+              <div class="wh-btn-group">
+                <a class="wh-btn" href="{% url 'warehouse_file' row.id %}">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                  Descargar lista
+                </a>
+                <a class="wh-btn wh-btn-soft" href="{% url 'material_history' row.id %}">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+                  Recepción y devoluciones
+                </a>
+              </div>
+            </div>
+          {% endif %}
+
+          {% if request.user.role == 'almacen' and state != 'closed' %}
+            <form class="wh-upload" method="post" enctype="multipart/form-data" action="{% url 'warehouse_upload' row.id %}">
+              {% csrf_token %}
+              <div class="wh-upload-left">
+                <input class="wh-file-input" name="file" type="file" aria-label="Lista del reporte {{ row.id }}" accept=".jpg,.jpeg,.png,.pdf" required>
+              </div>
+              <button type="submit" class="wh-btn wh-btn-primary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                {% if row.ext %}Reemplazar lista{% else %}Subir lista{% endif %}
+              </button>
+            </form>
+            <span class="wh-upload-hint">Formatos permitidos: PDF, JPG o PNG · Máximo 10 MB</span>
+          {% endif %}
+        </article>
+      {% empty %}
+        <div class="wh-empty">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+          <h3>Sin servicios para estos filtros</h3>
+          <p style="margin:0">Prueba cambiando el estado o limpiando la búsqueda.</p>
+        </div>
+      {% endfor %}
+    </div>
+
+    <footer class="wh-pagination">
+      <div>
+        {% if page > 1 %}
+          <a class="wh-btn" href="?page={{ page|add:'-1' }}&amp;q={{ q|urlencode }}&amp;state={{ state|urlencode }}">← Anterior</a>
+        {% endif %}
+      </div>
+      <span>Página {{ page }} de {{ pages }}</span>
+      <div>
+        {% if page < pages %}
+          <a class="wh-btn" href="?page={{ page|add:'1' }}&amp;q={{ q|urlencode }}&amp;state={{ state|urlencode }}">Ver más →</a>
+        {% endif %}
+      </div>
+    </footer>
+    {% endblock %}
+  </main>
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('whThemeToggle');
+    var sun = document.getElementById('whIconSun');
+    var moon = document.getElementById('whIconMoon');
+    function sync() {
+      var dark = root.getAttribute('data-theme') === 'dark';
+      if (sun) sun.style.display = dark ? 'block' : 'none';
+      if (moon) moon.style.display = dark ? 'none' : 'block';
+    }
+    sync();
+    if (btn) {
+      btn.addEventListener('click', function () {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('gds-warehouse-theme', next); } catch (e) {}
+        sync();
+      });
+    }
+  })();
+</script>
+</body>
+</html>
