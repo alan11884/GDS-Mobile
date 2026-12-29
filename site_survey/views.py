@@ -503,14 +503,23 @@ def client_suggestions(request):
     if len(term) < 2:
         return JsonResponse({'success': True, 'data': []})
 
+    from mobile_api.client_history import history
     clientes = Cliente.objects.filter(
         Q(nombre__icontains=term) |
         Q(contacto__icontains=term) |
-        Q(ciudad__icontains=term)
+        Q(ciudad__icontains=term) |
+        Q(direccion__icontains=term)
     ).order_by('nombre')[:8]
 
     data = []
+    seen = set()
     for cliente in clientes:
+        key = (
+            ' '.join((cliente.nombre or '').casefold().split()),
+            ' '.join((cliente.direccion or '').casefold().split()),
+            ' '.join((cliente.ciudad or '').casefold().split()),
+        )
+        seen.add(key)
         data.append({
             'id': cliente.id,
             'nombre': cliente.nombre,
@@ -518,9 +527,38 @@ def client_suggestions(request):
             'telefono': cliente.telefono or '',
             'contacto': cliente.contacto or '',
             'ciudad': cliente.ciudad or '',
+            'lat': '',
+            'lng': '',
             'surveys_count': cliente.site_surveys.count(),
             'updated_at': cliente.updated_at.strftime('%d/%m/%Y') if cliente.updated_at else '',
         })
+
+    for row in history(request.user, 'cliente', term):
+        name = row.get('cliente') or ''
+        addr = row.get('direccion') or ''
+        city = row.get('ciudad') or ''
+        key = (
+            ' '.join(name.casefold().split()),
+            ' '.join(addr.casefold().split()),
+            ' '.join(city.casefold().split()),
+        )
+        if not name or key in seen:
+            continue
+        seen.add(key)
+        data.append({
+            'id': '',
+            'nombre': name,
+            'direccion': addr,
+            'telefono': row.get('cliente_telefono') or '',
+            'contacto': row.get('cliente_contacto') or '',
+            'ciudad': city,
+            'lat': row.get('lat') or '',
+            'lng': row.get('lng') or '',
+            'surveys_count': 0,
+            'updated_at': '',
+        })
+        if len(data) >= 10:
+            break
 
     return JsonResponse({'success': True, 'data': data})
 

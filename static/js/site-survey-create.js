@@ -744,12 +744,14 @@
                         data-client-address="${escapeHTML(cliente.direccion)}"
                         data-client-phone="${escapeHTML(cliente.telefono)}"
                         data-client-contact="${escapeHTML(cliente.contacto)}"
-                        data-client-city="${escapeHTML(cliente.ciudad)}">
+                        data-client-city="${escapeHTML(cliente.ciudad)}"
+                        data-client-lat="${escapeHTML(cliente.lat || '')}"
+                        data-client-lng="${escapeHTML(cliente.lng || '')}">
                         <span>
                             <span class="client-history-name">${escapeHTML(cliente.nombre)}</span>
-                            <span class="client-history-meta">Cliente registrado</span>
+                            <span class="client-history-meta">${escapeHTML([cliente.direccion, cliente.ciudad].filter(Boolean).join(', ') || 'Cliente registrado')}</span>
                         </span>
-                        <span class="client-history-pill">${cliente.surveys_count || 0} site(s)</span>
+                        <span class="client-history-pill">${cliente.surveys_count ? `${cliente.surveys_count} site(s)` : 'Historial'}</span>
                     </button>
                 `;
             }).join('');
@@ -801,6 +803,8 @@
             setClientFieldValue('cliente_telefono', card.dataset.clientPhone);
             setClientFieldValue('cliente_contacto', card.dataset.clientContact);
             setClientFieldValue('ciudad', card.dataset.clientCity);
+            if (card.dataset.clientLat) setClientFieldValue('lat', card.dataset.clientLat);
+            if (card.dataset.clientLng) setClientFieldValue('lng', card.dataset.clientLng);
             hidePanel();
             updateProgress();
         });

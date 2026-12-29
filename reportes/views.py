@@ -1473,6 +1473,9 @@ def store(request):
                     pass
 
             report = Report.objects.create(**data)
+            if (report.cliente or '').strip():
+                from mobile_api.client_history import register_report_client
+                register_report_client(report)
 
             # Save visit records
             for i, fecha in enumerate(visita_fechas):
