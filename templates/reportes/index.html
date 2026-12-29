@@ -1073,12 +1073,67 @@
       body:not(.gds-dark-theme) .project-survey-list { max-height: calc(100dvh - 290px) !important; }
     }
   }
+  .wh-shortcut-bar {
+    max-width: 1280px;
+    margin: 14px auto 0;
+    padding: 0 20px;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .wh-shortcut-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 10px 18px !important;
+    border-radius: 12px !important;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9) !important;
+    color: #ffffff !important;
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.01em;
+    text-decoration: none !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.26) !important;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease !important;
+  }
+  .wh-shortcut-btn:hover {
+    color: #ffffff !important;
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 26px rgba(37, 99, 235, 0.34) !important;
+  }
+  .wh-shortcut-btn svg {
+    width: 16px;
+    height: 16px;
+    stroke: #ffffff !important;
+    color: #ffffff !important;
+    flex-shrink: 0;
+  }
+  body.gds-dark-theme .wh-shortcut-btn {
+    border-color: rgba(147, 197, 253, 0.35) !important;
+    box-shadow: 0 10px 26px rgba(14, 165, 233, 0.25) !important;
+  }
+  @media (max-width: 768px) {
+    .wh-shortcut-bar {
+      padding: 0 14px;
+      justify-content: stretch;
+    }
+    .wh-shortcut-btn {
+      width: 100%;
+      justify-content: center !important;
+    }
+  }
 </style>
 {% endblock %}
 
 {% block content %}
 {% if request.user.role == 'admin' or request.user.role == 'tecnicos' or request.user.role == 'tecnico' %}
-<a href="{% url 'warehouse' %}" style="display:inline-block;margin:12px;padding:10px 16px;border-radius:10px;background:#155bbb;color:white;text-decoration:none">Listas de Almacén</a>
+<div class="wh-shortcut-bar">
+  <a href="{% url 'warehouse' %}" class="wh-shortcut-btn">
+    <i data-lucide="package"></i>
+    <span>Listas de Almacén</span>
+  </a>
+</div>
 {% endif %}
 <main class="project-home">
   <div class="project-home-shell">
