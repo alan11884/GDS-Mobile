@@ -2559,6 +2559,29 @@ def _add_page_number(paragraph):
     field_run._r.append(end)
 
 
+def _fit_docx_picture_kwargs(image_stream, max_width=2.95, max_height=2.25):
+    """Calcula ancho/alto proporcionales para no deformar fotos verticales u horizontales."""
+    try:
+        from PIL import Image as PILImage
+        pos = image_stream.tell()
+        with PILImage.open(image_stream) as img:
+            w, h = img.size
+        image_stream.seek(pos)
+        if not w or not h:
+            return {'width': Inches(max_width)}
+        aspect = w / h
+        box_aspect = max_width / max_height
+        if aspect >= box_aspect:
+            return {'width': Inches(max_width)}
+        return {'height': Inches(max_height)}
+    except Exception:
+        try:
+            image_stream.seek(0)
+        except Exception:
+            pass
+        return {'width': Inches(max_width)}
+
+
 def _add_visit_summary_word(doc, visit, data, report, include_client=False):
     visit_date = visit.fecha_real or visit.fecha
     _add_report_section_title(
@@ -2621,11 +2644,13 @@ def _add_visit_summary_word(doc, visit, data, report, include_client=False):
         table.autofit = False
         for offset in range(0, len(photos), 2):
             row = table.add_row()
+            row._tr.get_or_add_trPr().append(OxmlElement('w:cantSplit'))
             for column in range(2):
                 cell = row.cells[column]
                 _set_cell_margins(cell, top=110, start=110, bottom=110, end=110)
                 index = offset + column
                 if index >= len(photos):
+                    _shade_cell(cell, 'F7FAFD')
                     continue
                 photo = photos[index]
                 paragraph = cell.paragraphs[0]
@@ -2633,7 +2658,7 @@ def _add_visit_summary_word(doc, visit, data, report, include_client=False):
                 stream = docx_image_stream(photo.get('path'))
                 if stream:
                     paragraph.add_run().add_picture(
-                        stream, width=Inches(2.95), height=Inches(1.97)
+                        stream, **_fit_docx_picture_kwargs(stream, max_width=2.95, max_height=2.2)
                     )
                 caption = cell.add_paragraph()
                 caption.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -2874,8 +2899,7 @@ def export_word(request, pk):
                 if image_stream:
                     image_paragraph.add_run().add_picture(
                         image_stream,
-                        width=Inches(2.95),
-                        height=Inches(1.97),
+                        **_fit_docx_picture_kwargs(image_stream, max_width=2.95, max_height=2.2),
                     )
                 else:
                     missing_run = image_paragraph.add_run('Evidencia no disponible')

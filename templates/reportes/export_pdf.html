@@ -5,43 +5,46 @@
   <meta charset="utf-8">
   <title>Reporte #{{ report.id }} | GDS</title>
   <style>
-    :root { --brand:#1a5cb0; --ink:#12263f; --muted:#607086; --line:#d8e1ec; --soft:#eef4fb; }
+    :root { --brand:#1a5cb0; --brand-dark:#123d77; --ink:#12263f; --muted:#607086; --line:#d8e1ec; --soft:#eef4fb; }
     * { box-sizing: border-box; }
-    @page { size: A4; margin: 14mm 12mm 18mm; }
-    body { font-family: Arial, sans-serif; font-size: 11px; margin: 0; color: var(--ink); background:#eef2f7; }
-    .print-actions { position:sticky; top:0; z-index:10; display:flex; justify-content:flex-end; padding:10px max(16px,calc((100vw - 210mm)/2)); background:#12263f; }
-    .print-actions button { border:0; border-radius:6px; padding:9px 14px; color:#fff; background:var(--brand); font-weight:700; cursor:pointer; }
-    .document { width:210mm; min-height:297mm; margin:18px auto; padding:14mm 12mm 20mm; background:#fff; box-shadow:0 12px 35px rgba(18,38,63,.18); }
-    .header { display:flex; align-items:center; justify-content:space-between; gap:24px; border-bottom:3px solid var(--brand); margin-bottom:22px; padding-bottom:12px; }
+    @page { size: A4; margin: 14mm 12mm 20mm; }
+    body { font-family: Arial, Helvetica, sans-serif; font-size: 11px; margin: 0; color: var(--ink); background:#eef2f7; }
+    .print-actions { position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px max(16px,calc((100vw - 210mm)/2)); background:#12263f; color:#e2e8f0; font-size:12px; font-weight:600; }
+    .print-actions button { border:0; border-radius:6px; padding:8px 15px; color:#fff; background:var(--brand); font-weight:700; cursor:pointer; }
+    .print-actions button:hover { background:var(--brand-dark); }
+    .document { width:210mm; min-height:297mm; margin:18px auto; padding:14mm 12mm 22mm; background:#fff; box-shadow:0 12px 35px rgba(18,38,63,.18); }
+    .header { display:flex; align-items:center; justify-content:space-between; gap:24px; border-bottom:3px solid var(--brand); margin-bottom:20px; padding-bottom:12px; }
     .brand-logo { width:118px; height:auto; display:block; }
     .header-meta { text-align:right; }
-    .header-meta strong { display:block; color:var(--brand); font-size:13px; letter-spacing:0; }
-    .header-meta span { display:block; margin-top:4px; color:var(--muted); font-size:9px; }
-    .document-title { text-align:center; margin:24px 0 20px; }
-    .document-title .eyebrow { display:inline-block; margin-bottom:7px; color:var(--brand); font-size:9px; font-weight:700; text-transform:uppercase; }
-    .document-title h1 { margin:0; color:var(--ink); font-size:24px; line-height:1.15; }
-    .document-title h2 { margin:7px 0 0; color:var(--brand); font-size:15px; }
-    .document-title p { margin:8px 0 0; color:var(--muted); font-size:10px; }
-    .section-title { background:var(--brand); color:white; padding:7px 11px; margin:18px 0 8px; font-weight:700; font-size:10px; text-transform:uppercase; page-break-after:avoid; }
-    table { width:100%; border-collapse:collapse; margin-bottom:13px; page-break-inside:auto; }
-    tr { page-break-inside:avoid; }
-    td, th { border:1px solid var(--line); padding:7px 9px; font-size:10px; vertical-align:top; line-height:1.4; }
-    th { background:var(--soft); color:#27496f; font-weight:700; width:28%; text-align:left; }
+    .header-meta strong { display:block; color:var(--brand); font-size:13px; letter-spacing:0.3px; }
+    .header-meta span { display:block; margin-top:4px; color:var(--muted); font-size:9.5px; font-weight:600; }
+    .document-title { text-align:center; margin:18px 0 18px; }
+    .document-title .eyebrow { display:inline-block; margin-bottom:6px; padding:3px 10px; border-radius:999px; background:var(--soft); color:var(--brand); font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; }
+    .document-title h1 { margin:0; color:var(--ink); font-size:22px; line-height:1.15; }
+    .document-title h2 { margin:6px 0 0; color:var(--brand); font-size:15px; }
+    .document-title p { margin:7px 0 0; color:var(--muted); font-size:10px; font-weight:600; }
+    .section-title { background:var(--brand); color:#fff; padding:7px 11px; margin:16px 0 8px; font-weight:700; font-size:10px; text-transform:uppercase; letter-spacing:0.4px; border-radius:3px; page-break-after:avoid; break-after:avoid; }
+    table { width:100%; border-collapse:collapse; margin-bottom:12px; page-break-inside:auto; table-layout:fixed; }
+    tr { page-break-inside:avoid; break-inside:avoid; }
+    td, th { border:1px solid var(--line); padding:7px 9px; font-size:10px; vertical-align:top; line-height:1.45; overflow-wrap:anywhere; word-break:break-word; }
+    th { background:var(--soft); color:#27496f; font-weight:700; width:27%; text-align:left; }
+    td.pre { white-space:pre-wrap; }
     tr:nth-child(even) td { background:#fbfcfe; }
-    .photos-grid { display: flex; flex-wrap: wrap; gap: 14px; justify-content: flex-start; }
+    .sig-box { display:inline-block; background:#fff; padding:6px 10px; border-radius:4px; border:1px solid var(--line); }
+    .sig-box img { display:block; max-width:310px; width:100%; height:105px; object-fit:contain; object-position:left center; border-bottom:1px solid #64748b; }
+    .photos-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
     .photo-item {
-      width: 48%;
       box-sizing: border-box;
       page-break-inside: avoid;
       break-inside: avoid;
-      margin-bottom: 12px;
       border: 1px solid var(--line);
-      border-radius: 4px;
+      border-radius: 5px;
       padding: 8px;
       background: #fbfcfe;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: space-between;
     }
     .photo-item a {
       width: 100%;
@@ -52,32 +55,35 @@
       background: #ffffff;
       border-radius: 4px;
       padding: 4px;
-      box-sizing: border-box;
     }
     .photo-item img {
       max-width: 100%;
+      width: auto;
       height: auto;
-      max-height: 400px;
+      max-height: 290px;
       object-fit: contain;
       border-radius: 3px;
       display: block;
       margin: 0 auto;
     }
-    .photo-caption { font-size: 9px; text-align: center; color: #486581; margin-top: 7px; font-weight: 600; word-break: break-word; }
-    .photo-author { display:block; margin-top:4px; color:var(--brand); font-size:8px; font-weight:700; }
-    .document-footer { position:fixed; left:12mm; right:12mm; bottom:7mm; display:flex; justify-content:space-between; padding-top:5px; border-top:1px solid var(--line); color:#7b899b; font-size:8px; }
+    .photo-caption { font-size: 9px; text-align: center; color: #486581; margin-top: 7px; font-weight: 600; word-break: break-word; line-height:1.35; }
+    .photo-author { display:block; margin-top:3px; color:var(--brand); font-size:8px; font-weight:700; }
+    .document-footer { position:fixed; left:12mm; right:12mm; bottom:6mm; display:flex; justify-content:space-between; padding-top:5px; border-top:1px solid var(--line); color:#7b899b; font-size:8px; background:#fff; }
     @media print {
       body { background:#fff; }
       .print-actions { display:none; }
       .document { width:auto; min-height:0; margin:0; padding:0; box-shadow:none; }
+      .section-title { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .photo-item, tr { page-break-inside: avoid; break-inside: avoid; }
       .photo-item { border: 1px solid #cbd5e1; background: #ffffff; }
-      .photo-item img { max-height: 380px; }
+      .photo-item img { max-height: 270px; }
     }
   </style>
 </head>
 <body>
   <div class="print-actions">
+    <span>GDS · GDS-RT-{{ report.id|stringformat:"05d" }}{% if daily_visit %}-V{{ daily_visit.id|stringformat:"03d" }}{% endif %}</span>
     <button type="button" onclick="window.print()">Imprimir / Guardar como PDF</button>
   </div>
   <main class="document">
@@ -99,29 +105,41 @@
 
   <div class="section-title">Información del Cliente</div>
   <table>
-    <tr><th>Cliente</th><td>{{ report.cliente }}</td></tr>
-    <tr><th>Dirección</th><td>{{ report.direccion }}</td></tr>
-    <tr><th>Ciudad</th><td>{{ report.ciudad }}</td></tr>
-    <tr><th>Teléfono</th><td>{{ report.cliente_telefono }}</td></tr>
-    <tr><th>Contacto</th><td>{{ report.cliente_contacto }}</td></tr>
-    <tr><th>Forma de Pago</th><td>{{ report.forma_pago }}</td></tr>
+    <tr><th>Cliente</th><td>{{ report.cliente|default:"—" }}</td></tr>
+    <tr><th>Dirección</th><td>{{ report.direccion|default:"—" }}</td></tr>
+    <tr><th>Ciudad</th><td>{{ report.ciudad|default:"—" }}</td></tr>
+    <tr><th>Teléfono</th><td>{{ report.cliente_telefono|default:"—" }}</td></tr>
+    <tr><th>Contacto</th><td>{{ report.cliente_contacto|default:"—" }}</td></tr>
+    <tr><th>Forma de Pago</th><td>{{ report.forma_pago|default:"—" }}</td></tr>
+    {% if report.lat is not None and report.lng is not None %}
+      <tr><th>Coordenadas GPS</th><td>{{ report.lat }}, {{ report.lng }}</td></tr>
+    {% endif %}
   </table>
 
   <div class="section-title">Personal Asignado</div>
   <table>
-    <tr><th>Técnicos</th><td>{{ report.tecnicos }}</td></tr>
-    <tr><th>Proyectista</th><td>{{ report.proyectista }}</td></tr>
-    <tr><th>Validado por</th><td>{{ report.validado_por }}</td></tr>
+    <tr><th>Técnicos</th><td>{{ report.tecnicos|default:"—" }}</td></tr>
+    <tr><th>Proyectista</th><td>{{ report.proyectista|default:"—" }}</td></tr>
+    <tr><th>Validado por</th><td>{{ report.validado_por|default:"—" }}</td></tr>
+    {% if report.vehicle %}
+      <tr><th>Vehículo</th><td>{{ report.vehicle.nombre }}</td></tr>
+    {% endif %}
   </table>
 
   {% if visits_for_document %}
     <div class="section-title">Visitas Registradas</div>
     <table>
-      <tr><th>Fecha programada</th><th>Horario programado</th><th>Traslado desde oficina</th><th>Ejecución en sitio</th><th>Personal en visita</th></tr>
+      <tr>
+        <th style="width:16%">Fecha prog.</th>
+        <th style="width:15%">Horario prog.</th>
+        <th style="width:20%">Traslado oficina</th>
+        <th style="width:20%">Ejecución en sitio</th>
+        <th style="width:29%">Personal en visita</th>
+      </tr>
       {% for visita in visits_for_document %}
         <tr>
-          <td>{{ visita.fecha|date:"d/m/Y" }}</td>
-          <td>{{ visita.hora_inicio|time:"H:i" }} - {{ visita.hora_fin|time:"H:i" }}</td>
+          <td>{{ visita.fecha|date:"d/m/Y"|default:"—" }}</td>
+          <td>{{ visita.hora_inicio|time:"H:i"|default:"--:--" }} - {{ visita.hora_fin|time:"H:i"|default:"--:--" }}</td>
           <td>
             {% if visita.hora_salida_oficina or visita.hora_regreso_oficina %}
               {{ visita.fecha_salida_oficina|date:"d/m/Y"|default:"" }}
@@ -154,20 +172,20 @@
         <tr><th>Estado</th><td>{{ item.visit.get_estado_documentacion_display }}</td></tr>
         <tr><th>Personal</th><td>{{ item.visit.personal|default:"No especificado" }}</td></tr>
         <tr><th>Trabajo en sitio</th><td>{{ item.visit.hora_inicio_real|time:"H:i"|default:"--:--" }} - {{ item.visit.hora_fin_real|time:"H:i"|default:"--:--" }}</td></tr>
-        <tr><th>Descripción</th><td>{{ item.data.descripcion|default:"No especificada" }}</td></tr>
-        <tr><th>Falla / diagnóstico</th><td>{{ item.data.falla_comun }}{% if item.data.falla_otro %} - {{ item.data.falla_otro }}{% endif %}</td></tr>
-        <tr><th>Solución / avance</th><td>{{ item.data.solucion|default:"No especificada" }}</td></tr>
-        <tr><th>Notas y pendientes</th><td>{{ item.data.notas|default:"Sin notas" }}</td></tr>
+        <tr><th>Descripción</th><td class="pre">{{ item.data.descripcion|default:"No especificada" }}</td></tr>
+        <tr><th>Falla / diagnóstico</th><td class="pre">{% if item.data.falla_comun or item.data.falla_otro %}{{ item.data.falla_comun }}{% if item.data.falla_otro %}{% if item.data.falla_comun %} - {% endif %}{{ item.data.falla_otro }}{% endif %}{% else %}No especificada{% endif %}</td></tr>
+        <tr><th>Solución / avance</th><td class="pre">{{ item.data.solucion|default:"No especificada" }}</td></tr>
+        <tr><th>Notas y pendientes</th><td class="pre">{{ item.data.notas|default:"Sin notas" }}</td></tr>
       </table>
 
       {% if item.data.materiales or item.data.materiales_extras %}
         <div class="section-title">Materiales de la jornada</div>
         <table>
-          <tr><th>Material</th><th>Cantidad</th></tr>
+          <tr><th style="width:72%">Material</th><th style="width:28%">Cantidad</th></tr>
           {% for material in item.data.materiales %}
             <tr><td>{{ material.nombre }}</td><td>{{ material.cantidad }}</td></tr>
           {% endfor %}
-          {% if item.data.materiales_extras %}<tr><td>Materiales adicionales</td><td>{{ item.data.materiales_extras }}</td></tr>{% endif %}
+          {% if item.data.materiales_extras %}<tr><td>Materiales adicionales</td><td class="pre">{{ item.data.materiales_extras }}</td></tr>{% endif %}
         </table>
       {% endif %}
 
@@ -176,7 +194,7 @@
         <table>
           <tr><th>Validado por</th><td>{{ item.data.validado_por|default:"No especificado" }}</td></tr>
           <tr><th>Referencia / Puesto</th><td>{{ item.data.validado_ref|default:"No especificada" }}</td></tr>
-          <tr><th>Firma</th><td><img src="{{ item.data.firma_cliente }}" alt="Firma del cliente" style="display:block;max-width:330px;width:100%;height:110px;object-fit:contain;object-position:left center;border-bottom:1px solid #64748b;"></td></tr>
+          <tr><th>Firma</th><td><div class="sig-box"><img src="{{ item.data.firma_cliente }}" alt="Firma del cliente"></div></td></tr>
         </table>
       {% endif %}
 
@@ -186,7 +204,7 @@
           {% for photo in item.data.fotos %}
             <div class="photo-item">
               <a href="/media/{{ photo.path }}" target="_blank" title="Abrir imagen completa"><img src="/media/{{ photo.path }}" alt="Foto {{ forloop.counter }}"></a>
-              <div class="photo-caption">{{ photo.descripcion|default:"Evidencia técnica" }}<span class="photo-author">Subida por: {{ photo.autor|default:"Sin autor registrado" }}</span></div>
+              <div class="photo-caption">Foto {{ forloop.counter }}. {{ photo.descripcion|default:"Evidencia técnica" }}<span class="photo-author">Subida por: {{ photo.autor|default:"Sin autor registrado" }}</span></div>
             </div>
           {% endfor %}
         </div>
@@ -195,15 +213,15 @@
   {% else %}
   <div class="section-title">Descripción del Servicio</div>
   <table>
-    <tr><th>Tipo de Servicio</th><td>{{ report.tipo_servicio }}</td></tr>
+    <tr><th>Tipo de Servicio</th><td>{{ report.tipo_servicio|default:"—" }}</td></tr>
     {% if report.tipo_servicio == "Programado" %}
-      <tr><th>No. Cotización</th><td>{{ report.cotizacion_numero }}</td></tr>
-      <tr><th>Descripción</th><td>{{ report.inst_descripcion }}</td></tr>
+      <tr><th>No. Cotización</th><td>{{ report.cotizacion_numero|default:"—" }}</td></tr>
+      <tr><th>Descripción</th><td class="pre">{{ report.inst_descripcion|default:"—" }}</td></tr>
     {% else %}
-      <tr><th>Falla</th><td>{{ report.falla_comun }}{% if report.falla_otro %} - {{ report.falla_otro }}{% endif %}</td></tr>
-      <tr><th>Solución</th><td>{{ report.solucion }}</td></tr>
+      <tr><th>Falla</th><td class="pre">{% if report.falla_comun or report.falla_otro %}{{ report.falla_comun }}{% if report.falla_otro %}{% if report.falla_comun %} - {% endif %}{{ report.falla_otro }}{% endif %}{% else %}—{% endif %}</td></tr>
+      <tr><th>Solución</th><td class="pre">{{ report.solucion|default:"—" }}</td></tr>
     {% endif %}
-    <tr><th>Notas</th><td>{{ report.notas }}</td></tr>
+    <tr><th>Notas</th><td class="pre">{{ report.notas|default:"—" }}</td></tr>
   </table>
 
   {% if report.firma_cliente %}
@@ -213,7 +231,7 @@
       <tr><th>Referencia / Puesto</th><td>{{ report.validado_ref|default:"No especificada" }}</td></tr>
       <tr>
         <th>Firma del cliente</th>
-        <td><img src="{{ report.firma_cliente }}" alt="Firma del cliente" style="display:block;max-width:330px;width:100%;height:110px;object-fit:contain;object-position:left center;border-bottom:1px solid #64748b;"></td>
+        <td><div class="sig-box"><img src="{{ report.firma_cliente }}" alt="Firma del cliente"></div></td>
       </tr>
     </table>
   {% endif %}
@@ -221,7 +239,7 @@
   {% if report.materials.all %}
     <div class="section-title">Materiales Utilizados</div>
     <table>
-      <tr><th>Material</th><th>Cantidad</th></tr>
+      <tr><th style="width:72%">Material</th><th style="width:28%">Cantidad</th></tr>
       {% for mat in report.materials.all %}
         <tr><td>{{ mat.nombre }}</td><td>{{ mat.cantidad }}</td></tr>
       {% endfor %}
@@ -239,7 +257,7 @@
             <img src="{% if photo.path|slice:':7' == '/media/' %}{{ photo.path }}{% elif photo.path|slice:':6' == 'media/' %}/{{ photo.path }}{% else %}/media/{{ photo.path }}{% endif %}" alt="Foto {{ forloop.counter }}">
           </a>
           <div class="photo-caption">
-            {{ photo.descripcion|default:"Evidencia técnica" }}
+            Foto {{ forloop.counter }}. {{ photo.descripcion|default:"Evidencia técnica" }}
             <span class="photo-author">Subida por: {% if photo.user %}{{ photo.user.name|default:photo.user.username }}{% else %}Sin autor registrado{% endif %}</span>
           </div>
         </div>

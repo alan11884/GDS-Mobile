@@ -1702,8 +1702,8 @@ def export_word(request, pk):
         else:
             fecha_str = datetime.now().strftime('%d DE %B DE %Y').upper()
 
-        ciudad_str = (survey.ciudad or 'CHIHUAHUA, CHIH').upper()
-        fecha_ciudad = f"{ciudad_str} A {fecha_str}."
+        ciudad_str = (survey.ciudad or '').strip().upper()
+        fecha_ciudad = f"{ciudad_str} A {fecha_str}." if ciudad_str else f"{fecha_str}."
 
         # -- 2. Reemplazos simples en parrafos de plantilla --------------------
         for p in doc.paragraphs:
@@ -1714,7 +1714,7 @@ def export_word(request, pk):
                     r.font.size = Pt(11)
 
             if '${titulo_proyecto}' in p.text:
-                titulo = f"{(survey.titulo_proyecto or 'LEVANTAMIENTO TECNICO').upper()} ({survey.opcion_label().upper()})"
+                titulo = f"{(survey.titulo_proyecto or 'LEVANTAMIENTO TÉCNICO').upper()} ({survey.opcion_label().upper()})"
                 p.text = p.text.replace('${titulo_proyecto}', titulo)
                 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
                 for r in p.runs:
@@ -1723,7 +1723,7 @@ def export_word(request, pk):
                     r.bold = True
 
             if '${elaboro_nombre}' in p.text:
-                p.text = p.text.replace('${elaboro_nombre}', (survey.proyectista or 'PROYECTISTA').upper())
+                p.text = p.text.replace('${elaboro_nombre}', (survey.elaboro_nombre or survey.proyectista or 'PROYECTISTA').upper())
                 for r in p.runs:
                     r.font.name = 'Source Sans Pro'
                     r.font.size = Pt(11)
@@ -1823,16 +1823,18 @@ def export_word(request, pk):
 
                 client_rows = [
                     ('CLIENTE:',    (survey.cliente_nombre or '').upper()),
-                    ('DIRECCION:',  (survey.cliente_direccion or '').upper()),
-                    ('TELEFONO:',   survey.cliente_telefono or ''),
+                    ('DIRECCIÓN:',  (survey.cliente_direccion or '').upper()),
+                    ('TELÉFONO:',   survey.cliente_telefono or ''),
                     ('CONTACTO:',   (survey.cliente_contacto or '').upper()),
                 ]
                 if survey.ciudad:
-                    client_rows.append(('CIUDAD / UBICACION:', survey.ciudad.upper()))
+                    client_rows.append(('CIUDAD / UBICACIÓN:', survey.ciudad.upper()))
                 if hora_str:
                     client_rows.append(('HORA DEL LEVANTAMIENTO:', hora_str))
+                if survey.lat is not None and survey.lng is not None:
+                    client_rows.append(('COORDENADAS GPS:', f'{survey.lat}, {survey.lng}'))
                 if survey.area:
-                    client_rows.append(('AREA / ZONA INSPECCIONADA:', (survey.area or '').upper()))
+                    client_rows.append(('ÁREA / ZONA INSPECCIONADA:', (survey.area or '').upper()))
 
                 p_element = p._element
                 parent = p_element.getparent()
@@ -1842,20 +1844,20 @@ def export_word(request, pk):
             # -- Datos del personal GDS -------------------------------------
             elif '${tabla_personal}' in p.text:
                 personal_rows = [
-                    ('AREA PROYECTOS:', (survey.proyectista or '').upper()),
+                    ('ÁREA PROYECTOS:', (survey.proyectista or '').upper()),
                 ]
                 if survey.elaboro_nombre and survey.elaboro_nombre != survey.proyectista:
-                    personal_rows.append(('ELABORO:', survey.elaboro_nombre.upper()))
+                    personal_rows.append(('ELABORÓ:', survey.elaboro_nombre.upper()))
                 if survey.tecnico_nombre:
-                    personal_rows.append(('AREA TECNICA:', survey.tecnico_nombre.upper()))
+                    personal_rows.append(('ÁREA TÉCNICA:', survey.tecnico_nombre.upper()))
                 if survey.cotizador_nombre:
-                    personal_rows.append(('AREA COTIZACION:', survey.cotizador_nombre.upper()))
+                    personal_rows.append(('ÁREA COTIZACIÓN:', survey.cotizador_nombre.upper()))
                 if survey.soporte_nombre:
-                    personal_rows.append(('SOPORTE TECNICO:', survey.soporte_nombre.upper()))
+                    personal_rows.append(('SOPORTE TÉCNICO:', survey.soporte_nombre.upper()))
                 if survey.asistentes_levantamiento:
                     personal_rows.append(('ASISTENTES AL LEVANTAMIENTO:', survey.asistentes_levantamiento.upper()))
                 if survey.personal_ejecucion:
-                    personal_rows.append(('PERSONAL DE EJECUCION:', survey.personal_ejecucion.upper()))
+                    personal_rows.append(('PERSONAL DE EJECUCIÓN:', survey.personal_ejecucion.upper()))
 
                 p_element = p._element
                 parent = p_element.getparent()
@@ -1879,6 +1881,13 @@ def export_word(request, pk):
                         run.font.size = Pt(11)
                         parent.insert(parent.index(p_element) + inserted, new_p._element)
                         inserted += 1
+                if inserted == 0:
+                    empty_p = doc.add_paragraph()
+                    r = empty_p.add_run('Sin descripción registrada.')
+                    r.italic = True
+                    r.font.name = 'Source Sans Pro'
+                    r.font.size = Pt(10.5)
+                    parent.insert(parent.index(p_element), empty_p._element)
                 parent.remove(p_element)
 
             # -- Lista de materiales ----------------------------------------
@@ -1902,6 +1911,13 @@ def export_word(request, pk):
                     run_text.font.size = Pt(10.5)
                     parent.insert(parent.index(p_element) + inserted, new_p._element)
                     inserted += 1
+                if inserted == 0:
+                    empty_p = doc.add_paragraph()
+                    r = empty_p.add_run('Sin materiales sugeridos registrados.')
+                    r.italic = True
+                    r.font.name = 'Source Sans Pro'
+                    r.font.size = Pt(10.5)
+                    parent.insert(parent.index(p_element), empty_p._element)
                 parent.remove(p_element)
 
             # -- Lista de servicios -----------------------------------------
@@ -1925,6 +1941,13 @@ def export_word(request, pk):
                     run_text.font.size = Pt(10.5)
                     parent.insert(parent.index(p_element) + inserted, new_p._element)
                     inserted += 1
+                if inserted == 0:
+                    empty_p = doc.add_paragraph()
+                    r = empty_p.add_run('Sin servicios propuestos registrados.')
+                    r.italic = True
+                    r.font.name = 'Source Sans Pro'
+                    r.font.size = Pt(10.5)
+                    parent.insert(parent.index(p_element), empty_p._element)
                 parent.remove(p_element)
 
             # -- Reporte fotografico y planos --------------------------------
