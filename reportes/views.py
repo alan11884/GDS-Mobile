@@ -288,7 +288,7 @@ def _can_delete_report(user, report=None):
 
 def _can_assign_report_personnel(user):
     return user.is_authenticated and user.role in [
-        'admin', 'proyectistas', 'proyectista', 'tecnicos', 'tecnico'
+        'admin', 'admin_ventas', 'proyectistas', 'proyectista', 'tecnicos', 'tecnico'
     ]
 
 

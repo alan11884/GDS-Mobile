@@ -114,7 +114,7 @@ def visit_fields(required=True):
 
 def actions(user,module,obj):
     role=user.role
-    assign_roles=(ADMIN,*PROJECT,*TECH)
+    assign_roles=(ADMIN,'admin_ventas',*PROJECT,*TECH)
     if module=='reportes' and obj is None and role in assign_roles:
         create_fields=[
             field('cliente','Cliente',required=True),
@@ -306,7 +306,7 @@ def execute(request,module,pk):
         with transaction.atomic():
             if module == 'reportes' and user.role != ADMIN and ('vehicle_id' in params or 'conductor_id' in params):
                 return error('action_not_allowed', 403)
-            assign_roles=(ADMIN,*PROJECT,*TECH)
+            assign_roles=(ADMIN,'admin_ventas',*PROJECT,*TECH)
             if module=='reportes' and not pk and key=='crear' and user.role in assign_roles:
                 prior=ReportOfflineEvent.objects.filter(event_id=event).first()
                 if prior:
