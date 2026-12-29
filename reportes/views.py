@@ -2300,7 +2300,7 @@ def destroy(request, pk):
     except Exception as e:
         messages.error(request, f'Error al eliminar el reporte: {e}')
 
-    return redirect('dashboard')
+    return redirect('reportes.index')
 
 
 @login_required

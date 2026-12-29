@@ -1109,6 +1109,32 @@
     color: #ffffff !important;
     flex-shrink: 0;
   }
+  .report-delete-form {
+    display: inline-flex;
+    margin: 0;
+  }
+  .report-export-btn.delete {
+    color: #dc2626 !important;
+    border-color: rgba(220, 38, 38, 0.32) !important;
+    background: rgba(239, 68, 68, 0.08) !important;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .report-export-btn.delete:hover {
+    color: #ffffff !important;
+    background: #dc2626 !important;
+    border-color: #dc2626 !important;
+  }
+  body.gds-dark-theme .report-export-btn.delete {
+    color: #fca5a5 !important;
+    border-color: rgba(248, 113, 113, 0.38) !important;
+    background: rgba(239, 68, 68, 0.14) !important;
+  }
+  body.gds-dark-theme .report-export-btn.delete:hover {
+    color: #ffffff !important;
+    background: #ef4444 !important;
+    border-color: #ef4444 !important;
+  }
   body.gds-dark-theme .wh-shortcut-btn {
     border-color: rgba(147, 197, 253, 0.35) !important;
     box-shadow: 0 10px 26px rgba(14, 165, 233, 0.25) !important;
@@ -1448,6 +1474,15 @@
                 <i data-lucide="file-down"></i>
                 <span>Word</span>
               </a>
+              {% if user.role == 'admin' %}
+                <form method="post" action="{% url 'reportes.destroy' report.id %}" class="report-delete-form" onsubmit="return confirm('¿Eliminar permanentemente el reporte #{{ report.id|stringformat:'05d' }} ({{ report.cliente|default:'Sin cliente'|escapejs }})? Esta acción no se puede deshacer.');">
+                  {% csrf_token %}
+                  <button type="submit" class="report-export-btn delete" title="Eliminar reporte #{{ report.id|stringformat:'05d' }}" aria-label="Eliminar reporte {{ report.id }}">
+                    <i data-lucide="trash-2"></i>
+                    <span>Eliminar</span>
+                  </button>
+                </form>
+              {% endif %}
             </div>
           </div>
           </div>
