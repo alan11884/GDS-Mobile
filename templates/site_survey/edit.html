@@ -1673,6 +1673,547 @@
         transform: translateY(-1px);
       }
       .ss-create-variant-btn svg { flex-shrink: 0; }
+
+      /* ── SS Options Bar — Dark Theme ─────────────────────────── */
+      body.gds-dark-theme .ss-options-bar {
+        background: rgba(12, 24, 44, 0.92) !important;
+        border: 1px solid rgba(96, 165, 250, 0.24) !important;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+      }
+      body.gds-dark-theme .ss-options-bar::before {
+        background: linear-gradient(180deg, #3b82f6, #0ea5e9);
+      }
+      body.gds-dark-theme .ss-options-label {
+        color: #93c5fd !important;
+      }
+      body.gds-dark-theme .ss-options-label svg {
+        color: #60a5fa !important;
+      }
+      body.gds-dark-theme .ss-option-tab.is-active {
+        background: linear-gradient(135deg, #2563eb, #0ea5e9) !important;
+        border-color: rgba(147, 197, 253, 0.45) !important;
+        color: #ffffff !important;
+        box-shadow: 0 6px 18px rgba(37, 99, 235, 0.38) !important;
+      }
+      body.gds-dark-theme .ss-option-tab.is-active .ss-option-tab-letter {
+        background: rgba(255, 255, 255, 0.22) !important;
+        color: #ffffff !important;
+      }
+      body.gds-dark-theme .ss-option-tab.is-active .ss-option-tab-status {
+        background: rgba(255, 255, 255, 0.18) !important;
+        color: #e0f2fe !important;
+      }
+      body.gds-dark-theme .ss-option-tab.is-inactive {
+        background: rgba(15, 29, 52, 0.85) !important;
+        border-color: rgba(148, 163, 184, 0.22) !important;
+        color: #cbd5e1 !important;
+      }
+      body.gds-dark-theme .ss-option-tab.is-inactive:hover {
+        background: rgba(30, 58, 95, 0.72) !important;
+        border-color: rgba(96, 165, 250, 0.45) !important;
+        color: #ffffff !important;
+      }
+      body.gds-dark-theme .ss-option-tab.is-inactive .ss-option-tab-letter {
+        background: rgba(148, 163, 184, 0.18) !important;
+        color: #cbd5e1 !important;
+      }
+      body.gds-dark-theme .ss-option-tab.is-inactive .ss-option-tab-status {
+        background: rgba(148, 163, 184, 0.12) !important;
+        color: #94a3b8 !important;
+      }
+      body.gds-dark-theme .ss-create-variant-btn {
+        background: rgba(37, 99, 235, 0.12) !important;
+        border: 1.5px dashed rgba(96, 165, 250, 0.45) !important;
+        color: #93c5fd !important;
+      }
+      body.gds-dark-theme .ss-create-variant-btn:hover {
+        background: rgba(37, 99, 235, 0.24) !important;
+        border-color: #60a5fa !important;
+        border-style: solid !important;
+        color: #e0f2fe !important;
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28) !important;
+      }
+
+      /* ── Workflow Status Panel (Light & Dark Redesign) ───────── */
+      .workflow-status-card {
+        padding: 20px 22px !important;
+        margin: 0 0 18px !important;
+        border-radius: 16px !important;
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05) !important;
+        overflow: visible !important;
+      }
+      body.gds-dark-theme .workflow-status-card {
+        background: rgba(12, 24, 44, 0.92) !important;
+        border: 1px solid rgba(96, 165, 250, 0.22) !important;
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.36) !important;
+      }
+
+      /* Equal-height 4-step progress strip */
+      .workflow-step-strip {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr) !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+        margin-bottom: 18px !important;
+        padding-bottom: 18px !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+        overflow-x: auto !important;
+      }
+      body.gds-dark-theme .workflow-step-strip {
+        border-bottom-color: rgba(148, 163, 184, 0.16) !important;
+      }
+      .wf-step-arrow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #cbd5e1;
+        flex-shrink: 0;
+      }
+      body.gds-dark-theme .wf-step-arrow {
+        color: rgba(148, 163, 184, 0.38);
+      }
+      .wf-step {
+        display: flex !important;
+        align-items: center !important;
+        gap: 10px !important;
+        min-width: 120px !important;
+        padding: 11px 12px !important;
+        border-radius: 12px !important;
+        border: 1.5px solid #e2e8f0 !important;
+        background: #f8fafc !important;
+        box-shadow: none !important;
+        transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      }
+      body.gds-dark-theme .wf-step {
+        background: rgba(15, 29, 52, 0.65) !important;
+        border-color: rgba(148, 163, 184, 0.18) !important;
+      }
+      .wf-step-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        background: #e2e8f0;
+        color: #64748b;
+        border: 1px solid transparent;
+      }
+      body.gds-dark-theme .wf-step-icon {
+        background: rgba(148, 163, 184, 0.14);
+        color: #94a3b8;
+      }
+      .wf-step-copy {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .wf-step-title {
+        margin: 0 !important;
+        font-size: 10.5px !important;
+        font-weight: 800 !important;
+        letter-spacing: 0.04em !important;
+        text-transform: uppercase !important;
+        line-height: 1.2 !important;
+        color: #475569 !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      body.gds-dark-theme .wf-step-title {
+        color: #cbd5e1 !important;
+      }
+      .wf-step-sub {
+        margin: 0 !important;
+        font-size: 10px !important;
+        font-weight: 600 !important;
+        line-height: 1.2 !important;
+        color: #94a3b8 !important;
+        white-space: nowrap;
+      }
+      body.gds-dark-theme .wf-step-sub {
+        color: #64748b !important;
+      }
+
+      /* Completed step */
+      .wf-step.is-done {
+        background: #f0f9ff !important;
+        border-color: #bae6fd !important;
+      }
+      .wf-step.is-done .wf-step-icon {
+        background: #dbeafe;
+        color: #1d4ed8;
+        border-color: rgba(29, 78, 216, 0.16);
+      }
+      .wf-step.is-done .wf-step-title { color: #1e3a8a !important; }
+      .wf-step.is-done .wf-step-sub { color: #2563eb !important; }
+      body.gds-dark-theme .wf-step.is-done {
+        background: rgba(30, 58, 138, 0.22) !important;
+        border-color: rgba(96, 165, 250, 0.34) !important;
+      }
+      body.gds-dark-theme .wf-step.is-done .wf-step-icon {
+        background: rgba(59, 130, 246, 0.24);
+        color: #93c5fd;
+        border-color: rgba(96, 165, 250, 0.28);
+      }
+      body.gds-dark-theme .wf-step.is-done .wf-step-title { color: #e0f2fe !important; }
+      body.gds-dark-theme .wf-step.is-done .wf-step-sub { color: #7dd3fc !important; }
+
+      /* Active states by status */
+      .wf-step.is-active.tone-slate {
+        background: #f1f5f9 !important;
+        border-color: #94a3b8 !important;
+        box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.12) !important;
+      }
+      .wf-step.is-active.tone-slate .wf-step-icon { background: #334155; color: #fff; }
+      .wf-step.is-active.tone-slate .wf-step-title { color: #0f172a !important; }
+      .wf-step.is-active.tone-slate .wf-step-sub { color: #475569 !important; }
+      body.gds-dark-theme .wf-step.is-active.tone-slate {
+        background: rgba(71, 85, 105, 0.28) !important;
+        border-color: #94a3b8 !important;
+        box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.14) !important;
+      }
+      body.gds-dark-theme .wf-step.is-active.tone-slate .wf-step-icon { background: #64748b; color: #fff; }
+      body.gds-dark-theme .wf-step.is-active.tone-slate .wf-step-title { color: #f8fafc !important; }
+      body.gds-dark-theme .wf-step.is-active.tone-slate .wf-step-sub { color: #cbd5e1 !important; }
+
+      .wf-step.is-active.tone-amber {
+        background: #fffbeb !important;
+        border-color: #f59e0b !important;
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.14) !important;
+      }
+      .wf-step.is-active.tone-amber .wf-step-icon { background: #f59e0b; color: #fff; }
+      .wf-step.is-active.tone-amber .wf-step-title { color: #92400e !important; }
+      .wf-step.is-active.tone-amber .wf-step-sub { color: #b45309 !important; }
+      body.gds-dark-theme .wf-step.is-active.tone-amber {
+        background: rgba(245, 158, 11, 0.14) !important;
+        border-color: rgba(251, 191, 36, 0.65) !important;
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.14) !important;
+      }
+      body.gds-dark-theme .wf-step.is-active.tone-amber .wf-step-icon { background: rgba(245, 158, 11, 0.9); color: #0b1220; }
+      body.gds-dark-theme .wf-step.is-active.tone-amber .wf-step-title { color: #fde68a !important; }
+      body.gds-dark-theme .wf-step.is-active.tone-amber .wf-step-sub { color: #fbbf24 !important; }
+
+      .wf-step.is-active.tone-red {
+        background: #fef2f2 !important;
+        border-color: #ef4444 !important;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12) !important;
+      }
+      .wf-step.is-active.tone-red .wf-step-icon { background: #ef4444; color: #fff; }
+      .wf-step.is-active.tone-red .wf-step-title { color: #991b1b !important; }
+      .wf-step.is-active.tone-red .wf-step-sub { color: #dc2626 !important; }
+      body.gds-dark-theme .wf-step.is-active.tone-red {
+        background: rgba(239, 68, 68, 0.14) !important;
+        border-color: rgba(248, 113, 113, 0.65) !important;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14) !important;
+      }
+      body.gds-dark-theme .wf-step.is-active.tone-red .wf-step-icon { background: #ef4444; color: #fff; }
+      body.gds-dark-theme .wf-step.is-active.tone-red .wf-step-title { color: #fecaca !important; }
+      body.gds-dark-theme .wf-step.is-active.tone-red .wf-step-sub { color: #f87171 !important; }
+
+      .wf-step.is-active.tone-green {
+        background: #f0fdf4 !important;
+        border-color: #22c55e !important;
+        box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.14) !important;
+      }
+      .wf-step.is-active.tone-green .wf-step-icon { background: #16a34a; color: #fff; }
+      .wf-step.is-active.tone-green .wf-step-title { color: #166534 !important; }
+      .wf-step.is-active.tone-green .wf-step-sub { color: #15803d !important; }
+      body.gds-dark-theme .wf-step.is-active.tone-green {
+        background: rgba(34, 197, 94, 0.14) !important;
+        border-color: rgba(74, 222, 128, 0.6) !important;
+        box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.14) !important;
+      }
+      body.gds-dark-theme .wf-step.is-active.tone-green .wf-step-icon { background: #22c55e; color: #052e16; }
+      body.gds-dark-theme .wf-step.is-active.tone-green .wf-step-title { color: #bbf7d0 !important; }
+      body.gds-dark-theme .wf-step.is-active.tone-green .wf-step-sub { color: #4ade80 !important; }
+
+      .wf-step.is-active.tone-blue {
+        background: #eff6ff !important;
+        border-color: #3b82f6 !important;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14) !important;
+      }
+      .wf-step.is-active.tone-blue .wf-step-icon { background: #2563eb; color: #fff; }
+      .wf-step.is-active.tone-blue .wf-step-title { color: #1e40af !important; }
+      .wf-step.is-active.tone-blue .wf-step-sub { color: #2563eb !important; }
+      body.gds-dark-theme .wf-step.is-active.tone-blue {
+        background: rgba(59, 130, 246, 0.16) !important;
+        border-color: rgba(96, 165, 250, 0.65) !important;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16) !important;
+      }
+      body.gds-dark-theme .wf-step.is-active.tone-blue .wf-step-icon { background: #3b82f6; color: #fff; }
+      body.gds-dark-theme .wf-step.is-active.tone-blue .wf-step-title { color: #dbeafe !important; }
+      body.gds-dark-theme .wf-step.is-active.tone-blue .wf-step-sub { color: #93c5fd !important; }
+
+      /* Meta + Review Actions row */
+      .workflow-meta-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px 16px;
+      }
+      .workflow-meta-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .wf-status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 5px 11px;
+        border-radius: 999px;
+        border: 1px solid transparent;
+      }
+      .wf-status-badge::before {
+        content: '';
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+      .wf-status-badge.is-borrador { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+      .wf-status-badge.is-revision { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
+      .wf-status-badge.is-rechazado { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+      .wf-status-badge.is-validado { background: #dcfce7; color: #15803d; border-color: #86efac; }
+      .wf-status-badge.is-apto { background: #dbeafe; color: #1d4ed8; border-color: #93c5fd; }
+
+      body.gds-dark-theme .wf-status-badge.is-borrador { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.32); }
+      body.gds-dark-theme .wf-status-badge.is-revision { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border-color: rgba(245, 158, 11, 0.36); }
+      body.gds-dark-theme .wf-status-badge.is-rechazado { background: rgba(239, 68, 68, 0.14); color: #f87171; border-color: rgba(239, 68, 68, 0.36); }
+      body.gds-dark-theme .wf-status-badge.is-validado { background: rgba(34, 197, 94, 0.14); color: #4ade80; border-color: rgba(34, 197, 94, 0.36); }
+      body.gds-dark-theme .wf-status-badge.is-apto { background: rgba(59, 130, 246, 0.16); color: #93c5fd; border-color: rgba(96, 165, 250, 0.4); }
+
+      .wf-updated-at {
+        font-size: 12px;
+        font-weight: 600;
+        color: #64748b;
+      }
+      body.gds-dark-theme .wf-updated-at {
+        color: #94a3b8;
+      }
+
+      .workflow-review-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .wf-btn-validate {
+        background: #16a34a !important;
+        border: 0 !important;
+        color: #ffffff !important;
+        font-size: 12.5px !important;
+        font-weight: 700 !important;
+        padding: 0 16px !important;
+        min-height: 38px !important;
+        height: 38px !important;
+        border-radius: 10px !important;
+        box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25) !important;
+      }
+      .wf-btn-validate:hover {
+        background: #15803d !important;
+      }
+      .wf-btn-changes {
+        background: #fef2f2 !important;
+        border: 1px solid #fca5a5 !important;
+        color: #b91c1c !important;
+        font-size: 12.5px !important;
+        font-weight: 700 !important;
+        padding: 0 16px !important;
+        min-height: 38px !important;
+        height: 38px !important;
+        border-radius: 10px !important;
+      }
+      .wf-btn-changes:hover {
+        background: #fee2e2 !important;
+      }
+      body.gds-dark-theme .wf-btn-changes {
+        background: rgba(239, 68, 68, 0.12) !important;
+        border-color: rgba(248, 113, 113, 0.4) !important;
+        color: #fca5a5 !important;
+      }
+      body.gds-dark-theme .wf-btn-changes:hover {
+        background: rgba(239, 68, 68, 0.22) !important;
+        color: #fecaca !important;
+      }
+
+      /* Admin override toolbar */
+      .workflow-override-bar {
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px dashed #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      body.gds-dark-theme .workflow-override-bar {
+        border-top-color: rgba(148, 163, 184, 0.18);
+      }
+      .workflow-status-card .status-override {
+        width: 100%;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        flex-wrap: wrap !important;
+        gap: 10px 14px !important;
+        padding: 8px 10px 8px 14px !important;
+        border-radius: 12px !important;
+        background: #f8fafc !important;
+        border: 1px solid #e2e8f0 !important;
+        box-shadow: none !important;
+      }
+      body.gds-dark-theme .workflow-status-card .status-override {
+        background: rgba(5, 12, 24, 0.55) !important;
+        border: 1px solid rgba(96, 165, 250, 0.22) !important;
+      }
+      .workflow-status-card .status-override-field {
+        display: flex !important;
+        align-items: center !important;
+        gap: 12px !important;
+        flex: 1 1 260px !important;
+        min-width: 0 !important;
+      }
+      .workflow-status-card .status-override-label {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 7px !important;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+        font-size: 11px !important;
+        font-weight: 800 !important;
+        letter-spacing: 0.06em !important;
+        text-transform: uppercase !important;
+        color: #475569 !important;
+      }
+      body.gds-dark-theme .workflow-status-card .status-override-label {
+        color: #93c5fd !important;
+      }
+      .workflow-status-card .status-override-label i,
+      .workflow-status-card .status-override-label svg {
+        color: #2563eb !important;
+        flex-shrink: 0;
+      }
+      body.gds-dark-theme .workflow-status-card .status-override-label i,
+      body.gds-dark-theme .workflow-status-card .status-override-label svg {
+        color: #60a5fa !important;
+      }
+      .workflow-status-card .status-override-select {
+        width: auto !important;
+        min-width: 190px !important;
+        max-width: 260px !important;
+        flex: 0 1 220px !important;
+        height: 36px !important;
+        min-height: 36px !important;
+        border-radius: 9px !important;
+        padding: 0 34px 0 12px !important;
+        font-size: 12.5px !important;
+        font-weight: 700 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+      }
+      body.gds-dark-theme .workflow-status-card .status-override-select {
+        background: rgba(15, 29, 52, 0.96) !important;
+        color: #f1f5f9 !important;
+        border: 1px solid rgba(142, 197, 255, 0.3) !important;
+      }
+      .workflow-status-card .status-override-btn {
+        height: 36px !important;
+        padding: 0 16px !important;
+        border-radius: 9px !important;
+        border: 0 !important;
+        background: linear-gradient(135deg, #2563eb, #0ea5e9) !important;
+        color: #ffffff !important;
+        font-size: 12px !important;
+        font-weight: 800 !important;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25) !important;
+        flex-shrink: 0 !important;
+      }
+      .workflow-status-card .status-override-btn:hover {
+        filter: brightness(1.06);
+      }
+
+      /* Contextual note banner */
+      .wf-note-box {
+        margin-top: 14px;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 12px 15px;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+      }
+      .wf-note-box .workflow-status-note {
+        margin: 0 !important;
+        font-size: 12.5px !important;
+        font-weight: 600 !important;
+        line-height: 1.45 !important;
+        color: #334155 !important;
+      }
+      body.gds-dark-theme .wf-note-box .workflow-status-note {
+        color: #e2e8f0 !important;
+      }
+      .wf-note-box.is-borrador { background: #f8fafc; border-color: #cbd5e1; color: #64748b; }
+      .wf-note-box.is-revision { background: #fffbeb; border-color: #fcd34d; color: #d97706; }
+      .wf-note-box.is-rechazado { background: #fef2f2; border-color: #fca5a5; color: #dc2626; }
+      .wf-note-box.is-validado { background: #f0fdf4; border-color: #86efac; color: #16a34a; }
+      .wf-note-box.is-apto { background: #eff6ff; border-color: #93c5fd; color: #2563eb; }
+
+      body.gds-dark-theme .wf-note-box.is-borrador { background: rgba(148, 163, 184, 0.08); border-color: rgba(148, 163, 184, 0.24); color: #94a3b8; }
+      body.gds-dark-theme .wf-note-box.is-revision { background: rgba(245, 158, 11, 0.09); border-color: rgba(245, 158, 11, 0.28); color: #fbbf24; }
+      body.gds-dark-theme .wf-note-box.is-rechazado { background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.3); color: #f87171; }
+      body.gds-dark-theme .wf-note-box.is-validado { background: rgba(34, 197, 94, 0.09); border-color: rgba(34, 197, 94, 0.28); color: #4ade80; }
+      body.gds-dark-theme .wf-note-box.is-apto { background: rgba(59, 130, 246, 0.1); border-color: rgba(96, 165, 250, 0.3); color: #60a5fa; }
+
+      body.gds-dark-theme .workflow-status-card .workflow-admin-notes {
+        background: rgba(245, 158, 11, 0.1) !important;
+        border-color: rgba(245, 158, 11, 0.28) !important;
+      }
+      body.gds-dark-theme .workflow-status-card .workflow-admin-notes p:first-child {
+        color: #fbbf24 !important;
+      }
+      body.gds-dark-theme .workflow-status-card .workflow-admin-notes p:last-child {
+        color: #e2e8f0 !important;
+      }
+
+      @media (max-width: 900px) {
+        .workflow-step-strip {
+          display: flex !important;
+          align-items: stretch !important;
+          gap: 8px !important;
+        }
+        .wf-step { min-width: 150px !important; flex: 0 0 auto !important; }
+      }
+      @media (max-width: 640px) {
+        .workflow-status-card .status-override-field {
+          flex-direction: column !important;
+          align-items: stretch !important;
+          gap: 8px !important;
+        }
+        .workflow-status-card .status-override-select {
+          max-width: none !important;
+          width: 100% !important;
+          flex: 1 1 auto !important;
+        }
+        .workflow-status-card .status-override-btn {
+          width: 100% !important;
+        }
+      }
     </style>
 
     <div class="ss-options-bar animate-in" role="navigation" aria-label="Opciones de solución del levantamiento">
@@ -1732,87 +2273,79 @@
           <div class="card animate-in workflow-status-card workflow-status-card--{{ current_status }}">
             
             {# Visual Process Steps #}
-            <div class="workflow-step-strip" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.06); overflow-x: auto; gap: 8px; scrollbar-width: none;">
+            <div class="workflow-step-strip">
               
               {# Borrador step #}
-              <div style="flex:1; display:flex; align-items:center; gap:10px; min-width:130px; padding:10px 14px; background:rgba(255,255,255,0.02); border:1.5px solid rgba(255,255,255,0.05); border-radius:12px; transition:all 0.3s ease;">
-                <div style="flex-shrink:0; width:28px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,0.1); color:#fff;">
+              <div class="wf-step {% if current_status == 'borrador' %}is-active tone-slate{% else %}is-done{% endif %}">
+                <div class="wf-step-icon">
                   <i data-lucide="edit-3" style="width:14px;height:14px;"></i>
                 </div>
-                <div>
-                  <p style="margin:0; font-size:11px; font-weight:900; letter-spacing:0.5px; text-transform:uppercase; color:#fff;">Borrador</p>
-                  <p style="margin:2px 0 0; font-size:9px; color:rgba(255,255,255,0.4); font-weight:600;">
-                    {% if current_status == 'borrador' %}Estado Actual{% else %}Completado{% endif %}
-                  </p>
+                <div class="wf-step-copy">
+                  <p class="wf-step-title">Borrador</p>
+                  <p class="wf-step-sub">{% if current_status == 'borrador' %}Estado actual{% else %}Completado{% endif %}</p>
                 </div>
               </div>
 
-              <div style="color:rgba(255,255,255,0.15); flex-shrink:0;"><i data-lucide="chevron-right" style="width:16px;height:16px;"></i></div>
+              <div class="wf-step-arrow"><i data-lucide="chevron-right" style="width:15px;height:15px;"></i></div>
 
               {# Revision or Rechazado Step #}
               {% if current_status == 'rechazado' %}
-                <div style="flex:1; display:flex; align-items:center; gap:10px; min-width:130px; padding:10px 14px; background:rgba(239,68,68,0.10); border:1.5px solid rgba(239,68,68,0.35); border-radius:12px; transition:all 0.3s ease;">
-                  <div style="flex-shrink:0; width:28px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center; background:rgba(239,68,68,0.35); color:#f87171;">
+                <div class="wf-step is-active tone-red">
+                  <div class="wf-step-icon">
                     <i data-lucide="alert-triangle" style="width:14px;height:14px;"></i>
                   </div>
-                  <div>
-                    <p style="margin:0; font-size:11px; font-weight:900; letter-spacing:0.5px; text-transform:uppercase; color:#f87171;">Correcciones</p>
-                    <p style="margin:2px 0 0; font-size:9px; color:rgba(255,255,255,0.4); font-weight:600;">Estado Actual</p>
+                  <div class="wf-step-copy">
+                    <p class="wf-step-title">Correcciones</p>
+                    <p class="wf-step-sub">Estado actual</p>
                   </div>
                 </div>
               {% else %}
-                <div style="flex:1; display:flex; align-items:center; gap:10px; min-width:130px; padding:10px 14px; background:{% if current_status == 'revision' %}rgba(245,158,11,0.10){% else %}rgba(255,255,255,0.02){% endif %}; border:1.5px solid {% if current_status == 'revision' %}rgba(245,158,11,0.35){% else %}rgba(255,255,255,0.05){% endif %}; border-radius:12px; transition:all 0.3s ease;">
-                  <div style="flex-shrink:0; width:28px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center; background:{% if current_status == 'revision' %}rgba(245,158,11,0.35){% else %}rgba(255,255,255,0.10){% endif %}; color:{% if current_status == 'revision' %}#fbbf24{% else %}#fff{% endif %};">
+                <div class="wf-step {% if current_status == 'revision' %}is-active tone-amber{% elif current_status == 'borrador' %}is-pending{% else %}is-done{% endif %}">
+                  <div class="wf-step-icon">
                     <i data-lucide="clock" style="width:14px;height:14px;"></i>
                   </div>
-                  <div>
-                    <p style="margin:0; font-size:11px; font-weight:900; letter-spacing:0.5px; text-transform:uppercase; color:{% if current_status == 'revision' %}#fbbf24{% else %}rgba(255,255,255,0.6){% endif %};">En Revisión</p>
-                    <p style="margin:2px 0 0; font-size:9px; color:rgba(255,255,255,0.4); font-weight:600;">
-                      {% if current_status == 'revision' %}Estado Actual{% elif current_status == 'borrador' %}Pendiente{% else %}Completado{% endif %}
-                    </p>
+                  <div class="wf-step-copy">
+                    <p class="wf-step-title">En Revisión</p>
+                    <p class="wf-step-sub">{% if current_status == 'revision' %}Estado actual{% elif current_status == 'borrador' %}Pendiente{% else %}Completado{% endif %}</p>
                   </div>
                 </div>
               {% endif %}
 
-              <div style="color:rgba(255,255,255,0.15); flex-shrink:0;"><i data-lucide="chevron-right" style="width:16px;height:16px;"></i></div>
+              <div class="wf-step-arrow"><i data-lucide="chevron-right" style="width:15px;height:15px;"></i></div>
 
               {# Validado step #}
-              <div style="flex:1; display:flex; align-items:center; gap:10px; min-width:130px; padding:10px 14px; background:{% if current_status == 'validado' %}rgba(34,197,94,0.10){% else %}rgba(255,255,255,0.02){% endif %}; border:1.5px solid {% if current_status == 'validado' %}rgba(34,197,94,0.35){% else %}rgba(255,255,255,0.05){% endif %}; border-radius:12px; transition:all 0.3s ease;">
-                <div style="flex-shrink:0; width:28px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center; background:{% if current_status == 'validado' %}rgba(34,197,94,0.35){% else %}rgba(255,255,255,0.10){% endif %}; color:{% if current_status == 'validado' %}#22c55e{% else %}#fff{% endif %};">
+              <div class="wf-step {% if current_status == 'validado' %}is-active tone-green{% elif current_status == 'apto' %}is-done{% else %}is-pending{% endif %}">
+                <div class="wf-step-icon">
                   <i data-lucide="check-circle" style="width:14px;height:14px;"></i>
                 </div>
-                <div>
-                  <p style="margin:0; font-size:11px; font-weight:900; letter-spacing:0.5px; text-transform:uppercase; color:{% if current_status == 'validado' %}#22c55e{% else %}rgba(255,255,255,0.6){% endif %};">Validado</p>
-                  <p style="margin:2px 0 0; font-size:9px; color:rgba(255,255,255,0.4); font-weight:600;">
-                    {% if current_status == 'validado' %}Estado Actual{% elif current_status == 'apto' %}Completado{% else %}Pendiente{% endif %}
-                  </p>
+                <div class="wf-step-copy">
+                  <p class="wf-step-title">Validado</p>
+                  <p class="wf-step-sub">{% if current_status == 'validado' %}Estado actual{% elif current_status == 'apto' %}Completado{% else %}Pendiente{% endif %}</p>
                 </div>
               </div>
 
-              <div style="color:rgba(255,255,255,0.15); flex-shrink:0;"><i data-lucide="chevron-right" style="width:16px;height:16px;"></i></div>
+              <div class="wf-step-arrow"><i data-lucide="chevron-right" style="width:15px;height:15px;"></i></div>
 
               {# Apto step #}
-              <div style="flex:1; display:flex; align-items:center; gap:10px; min-width:130px; padding:10px 14px; background:{% if current_status == 'apto' %}rgba(59,130,246,0.12){% else %}rgba(255,255,255,0.02){% endif %}; border:1.5px solid {% if current_status == 'apto' %}rgba(59,130,246,0.4){% else %}rgba(255,255,255,0.05){% endif %}; border-radius:12px; transition:all 0.3s ease;">
-                <div style="flex-shrink:0; width:28px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center; background:{% if current_status == 'apto' %}rgba(59,130,246,0.4){% else %}rgba(255,255,255,0.10){% endif %}; color:{% if current_status == 'apto' %}#60a5fa{% else %}#fff{% endif %};">
+              <div class="wf-step {% if current_status == 'apto' %}is-active tone-blue{% else %}is-pending{% endif %}">
+                <div class="wf-step-icon">
                   <i data-lucide="briefcase" style="width:14px;height:14px;"></i>
                 </div>
-                <div>
-                  <p style="margin:0; font-size:11px; font-weight:900; letter-spacing:0.5px; text-transform:uppercase; color:{% if current_status == 'apto' %}#60a5fa{% else %}rgba(255,255,255,0.6){% endif %};">Apto para Cotizar</p>
-                  <p style="margin:2px 0 0; font-size:9px; color:rgba(255,255,255,0.4); font-weight:600;">
-                    {% if current_status == 'apto' %}Estado Actual{% else %}Pendiente{% endif %}
-                  </p>
+                <div class="wf-step-copy">
+                  <p class="wf-step-title" title="Apto para Cotizar">Apto Cotizar</p>
+                  <p class="wf-step-sub">{% if current_status == 'apto' %}Estado actual{% else %}Pendiente{% endif %}</p>
                 </div>
               </div>
             </div>
 
             {# Actions Panel #}
-            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
-              <div style="display: flex; align-items: center; gap: 12px;">
-                <span style="font-size: 11px; font-weight: 900; letter-spacing: 0.8px; text-transform: uppercase; color: {% if current_status == 'borrador' %}#888{% elif current_status == 'revision' %}#fbbf24{% elif current_status == 'rechazado' %}#f87171{% elif current_status == 'validado' %}#22c55e{% else %}#60a5fa{% endif %}; background: {% if current_status == 'borrador' %}rgba(128,128,128,0.12){% elif current_status == 'revision' %}rgba(245,158,11,0.12){% elif current_status == 'rechazado' %}rgba(239,68,68,0.12){% elif current_status == 'validado' %}rgba(34,197,94,0.12){% else %}rgba(59,130,246,0.12){% endif %}; border: 1px solid {% if current_status == 'borrador' %}rgba(128,128,128,0.25){% elif current_status == 'revision' %}rgba(245,158,11,0.30){% elif current_status == 'rechazado' %}rgba(239,68,68,0.30){% elif current_status == 'validado' %}rgba(34,197,94,0.30){% else %}rgba(59,130,246,0.30){% endif %}; padding: 4px 10px; border-radius: 8px;">
+            <div class="workflow-meta-row">
+              <div class="workflow-meta-info">
+                <span class="wf-status-badge is-{{ current_status }}">
                   {{ survey.status_label }}
                 </span>
                 {% if survey.status_updated_at %}
-                  <span style="font-size: 11px; color: var(--muted); font-weight: 600;">
+                  <span class="wf-updated-at">
                     Actualizado el {{ survey.status_updated_at|date:"d/m/Y H:i" }}
                   </span>
                 {% endif %}
@@ -1821,11 +2354,11 @@
               {# PROYECTISTA: Enviar a revisión #}
               {% if request.user.role == 'proyectistas' or request.user.role == 'proyectista' %}
               {% if survey.is_editable %}
-                <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
+                <div class="workflow-review-actions">
                   {% if survey.materiales_sugeridos %}
                     <form action="{% url 'site_survey.enviarRevisionSoporte' survey.id %}" method="POST" style="display:inline;">
                       {% csrf_token %}
-                      <button type="submit" class="btn btn-outline" style="font-size: 12px; padding: 8px 18px; border-radius: 10px; min-height: 36px;"
+                      <button type="submit" class="btn btn-outline" style="font-size: 12px; padding: 8px 16px; border-radius: 10px; min-height: 38px;"
                         onclick="return confirm('¿Enviar los materiales a revisión técnica de soporte?')">
                         <i data-lucide="wrench" style="width: 14px;"></i> Enviar a revisión técnica
                       </button>
@@ -1833,7 +2366,7 @@
                   {% endif %}
                   <form action="{% url 'site_survey.enviarRevision' survey.id %}" method="POST" style="display:inline;">
                     {% csrf_token %}
-                    <button type="submit" class="btn btn-primary" style="font-size: 12px; padding: 8px 18px; border-radius: 10px; min-height: 36px;"
+                    <button type="submit" class="btn btn-primary" style="font-size: 12px; padding: 8px 16px; border-radius: 10px; min-height: 38px;"
                       onclick="return confirm('¿Enviar este Survey a revisión directiva del Administrador?')">
                       <i data-lucide="send" style="width: 14px;"></i> Enviar a revisión directiva
                     </button>
@@ -1847,7 +2380,7 @@
               {% if survey.can_be_marked_apto %}
                 <form action="{% url 'site_survey.marcarApto' survey.id %}" method="POST" style="display:inline;">
                   {% csrf_token %}
-                  <button type="submit" class="btn btn-primary" style="font-size: 12px; padding: 8px 18px; border-radius: 10px; min-height: 36px; background: #3b82f6;"
+                  <button type="submit" class="btn btn-primary" style="font-size: 12px; padding: 8px 16px; border-radius: 10px; min-height: 38px;"
                     onclick="return confirm('¿Marcar este Survey como Apto para Cotizar y notificar a los cotizadores?')">
                     <i data-lucide="briefcase" style="width: 14px;"></i> Marcar como Apto para Cotizar
                   </button>
@@ -1855,65 +2388,54 @@
               {% endif %}
               {% endif %}
 
-              {# ADMIN: Direct Status Override Select & Quick Actions #}
-              {% if request.user.role == 'admin' %}
-                <div class="workflow-admin-actions">
-                  <form id="form-forzar-estado-{{ survey.id }}" class="status-override" action="{% url 'site_survey.forzarEstadoAdmin' survey.id %}" method="POST">
-                    {% csrf_token %}
-                    <div class="status-override-field">
-                      <label for="select-forzar-estado-{{ survey.id }}" class="status-override-label">
-                        <i data-lucide="sliders-horizontal"></i>
-                        Forzar estado
-                      </label>
-                      <select name="status" id="select-forzar-estado-{{ survey.id }}" class="status-override-select">
-                        <option value="borrador" {% if current_status == 'borrador' %}selected{% endif %}>Borrador</option>
-                        <option value="revision" {% if current_status == 'revision' %}selected{% endif %}>En Revisión</option>
-                        <option value="rechazado" {% if current_status == 'rechazado' %}selected{% endif %}>Cambios Solicitados</option>
-                        <option value="validado" {% if current_status == 'validado' %}selected{% endif %}>Validado</option>
-                        <option value="apto" {% if current_status == 'apto' %}selected{% endif %}>Apto para Cotizar</option>
-                      </select>
-                    </div>
-                    <button type="submit" class="status-override-btn"
-                      onclick="return confirm('¿Confirmar el cambio de estado para este levantamiento?')"
-                      title="Aplicar estado seleccionado">
-                      <i data-lucide="refresh-cw"></i>
-                      Aplicar
-                    </button>
-                  </form>
-
-                  {% if current_status == 'revision' %}
-                    <div class="workflow-review-actions">
-                      <button type="button" class="btn btn-primary" style="font-size: 12px; padding: 8px 16px; border-radius: 12px; min-height: 40px; background: #22c55e;"
-                        onclick="openAdminModal('modalValidarSurvey')">
-                        <i data-lucide="check" style="width: 14px;"></i> Validar Survey
-                      </button>
-                      <button type="button" class="btn btn-outline" style="font-size: 12px; padding: 8px 16px; border-radius: 12px; min-height: 40px; color: #f87171; border-color: rgba(239,68,68,0.3);"  
-                        onclick="openAdminModal('modalRechazarSurvey')">
-                        <i data-lucide="x" style="width: 14px;"></i> Solicitar Cambios
-                      </button>
-                    </div>
-                  {% endif %}
+              {# ADMIN: Quick Review Actions #}
+              {% if request.user.role == 'admin' and current_status == 'revision' %}
+                <div class="workflow-review-actions">
+                  <button type="button" class="btn wf-btn-validate"
+                    onclick="openAdminModal('modalValidarSurvey')">
+                    <i data-lucide="check" style="width: 15px;"></i> Validar Survey
+                  </button>
+                  <button type="button" class="btn wf-btn-changes"
+                    onclick="openAdminModal('modalRechazarSurvey')">
+                    <i data-lucide="x" style="width: 15px;"></i> Solicitar Cambios
+                  </button>
                 </div>
               {% endif %}
             </div>
 
+            {# ADMIN: Direct Status Override Toolbar #}
+            {% if request.user.role == 'admin' %}
+              <div class="workflow-override-bar">
+                <form id="form-forzar-estado-{{ survey.id }}" class="status-override" action="{% url 'site_survey.forzarEstadoAdmin' survey.id %}" method="POST">
+                  {% csrf_token %}
+                  <div class="status-override-field">
+                    <label for="select-forzar-estado-{{ survey.id }}" class="status-override-label">
+                      <i data-lucide="sliders-horizontal" style="width:14px;height:14px;"></i>
+                      Forzar estado
+                    </label>
+                    <select name="status" id="select-forzar-estado-{{ survey.id }}" class="status-override-select">
+                      <option value="borrador" {% if current_status == 'borrador' %}selected{% endif %}>Borrador</option>
+                      <option value="revision" {% if current_status == 'revision' %}selected{% endif %}>En Revisión</option>
+                      <option value="rechazado" {% if current_status == 'rechazado' %}selected{% endif %}>Cambios Solicitados</option>
+                      <option value="validado" {% if current_status == 'validado' %}selected{% endif %}>Validado</option>
+                      <option value="apto" {% if current_status == 'apto' %}selected{% endif %}>Apto para Cotizar</option>
+                    </select>
+                  </div>
+                  <button type="submit" class="status-override-btn"
+                    onclick="return confirm('¿Confirmar el cambio de estado para este levantamiento?')"
+                    title="Aplicar estado seleccionado">
+                    <i data-lucide="refresh-cw" style="width:13px;height:13px;"></i>
+                    Aplicar
+                  </button>
+                </form>
+              </div>
+            {% endif %}
+
             {# Contextual status message #}
-            <div style="margin-top:16px; display:flex; align-items:flex-start; gap:12px; padding:14px 16px; border-radius:14px; 
-              {% if current_status == 'borrador' %}
-                background:rgba(148,163,184,0.08); border:1.5px solid rgba(148,163,184,0.2);
-              {% elif current_status == 'revision' %}
-                background:rgba(245,158,11,0.08); border:1.5px solid rgba(245,158,11,0.25);
-              {% elif current_status == 'rechazado' %}
-                background:rgba(239,68,68,0.10); border:1.5px solid rgba(239,68,68,0.35);
-              {% elif current_status == 'validado' %}
-                background:rgba(34,197,94,0.08); border:1.5px solid rgba(34,197,94,0.25);
-              {% else %}
-                background:rgba(96,165,250,0.08); border:1.5px solid rgba(96,165,250,0.25);
-              {% endif %}">
+            <div class="wf-note-box is-{{ current_status }}">
               <i data-lucide="{% if current_status == 'borrador' %}edit-3{% elif current_status == 'revision' %}clock{% elif current_status == 'rechazado' %}alert-triangle{% elif current_status == 'validado' %}check-circle{% else %}briefcase{% endif %}" 
-                 style="width:18px; height:18px; flex-shrink:0; margin-top:1px;
-                 color:{% if current_status == 'borrador' %}#94a3b8{% elif current_status == 'revision' %}#fbbf24{% elif current_status == 'rechazado' %}#f87171{% elif current_status == 'validado' %}#22c55e{% else %}#60a5fa{% endif %};"></i>
-              <p class="workflow-status-note" style="margin:0; font-size:13px; font-weight:600; color:rgba(243,247,255,0.9); line-height:1.55;">
+                 style="width:17px; height:17px; flex-shrink:0;"></i>
+              <p class="workflow-status-note">
                 {% if request.user.role == 'admin' %}
                   {% if current_status == 'borrador' %}Borrador en edición por el proyectista. Aún no ha sido enviado a revisión.{% elif current_status == 'revision' %}🔔 Este levantamiento requiere tu revisión. Usa los botones de arriba para Validar o Solicitar Cambios.{% elif current_status == 'rechazado' %}Cambios solicitados al proyectista. Esperando correcciones para volver a revisión.{% elif current_status == 'validado' %}Survey validado. El proyectista puede marcarlo como Apto para Cotizar, o puedes forzar el estado directamente.{% else %}💼 Listo. Los cotizadores fueron notificados y el proceso de cotización está en curso.{% endif %}
                 {% else %}
