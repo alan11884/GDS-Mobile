@@ -1070,6 +1070,275 @@
       gap: 10px;
     }
   }
+
+  /* ════════════════════════════════════════════════════════════════
+     UNIFIED LIGHT & DARK THEME OVERRIDES
+     Applies cleanly to Cotizador, Soporte Técnico, Técnico y Ventas
+     ════════════════════════════════════════════════════════════════ */
+
+  /* ── LIGHT MODE ── */
+  body:not(.gds-dark-theme) .role-home-shell .role-hero,
+  body:not(.gds-dark-theme) .role-home-shell.is-cotizador .role-hero,
+  body:not(.gds-dark-theme) .role-home-shell.is-support .role-hero {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06) !important;
+  }
+  body:not(.gds-dark-theme) .role-home-shell .role-kicker,
+  body:not(.gds-dark-theme) .role-home-shell.is-cotizador .role-kicker,
+  body:not(.gds-dark-theme) .role-home-shell.is-support .role-kicker {
+    background: #eff6ff !important;
+    border: 1px solid #bfdbfe !important;
+    color: #1d4ed8 !important;
+  }
+  body:not(.gds-dark-theme) .role-home-shell .role-kicker i,
+  body:not(.gds-dark-theme) .role-home-shell .role-kicker svg {
+    color: #2563eb !important;
+    stroke: #2563eb !important;
+  }
+  body:not(.gds-dark-theme) .role-home-shell .role-hero h1,
+  body:not(.gds-dark-theme) .role-home-shell.is-cotizador .role-hero h1,
+  body:not(.gds-dark-theme) .role-home-shell.is-support .role-hero h1 {
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+  }
+  body:not(.gds-dark-theme) .role-home-shell .role-hero p,
+  body:not(.gds-dark-theme) .role-home-shell.is-cotizador .role-hero p,
+  body:not(.gds-dark-theme) .role-home-shell.is-support .role-hero p {
+    color: #475569 !important;
+  }
+  body:not(.gds-dark-theme) .role-home-shell .role-id-card,
+  body:not(.gds-dark-theme) .role-home-shell.is-cotizador .role-id-card,
+  body:not(.gds-dark-theme) .role-home-shell.is-support .role-id-card {
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: none !important;
+  }
+  body:not(.gds-dark-theme) .role-home-shell .role-id-card span,
+  body:not(.gds-dark-theme) .role-home-shell.is-cotizador .role-id-card span,
+  body:not(.gds-dark-theme) .role-home-shell.is-support .role-id-card span {
+    color: #2563eb !important;
+  }
+  body:not(.gds-dark-theme) .role-home-shell .role-id-card strong,
+  body:not(.gds-dark-theme) .role-home-shell.is-cotizador .role-id-card strong,
+  body:not(.gds-dark-theme) .role-home-shell.is-support .role-id-card strong {
+    color: #0f172a !important;
+  }
+  body:not(.gds-dark-theme) .role-home-shell .role-status-chip,
+  body:not(.gds-dark-theme) .role-home-shell.is-cotizador .role-status-chip,
+  body:not(.gds-dark-theme) .role-home-shell.is-support .role-status-chip {
+    background: #ecfdf5 !important;
+    border: 1px solid #a7f3d0 !important;
+    color: #047857 !important;
+  }
+  body:not(.gds-dark-theme) .role-home-shell .role-status-chip i,
+  body:not(.gds-dark-theme) .role-home-shell .role-status-chip svg {
+    color: #059669 !important;
+    stroke: #059669 !important;
+  }
+  body:not(.gds-dark-theme) .role-home-shell .role-metric,
+  body:not(.gds-dark-theme) .role-home-shell.is-cotizador .role-metric,
+  body:not(.gds-dark-theme) .role-home-shell.is-support .role-metric {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04) !important;
+  }
+  body:not(.gds-dark-theme) .role-home-shell .role-metric i,
+  body:not(.gds-dark-theme) .role-home-shell .role-metric svg {
+    color: #2563eb !important;
+    background: #eff6ff !important;
+    border-color: #dbeafe !important;
+  }
+  body:not(.gds-dark-theme) .role-home-shell .role-metric strong,
+  body:not(.gds-dark-theme) .role-home-shell.is-cotizador .role-metric strong,
+  body:not(.gds-dark-theme) .role-home-shell.is-support .role-metric strong {
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+  }
+  body:not(.gds-dark-theme) .role-home-shell .role-metric span,
+  body:not(.gds-dark-theme) .role-home-shell.is-cotizador .role-metric span,
+  body:not(.gds-dark-theme) .role-home-shell.is-support .role-metric span {
+    color: #64748b !important;
+  }
+  body:not(.gds-dark-theme) .role-home-shell .role-panel,
+  body:not(.gds-dark-theme) .role-home-shell.is-cotizador .role-panel,
+  body:not(.gds-dark-theme) .role-home-shell.is-support .role-panel {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05) !important;
+  }
+  body:not(.gds-dark-theme) .role-home-shell .role-panel-head {
+    border-bottom: 1px solid #e2e8f0 !important;
+    background: #f8fafc !important;
+  }
+  body:not(.gds-dark-theme) .role-home-shell .role-panel-title i,
+  body:not(.gds-dark-theme) .role-home-shell .role-panel-title svg {
+    color: #2563eb !important;
+  }
+  body:not(.gds-dark-theme) .role-home-shell .role-panel h2,
+  body:not(.gds-dark-theme) .role-home-shell .role-panel h3,
+  body:not(.gds-dark-theme) .role-home-shell.is-cotizador .role-panel h2,
+  body:not(.gds-dark-theme) .role-home-shell.is-cotizador .role-panel h3,
+  body:not(.gds-dark-theme) .role-home-shell.is-support .role-panel h2,
+  body:not(.gds-dark-theme) .role-home-shell.is-support .role-panel h3 {
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+  }
+  body:not(.gds-dark-theme) .role-home-shell .role-panel small,
+  body:not(.gds-dark-theme) .role-home-shell .role-panel p {
+    color: #64748b !important;
+  }
+  body:not(.gds-dark-theme) .role-home-shell .role-row,
+  body:not(.gds-dark-theme) .role-home-shell.is-cotizador .role-row,
+  body:not(.gds-dark-theme) .role-home-shell.is-support .role-row {
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #0f172a !important;
+  }
+  body:not(.gds-dark-theme) .role-home-shell .role-row:hover {
+    background: #eff6ff !important;
+    border-color: #bfdbfe !important;
+  }
+  body:not(.gds-dark-theme) .role-home-shell .role-row-meta,
+  body:not(.gds-dark-theme) .role-home-shell .role-row-meta span {
+    color: #64748b !important;
+  }
+  body:not(.gds-dark-theme) .role-home-shell .role-quick-link,
+  body:not(.gds-dark-theme) .role-home-shell.is-cotizador .role-quick-link,
+  body:not(.gds-dark-theme) .role-home-shell.is-support .role-quick-link,
+  body:not(.gds-dark-theme) .role-home-shell .role-mini-card,
+  body:not(.gds-dark-theme) .role-home-shell.is-cotizador .role-mini-card,
+  body:not(.gds-dark-theme) .role-home-shell.is-support .role-mini-card {
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #0f172a !important;
+  }
+  body:not(.gds-dark-theme) .role-home-shell .role-quick-link:hover,
+  body:not(.gds-dark-theme) .role-home-shell .role-mini-card:hover {
+    background: #eff6ff !important;
+    border-color: #bfdbfe !important;
+  }
+  body:not(.gds-dark-theme) .role-home-shell .role-quick-link strong,
+  body:not(.gds-dark-theme) .role-home-shell .role-mini-card strong {
+    color: #0f172a !important;
+  }
+  body:not(.gds-dark-theme) .role-home-shell .role-quick-link span span,
+  body:not(.gds-dark-theme) .role-home-shell .role-mini-card span {
+    color: #64748b !important;
+  }
+  body:not(.gds-dark-theme) .role-home-shell .role-empty,
+  body:not(.gds-dark-theme) .role-home-shell .role-empty h3,
+  body:not(.gds-dark-theme) .role-home-shell .role-empty p {
+    color: #475569 !important;
+  }
+  body:not(.gds-dark-theme) .role-home-shell .role-empty svg {
+    color: #94a3b8 !important;
+  }
+  body:not(.gds-dark-theme) .role-home-shell .role-badge-soft {
+    background: #eff6ff !important;
+    color: #1d4ed8 !important;
+    border: 1px solid #bfdbfe !important;
+  }
+  body:not(.gds-dark-theme) .role-home-shell .role-upload-sheet {
+    background: #eff6ff !important;
+    color: #1d4ed8 !important;
+    border: 1px solid #93c5fd !important;
+  }
+
+  /* ── DARK MODE ── */
+  body.gds-dark-theme .role-home-shell .role-hero,
+  body.gds-dark-theme .role-home-shell.is-cotizador .role-hero,
+  body.gds-dark-theme .role-home-shell.is-support .role-hero {
+    background: rgba(12, 24, 44, 0.94) !important;
+    border: 1px solid rgba(96, 165, 250, 0.24) !important;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.36) !important;
+  }
+  body.gds-dark-theme .role-home-shell .role-kicker {
+    background: rgba(59, 130, 246, 0.16) !important;
+    border: 1px solid rgba(96, 165, 250, 0.36) !important;
+    color: #93c5fd !important;
+  }
+  body.gds-dark-theme .role-home-shell .role-hero h1 {
+    color: #f8fafc !important;
+    -webkit-text-fill-color: #f8fafc !important;
+  }
+  body.gds-dark-theme .role-home-shell .role-hero p {
+    color: #cbd5e1 !important;
+  }
+  body.gds-dark-theme .role-home-shell .role-id-card {
+    background: rgba(7, 17, 34, 0.85) !important;
+    border: 1px solid rgba(96, 165, 250, 0.24) !important;
+  }
+  body.gds-dark-theme .role-home-shell .role-id-card span {
+    color: #93c5fd !important;
+  }
+  body.gds-dark-theme .role-home-shell .role-id-card strong {
+    color: #f8fafc !important;
+  }
+  body.gds-dark-theme .role-home-shell .role-status-chip {
+    background: rgba(16, 185, 129, 0.14) !important;
+    border: 1px solid rgba(52, 211, 153, 0.35) !important;
+    color: #6ee7b7 !important;
+  }
+  body.gds-dark-theme .role-home-shell .role-metric {
+    background: rgba(12, 24, 44, 0.94) !important;
+    border: 1px solid rgba(96, 165, 250, 0.22) !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28) !important;
+  }
+  body.gds-dark-theme .role-home-shell .role-metric strong {
+    color: #f8fafc !important;
+    -webkit-text-fill-color: #f8fafc !important;
+  }
+  body.gds-dark-theme .role-home-shell .role-metric span {
+    color: #94a3b8 !important;
+  }
+  body.gds-dark-theme .role-home-shell .role-panel {
+    background: rgba(12, 24, 44, 0.94) !important;
+    border: 1px solid rgba(96, 165, 250, 0.22) !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32) !important;
+  }
+  body.gds-dark-theme .role-home-shell .role-panel-head {
+    background: rgba(7, 17, 34, 0.65) !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16) !important;
+  }
+  body.gds-dark-theme .role-home-shell .role-panel h2,
+  body.gds-dark-theme .role-home-shell .role-panel h3 {
+    color: #f8fafc !important;
+    -webkit-text-fill-color: #f8fafc !important;
+  }
+  body.gds-dark-theme .role-home-shell .role-panel small,
+  body.gds-dark-theme .role-home-shell .role-panel p {
+    color: #94a3b8 !important;
+  }
+  body.gds-dark-theme .role-home-shell .role-row,
+  body.gds-dark-theme .role-home-shell .role-quick-link,
+  body.gds-dark-theme .role-home-shell .role-mini-card {
+    background: rgba(15, 29, 52, 0.78) !important;
+    border: 1px solid rgba(148, 163, 184, 0.2) !important;
+    color: #f1f5f9 !important;
+  }
+  body.gds-dark-theme .role-home-shell .role-row:hover,
+  body.gds-dark-theme .role-home-shell .role-quick-link:hover,
+  body.gds-dark-theme .role-home-shell .role-mini-card:hover {
+    background: rgba(30, 58, 95, 0.62) !important;
+    border-color: rgba(96, 165, 250, 0.45) !important;
+  }
+  body.gds-dark-theme .role-home-shell .role-row-meta,
+  body.gds-dark-theme .role-home-shell .role-row-meta span,
+  body.gds-dark-theme .role-home-shell .role-quick-link span span,
+  body.gds-dark-theme .role-home-shell .role-mini-card span {
+    color: #94a3b8 !important;
+  }
+  body.gds-dark-theme .role-home-shell .role-empty,
+  body.gds-dark-theme .role-home-shell .role-empty h3,
+  body.gds-dark-theme .role-home-shell .role-empty p {
+    color: #cbd5e1 !important;
+  }
+  body.gds-dark-theme .role-home-shell .role-badge-soft {
+    background: rgba(59, 130, 246, 0.18) !important;
+    color: #93c5fd !important;
+    border: 1px solid rgba(96, 165, 250, 0.36) !important;
+  }
 </style>
 {% endblock %}
 
