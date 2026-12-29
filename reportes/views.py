@@ -568,6 +568,188 @@ def _visit_summaries(report):
     ]
 
 
+def _fmt_decimal_qty(value):
+    try:
+        from decimal import Decimal
+        d = Decimal(str(value)).normalize()
+        text = format(d, 'f')
+        return text if text else '0'
+    except Exception:
+        return str(value)
+
+
+def _parse_numeric_qty(raw):
+    import re
+    from decimal import Decimal
+    if raw is None:
+        return None
+    text = str(raw).strip().replace(',', '.')
+    if not text:
+        return None
+    m = re.fullmatch(r'([0-9]+(?:\.[0-9]+)?)', text)
+    if not m:
+        return None
+    try:
+        return Decimal(m.group(1))
+    except Exception:
+        return None
+
+
+def _build_consolidated_materials(report, visit_summaries):
+    """Consolida materiales usados en todas las jornadas y devoluciones registradas en Almacén."""
+    from collections import OrderedDict
+    from decimal import Decimal
+
+    used_map = OrderedDict()
+    extras = []
+
+    def add_used(name, qty_raw, source_label):
+        clean_name = (str(name or '')).strip()
+        if not clean_name:
+            return
+        key = clean_name.casefold()
+        entry = used_map.get(key)
+        if not entry:
+            entry = {
+                'nombre': clean_name,
+                'numeric_total': Decimal('0'),
+                'has_numeric': False,
+                'raw_parts': [],
+                'jornadas': [],
+            }
+            used_map[key] = entry
+        num = _parse_numeric_qty(qty_raw)
+        qty_text = str(qty_raw or '').strip()
+        if num is not None:
+            entry['numeric_total'] += num
+            entry['has_numeric'] = True
+        elif qty_text:
+            entry['raw_parts'].append(qty_text)
+        if source_label and source_label not in entry['jornadas']:
+            entry['jornadas'].append(source_label)
+
+    for idx, item in enumerate(visit_summaries, start=1):
+        data = item.get('data') or {}
+        visit = item.get('visit')
+        visit_date = (visit.fecha_real or visit.fecha) if visit else None
+        label = f'J{idx} ({visit_date.strftime("%d/%m")})' if visit_date else f'J{idx}'
+        for mat in (data.get('materiales') or []):
+            if isinstance(mat, dict):
+                add_used(mat.get('nombre'), mat.get('cantidad'), label)
+        extra_text = str(data.get('materiales_extras') or '').strip()
+        if extra_text:
+            extras.append({'jornada': label, 'texto': extra_text})
+
+    # Fallback: materiales generales capturados en el reporte (si no hubo en jornadas)
+    if not used_map:
+        for mat in report.materials.all():
+            add_used(mat.nombre, mat.cantidad, 'General')
+
+    used_rows = []
+    for entry in used_map.values():
+        parts = []
+        if entry['has_numeric']:
+            parts.append(_fmt_decimal_qty(entry['numeric_total']))
+        parts.extend(entry['raw_parts'])
+        used_rows.append({
+            'nombre': entry['nombre'],
+            'cantidad': ' + '.join(parts) if parts else '—',
+            'jornadas': ', '.join(entry['jornadas']) if entry['jornadas'] else 'General',
+            'numeric_total': entry['numeric_total'] if entry['has_numeric'] else None,
+        })
+
+    # Devoluciones registradas en Almacén (MaterialReturn)
+    returned_rows = []
+    returned_by_key = OrderedDict()
+    try:
+        from mobile_api.models import MaterialReturn
+        returns_qs = (
+            MaterialReturn.objects
+            .filter(receipt__document__report=report)
+            .select_related('receipt', 'confirmation')
+            .order_by('created', 'pk')
+        )
+        for ret in returns_qs:
+            conf = getattr(ret, 'confirmation', None)
+            qty_str = _fmt_decimal_qty(ret.quantity)
+            unit_str = (ret.unit or '').strip()
+            returned_rows.append({
+                'material': ret.material,
+                'cantidad': qty_str,
+                'unidad': unit_str,
+                'tecnico': ret.receipt.name if ret.receipt else '—',
+                'fecha': ret.created.strftime('%d/%m/%Y %H:%M') if ret.created else '—',
+                'confirmado': bool(conf),
+                'confirmado_por': conf.name if conf else None,
+                'confirmado_en': conf.confirmed_at.strftime('%d/%m/%Y %H:%M') if conf and conf.confirmed_at else None,
+            })
+            key = (ret.material or '').strip().casefold()
+            if key:
+                bucket = returned_by_key.setdefault(key, {
+                    'material': ret.material,
+                    'total': Decimal('0'),
+                    'unit': unit_str,
+                    'confirmados': 0,
+                    'pendientes': 0,
+                })
+                bucket['total'] += ret.quantity
+                if conf:
+                    bucket['confirmados'] += 1
+                else:
+                    bucket['pendientes'] += 1
+    except Exception:
+        logger.warning('No se pudieron consultar devoluciones de almacén para el reporte %s', report.id)
+
+    # Resumen cruzado (usado vs devuelto) por material
+    balance_rows = []
+    seen_keys = set()
+    for row in used_rows:
+        key = row['nombre'].casefold()
+        seen_keys.add(key)
+        ret_info = returned_by_key.get(key)
+        if ret_info:
+            dev_text = f"{_fmt_decimal_qty(ret_info['total'])} {ret_info['unit']}".strip()
+            estado = 'Confirmado en Almacén' if ret_info['pendientes'] == 0 else 'Devolución pendiente de confirmar'
+        else:
+            dev_text = '0'
+            estado = 'Usado en obra'
+        balance_rows.append({
+            'material': row['nombre'],
+            'usado': row['cantidad'],
+            'devuelto': dev_text,
+            'jornadas': row['jornadas'],
+            'estado': estado,
+        })
+    for key, ret_info in returned_by_key.items():
+        if key in seen_keys:
+            continue
+        dev_text = f"{_fmt_decimal_qty(ret_info['total'])} {ret_info['unit']}".strip()
+        estado = 'Confirmado en Almacén' if ret_info['pendientes'] == 0 else 'Devolución pendiente de confirmar'
+        balance_rows.append({
+            'material': ret_info['material'],
+            'usado': '—',
+            'devuelto': dev_text,
+            'jornadas': 'Almacén',
+            'estado': estado,
+        })
+
+    # Verificar si hubo lista de almacén cargada
+    has_warehouse_list = False
+    try:
+        has_warehouse_list = report.material_lists.exists()
+    except Exception:
+        pass
+
+    return {
+        'has_data': bool(used_rows or extras or returned_rows),
+        'used_rows': used_rows,
+        'extras': extras,
+        'returned_rows': returned_rows,
+        'balance_rows': balance_rows,
+        'has_warehouse_list': has_warehouse_list,
+    }
+
+
 
 @login_required
 def index(request):
@@ -2185,11 +2367,13 @@ def export_pdf(request, pk):
         ),
         pk=pk
     )
+    visit_summaries = _visit_summaries(report)
     return render(request, 'reportes/export_pdf.html', {
         'report': report,
-        'visit_summaries': _visit_summaries(report),
+        'visit_summaries': visit_summaries,
         'visits_for_document': report.visitas.all().order_by('fecha', 'id'),
         'is_daily_document': False,
+        'consolidated_materials': _build_consolidated_materials(report, visit_summaries),
     })
 
 
@@ -2825,9 +3009,72 @@ def export_word(request, pk):
 
     visit_summaries = _visit_summaries(report)
     if visit_summaries:
+        consolidated = _build_consolidated_materials(report, visit_summaries)
+        if consolidated['has_data']:
+            _add_report_section_title(doc, 'Resumen consolidado de materiales (todas las jornadas)')
+            if consolidated['balance_rows']:
+                bal_table = doc.add_table(rows=1, cols=4)
+                bal_table.alignment = WD_TABLE_ALIGNMENT.CENTER
+                bal_table.autofit = False
+                headers = ('Material', 'Usado en obra', 'Devuelto a Almacén', 'Jornadas / Estado')
+                widths = [Inches(2.45), Inches(1.15), Inches(1.25), Inches(1.85)]
+                hdr_cells = bal_table.rows[0].cells
+                for idx_col, text in enumerate(headers):
+                    cell = hdr_cells[idx_col]
+                    _shade_cell(cell, 'EAF1FB')
+                    _set_cell_margins(cell, top=90, start=100, bottom=90, end=100)
+                    p = cell.paragraphs[0]
+                    p.paragraph_format.space_after = Pt(0)
+                    r = p.add_run(text)
+                    r.bold = True
+                    r.font.name = 'Arial'
+                    r.font.size = Pt(8.5)
+                    r.font.color.rgb = RGBColor(26, 58, 92)
+                for row_data in consolidated['balance_rows']:
+                    tr = bal_table.add_row()
+                    tr._tr.get_or_add_trPr().append(OxmlElement('w:cantSplit'))
+                    vals = (
+                        row_data['material'],
+                        row_data['usado'],
+                        row_data['devuelto'],
+                        f"{row_data['jornadas']} · {row_data['estado']}",
+                    )
+                    for idx_col, val in enumerate(vals):
+                        cell = tr.cells[idx_col]
+                        _set_cell_margins(cell, top=80, start=100, bottom=80, end=100)
+                        p = cell.paragraphs[0]
+                        p.paragraph_format.space_after = Pt(0)
+                        r = p.add_run(_safe_text(val, '—'))
+                        r.font.name = 'Arial'
+                        r.font.size = Pt(8.5)
+                        if idx_col == 0:
+                            r.bold = True
+                _set_table_borders(bal_table, color='C8D9EE', size='5')
+                _set_table_fixed_width(bal_table, widths)
+
+            if consolidated['extras']:
+                _add_info_table(
+                    doc,
+                    [(f"Adicionales {ex['jornada']}", ex['texto']) for ex in consolidated['extras']],
+                )
+
+            if consolidated['returned_rows']:
+                _add_report_section_title(doc, 'Detalle de devoluciones a Almacén')
+                ret_rows = []
+                for ret in consolidated['returned_rows']:
+                    status_txt = (
+                        f"Confirmado por {ret['confirmado_por']} ({ret['confirmado_en']})"
+                        if ret['confirmado']
+                        else 'Pendiente de confirmación en Almacén'
+                    )
+                    ret_rows.append((
+                        f"{ret['material']} ({ret['cantidad']} {ret['unidad']})".strip(),
+                        f"Devolvió: {ret['tecnico']} · {ret['fecha']} — {status_txt}",
+                    ))
+                _add_info_table(doc, ret_rows)
+
         for index, item in enumerate(visit_summaries):
-            if index:
-                doc.add_page_break()
+            doc.add_page_break()
             _add_visit_summary_word(doc, item['visit'], item['data'], report)
         footer = section.footer.paragraphs[0]
         footer.alignment = WD_ALIGN_PARAGRAPH.CENTER

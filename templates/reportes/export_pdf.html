@@ -165,6 +165,62 @@
     </table>
   {% endif %}
 
+  {% if not is_daily_document and consolidated_materials and consolidated_materials.has_data %}
+    <div class="section-title">Resumen consolidado de materiales (todas las jornadas)</div>
+    {% if consolidated_materials.balance_rows %}
+      <table>
+        <tr>
+          <th style="width:36%">Material</th>
+          <th style="width:16%">Usado en obra</th>
+          <th style="width:18%">Devuelto a Almacén</th>
+          <th style="width:30%">Jornadas / Estado</th>
+        </tr>
+        {% for row in consolidated_materials.balance_rows %}
+          <tr>
+            <td><strong>{{ row.material }}</strong></td>
+            <td>{{ row.usado }}</td>
+            <td>{{ row.devuelto }}</td>
+            <td>{{ row.jornadas }} · {{ row.estado }}</td>
+          </tr>
+        {% endfor %}
+      </table>
+    {% endif %}
+
+    {% if consolidated_materials.extras %}
+      <table>
+        <tr><th style="width:24%">Jornada</th><th style="width:76%">Materiales adicionales reportados</th></tr>
+        {% for ex in consolidated_materials.extras %}
+          <tr><td><strong>{{ ex.jornada }}</strong></td><td class="pre">{{ ex.texto }}</td></tr>
+        {% endfor %}
+      </table>
+    {% endif %}
+
+    {% if consolidated_materials.returned_rows %}
+      <table>
+        <tr>
+          <th style="width:34%">Material devuelto</th>
+          <th style="width:16%">Cantidad</th>
+          <th style="width:22%">Registró / Fecha</th>
+          <th style="width:28%">Recepción en Almacén</th>
+        </tr>
+        {% for ret in consolidated_materials.returned_rows %}
+          <tr>
+            <td><strong>{{ ret.material }}</strong></td>
+            <td>{{ ret.cantidad }} {{ ret.unidad }}</td>
+            <td>{{ ret.tecnico }}<br><span style="color:#64748b;font-size:9px;">{{ ret.fecha }}</span></td>
+            <td>
+              {% if ret.confirmado %}
+                Confirmado por {{ ret.confirmado_por }}<br><span style="color:#047857;font-size:9px;">{{ ret.confirmado_en }}</span>
+              {% else %}
+                <span style="color:#b45309;font-weight:700;">Pendiente de confirmar</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </table>
+    {% endif %}
+  {% endif %}
+
   {% if visit_summaries %}
     {% for item in visit_summaries %}
       <div class="section-title">Jornada {{ forloop.counter }} · {{ item.visit.fecha_real|default:item.visit.fecha|date:"d/m/Y" }}</div>
