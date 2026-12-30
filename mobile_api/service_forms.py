@@ -257,13 +257,7 @@ def live_autosave(request, pk):
         date = parse_date(data['fecha_real']) if data.get('fecha_real') else None
         st = parse_time(data['hora_inicio_real']) if data.get('hora_inicio_real') else None
         en = parse_time(data['hora_fin_real']) if data.get('hora_fin_real') else None
-        if (
-            (data.get('fecha_real') and not date)
-            or (data.get('hora_inicio_real') and not st)
-            or (data.get('hora_fin_real') and not en)
-            or ((st or en) and not date)
-            or (en and (not st or en < st))
-        ):
+        if (data.get('fecha_real') and not date) or (data.get('hora_inicio_real') and not st) or (data.get('hora_fin_real') and not en):
             date = st = en = None
     except (ValueError, TypeError, KeyError, AttributeError):
         return error('invalid_payload', 400)
@@ -285,12 +279,17 @@ def live_autosave(request, pk):
         else:
             Report.objects.filter(pk=pk).update(ultima_actividad=timezone.now())
 
-        if date or st or en:
-            ReporteVisita.objects.filter(pk=v.pk).update(
-                fecha_real=date,
-                hora_inicio_real=st,
-                hora_fin_real=en,
-            )
+        visit_updates = {}
+        if date is not None:
+            visit_updates['fecha_real'] = date
+        elif (st is not None or en is not None) and not v.fecha_real:
+            visit_updates['fecha_real'] = timezone.localdate()
+        if st is not None:
+            visit_updates['hora_inicio_real'] = st
+        if en is not None:
+            visit_updates['hora_fin_real'] = en
+        if visit_updates:
+            ReporteVisita.objects.filter(pk=v.pk).update(**visit_updates)
 
         if clean_materials is not None:
             existing = list(r.materials.order_by('id').values('nombre', 'cantidad'))
