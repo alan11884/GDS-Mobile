@@ -2114,3 +2114,152 @@ def export_word(request, pk):
     except Exception as e:
         messages.error(request, f'Error al exportar Word: {e}')
         return redirect('dashboard')
+
+
+def _can_monitor_site_survey(user, survey):
+    if not user or not user.is_authenticated:
+        return False
+    if user.role in ['admin', 'admin_ventas', 'soporte_tecnico']:
+        return True
+    return _is_project_owner(user, survey)
+
+
+@login_required
+def live_monitor(request, pk):
+    """Pantalla de monitoreo en tiempo real para Site Surveys en campo."""
+    survey = get_object_or_404(
+        SiteSurvey.for_user(request.user).prefetch_related('photos__user', 'diagrams', 'gps_pings__user'),
+        pk=pk,
+    )
+    if not _can_monitor_site_survey(request.user, survey):
+        messages.warning(request, 'Tu rol no permite monitorear este levantamiento.')
+        return redirect('site_survey.index')
+    return render(request, 'site_survey/monitor.html', {
+        'survey': survey,
+        'can_edit_survey': _can_update_site_survey_form(request.user) and survey.is_editable(),
+    })
+
+
+@login_required
+def live_feed(request, pk):
+    """Feed JSON en tiempo real para el monitor y edición colaborativa de Site Survey."""
+    survey = get_object_or_404(
+        SiteSurvey.for_user(request.user).prefetch_related('photos__user', 'diagrams', 'gps_pings__user'),
+        pk=pk,
+    )
+    if not _can_monitor_site_survey(request.user, survey):
+        return JsonResponse({'success': False, 'error': 'No autorizado'}, status=403)
+
+    pings = [
+        {
+            'lat': float(p.lat),
+            'lng': float(p.lng),
+            'accuracy': p.accuracy,
+            'captured_at': timezone.localtime(p.captured_at).strftime('%H:%M:%S') if p.captured_at else (
+                timezone.localtime(p.created_at).strftime('%H:%M:%S') if p.created_at else ''
+            ),
+            'user': p.user.name if p.user else '',
+        }
+        for p in survey.gps_pings.order_by('captured_at', 'id')[:250]
+    ]
+    photos = [
+        {
+            'id': p.id,
+            'url': f'/media/{p.path}' if p.path else '',
+            'descripcion': p.descripcion or '',
+            'categoria': p.categoria or '',
+            'autor': p.user.name if p.user else 'Equipo GDS',
+            'created_at': timezone.localtime(p.created_at).strftime('%d/%m %H:%M') if p.created_at else '',
+        }
+        for p in survey.photos.filter(descartada=False).order_by('-id')[:60]
+    ]
+    diagrams = [
+        {
+            'id': d.id,
+            'url': f'/media/{d.path}' if d.path else '',
+            'is_pdf': d.is_pdf,
+            'name': d.original_name or d.descripcion or 'Plano',
+            'origen': d.get_origen_display(),
+        }
+        for d in survey.diagrams.order_by('-id')[:30]
+    ]
+
+    return JsonResponse({
+        'success': True,
+        'id': survey.id,
+        'en_campo': survey.en_campo,
+        'inicio_campo': timezone.localtime(survey.inicio_campo).strftime('%d/%m/%Y %H:%M') if survey.inicio_campo else '',
+        'ultima_actividad': timezone.localtime(survey.ultima_actividad).strftime('%H:%M:%S') if survey.ultima_actividad else '',
+        'updated_at': survey.updated_at.isoformat() if survey.updated_at else '',
+        'status': survey.status,
+        'status_label': survey.status_label(),
+        'titulo_proyecto': survey.titulo_proyecto or '',
+        'cliente_nombre': survey.cliente_nombre or '',
+        'cliente_direccion': survey.cliente_direccion or '',
+        'ciudad': survey.ciudad or '',
+        'proyectista': survey.proyectista or '',
+        'tecnico_nombre': survey.tecnico_nombre or '',
+        'descripcion': survey.descripcion or '',
+        'materiales_sugeridos': survey.materiales_sugeridos or '',
+        'servicios_propuestos': survey.servicios_propuestos or '',
+        'lat': float(survey.lat) if survey.lat is not None else None,
+        'lng': float(survey.lng) if survey.lng is not None else None,
+        'gps_pings': pings,
+        'photos': photos,
+        'photos_count': len(photos),
+        'diagrams': diagrams,
+        'diagrams_count': len(diagrams),
+    })
+
+
+@login_required
+def live_autosave(request, pk):
+    """Permite guardar avances parciales desde el editor web sin recargar."""
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'error': 'Método no permitido'}, status=405)
+    if not _can_update_site_survey_form(request.user):
+        return JsonResponse({'success': False, 'error': 'No autorizado'}, status=403)
+    survey = get_object_or_404(SiteSurvey.for_user(request.user), pk=pk)
+    if not survey.is_editable():
+        return JsonResponse({'success': False, 'error': 'El levantamiento no es editable en este estado.'}, status=409)
+
+    try:
+        data = json.loads(request.body) if request.content_type == 'application/json' else request.POST
+    except Exception:
+        data = request.POST
+
+    allowed_fields = {
+        'titulo_proyecto', 'cliente_nombre', 'cliente_direccion', 'cliente_telefono',
+        'cliente_contacto', 'ciudad', 'area', 'descripcion',
+        'materiales_sugeridos', 'servicios_propuestos',
+    }
+    updated = []
+    for field_name in allowed_fields:
+        if field_name in data:
+            val = (data.get(field_name) or '').strip()
+            setattr(survey, field_name, val or None)
+            updated.append(field_name)
+
+    if updated:
+        survey.ultima_actividad = timezone.now()
+        updated.extend(['ultima_actividad', 'updated_at'])
+        survey.save(update_fields=list(dict.fromkeys(updated)))
+
+    return JsonResponse({
+        'success': True,
+        'updated_at': survey.updated_at.isoformat() if survey.updated_at else '',
+    })
+
+
+@login_required
+def live_stop(request, pk):
+    """Finaliza el estado en campo de un Site Survey."""
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'error': 'Método no permitido'}, status=405)
+    survey = get_object_or_404(SiteSurvey.for_user(request.user), pk=pk)
+    if not (_can_monitor_site_survey(request.user, survey)):
+        return JsonResponse({'success': False, 'error': 'No autorizado'}, status=403)
+    survey.en_campo = False
+    survey.ultima_actividad = timezone.now()
+    survey.save(update_fields=['en_campo', 'ultima_actividad', 'updated_at'])
+    return JsonResponse({'success': True, 'en_campo': False})

@@ -479,6 +479,80 @@
   </div>
   {% endif %}
 
+  {# ── SITE SURVEYS EN CAMPO ── #}
+  <div class="section-heading" style="margin-top:34px;">
+    <h2>
+      <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#3b82f6;box-shadow:0 0 10px #3b82f6;"></span>
+      Site Surveys en Campo ({{ surveys_en_campo_count|default:0 }})
+    </h2>
+    <span class="live-refresh-note">Levantamientos con captura en vivo</span>
+  </div>
+
+  {% if surveys_en_campo %}
+  <div class="live-cards-grid">
+    {% for s in surveys_en_campo %}
+    <div class="field-service-card">
+      <div class="card-top-strip" style="background:linear-gradient(90deg, #2563eb, #0ea5e9);"></div>
+      <div class="card-header-box">
+        <div>
+          <h3 class="client-title">{{ s.cliente_nombre|default:"Cliente en Sitio" }}</h3>
+          <p class="client-service">{{ s.titulo_proyecto|default:"Site Survey" }} · #{{ s.id }} ({{ s.opcion_label }})</p>
+        </div>
+        <span class="badge-live-tag" style="background:rgba(37,99,235,0.12);color:#2563eb;border-color:rgba(37,99,235,0.3);">
+          <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#2563eb;"></span>
+          En Campo
+        </span>
+      </div>
+
+      <div class="card-body-box">
+        <div class="card-meta-row">
+          <i data-lucide="user-check" style="width:16px;height:16px;color:#2563eb;"></i>
+          <span>Proyectista: <strong>{{ s.proyectista|default:"Sin asignar" }}</strong>{% if s.tecnico_nombre %} · Téc: {{ s.tecnico_nombre }}{% endif %}</span>
+        </div>
+
+        <div class="card-meta-row">
+          <i data-lucide="map-pin" style="width:16px;height:16px;color:#ef4444;"></i>
+          <span>{{ s.cliente_direccion|default:s.ciudad|default:"Ubicación no especificada" }}</span>
+        </div>
+
+        <div class="card-meta-row">
+          <i data-lucide="clock" style="width:16px;height:16px;color:#10b981;"></i>
+          <span>Últ. actividad: <strong>{{ s.ultima_actividad|date:"H:i"|default:"Reciente" }}</strong></span>
+        </div>
+
+        <div class="counters-strip">
+          <div class="mini-counter">
+            <i data-lucide="camera" style="width:14px;height:14px;color:#2563eb;"></i>
+            <span><strong>{{ s.photos.count }}</strong> fotos</span>
+          </div>
+          <div class="mini-counter">
+            <i data-lucide="map" style="width:14px;height:14px;color:#8b5cf6;"></i>
+            <span><strong>{{ s.diagrams.count }}</strong> planos</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-footer-box" style="display:flex;gap:8px;">
+        <a href="{% url 'site_survey.live_monitor' s.id %}" class="btn-monitor-live" style="flex:1;">
+          <i data-lucide="eye" style="width:16px;height:16px;"></i>
+          Monitorear
+        </a>
+        <a href="{% url 'site_survey.edit' s.id %}" class="btn btn-outline" style="border-radius:10px;padding:10px 14px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;">
+          <i data-lucide="edit-3" style="width:15px;height:15px;"></i>
+          Editar
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="live-empty-card" style="padding:28px 20px;">
+    <i data-lucide="clipboard-list" class="live-empty-icon"></i>
+    <h3 class="live-empty-title">No hay Site Surveys en campo en este momento</h3>
+    <p class="live-empty-copy">Cuando un proyectista inicie un levantamiento en campo desde su teléfono, aparecerá aquí para seguimiento y captura simultánea.</p>
+  </div>
+  {% endif %}
+
   {# ── SERVICIOS COMPLETADOS HOY ── #}
   {% if completados_hoy %}
   <div class="section-heading" style="margin-top:40px;">

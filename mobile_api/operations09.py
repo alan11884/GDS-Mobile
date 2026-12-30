@@ -548,4 +548,20 @@ def live_monitor_list(request):
             'photos_count':r.photos.filter(descartada=False).count(),
             'materials_count':r.materials.count(),
         })
-    return reply({'results':items})
+    from dashboard.models import SiteSurvey
+    surveys=[]
+    for s in SiteSurvey.for_user(user).filter(en_campo=True).order_by('-ultima_actividad','-id')[:40]:
+        last_ping=s.gps_pings.order_by('-captured_at','-id').values('lat','lng','captured_at','created_at','user__name').first()
+        surveys.append({
+            'id':s.pk,
+            'titulo_proyecto':s.titulo_proyecto or f'Site Survey #{s.pk}',
+            'cliente':s.cliente_nombre or 'Sin cliente',
+            'direccion':s.cliente_direccion or '',
+            'ciudad':s.ciudad or '',
+            'proyectista':s.proyectista or '',
+            'ultima_actividad':s.ultima_actividad,
+            'last_ping':last_ping,
+            'photos_count':s.photos.filter(descartada=False).count(),
+            'diagrams_count':s.diagrams.count(),
+        })
+    return reply({'results':items,'surveys':surveys})

@@ -165,6 +165,9 @@ class SiteSurvey(models.Model):
     nas_path = models.TextField(null=True, blank=True)
     nas_last_sync_at = models.DateTimeField(null=True, blank=True)
     nas_error = models.TextField(null=True, blank=True)
+    en_campo = models.BooleanField(default=False)
+    inicio_campo = models.DateTimeField(null=True, blank=True)
+    ultima_actividad = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -794,6 +797,25 @@ class ReportGPSPing(models.Model):
 
     def __str__(self):
         return f"Report #{self.report_id} GPS ({self.lat}, {self.lng}) @ {self.created_at}"
+
+
+class SiteSurveyGPSPing(models.Model):
+    """Puntos de geolocalización en tiempo real para monitoreo de levantamientos en campo."""
+    site_survey = models.ForeignKey(SiteSurvey, on_delete=models.CASCADE, related_name='gps_pings')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
+    event_id = models.CharField(max_length=64, unique=True, null=True, blank=True)
+    lat = models.DecimalField(max_digits=10, decimal_places=7)
+    lng = models.DecimalField(max_digits=11, decimal_places=7)
+    accuracy = models.FloatField(null=True, blank=True)
+    captured_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        db_table = 'site_survey_gps_pings'
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f"SiteSurvey #{self.site_survey_id} GPS ({self.lat}, {self.lng}) @ {self.created_at}"
 
 
 class ReportOfflineEvent(models.Model):

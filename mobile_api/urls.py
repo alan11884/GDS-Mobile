@@ -88,6 +88,15 @@ urlpatterns += [
     path('ia/refinar/', mobile_audio.refine_text, name='mobile_ai_refine'),
 ]
 
+from . import survey_live
+urlpatterns += [
+    path('levantamientos/<int:pk>/start/', survey_live.start, name='survey_live_start'),
+    path('levantamientos/<int:pk>/stop/', survey_live.stop, name='survey_live_stop'),
+    path('levantamientos/<int:pk>/tracking/', survey_live.track, name='survey_live_track'),
+    path('levantamientos/<int:pk>/live-autosave/', survey_live.autosave, name='survey_live_autosave'),
+    path('levantamientos/<int:pk>/monitor/', survey_live.monitor, name='survey_live_monitor'),
+]
+
 from . import updates
 urlpatterns += [
     path('updates/', updates.latest, name='updates'),

@@ -4215,9 +4215,14 @@ def live_dashboard(request):
         created_at__date=timezone.now().date()
     ).select_related('vehicle', 'created_by').order_by('-updated_at')[:15]
 
+    from dashboard.models import SiteSurvey
+    surveys_en_campo = SiteSurvey.for_user(user).filter(en_campo=True).prefetch_related('photos', 'diagrams').order_by('-ultima_actividad', '-id')
+
     return render(request, 'reportes/en_vivo_list.html', {
         'en_progreso': en_progreso,
         'en_progreso_count': en_progreso.count(),
+        'surveys_en_campo': surveys_en_campo,
+        'surveys_en_campo_count': surveys_en_campo.count(),
         'completados_hoy': completados_hoy,
         'hoy': timezone.now().date(),
     })

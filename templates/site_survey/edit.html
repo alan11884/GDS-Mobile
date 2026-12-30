@@ -3769,5 +3769,74 @@
       obs.observe(pText, { childList: true, characterData: true, subtree: true });
       updateHeroRing();
     }
+
+    // Sincronización colaborativa en vivo mientras el Site Survey está en campo
+    (function () {
+      const feedUrl = "{% url 'site_survey.live_feed' survey.id %}";
+      const autosaveUrl = "{% url 'site_survey.live_autosave' survey.id %}";
+      const csrfToken = document.querySelector('#formSiteSurvey input[name="csrfmiddlewaretoken"]')?.value || '';
+      let lastKnownPhotos = {{ survey.photos.count|default:0 }};
+      let lastKnownDiagrams = {{ survey.diagrams.count|default:0 }};
+      let autosaveTimer = null;
+      const syncFields = ['descripcion', 'materiales_sugeridos', 'servicios_propuestos'];
+
+      // Auto-guardado discreto al escribir en descripción/materiales/servicios si está en campo
+      {% if survey.en_campo and survey.is_editable %}
+      syncFields.forEach((name) => {
+        const el = document.querySelector(`#formSiteSurvey [name="${name}"]`);
+        if (!el) return;
+        el.addEventListener('input', () => {
+          clearTimeout(autosaveTimer);
+          autosaveTimer = setTimeout(() => {
+            fetch(autosaveUrl, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken,
+              },
+              body: JSON.stringify({ [name]: el.value }),
+            }).catch(() => {});
+          }, 1800);
+        });
+      });
+      {% endif %}
+
+      async function pollLiveSurvey() {
+        try {
+          const res = await fetch(feedUrl, { headers: { 'Accept': 'application/json' } });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (!data.success) return;
+
+          // Rellenar campos desde móvil solo si el usuario no está escribiendo en ese campo y está vacío o igual al valor previo
+          syncFields.forEach((name) => {
+            const el = document.querySelector(`#formSiteSurvey [name="${name}"]`);
+            if (!el || document.activeElement === el) return;
+            if (!el.value.trim() && data[name]) {
+              el.value = data[name];
+              el.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+          });
+
+          if (data.photos_count > lastKnownPhotos || data.diagrams_count > lastKnownDiagrams) {
+            lastKnownPhotos = data.photos_count;
+            lastKnownDiagrams = data.diagrams_count;
+            const sidePhotoCount = document.getElementById('sidePhotoCount');
+            if (sidePhotoCount) sidePhotoCount.textContent = String(data.photos_count);
+            if (!document.getElementById('ssLiveUpdateBanner')) {
+              const bar = document.createElement('div');
+              bar.id = 'ssLiveUpdateBanner';
+              bar.style.cssText = 'position:fixed;bottom:22px;right:22px;z-index:9999;background:#1e3a8a;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,0.3);display:flex;align-items:center;gap:12px;font-size:13px;font-weight:700;';
+              bar.innerHTML = '<span>Nuevo avance recibido desde campo (' + data.photos_count + ' fotos)</span><button type="button" onclick="location.reload()" style="background:#3b82f6;color:#fff;border:0;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer;">Actualizar vista</button>';
+              document.body.appendChild(bar);
+            }
+          }
+        } catch (e) {}
+      }
+
+      if ({{ survey.en_campo|yesno:"true,false" }}) {
+        setInterval(pollLiveSurvey, 6000);
+      }
+    })();
   </script>
 {% endblock %}
