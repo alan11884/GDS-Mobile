@@ -6,7 +6,7 @@ from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.db import transaction
 from django.utils import timezone
-from django.utils.dateparse import parse_datetime
+from django.utils.dateparse import parse_date, parse_datetime, parse_time
 from PIL import Image
 import io
 from dashboard.models import SiteSurvey, SiteSurveyGPSPing, SiteSurveyPhoto, SiteSurveyActivity
@@ -202,6 +202,27 @@ def autosave(request, pk):
                 val = str(data.get(key) or '').strip()[:max_len]
                 setattr(survey, key, val or None)
                 changed.append(key)
+        if 'fecha' in data:
+            raw_d = str(data.get('fecha') or '').strip()[:10]
+            if not raw_d:
+                survey.fecha = None
+                changed.append('fecha')
+            else:
+                parsed_d = parse_date(raw_d)
+                if parsed_d:
+                    survey.fecha = parsed_d
+                    changed.append('fecha')
+        for tkey in ('hora_inicio', 'hora_fin'):
+            if tkey in data:
+                raw_t = str(data.get(tkey) or '').strip()[:16]
+                if not raw_t:
+                    setattr(survey, tkey, None)
+                    changed.append(tkey)
+                else:
+                    parsed_t = parse_time(raw_t)
+                    if parsed_t and not parsed_t.tzinfo:
+                        setattr(survey, tkey, parsed_t)
+                        changed.append(tkey)
         if changed:
             survey.ultima_actividad = timezone.now()
             changed.extend(['ultima_actividad', 'updated_at'])
