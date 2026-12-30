@@ -91,6 +91,7 @@ urlpatterns += [
 from . import survey_live
 urlpatterns += [
     path('levantamientos/<int:pk>/start/', survey_live.start, name='survey_live_start'),
+    path('levantamientos/<int:pk>/checkpoint/', survey_live.checkpoint, name='survey_live_checkpoint'),
     path('levantamientos/<int:pk>/stop/', survey_live.stop, name='survey_live_stop'),
     path('levantamientos/<int:pk>/tracking/', survey_live.track, name='survey_live_track'),
     path('levantamientos/<int:pk>/live-autosave/', survey_live.autosave, name='survey_live_autosave'),

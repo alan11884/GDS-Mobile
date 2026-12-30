@@ -167,6 +167,7 @@ class SiteSurvey(models.Model):
     nas_error = models.TextField(null=True, blank=True)
     en_campo = models.BooleanField(default=False)
     inicio_campo = models.DateTimeField(null=True, blank=True)
+    fin_campo = models.DateTimeField(null=True, blank=True)
     ultima_actividad = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

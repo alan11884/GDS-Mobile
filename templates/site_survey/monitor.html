@@ -135,24 +135,20 @@
 
   <div class="ssm-times-bar">
     <div class="ssm-time-box">
-      <span>Fecha del levantamiento</span>
-      <strong id="ssmFecha">{{ survey.fecha|date:"d/m/Y"|default:"Sin fecha" }}</strong>
+      <span>1. Salida de oficina</span>
+      <strong id="ssmSalidaOficina">{% if survey.inicio_campo %}{{ survey.inicio_campo|date:"H:i" }} hrs{% else %}Pendiente{% endif %}</strong>
     </div>
     <div class="ssm-time-box">
-      <span>Hora de llegada a sitio</span>
-      <strong id="ssmHoraLlegada">
-        {% if survey.hora_inicio %}{{ survey.hora_inicio|time:"H:i" }} hrs{% elif survey.inicio_campo %}{{ survey.inicio_campo|date:"H:i" }} hrs{% else %}Pendiente{% endif %}
-      </strong>
+      <span>2. Llegada a sitio</span>
+      <strong id="ssmHoraLlegada">{% if survey.hora_inicio %}{{ survey.hora_inicio|time:"H:i" }} hrs{% else %}Pendiente{% endif %}</strong>
     </div>
     <div class="ssm-time-box">
-      <span>Hora de salida de sitio</span>
-      <strong id="ssmHoraSalida">
-        {% if survey.hora_fin %}{{ survey.hora_fin|time:"H:i" }} hrs{% elif survey.en_campo %}En sitio ahora{% else %}Pendiente{% endif %}
-      </strong>
+      <span>3. Salida de sitio</span>
+      <strong id="ssmHoraSalida">{% if survey.hora_fin %}{{ survey.hora_fin|time:"H:i" }} hrs{% else %}Pendiente{% endif %}</strong>
     </div>
     <div class="ssm-time-box">
-      <span>Inicio en app</span>
-      <strong id="ssmInicioCampo">{{ survey.inicio_campo|date:"d/m/Y H:i:s"|default:"—" }}</strong>
+      <span>4. Llegada a oficina</span>
+      <strong id="ssmLlegadaOficina">{% if survey.fin_campo %}{{ survey.fin_campo|date:"H:i" }} hrs{% elif survey.en_campo %}En ruta / sitio{% else %}Pendiente{% endif %}</strong>
     </div>
   </div>
 
@@ -327,10 +323,10 @@
         setText('ssmTitle', data.titulo_proyecto, 'Site Survey');
         setText('ssmStatusLabel', data.status_label, '—');
         setText('ssmLastAct', data.ultima_actividad, '—');
-        setText('ssmFecha', data.fecha, 'Sin fecha');
-        setText('ssmHoraLlegada', data.hora_inicio ? `${data.hora_inicio} hrs` : (data.inicio_campo || 'Pendiente'));
-        setText('ssmHoraSalida', data.hora_fin ? `${data.hora_fin} hrs` : (data.en_campo ? 'En sitio ahora' : 'Pendiente'));
-        setText('ssmInicioCampo', data.inicio_campo, '—');
+        setText('ssmSalidaOficina', data.inicio_campo_hora ? `${data.inicio_campo_hora} hrs` : 'Pendiente');
+        setText('ssmHoraLlegada', data.hora_inicio ? `${data.hora_inicio} hrs` : 'Pendiente');
+        setText('ssmHoraSalida', data.hora_fin ? `${data.hora_fin} hrs` : 'Pendiente');
+        setText('ssmLlegadaOficina', data.fin_campo_hora ? `${data.fin_campo_hora} hrs` : (data.en_campo ? 'En ruta / sitio' : 'Pendiente'));
 
         setText('ssmCliente', data.cliente_nombre, '—');
         setText('ssmArea', data.area, '—');

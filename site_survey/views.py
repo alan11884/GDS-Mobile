@@ -2188,7 +2188,10 @@ def live_feed(request, pk):
         'success': True,
         'id': survey.id,
         'en_campo': survey.en_campo,
-        'inicio_campo': timezone.localtime(survey.inicio_campo).strftime('%d/%m/%Y %H:%M:%S') if survey.inicio_campo else '',
+        'inicio_campo': timezone.localtime(survey.inicio_campo).strftime('%d/%m/%Y %H:%M') if survey.inicio_campo else '',
+        'inicio_campo_hora': timezone.localtime(survey.inicio_campo).strftime('%H:%M') if survey.inicio_campo else '',
+        'fin_campo': timezone.localtime(survey.fin_campo).strftime('%d/%m/%Y %H:%M') if survey.fin_campo else '',
+        'fin_campo_hora': timezone.localtime(survey.fin_campo).strftime('%H:%M') if survey.fin_campo else '',
         'fecha': survey.fecha.strftime('%d/%m/%Y') if survey.fecha else '',
         'hora_inicio': survey.hora_inicio.strftime('%H:%M') if survey.hora_inicio else '',
         'hora_fin': survey.hora_fin.strftime('%H:%M') if survey.hora_fin else '',
@@ -2271,7 +2274,9 @@ def live_stop(request, pk):
     survey = get_object_or_404(SiteSurvey.for_user(request.user), pk=pk)
     if not (_can_monitor_site_survey(request.user, survey)):
         return JsonResponse({'success': False, 'error': 'No autorizado'}, status=403)
+    now = timezone.now()
     survey.en_campo = False
-    survey.ultima_actividad = timezone.now()
-    survey.save(update_fields=['en_campo', 'ultima_actividad', 'updated_at'])
+    survey.fin_campo = now
+    survey.ultima_actividad = now
+    survey.save(update_fields=['en_campo', 'fin_campo', 'ultima_actividad', 'updated_at'])
     return JsonResponse({'success': True, 'en_campo': False})

@@ -35,18 +35,14 @@ def start(request, pk):
         if not _can_drive_survey_live(user, survey):
             return error('forbidden', 403)
         now = timezone.now()
-        local_now = timezone.localtime(now)
         was_active = survey.en_campo
         changed = ['en_campo', 'ultima_actividad', 'updated_at']
         if not survey.inicio_campo:
             survey.inicio_campo = now
             changed.append('inicio_campo')
-        if not survey.hora_inicio:
-            survey.hora_inicio = local_now.time().replace(tzinfo=None, microsecond=0)
-            changed.append('hora_inicio')
-        if not survey.fecha:
-            survey.fecha = local_now.date()
-            changed.append('fecha')
+        if survey.fin_campo is not None:
+            survey.fin_campo = None
+            changed.append('fin_campo')
         survey.en_campo = True
         survey.ultima_actividad = now
         survey.save(update_fields=changed)
@@ -54,8 +50,8 @@ def start(request, pk):
     if not was_active:
         notify_users(
             users_by_role('admin', 'admin_ventas'),
-            title=f'Levantamiento en campo #{survey.id}',
-            body=f'{user.name} inició levantamiento en campo para {survey.cliente_nombre or survey.titulo_proyecto or "un sitio"}.',
+            title=f'Salida de oficina · Levantamiento #{survey.id}',
+            body=f'{user.name} salió de oficina hacia {survey.cliente_nombre or survey.titulo_proyecto or "un sitio"}.',
             link_url=f'/site-survey/{survey.id}/monitor/',
             level='info',
             category='levantamientos',
@@ -68,6 +64,45 @@ def start(request, pk):
         'id': survey.pk,
         'en_campo': survey.en_campo,
         'inicio_campo': survey.inicio_campo,
+        'fin_campo': survey.fin_campo,
+        'hora_inicio': survey.hora_inicio.strftime('%H:%M') if survey.hora_inicio else '',
+        'hora_fin': survey.hora_fin.strftime('%H:%M') if survey.hora_fin else '',
+    })
+
+
+@endpoint('POST', authenticated=True)
+def checkpoint(request, pk):
+    user = request.mobile_user
+    data = body(request)
+    stage = str(data.get('stage') or '').strip()
+    if stage not in ('arrived_site', 'left_site'):
+        return error('invalid_stage', 400)
+
+    with transaction.atomic():
+        survey = SiteSurvey.objects.select_for_update().filter(pk=pk).first()
+        if not survey or not surveys_for(user).filter(pk=pk).exists():
+            return error('not_found', 404)
+        if not _can_drive_survey_live(user, survey):
+            return error('forbidden', 403)
+        now = timezone.now()
+        local_now = timezone.localtime(now)
+        changed = ['ultima_actividad', 'updated_at']
+        if stage == 'arrived_site':
+            survey.hora_inicio = local_now.time().replace(tzinfo=None, microsecond=0)
+            changed.append('hora_inicio')
+            if not survey.fecha:
+                survey.fecha = local_now.date()
+                changed.append('fecha')
+        else:
+            survey.hora_fin = local_now.time().replace(tzinfo=None, microsecond=0)
+            changed.append('hora_fin')
+        survey.ultima_actividad = now
+        survey.save(update_fields=changed)
+    return reply({
+        'status': 'ok',
+        'id': survey.pk,
+        'hora_inicio': survey.hora_inicio.strftime('%H:%M') if survey.hora_inicio else '',
+        'hora_fin': survey.hora_fin.strftime('%H:%M') if survey.hora_fin else '',
     })
 
 
@@ -81,18 +116,15 @@ def stop(request, pk):
         if not _can_drive_survey_live(user, survey):
             return error('forbidden', 403)
         now = timezone.now()
-        local_now = timezone.localtime(now)
         survey.en_campo = False
+        survey.fin_campo = now
         survey.ultima_actividad = now
-        changed = ['en_campo', 'ultima_actividad', 'updated_at']
-        if not survey.hora_fin:
-            survey.hora_fin = local_now.time().replace(tzinfo=None, microsecond=0)
-            changed.append('hora_fin')
-        survey.save(update_fields=changed)
+        survey.save(update_fields=['en_campo', 'fin_campo', 'ultima_actividad', 'updated_at'])
     return reply({
         'status': 'ok',
         'id': survey.pk,
         'en_campo': False,
+        'fin_campo': survey.fin_campo,
         'hora_fin': survey.hora_fin.strftime('%H:%M') if survey.hora_fin else '',
     })
 
@@ -154,13 +186,6 @@ def autosave(request, pk):
     user = request.mobile_user
     data = body(request)
     allowed = {
-        'titulo_proyecto': 255,
-        'cliente_nombre': 255,
-        'cliente_direccion': 1500,
-        'cliente_telefono': 255,
-        'cliente_contacto': 255,
-        'ciudad': 255,
-        'area': 255,
         'descripcion': 8000,
         'materiales_sugeridos': 8000,
         'servicios_propuestos': 8000,
@@ -204,6 +229,10 @@ def monitor(request, pk):
         'ciudad': survey.ciudad or '',
         'proyectista': survey.proyectista or '',
         'en_campo': survey.en_campo,
+        'inicio_campo': survey.inicio_campo,
+        'fin_campo': survey.fin_campo,
+        'hora_inicio': survey.hora_inicio.strftime('%H:%M') if survey.hora_inicio else '',
+        'hora_fin': survey.hora_fin.strftime('%H:%M') if survey.hora_fin else '',
         'ultima_actividad': survey.ultima_actividad,
         'descripcion': survey.descripcion or '',
         'materiales_sugeridos': survey.materiales_sugeridos or '',
