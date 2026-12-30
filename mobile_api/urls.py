@@ -15,7 +15,7 @@ urlpatterns = [
 urlpatterns += [path('modules/', modules.modules, name='modules'), path('modules/<str:key>/', modules.module_rows, name='module_rows'), path('reportes/<int:pk>/note/', modules.save_note, name='save_note')]
 
 from . import service_forms
-urlpatterns += [path('reportes/<int:pk>/form/',service_forms.form,name="service_form"),path('reportes/<int:pk>/start/',service_forms.start,name="service_start"),path('reportes/<int:pk>/form/save/',service_forms.save,name="service_save")]
+urlpatterns += [path('reportes/<int:pk>/form/',service_forms.form,name="service_form"),path('reportes/<int:pk>/start/',service_forms.start,name="service_start"),path('reportes/<int:pk>/form/save/',service_forms.save,name="service_save"),path('reportes/<int:pk>/live-autosave/',service_forms.live_autosave,name="service_live_autosave")]
 from . import tracking
 urlpatterns += [path('reportes/<int:pk>/tracking/',tracking.track,name='tracking')]
 from . import evidence

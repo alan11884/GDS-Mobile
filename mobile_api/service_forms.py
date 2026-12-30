@@ -216,3 +216,88 @@ def save(request,pk):
             )
             return reply(result)
     except IntegrityError: return error('event_conflict',409)
+
+
+@endpoint('POST', authenticated=True)
+def live_autosave(request, pk):
+    """Sincroniza avances parciales del reporte activo al monitor en vivo sin alterar base_version."""
+    user = request.mobile_user
+    if user.role not in ROLES:
+        return error('forbidden', 403)
+    try:
+        if request.content_type != 'application/json' or len(request.body) > 100000:
+            raise ValueError
+        data = json.loads(request.body)
+        visit_id = data.get('visit_id')
+        fields = data.get('fields') or {}
+        materials = data.get('materials')
+        if type(visit_id) is not int or not isinstance(fields, dict):
+            raise ValueError
+        clean_fields = {}
+        for k, v in fields.items():
+            if k not in FIELDS or not isinstance(v, str):
+                continue
+            max_len = min(10000, Report._meta.get_field(k).max_length or 10000)
+            clean_fields[k] = v[:max_len] or None
+        clean_materials = None
+        if materials is not None:
+            if not isinstance(materials, list) or len(materials) > 200:
+                raise ValueError
+            clean_materials = []
+            for m in materials:
+                if (
+                    not isinstance(m, dict)
+                    or not isinstance(m.get('nombre'), str)
+                    or not 0 < len(m['nombre'].strip()) <= 255
+                    or type(m.get('cantidad')) is not int
+                    or not 1 <= m['cantidad'] <= 1000000
+                ):
+                    raise ValueError
+                clean_materials.append({'nombre': m['nombre'].strip(), 'cantidad': m['cantidad']})
+        date = parse_date(data['fecha_real']) if data.get('fecha_real') else None
+        st = parse_time(data['hora_inicio_real']) if data.get('hora_inicio_real') else None
+        en = parse_time(data['hora_fin_real']) if data.get('hora_fin_real') else None
+        if (
+            (data.get('fecha_real') and not date)
+            or (data.get('hora_inicio_real') and not st)
+            or (data.get('hora_fin_real') and not en)
+            or ((st or en) and not date)
+            or (en and (not st or en < st))
+        ):
+            date = st = en = None
+    except (ValueError, TypeError, KeyError, AttributeError):
+        return error('invalid_payload', 400)
+
+    with transaction.atomic():
+        r = Report.objects.select_for_update().filter(pk=pk).first()
+        if not r or not report_scope(user).filter(pk=pk).exists():
+            return error('not_found', 404)
+        if not allowed(user, r) or r.esta_bloqueado_para_usuario(user) or r.status != Report.STATUS_EN_PROGRESO:
+            return error('report_locked', 403)
+        v = r.visitas.select_for_update().filter(
+            pk=visit_id, hora_salida_oficina__isnull=False, hora_regreso_oficina__isnull=True
+        ).first()
+        if not v:
+            return error('visit_conflict', 409)
+
+        if clean_fields:
+            Report.objects.filter(pk=pk).update(**clean_fields, ultima_actividad=timezone.now())
+        else:
+            Report.objects.filter(pk=pk).update(ultima_actividad=timezone.now())
+
+        if date or st or en:
+            ReporteVisita.objects.filter(pk=v.pk).update(
+                fecha_real=date,
+                hora_inicio_real=st,
+                hora_fin_real=en,
+            )
+
+        if clean_materials is not None:
+            existing = list(r.materials.order_by('id').values('nombre', 'cantidad'))
+            if existing != clean_materials:
+                r.materials.all().delete()
+                ReportMaterial.objects.bulk_create([
+                    ReportMaterial(report=r, user=user, nombre=m['nombre'], cantidad=m['cantidad'])
+                    for m in clean_materials
+                ])
+    return reply({'status': 'ok', 'id': pk})
