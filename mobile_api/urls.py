@@ -94,6 +94,7 @@ urlpatterns += [
     path('levantamientos/<int:pk>/stop/', survey_live.stop, name='survey_live_stop'),
     path('levantamientos/<int:pk>/tracking/', survey_live.track, name='survey_live_track'),
     path('levantamientos/<int:pk>/live-autosave/', survey_live.autosave, name='survey_live_autosave'),
+    path('levantamientos/<int:pk>/live-photo/', survey_live.live_photo, name='survey_live_photo'),
     path('levantamientos/<int:pk>/monitor/', survey_live.monitor, name='survey_live_monitor'),
 ]
 

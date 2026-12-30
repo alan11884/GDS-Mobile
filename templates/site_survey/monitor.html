@@ -22,14 +22,14 @@
     --ssm-text: #f8fafc;
     --ssm-muted: #94a3b8;
   }
-  .ssm-shell { max-width: 1320px; margin: 0 auto; padding: 20px 20px 70px; }
+  .ssm-shell { max-width: 1360px; margin: 0 auto; padding: 20px 20px 70px; }
   .ssm-header {
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
     padding: 18px 22px; background: var(--ssm-bg); border: 1px solid var(--ssm-border);
-    border-radius: 16px; margin-bottom: 20px;
+    border-radius: 16px; margin-bottom: 18px;
   }
   .ssm-title h1 { margin: 0; font-size: 20px; font-weight: 800; color: var(--ssm-text); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .ssm-title p { margin: 4px 0 0; font-size: 13px; color: var(--ssm-muted); }
+  .ssm-title p { margin: 5px 0 0; font-size: 13px; color: var(--ssm-muted); }
   .ssm-pill {
     display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
     font-size: 11px; font-weight: 800; text-transform: uppercase;
@@ -38,22 +38,57 @@
   body.gds-dark-theme .ssm-pill { color: #93c5fd; }
   .ssm-pill.is-off { background: rgba(100, 116, 139, 0.14); color: var(--ssm-muted); border-color: var(--ssm-border); }
   .ssm-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .ssm-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; }
+
+  .ssm-times-bar {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px;
+    margin-bottom: 18px;
+  }
+  .ssm-time-box {
+    background: var(--ssm-bg); border: 1px solid var(--ssm-border); border-radius: 12px;
+    padding: 12px 15px;
+  }
+  .ssm-time-box span {
+    display: block; font-size: 10.5px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--ssm-muted); margin-bottom: 3px;
+  }
+  .ssm-time-box strong {
+    font-size: 14px; font-weight: 800; color: var(--ssm-text);
+  }
+
+  .ssm-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; align-items: start; }
   .ssm-card {
     background: var(--ssm-bg); border: 1px solid var(--ssm-border); border-radius: 16px;
     overflow: hidden; margin-bottom: 18px;
   }
   .ssm-card-head {
     padding: 13px 18px; background: var(--ssm-soft); border-bottom: 1px solid var(--ssm-border);
-    display: flex; justify-content: space-between; align-items: center;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
   }
   .ssm-card-head h2 { margin: 0; font-size: 14px; font-weight: 800; color: var(--ssm-text); display: flex; align-items: center; gap: 8px; }
   .ssm-card-body { padding: 16px 18px; color: var(--ssm-text); }
+
   #ssmMap { width: 100%; height: 340px; background: #0f172a; }
+  .ssm-gps-strip {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;
+    padding: 12px 16px; background: var(--ssm-soft); border-top: 1px solid var(--ssm-border); font-size: 12px;
+  }
+  .ssm-gps-strip span { display: block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: var(--ssm-muted); }
+  .ssm-gps-strip strong { color: var(--ssm-text); font-size: 13px; }
+
+  .ssm-info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+  .ssm-info-item.full { grid-column: 1 / -1; }
+  .ssm-info-item span {
+    display: block; font-size: 10.5px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--ssm-muted); margin-bottom: 2px;
+  }
+  .ssm-info-item strong {
+    display: block; font-size: 13px; font-weight: 600; color: var(--ssm-text); overflow-wrap: anywhere;
+  }
+
   .ssm-pre {
     white-space: pre-wrap; font-size: 13px; line-height: 1.55; color: var(--ssm-text);
     background: var(--ssm-soft); border: 1px solid var(--ssm-border); border-radius: 10px; padding: 12px;
-    min-height: 54px;
+    min-height: 54px; overflow-wrap: anywhere;
   }
   .ssm-field-label {
     font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
@@ -68,6 +103,7 @@
   .ssm-photo-cap { padding: 8px; font-size: 11.5px; color: var(--ssm-text); }
   .ssm-photo-cap small { display: block; color: var(--ssm-muted); margin-top: 2px; font-size: 10.5px; }
   @media (max-width: 960px) { .ssm-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .ssm-info-grid, .ssm-photos { grid-template-columns: 1fr; } }
 </style>
 {% endblock %}
 
@@ -76,15 +112,14 @@
   <div class="ssm-header">
     <div class="ssm-title">
       <h1>
-        <span>{{ survey.titulo_proyecto|default:"Site Survey" }}</span>
+        <span id="ssmTitle">{{ survey.titulo_proyecto|default:"Site Survey" }}</span>
         <span id="ssmLiveBadge" class="ssm-pill {% if not survey.en_campo %}is-off{% endif %}">
           {% if survey.en_campo %}● En Campo · Tiempo Real{% else %}Fuera de campo{% endif %}
         </span>
       </h1>
       <p>
         #{{ survey.id|stringformat:"05d" }} ({{ survey.opcion_label }}) ·
-        Cliente: <strong>{{ survey.cliente_nombre|default:"Sin cliente" }}</strong> ·
-        Proyectista: <strong>{{ survey.proyectista|default:"Sin asignar" }}</strong> ·
+        Estado: <strong id="ssmStatusLabel">{{ survey.status_label }}</strong> ·
         Últ. actividad: <strong id="ssmLastAct">{{ survey.ultima_actividad|date:"H:i:s"|default:"—" }}</strong>
       </p>
     </div>
@@ -98,6 +133,29 @@
     </div>
   </div>
 
+  <div class="ssm-times-bar">
+    <div class="ssm-time-box">
+      <span>Fecha del levantamiento</span>
+      <strong id="ssmFecha">{{ survey.fecha|date:"d/m/Y"|default:"Sin fecha" }}</strong>
+    </div>
+    <div class="ssm-time-box">
+      <span>Hora de llegada a sitio</span>
+      <strong id="ssmHoraLlegada">
+        {% if survey.hora_inicio %}{{ survey.hora_inicio|time:"H:i" }} hrs{% elif survey.inicio_campo %}{{ survey.inicio_campo|date:"H:i" }} hrs{% else %}Pendiente{% endif %}
+      </strong>
+    </div>
+    <div class="ssm-time-box">
+      <span>Hora de salida de sitio</span>
+      <strong id="ssmHoraSalida">
+        {% if survey.hora_fin %}{{ survey.hora_fin|time:"H:i" }} hrs{% elif survey.en_campo %}En sitio ahora{% else %}Pendiente{% endif %}
+      </strong>
+    </div>
+    <div class="ssm-time-box">
+      <span>Inicio en app</span>
+      <strong id="ssmInicioCampo">{{ survey.inicio_campo|date:"d/m/Y H:i:s"|default:"—" }}</strong>
+    </div>
+  </div>
+
   <div class="ssm-grid">
     <div>
       <div class="ssm-card">
@@ -106,6 +164,20 @@
           <span id="ssmPingCount" style="font-size:12px;color:var(--ssm-muted);font-weight:700;">{{ survey.gps_pings.count }} puntos</span>
         </div>
         <div id="ssmMap"></div>
+        <div class="ssm-gps-strip">
+          <div>
+            <span>Última posición GPS</span>
+            <strong id="ssmGpsCoords">Sin coordenadas aún</strong>
+          </div>
+          <div>
+            <span>Última señal</span>
+            <strong id="ssmGpsTime">—</strong>
+          </div>
+          <div>
+            <span>Precisión</span>
+            <strong id="ssmGpsAcc">—</strong>
+          </div>
+        </div>
       </div>
 
       <div class="ssm-card">
@@ -115,12 +187,91 @@
         </div>
         <div class="ssm-card-body">
           <div id="ssmPhotosGrid" class="ssm-photos"></div>
-          <p id="ssmNoPhotos" style="margin:0;color:var(--ssm-muted);font-size:13px;display:none;">Aún no se han subido fotos.</p>
+          <p id="ssmNoPhotos" style="margin:0;color:var(--ssm-muted);font-size:13px;display:none;">Aún no se han subido fotos anotadas.</p>
+          <div id="ssmDiagramsWrap" style="margin-top:14px;display:none;">
+            <div class="ssm-field-label">Planos y diagramas</div>
+            <div id="ssmDiagramsGrid" class="ssm-photos"></div>
+          </div>
         </div>
       </div>
     </div>
 
     <div>
+      <div class="ssm-card">
+        <div class="ssm-card-head">
+          <h2><i data-lucide="building-2" style="width:16px;height:16px;color:#2563eb;"></i> Información del Cliente y Sitio</h2>
+          <span style="font-size:11.5px;color:var(--ssm-muted);">#{{ survey.id }}</span>
+        </div>
+        <div class="ssm-card-body">
+          <div class="ssm-info-grid">
+            <div class="ssm-info-item">
+              <span>Cliente</span>
+              <strong id="ssmCliente">{{ survey.cliente_nombre|default:"—" }}</strong>
+            </div>
+            <div class="ssm-info-item">
+              <span>Área / Zona</span>
+              <strong id="ssmArea">{{ survey.area|default:"—" }}</strong>
+            </div>
+            <div class="ssm-info-item">
+              <span>Contacto</span>
+              <strong id="ssmContacto">{{ survey.cliente_contacto|default:"—" }}</strong>
+            </div>
+            <div class="ssm-info-item">
+              <span>Teléfono</span>
+              <strong id="ssmTelefono">{{ survey.cliente_telefono|default:"—" }}</strong>
+            </div>
+            <div class="ssm-info-item full">
+              <span>Dirección</span>
+              <strong id="ssmDireccion">{{ survey.cliente_direccion|default:"—" }}</strong>
+            </div>
+            <div class="ssm-info-item">
+              <span>Ciudad / Municipio</span>
+              <strong id="ssmCiudad">{{ survey.ciudad|default:"—" }}</strong>
+            </div>
+            <div class="ssm-info-item">
+              <span>Coordenadas del sitio</span>
+              <strong id="ssmSiteCoords">
+                {% if survey.lat and survey.lng %}{{ survey.lat }}, {{ survey.lng }}{% else %}—{% endif %}
+              </strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ssm-card">
+        <div class="ssm-card-head">
+          <h2><i data-lucide="users" style="width:16px;height:16px;color:#8b5cf6;"></i> Personal Asignado</h2>
+        </div>
+        <div class="ssm-card-body">
+          <div class="ssm-info-grid">
+            <div class="ssm-info-item">
+              <span>Proyectista</span>
+              <strong id="ssmProyectista">{{ survey.proyectista|default:"—" }}</strong>
+            </div>
+            <div class="ssm-info-item">
+              <span>Técnico de campo</span>
+              <strong id="ssmTecnico">{{ survey.tecnico_nombre|default:"—" }}</strong>
+            </div>
+            <div class="ssm-info-item">
+              <span>Cotizador</span>
+              <strong id="ssmCotizador">{{ survey.cotizador_nombre|default:"—" }}</strong>
+            </div>
+            <div class="ssm-info-item">
+              <span>Soporte técnico</span>
+              <strong id="ssmSoporte">{{ survey.soporte_nombre|default:"—" }}</strong>
+            </div>
+            <div class="ssm-info-item full">
+              <span>Colaboradores del levantamiento</span>
+              <strong id="ssmAsistentes">{{ survey.asistentes_levantamiento|default:"—" }}</strong>
+            </div>
+            <div class="ssm-info-item full">
+              <span>Personal de ejecución</span>
+              <strong id="ssmEjecucion">{{ survey.personal_ejecucion|default:"—" }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="ssm-card">
         <div class="ssm-card-head">
           <h2><i data-lucide="file-text" style="width:16px;height:16px;color:#10b981;"></i> Avance técnico capturado</h2>
@@ -156,6 +307,10 @@
     function esc(s) {
       return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
+    function setText(id, val, fallback) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val || fallback || '—';
+    }
 
     async function refreshFeed() {
       try {
@@ -169,29 +324,48 @@
           badge.textContent = data.en_campo ? '● En Campo · Tiempo Real' : 'Fuera de campo';
           badge.classList.toggle('is-off', !data.en_campo);
         }
-        const lastAct = document.getElementById('ssmLastAct');
-        if (lastAct && data.ultima_actividad) lastAct.textContent = data.ultima_actividad;
+        setText('ssmTitle', data.titulo_proyecto, 'Site Survey');
+        setText('ssmStatusLabel', data.status_label, '—');
+        setText('ssmLastAct', data.ultima_actividad, '—');
+        setText('ssmFecha', data.fecha, 'Sin fecha');
+        setText('ssmHoraLlegada', data.hora_inicio ? `${data.hora_inicio} hrs` : (data.inicio_campo || 'Pendiente'));
+        setText('ssmHoraSalida', data.hora_fin ? `${data.hora_fin} hrs` : (data.en_campo ? 'En sitio ahora' : 'Pendiente'));
+        setText('ssmInicioCampo', data.inicio_campo, '—');
 
-        const desc = document.getElementById('ssmDesc');
-        if (desc) desc.textContent = data.descripcion || 'Sin descripción aún.';
-        const mats = document.getElementById('ssmMats');
-        if (mats) mats.textContent = data.materiales_sugeridos || 'Sin materiales sugeridos aún.';
-        const servs = document.getElementById('ssmServs');
-        if (servs) servs.textContent = data.servicios_propuestos || 'Sin servicios propuestos aún.';
+        setText('ssmCliente', data.cliente_nombre, '—');
+        setText('ssmArea', data.area, '—');
+        setText('ssmContacto', data.cliente_contacto, '—');
+        setText('ssmTelefono', data.cliente_telefono, '—');
+        setText('ssmDireccion', data.cliente_direccion, '—');
+        setText('ssmCiudad', data.ciudad, '—');
+        setText('ssmSiteCoords', (data.lat != null && data.lng != null) ? `${data.lat}, ${data.lng}` : '—');
 
-        const pingCount = document.getElementById('ssmPingCount');
-        if (pingCount) pingCount.textContent = `${data.gps_pings.length} puntos`;
-        const mediaCount = document.getElementById('ssmMediaCount');
-        if (mediaCount) mediaCount.textContent = `${data.photos_count} fotos · ${data.diagrams_count} planos`;
+        setText('ssmProyectista', data.proyectista, '—');
+        setText('ssmTecnico', data.tecnico_nombre, '—');
+        setText('ssmCotizador', data.cotizador_nombre, '—');
+        setText('ssmSoporte', data.soporte_nombre, '—');
+        setText('ssmAsistentes', data.asistentes_levantamiento, '—');
+        setText('ssmEjecucion', data.personal_ejecucion, '—');
+
+        setText('ssmDesc', data.descripcion, 'Sin descripción aún.');
+        setText('ssmMats', data.materiales_sugeridos, 'Sin materiales sugeridos aún.');
+        setText('ssmServs', data.servicios_propuestos, 'Sin servicios propuestos aún.');
+
+        setText('ssmPingCount', `${data.gps_pings.length} puntos`);
+        setText('ssmMediaCount', `${data.photos_count} fotos · ${data.diagrams_count} planos`);
 
         if (data.gps_pings.length > 0) {
           const latlngs = data.gps_pings.map(p => [p.lat, p.lng]);
           if (routeLine) routeLine.setLatLngs(latlngs);
           else routeLine = L.polyline(latlngs, { color: '#2563eb', weight: 4 }).addTo(map);
-          const last = latlngs[latlngs.length - 1];
+          const lastPing = data.gps_pings[data.gps_pings.length - 1];
+          const last = [lastPing.lat, lastPing.lng];
           if (marker) marker.setLatLng(last);
           else marker = L.marker(last).addTo(map);
           map.panTo(last);
+          setText('ssmGpsCoords', `${lastPing.lat.toFixed(5)}, ${lastPing.lng.toFixed(5)}`);
+          setText('ssmGpsTime', lastPing.captured_at, '—');
+          setText('ssmGpsAcc', lastPing.accuracy != null ? `${Math.round(lastPing.accuracy)} m` : '—');
         } else if (data.lat && data.lng && !marker) {
           marker = L.marker([data.lat, data.lng]).addTo(map);
           map.setView([data.lat, data.lng], 15);
@@ -210,10 +384,31 @@
                 <a href="${esc(p.url)}" target="_blank"><img src="${esc(p.url)}" alt="Foto"></a>
                 <div class="ssm-photo-cap">
                   <strong>${esc(p.descripcion || 'Evidencia')}</strong>
-                  <small>${esc(p.autor)} · ${esc(p.created_at)}</small>
+                  <small>${esc(p.categoria ? '[' + p.categoria + '] ' : '')}${esc(p.autor)} · ${esc(p.created_at)}</small>
                 </div>
               </div>
             `).join('');
+          }
+        }
+
+        const dWrap = document.getElementById('ssmDiagramsWrap');
+        const dGrid = document.getElementById('ssmDiagramsGrid');
+        if (dWrap && dGrid) {
+          if (data.diagrams && data.diagrams.length > 0) {
+            dWrap.style.display = 'block';
+            dGrid.innerHTML = data.diagrams.map(d => `
+              <div class="ssm-photo">
+                ${d.is_pdf
+                  ? `<div style="padding:28px 10px;text-align:center;font-weight:800;color:#dc2626;">PDF</div>`
+                  : `<a href="${esc(d.url)}" target="_blank"><img src="${esc(d.url)}" alt="Plano"></a>`}
+                <div class="ssm-photo-cap">
+                  <strong>${esc(d.name)}</strong>
+                  <small>${esc(d.origen)}</small>
+                </div>
+              </div>
+            `).join('');
+          } else {
+            dWrap.style.display = 'none';
           }
         }
       } catch (e) {}

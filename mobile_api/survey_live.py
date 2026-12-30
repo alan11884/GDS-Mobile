@@ -2,12 +2,17 @@
 import math
 import uuid
 from datetime import timedelta
+from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
 from django.db import transaction
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
-from dashboard.models import SiteSurvey, SiteSurveyGPSPing
+from PIL import Image
+import io
+from dashboard.models import SiteSurvey, SiteSurveyGPSPing, SiteSurveyPhoto, SiteSurveyActivity
 from dashboard.notifications import notify_users, users_by_role
 from site_survey.views import _can_monitor_site_survey, _is_project_owner
+from .models import AdminActionReceipt11
 from .modules import surveys_for
 from .views import body, endpoint, error, reply
 
@@ -30,12 +35,21 @@ def start(request, pk):
         if not _can_drive_survey_live(user, survey):
             return error('forbidden', 403)
         now = timezone.now()
+        local_now = timezone.localtime(now)
         was_active = survey.en_campo
+        changed = ['en_campo', 'ultima_actividad', 'updated_at']
         if not survey.inicio_campo:
             survey.inicio_campo = now
+            changed.append('inicio_campo')
+        if not survey.hora_inicio:
+            survey.hora_inicio = local_now.time().replace(tzinfo=None, microsecond=0)
+            changed.append('hora_inicio')
+        if not survey.fecha:
+            survey.fecha = local_now.date()
+            changed.append('fecha')
         survey.en_campo = True
         survey.ultima_actividad = now
-        survey.save(update_fields=['en_campo', 'inicio_campo', 'ultima_actividad', 'updated_at'])
+        survey.save(update_fields=changed)
 
     if not was_active:
         notify_users(
@@ -66,10 +80,21 @@ def stop(request, pk):
             return error('not_found', 404)
         if not _can_drive_survey_live(user, survey):
             return error('forbidden', 403)
+        now = timezone.now()
+        local_now = timezone.localtime(now)
         survey.en_campo = False
-        survey.ultima_actividad = timezone.now()
-        survey.save(update_fields=['en_campo', 'ultima_actividad', 'updated_at'])
-    return reply({'status': 'ok', 'id': survey.pk, 'en_campo': False})
+        survey.ultima_actividad = now
+        changed = ['en_campo', 'ultima_actividad', 'updated_at']
+        if not survey.hora_fin:
+            survey.hora_fin = local_now.time().replace(tzinfo=None, microsecond=0)
+            changed.append('hora_fin')
+        survey.save(update_fields=changed)
+    return reply({
+        'status': 'ok',
+        'id': survey.pk,
+        'en_campo': False,
+        'hora_fin': survey.hora_fin.strftime('%H:%M') if survey.hora_fin else '',
+    })
 
 
 @endpoint('POST', authenticated=True)
@@ -187,3 +212,61 @@ def monitor(request, pk):
         'photos_count': survey.photos.filter(descartada=False).count(),
         'diagrams_count': survey.diagrams.count(),
     })
+
+
+@endpoint('POST', authenticated=True)
+def live_photo(request, pk):
+    user = request.mobile_user
+    f = request.FILES.get('archivo')
+    try:
+        event = str(uuid.UUID(request.POST.get('event_id', '')))
+        description = str(request.POST.get('description', '') or '').strip()[:4000]
+        categoria = str(request.POST.get('categoria', '') or '').strip()[:120]
+        if not f or not 0 < f.size <= 8 * 1024 * 1024:
+            raise ValueError
+        raw = f.read()
+        with Image.open(io.BytesIO(raw)) as im:
+            if im.width * im.height > 20_000_000 or im.format not in ('JPEG', 'PNG', 'WEBP'):
+                raise ValueError
+            im.thumbnail((2400, 2400))
+            out = io.BytesIO()
+            im.convert('RGB').save(out, format='JPEG', quality=90)
+            raw = out.getvalue()
+    except Exception:
+        return error('invalid_photo', 400)
+
+    with transaction.atomic():
+        survey = SiteSurvey.objects.select_for_update().filter(pk=pk).first()
+        if not survey or not surveys_for(user).filter(pk=pk).exists():
+            return error('not_found', 404)
+        if not _can_drive_survey_live(user, survey) or not survey.is_editable():
+            return error('forbidden', 403)
+        prior = AdminActionReceipt11.objects.filter(event_id=event).first()
+        if prior:
+            if (prior.actor_id, prior.module, prior.target_id, prior.action) != (
+                user.pk, 'levantamientos', pk, 'live_photo'
+            ):
+                return error('event_conflict', 409)
+            return reply(prior.result)
+
+        saved = default_storage.save(f'site-surveys/mobile12/{pk}/{event}.jpg', ContentFile(raw))
+        photo = SiteSurveyPhoto.objects.create(
+            site_survey=survey,
+            path=saved,
+            descripcion=description,
+            categoria=categoria or None,
+            user=user,
+        )
+        survey.ultima_actividad = timezone.now()
+        survey.save(update_fields=['ultima_actividad', 'updated_at'])
+        SiteSurveyActivity.objects.create(site_survey=survey, user=user, event='updated', field='photos')
+        result = {'status': 'ok', 'id': pk, 'photo_id': photo.pk}
+        AdminActionReceipt11.objects.create(
+            event_id=event,
+            actor=user,
+            module='levantamientos',
+            target_id=pk,
+            action='live_photo',
+            result=result,
+        )
+    return reply(result)
